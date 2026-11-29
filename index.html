@@ -1062,55 +1062,13 @@
     font-variant-numeric:tabular-nums;
   }
 
-  /* ---------------- 버전 표시 · 공개 업데이트 내역 ----------------
-     페이지 맨 아래 한 줄. 보이는 탭과 상관없이 늘 자리만 지킨다(머리는 건드리지 않는다). */
-  .verbar{display:flex;justify-content:center;margin:14px 0 22px;padding-top:11px;
-    border-top:1px solid var(--line-2)}
-  .verbtn{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;gap:6px;
-    max-width:100%;padding:4px 10px;background:transparent;border:1px solid transparent;border-radius:999px;
-    font-family:inherit;font-size:10px;font-weight:700;letter-spacing:-.01em;color:var(--mute);
-    font-variant-numeric:tabular-nums;cursor:pointer;
-    transition:color .15s ease,background .15s ease,border-color .15s ease}
-  .verbtn:hover{color:var(--ink-2);background:var(--bg-soft);border-color:var(--line)}
-  .verbtn:active{background:var(--line-2)}
-  .verbtn:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
-  .verbtn .vdot{width:5px;height:5px;flex:0 0 auto;border-radius:50%;background:var(--green);opacity:.75}
-  .verbtn .vhint{font-weight:650;opacity:.72}
-  .verbtn .vhint::before{content:"·";margin-right:5px;opacity:.6}
-  @media (max-width:380px){
-    .verbtn{font-size:9.5px;padding:4px 8px}
-  }
-
-  /* 업데이트 내역 모달 */
-  .verdlg{width:min(452px,calc(100vw - 20px));max-height:88vh;padding:0;border:1px solid var(--line-3);
-    border-radius:18px;background:var(--card);color:var(--ink);overflow:hidden;box-shadow:var(--shadow-2)}
-  .verdlg[open]{display:flex;flex-direction:column}
-  .verdlg::backdrop{background:rgba(4,7,12,.72)}
-  .verdlg-head{display:flex;align-items:flex-start;gap:10px;padding:13px 14px 11px;
-    border-bottom:1px solid var(--line);flex:0 0 auto}
-  .verdlg-head b{display:block;font-size:12.5px;font-weight:850;letter-spacing:-.02em}
-  .verdlg-head p{margin:3px 0 0;font-size:9.5px;font-weight:650;color:var(--mute);line-height:1.45}
-  .verdlg-x{appearance:none;margin-left:auto;flex:0 0 auto;width:26px;height:26px;display:inline-flex;
-    align-items:center;justify-content:center;background:var(--bg-soft);color:var(--ink-2);
-    border:1px solid var(--line);border-radius:999px;font-size:12px;cursor:pointer}
-  .verdlg-x:hover{color:var(--ink)}
-  .verdlg-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:2px 14px 6px}
-  .veritem{display:flex;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line-2)}
-  .veritem:last-child{border-bottom:0}
-  .veritem-v{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:56px}
-  .ver-tag{font-size:9.5px;font-weight:850;letter-spacing:-.01em;color:var(--violet);
-    background:var(--violet-soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px;
-    font-variant-numeric:tabular-nums}
-  .veritem.cur .ver-tag{color:var(--card);background:var(--violet);border-color:var(--violet)}
-  .veritem-d{font-size:8.5px;font-weight:650;color:var(--mute);padding-left:2px;
-    font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-  .veritem ul{flex:1 1 auto;min-width:0;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
-  .veritem li{position:relative;padding-left:9px;font-size:10.5px;font-weight:650;line-height:1.5;color:var(--ink-2)}
-  .veritem li::before{content:"";position:absolute;left:0;top:6px;width:3px;height:3px;border-radius:50%;
-    background:var(--mute);opacity:.7}
-  .veritem li b{color:var(--ink);font-weight:800}
-  .verdlg-foot{flex:0 0 auto;padding:9px 14px;border-top:1px solid var(--line);background:var(--bg-soft);
-    font-size:9px;font-weight:650;color:var(--mute);line-height:1.5}
+  /* ---------------- 하단 버전 표시 ----------------
+     페이지 맨 아래 한 줄, 누를 수 없는 글자만. 보이는 탭과 상관없이 늘 자리만 지킨다. */
+  .verbar{display:flex;justify-content:center;align-items:center;gap:5px;margin:14px 0 22px;padding-top:11px;
+    border-top:1px solid var(--line-2);font-size:10px;font-weight:700;letter-spacing:-.01em;
+    color:var(--mute);font-variant-numeric:tabular-nums;line-height:1.4;text-align:center;
+    -webkit-user-select:none;user-select:none}
+  .verbar .vdot{width:5px;height:5px;flex:0 0 auto;border-radius:50%;background:var(--green);opacity:.75}
 
   /* ============================================================
      차트 기술적 분석 모달
@@ -4640,31 +4598,11 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   </main>
 
   <!-- ======================= 하단 버전 표시 =======================
-       모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에만 한 줄.
-       누르면 공개 업데이트 내역(공개 화면에 실제로 있는 기능만) 창이 열린다 -->
-  <div class="verbar">
-    <button type="button" class="verbtn" id="verBtn" aria-haspopup="dialog" aria-controls="verDlg"
-            title="업데이트 내역 보기">
-      <span class="vdot" aria-hidden="true"></span>
-      <span>v1.4 · 2026.11.29</span>
-      <span class="vhint">업데이트 내역</span>
-    </button>
-  </div>
+       모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
+       업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.4 · 2026.11.29</p>
 
 </div>
-
-<!-- ======================= 🏷️ 업데이트 내역 (공개용) ======================= -->
-<dialog class="verdlg" id="verDlg" aria-label="업데이트 내역">
-  <div class="verdlg-head">
-    <div>
-      <b>업데이트 내역</b>
-      <p>국내 증시 수급 대시보드 · 공개 버전 기록</p>
-    </div>
-    <button type="button" class="verdlg-x" id="verClose" aria-label="업데이트 내역 닫기">✕</button>
-  </div>
-  <div class="verdlg-body" id="verBody"></div>
-  <div class="verdlg-foot" id="verFoot">최신 v1.4 · 2026.11.29</div>
-</dialog>
 
 <!-- ======================= 📸 내 종목 수익 인증 카드 (PNG) ======================= -->
 <dialog class="pf-shotdlg" id="pfShotDlg" aria-label="내 종목 수익 인증 카드">
@@ -16295,81 +16233,7 @@ const REPORT_DATA = [
   wireStockClicks();
   wireRefresh();
 
-  /* ---------------- 버전 표시 · 공개 업데이트 내역 ----------------
-     index.html 은 공개 화면이다 — 여기에는 공개 화면에서 실제로 보이는 기능만 적는다. */
-  const VER_NOW = "v1.4";
-  const VER_DATE = "2026.11.29";
-  const VER_LOG = [
-    { v: "v1.4", d: "2026.11.29", cur: true, items: [
-      "하단 <b>버전 표시</b> — 페이지 맨 아래에서 눌러 이 업데이트 내역을 연다",
-      "공개 탭 정리 — <b>리포트 · 심플 · 상세 · 내 종목</b>"
-    ]},
-    { v: "v1.3", d: "2026.11.28", items: [
-      "<b>리포트 · 심플 · 상세 · 내 종목</b> 4탭 개편 — 리포트를 맨 앞 탭으로 분리",
-      "<b>전일 미장 강세 섹터</b> 테마판 — 12테마 · 42종목 한눈에, <b>저장하기</b>(PNG)",
-      "<b>내 종목</b> → <b>매매일지</b> — 월별 조회 · 일지 복사 · 보유 종목 수정",
-      "390px 모바일 상단 바·섹터 카드 레이아웃 정리"
-    ]},
-    { v: "v1.2", d: "2026.11.27", items: [
-      "<b>내 종목</b> 수익 인증 카드(PNG 저장) · 금액 가림",
-      "<b>시총 대비 회전율</b> 추가",
-      "오후장 수급 누락 수정"
-    ]},
-    { v: "v1.1", d: "2026.11.26", items: [
-      "<b>수급 시나리오 · 대응 시나리오</b> 모달",
-      "<b>NXT 프리장</b> 수급 카드 — 자금순·회전율순"
-    ]},
-    { v: "v1.0", d: "2026.11.19~25", items: [
-      "국내 증시 <b>장전 · 정규장 · 애프터장</b> 3구간 리포트 대시보드 공개",
-      "종목 카드 · <b>차트</b> 모달 · 주도 섹터 점유율"
-    ]}
-  ];
-
-  function verRender() {
-    const box = $("#verBody");
-    if (box && box.dataset.built !== VER_NOW) {
-      box.innerHTML = VER_LOG.map((e) =>
-        '<div class="veritem' + (e.cur ? " cur" : "") + '">' +
-          '<div class="veritem-v"><span class="ver-tag">' + e.v + "</span>" +
-            '<span class="veritem-d">' + e.d + "</span></div>" +
-          "<ul>" + e.items.map((t) => "<li>" + t + "</li>").join("") + "</ul>" +
-        "</div>"
-      ).join("");
-      box.dataset.built = VER_NOW;
-    }
-    const foot = $("#verFoot");
-    if (foot) foot.textContent = "최신 " + VER_NOW + " · " + VER_DATE;
-  }
-
-  function verOpen() {
-    const dlg = $("#verDlg");
-    if (!dlg) return;
-    verRender();
-    if (typeof dlg.showModal === "function") { if (!dlg.open) dlg.showModal(); }
-    else dlg.setAttribute("open", "");
-    const body = $("#verBody");
-    if (body) body.scrollTop = 0;
-  }
-
-  /* 페이지 맨 아래 버전 표시 — 한 번만 건다(다시 그려도 중복 리스너 없음) */
-  function wireVersion() {
-    const btn = $("#verBtn"), dlg = $("#verDlg"), x = $("#verClose");
-    if (btn && !btn.dataset.wired) {
-      btn.dataset.wired = "1";
-      btn.addEventListener("click", verOpen);
-    }
-    if (x && !x.dataset.wired) {
-      x.dataset.wired = "1";
-      x.addEventListener("click", () => { if (dlg) dlg.close(); });
-    }
-    if (dlg && !dlg.dataset.wired) {
-      dlg.dataset.wired = "1";
-      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
-    }
-  }
-
   function start() {
-    wireVersion();                /* 하단 버전 표시 · 공개 업데이트 내역 */
     wireModeToggle();
     wireBrandTaps();              /* 로고 5연타 = 숨은 조건식 탭 */
     wireThemeToggle();

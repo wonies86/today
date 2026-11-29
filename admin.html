@@ -204,6 +204,47 @@
     padding:7px 13px;border-radius:999px;box-shadow:0 8px 22px rgba(0,0,0,.5);
     opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;max-width:calc(100vw - 32px);text-align:center}
   #cpApp .cp-toast.on{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- 📦 버전 업데이트 히스토리 (관리자 화면 전용) ---------- */
+  #cpApp .cp-hist{margin:10px 0 0;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  #cpApp .cp-hist > summary{display:flex;align-items:center;gap:6px;padding:12px;cursor:pointer;
+    list-style:none;font-size:12.5px;font-weight:850;letter-spacing:-.02em;color:var(--ink);
+    -webkit-tap-highlight-color:transparent}
+  #cpApp .cp-hist > summary::-webkit-details-marker{display:none}
+  #cpApp .cp-hist > summary:focus-visible{outline:2px solid var(--violet);outline-offset:-2px}
+  #cpApp .cp-histico{flex:0 0 auto;font-size:13px;line-height:1}
+  #cpApp .cp-histnow{margin-left:auto;flex:0 0 auto;font-size:9px;font-weight:800;letter-spacing:-.01em;
+    color:var(--violet);background:var(--violet-soft);border:1px solid var(--line-3);border-radius:999px;
+    padding:2px 7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  #cpApp .cp-histchev{flex:0 0 auto;width:8px;height:8px;margin-top:-3px;
+    border-right:1.6px solid var(--mute);border-bottom:1.6px solid var(--mute);
+    transform:rotate(45deg);transition:transform .18s ease}
+  #cpApp .cp-hist[open] .cp-histchev{transform:rotate(225deg)}
+  #cpApp .cp-histbody{padding:0 12px 12px;border-top:1px solid var(--line-2)}
+  #cpApp .cp-histsub{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;margin:11px 0 5px;
+    font-size:11px;font-weight:850;letter-spacing:-.01em;color:var(--ink)}
+  #cpApp .cp-histsub span{font-size:8.5px;font-weight:700;color:var(--mute);letter-spacing:0}
+  #cpApp .cp-histlist{margin:0;padding:0;list-style:none}
+  #cpApp .cp-histitem{display:flex;gap:9px;padding:8px 0;border-top:1px dashed var(--line-2)}
+  #cpApp .cp-histitem:first-child{border-top:0;padding-top:4px}
+  #cpApp .cp-histv{flex:0 0 auto;display:flex;flex-direction:column;align-items:stretch;gap:2px;width:56px}
+  #cpApp .cp-histv b{font-size:9.5px;font-weight:850;color:var(--violet);background:var(--violet-soft);
+    border:1px solid var(--line-3);border-radius:6px;padding:1px 4px;text-align:center;
+    font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  #cpApp .cp-histitem.cur .cp-histv b{color:#141022;background:var(--violet);border-color:var(--violet)}
+  #cpApp .cp-histv i{font-style:normal;font-size:8.5px;font-weight:650;color:var(--mute);text-align:center;
+    font-variant-numeric:tabular-nums;line-height:1.35;letter-spacing:-.01em;overflow-wrap:anywhere}
+  #cpApp .cp-histitem ul{flex:1 1 auto;min-width:0;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}
+  #cpApp .cp-histitem li{position:relative;padding-left:8px;font-size:10.5px;font-weight:650;line-height:1.5;
+    color:var(--ink-2);word-break:keep-all;overflow-wrap:anywhere}
+  #cpApp .cp-histitem li::before{content:"";position:absolute;left:0;top:6px;width:3px;height:3px;
+    border-radius:50%;background:var(--mute);opacity:.7}
+  #cpApp .cp-histitem li b{color:var(--ink);font-weight:800}
+  #cpApp .cp-histitem li code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:9px;
+    font-weight:700;color:var(--ink-2);background:var(--bg-soft);border:1px solid var(--line-2);
+    border-radius:4px;padding:0 3px;letter-spacing:-.01em;word-break:break-all}
+  #cpApp .cp-histfoot{margin:10px 0 0;font-size:8.5px;font-weight:650;line-height:1.55;color:var(--mute)}
   @media (max-width:430px){
     #cpApp{padding:10px 0 2px}
     #cpApp .cp-card{padding:11px 10px 10px}
@@ -305,6 +346,91 @@
       <p class="cp-empty" id="cpEmpty" hidden>아직 발급한 쿠폰이 없어요.<br>위에서 첫 쿠폰을 만들어 보세요.</p>
       <p class="cp-fine">기기 수를 넘으면 새 기기에서는 쿠폰이 막힙니다 · <b>기기초기화</b>는 그 쿠폰의 기기 목록을 비웁니다<br>
         <b>조건식·스레드</b> 스위치는 그 쿠폰으로 인증한 앱에서만 숨은 탭을 열어 줍니다(웹 대시보드·관리자 화면은 해당 없음)</p>
+
+      <!-- ============================ 📦 버전 업데이트 히스토리 ============================
+           관리자 암호로 열린 이 화면에서만 보인다 (공개 index.html 에는 버전 글자만 남긴다) -->
+      <details class="cp-hist" id="cpHist">
+        <summary>
+          <span class="cp-histico" aria-hidden="true">📦</span>
+          <span>버전 업데이트 히스토리</span>
+          <span class="cp-histnow">v1.4 · APK v1.0.3</span>
+          <span class="cp-histchev" aria-hidden="true"></span>
+        </summary>
+        <div class="cp-histbody">
+          <h3 class="cp-histsub">웹 대시보드 <span>wonies86.github.io/today</span></h3>
+          <ol class="cp-histlist">
+            <li class="cp-histitem cur">
+              <div class="cp-histv"><b>v1.4</b><i>2026.11.29</i></div>
+              <ul>
+                <li>하단 <b>버전 표시</b>(v1.4)만 남기고, 업데이트 내역은 <b>이 관리자 화면</b>으로 이동</li>
+                <li>쿠폰 관리자 전용 페이지(<b>admin.html</b>) 분리 — 쿠폰별 <b>조건식</b>·<b>스레드</b> 권한 연동</li>
+                <li><b>스레드 관점</b> 히든 탭 분리 — 로고 5연타로 <b>조건식</b>·<b>스레드</b> 접근</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.3</b><i>2026.11.28</i></div>
+              <ul>
+                <li>상단 4탭(<b>리포트 · 심플 · 상세 · 내 종목</b>) 개편, <b>전일 미장 강세 섹터</b> 1초 스캔 테마판·<b>저장하기</b> 추가</li>
+                <li><b>급등후 눌림목</b> 조건식 추가 — 7거래일 · 단기 정배열(5&gt;10&gt;20) · 이평선 이격도</li>
+                <li><b>내 종목</b> → <b>매매일지</b> 개편 — 월별 조회 · 복사 · 종목 수정 · 단축 백업코드</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.2</b><i>2026.11.27</i></div>
+              <ul>
+                <li><b>주도돌파 100점</b> 조건식 스캐너 · <b>내 종목</b> 수익인증 화면 추가</li>
+                <li><b>종가베팅 핵심</b> 오후장 수급(pm) 누락 수정 · <b>시총 대비 회전율</b> 추가</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.1</b><i>2026.11.26</i></div>
+              <ul>
+                <li><b>수급 시나리오</b>·<b>대응 시나리오</b> 모달 · <b>NXT 프리장</b> · Cloudflare 5분 크론 연동</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.0</b><i>2026.11.19~25</i></div>
+              <ul>
+                <li>국내 증시 4단계 리포트 대시보드 초기 구축</li>
+                <li><b>세력꿈틀이</b> · <b>추세지속주</b> · <b>종가베팅 핵심</b> · 차트 모달 적용</li>
+              </ul>
+            </li>
+          </ol>
+
+          <h3 class="cp-histsub">안드로이드 APK <span>com.wonies.today</span></h3>
+          <ol class="cp-histlist">
+            <li class="cp-histitem cur">
+              <div class="cp-histv"><b>v1.0.3</b><i>2026.11.29 10:32</i></div>
+              <ul>
+                <li>쿠폰별 <b>조건식</b>·<b>스레드</b> 권한 브리지(<code>TodayApp.getPerms()</code>) 연동</li>
+                <li>앱 내 <b>로고 5연타</b> 우회 차단 · build 61,917 bytes · <code>a2d9c034</code></li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.0.2</b><i>2026.11.29 08:47</i></div>
+              <ul>
+                <li>Supabase <b>기간제 쿠폰</b>(<code>verify_coupon</code>) + 기기 제한 게이트 추가</li>
+                <li>build 57,821 bytes · <code>08d02514</code></li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.0.1</b><i>2026.11.29 00:08</i></div>
+              <ul>
+                <li>다크 스플래시 로고 화면(<b>오늘의 국장</b>) · <code>debug.keystore</code> 서명 고정</li>
+                <li>build 53,725 bytes · <code>bc5309b1</code></li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.0.0</b><i>2026.11.28 23:45</i></div>
+              <ul>
+                <li>최초 테스트용 <b>WebView APK</b> — <code>localStorage</code> · <code>AndroidSaver</code>(MediaStore) 저장 지원</li>
+                <li>build 49,629 bytes</li>
+              </ul>
+            </li>
+          </ol>
+          <p class="cp-histfoot">웹과 APK 는 따로 배포됩니다 · 앱은 새 APK 를 설치해야 바뀝니다(웹은 새로고침)</p>
+        </div>
+      </details>
     </div>
 
     <div class="cp-toast" id="cpToast" role="status" aria-live="polite"></div>
