@@ -244,6 +244,25 @@
     font-variant-numeric:tabular-nums;line-height:1.45}
   #cpApp .cp-meta b{font-weight:850;color:var(--ink-2)}
   #cpApp .cp-meta .warn,#cpApp .cp-meta .warn b{color:var(--amber);font-weight:800}
+  /* 발급된 쿠폰의 기간 — 발행 → 만료 · 남은 시간 */
+  #cpApp .cp-times{margin:6px 0 0;padding:6px 8px 7px;background:var(--bg-soft);
+    border:1px solid var(--line-2);border-radius:9px}
+  #cpApp .cp-tline{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4px;margin:0;
+    font-size:9.5px;font-weight:700;line-height:1.5;color:var(--mute);
+    font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  #cpApp .cp-tline .k{flex:0 0 auto;font-size:8.5px;font-weight:850;letter-spacing:0;color:var(--mute);
+    background:var(--card);border:1px solid var(--line-2);border-radius:4px;padding:0 4px;line-height:1.6}
+  #cpApp .cp-tline .v{flex:0 1 auto;min-width:0;color:var(--ink-2);font-weight:800;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  #cpApp .cp-tline .arw{flex:0 0 auto;color:var(--mute);opacity:.85}
+  #cpApp .cp-left{display:flex;align-items:center;gap:4px;margin:5px 0 0;font-size:10px;
+    font-weight:850;letter-spacing:-.01em;color:var(--teal);font-variant-numeric:tabular-nums}
+  #cpApp .cp-left:empty{display:none}
+  #cpApp .cp-left::before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;flex:0 0 auto}
+  #cpApp .cp-left.soon{color:var(--amber)}
+  #cpApp .cp-left.over{color:var(--rose)}
+  #cpApp .cp-left.idle{color:var(--mute)}
+  #cpApp .cp-left.fore{color:var(--violet)}
   #cpApp .cp-acts{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 0;padding-top:8px;border-top:1px solid var(--line-2)}
   #cpApp .cp-act{appearance:none;font-family:inherit;font-size:10px;font-weight:800;letter-spacing:-.01em;color:var(--ink-2);
     background:var(--bg-soft);border:1px solid var(--line-3);border-radius:8px;padding:4px 9px;cursor:pointer;line-height:1.4}
@@ -781,22 +800,44 @@
 
   /* 무제한 프리셋 — 36500일(100년). DB 스키마는 그대로 두고 기간만 크게 준다 */
   var CP_FOREVER_DAYS = 36500;
-  var CP_FOREVER_LABEL = "무제한(100년)";
 
-  function cpExpiryOf(it) {
+  /* 남은 시간 — X일 Y시간 Z분 남음 · 하루 미만이면 Y시간 Z분 남음 */
+  function cpRemain(ms) {
+    if (ms <= 0) return "만료됨";
+    var min = Math.floor(ms / 60000);
+    if (min < 1) return "1분 미만 남음";
+    var d = Math.floor(min / 1440);
+    var h = Math.floor((min % 1440) / 60);
+    var m = min % 60;
+    if (d > 0) return d + "일 " + h + "시간 " + m + "분 남음";
+    if (h > 0) return h + "시간 " + m + "분 남음";
+    return m + "분 남음";
+  }
+
+  /* 카드용 기간 3종 — 발행 시각 · 만료 시각 · 남은 시간
+     · 무제한(36500일)은 만료가 사실상 없다
+     · expires_at 이 없는 예전 쿠폰은 아직 첫 사용 전이다(기간은 첫 사용부터 흐른다) */
+  function cpTimes(it) {
     var days = Math.max(1, parseInt(it.duration_days, 10) || 7);
-    if (days >= CP_FOREVER_DAYS) return CP_FOREVER_LABEL;
-    if (it.expires_at) {
-      var exp = Date.parse(it.expires_at);
-      var stamp = cpFmtDate(it.expires_at);
-      if (!isNaN(exp)) {
-        var left = Math.ceil((exp - Date.now()) / 86400000);
-        if (left > 0) return stamp + " · " + left + "일 남음";
-        return stamp + " · 만료";
+    var from = it.created_at ? cpFmtDate(it.created_at) : "—";
+    if (days >= CP_FOREVER_DAYS) return { from: from, to: "없음(100년)", left: "무제한", cls: "fore" };
+    if (!it.expires_at) {
+      /* expires_at 이 없는 예전 쿠폰 — 기간은 첫 사용(activated_at)부터 흐른다.
+         아직 활성 기록이 없으면 만료가 없는 것이므로 미사용으로 둔다. */
+      var base = it.activated_at ? Date.parse(it.activated_at) : NaN;
+      if (!isNaN(base)) {
+        var eff = base + days * 86400000;
+        var ms0 = eff - Date.now();
+        return { from: from, to: "약 " + cpFmtDate(new Date(eff)), left: cpRemain(ms0),
+                 cls: ms0 <= 0 ? "over" : (ms0 < 86400000 ? "soon" : "ok") };
       }
-      return stamp;
+      return { from: from, to: "미사용 · 유효기간 " + days + "일", left: "미사용", cls: "idle" };
     }
-    return (it.activated_at ? "사용 중 · " : "첫 사용 후 ") + days + "일";
+    var exp = Date.parse(it.expires_at);
+    var to = cpFmtDate(it.expires_at);
+    if (isNaN(exp)) return { from: from, to: to, left: "", cls: "idle" };
+    var ms = exp - Date.now();
+    return { from: from, to: to, left: cpRemain(ms), cls: ms <= 0 ? "over" : (ms < 86400000 ? "soon" : "ok") };
   }
 
   /* 쿠폰별 숨은 탭 권한 알약 — 누를 때마다 set_perms 로 뒤집는다 */
@@ -818,6 +859,7 @@
     box.innerHTML = items.map(function (it) {
       var st = cpStatusOf(it);
       var dev = cpDeviceOf(it);
+      var tm = cpTimes(it);
       var code = String(it.code || "");
       var label = String(it.label || "").trim();
       var act = it.is_active === false ? "재개" : "정지";
@@ -831,9 +873,15 @@
         '<p class="cp-label' + (label ? '' : ' empty') + '">' + (label ? esc(label) : '이름 없음') + '</p>' +
         '<p class="cp-meta">' +
           '<span' + devWarn + '>기기 <b>' + esc(dev.text) + '</b></span>' +
-          '<span>' + esc(cpExpiryOf(it)) + '</span>' +
-          '<span>생성 ' + esc(cpFmtDate(it.created_at)) + '</span>' +
         '</p>' +
+        '<div class="cp-times">' +
+          '<p class="cp-tline">' +
+            '<span class="k">발행</span><span class="v">' + esc(tm.from) + '</span>' +
+            '<span class="arw" aria-hidden="true">→</span>' +
+            '<span class="k">만료</span><span class="v">' + esc(tm.to) + '</span>' +
+          '</p>' +
+          '<p class="cp-left ' + tm.cls + '">' + esc(tm.left) + '</p>' +
+        '</div>' +
         '<div class="cp-perms-row">' +
           cpPermBtn(code, "scanner", "🔍 조건식", !!it.allow_scanner) +
           cpPermBtn(code, "threads", "🧵 스레드", !!it.allow_threads) +
@@ -884,6 +932,20 @@
         if (cpAuthFail(res)) return;
         cpToast((res && res.message) || "요청을 처리하지 못했습니다");
         return;
+      }
+      if (kind === "extend") {
+        /* +7일 을 바로 보이게 — 서버 응답을 기다리지 않고 카드의 만료·남은 시간을 먼저 밀어 둔다
+           (곧 cpLoad(true) 로 서버 값과 다시 맞춘다) */
+        var ex = (CP.items || []).filter(function (x) { return String(x.code || "") === code; })[0];
+        if (ex) {
+          if (ex.expires_at) {
+            var oldExp = Date.parse(ex.expires_at);
+            if (!isNaN(oldExp)) ex.expires_at = new Date(oldExp + payload.days * 86400000).toISOString();
+          } else {
+            ex.duration_days = Math.max(1, parseInt(ex.duration_days, 10) || 7) + payload.days;
+          }
+          cpRenderList();
+        }
       }
       cpToast(kind === "delete" ? code + " 삭제"
         : kind === "extend" ? code + " 기간 +7일"
