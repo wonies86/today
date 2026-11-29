@@ -17299,6 +17299,8 @@ const REPORT_DATA = [
     pfSavePos();
     pfSaveJr();
     PF.open = null;
+    /* 방금 남긴 매도 기록이 기간 필터에 가려 보이지 않도록 일지 조회를 전체로 */
+    PF.jrMonth = ""; PF.jrFrom = ""; PF.jrTo = "";
     renderPortfolio(true);
     pfToast("매매 일지에 기록 · 실현 " + pfSigned(calc.net) + "원 (" + pct(calc.netPct) + ")");
   }
@@ -17379,6 +17381,7 @@ const REPORT_DATA = [
       reason: "세력꿈틀이 · 거래대금 급증", feeTax: calc.feeTax, net: calc.net, netPct: calc.netPct })];
     pfSaveAll();
     PF.open = null;
+    PF.jrMonth = ""; PF.jrFrom = ""; PF.jrTo = "";
     renderPortfolio(true);
     pfToast("예시 2종목 + 청산 1건을 채웠습니다");
   }
