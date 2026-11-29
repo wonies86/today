@@ -1683,6 +1683,33 @@
   .us-r i.hot.down{background:var(--down-soft)}
   .us-tsub{margin-top:4px;font-size:8px;font-weight:700;color:var(--mute);line-height:1.4;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* 주도 테마 요약 한 줄 — 테마판 바로 위, 1초 스캔의 첫 줄 */
+  .us-lead{display:flex;align-items:center;gap:3px;margin:7px 12px 0 15px;padding:3px 7px;
+    border:1px solid var(--line-2);border-radius:8px;background:var(--bg-soft);
+    font-size:9px;font-weight:800;letter-spacing:-.02em;color:var(--ink-2);line-height:1.55;
+    white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums;min-width:0}
+  .us-lead-k{flex:0 0 auto;font-weight:900;color:var(--ink-2)}
+  .us-lead-i{flex:0 1 auto;min-width:0;display:inline-flex;align-items:baseline;gap:3px;overflow:hidden}
+  .us-lead-r{flex:0 0 auto;font-weight:900;color:var(--up)}
+  .us-lead-n{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .us-lead-p{flex:0 0 auto;font-style:normal;font-weight:900}
+  .us-lead-p.up{color:var(--up)}
+  .us-lead-p.down{color:var(--down)}
+  .us-lead-d{flex:0 0 auto;color:var(--mute);opacity:.55}
+  /* 테마 세기 막대 — 그날 가장 센 테마를 100%로 한 상대 길이(빨강 상승·파랑 하락) */
+  .us-bar{position:relative;height:3px;margin-top:4px;border-radius:999px;background:var(--line-3);overflow:hidden}
+  .us-bar i{display:block;height:100%;border-radius:999px;background:var(--up)}
+  .us-bar i.down{background:var(--down)}
+  .us-bar i.flat{background:var(--slate)}
+  /* 1·2위 테마 — 배지 + 조금 더 강한 테두리·바탕으로 먼저 눈에 들어오게
+     · 배지는 테마명 위 따로 한 줄 — 좁은 폭에서도 테마명을 밀어내지 않는다 */
+  .us-rkrow{display:flex;align-items:center;margin-bottom:3px}
+  .us-rk{font-size:7px;font-weight:900;letter-spacing:-.02em;line-height:1.7;
+    padding:0 3px;border-radius:4px;white-space:nowrap}
+  .us-rk.r1{background:var(--up);color:var(--card)}
+  .us-rk.r2{background:var(--up-soft);color:var(--up)}
+  .us-tile.lead{border-color:var(--up);box-shadow:inset 0 0 0 1px var(--up-soft)}
+  .us-tile.lead.h3{background:linear-gradient(180deg,var(--rose-soft),var(--card) 70%)}
   /* 칸이 넓어지면 테마 3열 → 종목 줄 2열, 더 넓으면 테마 4열 */
   @media (min-width:641px){
     .us-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
@@ -1762,6 +1789,32 @@
   .ush-r i.flat{color:#63718b}
   .ush-tsub{margin-top:4px;font-size:9px;font-weight:750;color:#8a94a8;line-height:1.4;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* 주도 테마 요약 한 줄 — 테마판 바로 위 */
+  .ush-lead{display:flex;align-items:center;gap:5px;margin-top:10px;padding:5px 10px;
+    border:1px solid #e8edf6;border-radius:9px;background:#f7f9fd;
+    font-size:11.5px;font-weight:800;letter-spacing:-.02em;color:#44506a;line-height:1.5;
+    white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+  .ush-lead-k{flex:0 0 auto;font-weight:900;color:#7b879d}
+  .ush-lead-i{flex:0 1 auto;min-width:0;display:inline-flex;align-items:baseline;gap:4px;overflow:hidden}
+  .ush-lead-r{flex:0 0 auto;font-weight:900;color:#e11d48}
+  .ush-lead-n{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .ush-lead-p{flex:0 0 auto;font-style:normal;font-weight:900}
+  .ush-lead-p.up{color:#e11d48}
+  .ush-lead-p.down{color:#2563eb}
+  .ush-lead-d{flex:0 0 auto;color:#b9c3d4}
+  /* 테마 세기 막대 — 가장 센 테마 = 100% */
+  .ush-bar{position:relative;height:4px;margin-top:5px;border-radius:999px;background:#e8edf6;overflow:hidden}
+  .ush-bar i{display:block;height:100%;border-radius:999px;background:#e11d48}
+  .ush-bar i.down{background:#2563eb}
+  .ush-bar i.flat{background:#94a3b8}
+  /* 1·2위 테마 — 배지 + 강한 테두리·바탕 (배지는 테마명 위 한 줄) */
+  .ush-rkrow{display:flex;align-items:center;margin-bottom:4px}
+  .ush-rk{font-size:9px;font-weight:900;letter-spacing:-.02em;line-height:1.7;
+    padding:0 4px;border-radius:5px;white-space:nowrap}
+  .ush-rk.r1{background:#e11d48;color:#fff}
+  .ush-rk.r2{background:#fff1f4;color:#e11d48}
+  .ush-tile.lead{border-color:#f2b8c6;box-shadow:inset 0 0 0 1px #fff1f4}
+  .ush-tile.lead.h3{background:linear-gradient(180deg,#ffe9ee,#fafbfe 70%)}
   .ush-note{margin:10px 0 0;font-size:10px;line-height:1.5;font-weight:700;color:#63718b}
   .ush-disc{display:flex;justify-content:space-between;gap:8px;margin:12px 0 0;padding-top:9px;
     border-top:1px dashed #e6eaf2;font-size:9px;font-weight:750;color:#9aa5ba}
@@ -7306,6 +7359,9 @@ const REPORT_DATA = [
        usThemesOf()가 두 모양을 한 가지로 맞춘다.
      · usMarket 이 없는 날짜(과거 기록)에는 섹션을 아예 그리지 않는다.
      · 테마는 평균 등락률이 센 순서로 늘어놓는다(좌상단 = 그날 가장 센 테마).
+     · 2026-11-29: 테마판 위에 주도 1·2위 한 줄(usLeadHTML)과 테마마다 세기 막대(us-bar)를 붙였다.
+       막대는 그날 가장 센 |등락률|을 100%로 한 상대 길이 — 상승 빨강·하락 파랑.
+       1·2위(상승 테마가 있을 때)는 배지·테두리로 강조한다.
      · 📸 캡쳐 = 760px 테마판을 PNG로 만들어 미리보기 다이얼로그에 띄운다.
      ============================================================ */
   const US_SHOT_W = 760;            /* 캡쳐 테마판 가로 폭 — 테마 3열 + 종목 2열 */
@@ -7354,14 +7410,48 @@ const REPORT_DATA = [
     return r >= 0.7 ? "h3" : r >= 0.45 ? "h2" : r >= 0.25 ? "h1" : "h0";
   }
 
-  /* 테마 한 칸 — pre="us"(리포트 탭) / "ush"(캡쳐 테마판)로 같은 구조를 쓴다 */
-  function usTileHTML(s, max, pre) {
+  /* 그날 테마판의 기준 — 가장 센 절대 등락률(막대 100%)과 주도 1·2위
+     · 양봉/음봉 어느 날이든 막대 길이는 '그날 가장 센 테마'를 100%로 삼는다
+     · 주도 1·2위는 상승 테마가 있을 때만 매긴다(전멸 하락일엔 '약세'로 표기) */
+  function usLeadOf(themes) {
+    const span = themes.reduce((a, s) => Math.max(a, Math.abs(s.avg)), 0);
+    const pos = themes.length > 0 && themes[0].avg > 0;
+    /* 상승일 = 센 순서(평균 내림차순) / 전멸 하락일 = 떨어진 폭이 큰 순서(막대 긴 쪽이 1위) */
+    const top = pos
+      ? themes.filter((s) => s.avg > 0).slice(0, 2)
+      : themes.slice().sort((a, b) => a.avg - b.avg).slice(0, 2);
+    return { span: span, pos: pos, top: top };
+  }
+
+  /* 주도 테마 한 줄 — pre="us"(리포트 탭) / "ush"(캡쳐 테마판) */
+  function usLeadHTML(themes, pre) {
     const p = pre || "us";
+    const lead = usLeadOf(themes);
+    if (!lead.top.length) return "";
+    const items = lead.top.map((s, i) =>
+      '<span class="' + p + '-lead-i">' +
+        (lead.pos ? '<b class="' + p + '-lead-r">' + (i + 1) + "위</b>" : "") +
+        '<span class="' + p + '-lead-n">' + esc(s.name) + "</span>" +
+        '<em class="' + p + '-lead-p ' + dir(s.avg) + '">' + pct(s.avg) + "</em></span>"
+    ).join('<span class="' + p + '-lead-d" aria-hidden="true">·</span>');
+    return '<p class="' + p + '-lead"><span class="' + p + '-lead-k">' +
+      (lead.pos ? "🔥 주도" : "🔻 약세") + "</span>" + items + "</p>";
+  }
+
+  /* 테마 한 칸 — pre="us"(리포트 탭) / "ush"(캡쳐 테마판)로 같은 구조를 쓴다
+     span = 그날 가장 센 |등락률| (막대 100%), rank = 1·2위 배지(0이면 없음) */
+  function usTileHTML(s, max, pre, span, rank) {
+    const p = pre || "us";
+    const ceil = Math.abs(span || 0);
+    const share = ceil > 0 ? Math.min(100, (Math.abs(s.avg) / ceil) * 100) : 0;
+    const lead = rank === 1 || rank === 2;
     const rows = s.stocks.map((x) =>
       '<span class="' + p + '-r"><b>' + esc(x.t) + '</b>' +
         '<i class="' + dir(x.p) + (Math.abs(x.p) >= 5 ? " hot" : "") + '">' + pct(x.p) + "</i></span>").join("");
     const allUp = s.total > 0 && s.up === s.total;
-    return '<div class="' + p + '-tile ' + usHeat(s.avg, max) + '">' +
+    return '<div class="' + p + '-tile ' + usHeat(s.avg, max) + (lead ? " lead" : "") + '">' +
+      (lead ? '<div class="' + p + '-rkrow"><span class="' + p + '-rk r' + rank + '">' +
+        (rank === 1 ? "🔥" : "") + rank + "위</span></div>" : "") +
       '<div class="' + p + '-th">' +
         '<b class="' + p + '-tn">' + esc(s.name) + "</b>" +
         '<span class="' + p + '-tc' + (allUp ? "" : " mix") + '" title="' +
@@ -7369,6 +7459,8 @@ const REPORT_DATA = [
           '</b><em>상승</em></span>' +
         '<span class="' + p + '-ta ' + dir(s.avg) + '">' + pct(s.avg) + "</span>" +
       "</div>" +
+      '<div class="' + p + '-bar" aria-hidden="true"><i class="' + dir(s.avg) +
+        '" style="width:' + share.toFixed(1) + '%"></i></div>' +
       (rows ? '<div class="' + p + '-tr">' + rows + "</div>" : "") +
       (s.etf || s.sub
         ? '<div class="' + p + '-tsub">' + esc([s.etf, s.sub].filter(Boolean).join(" · ")) + "</div>"
@@ -7378,6 +7470,7 @@ const REPORT_DATA = [
 
   function usMarketHTML(u) {
     const themes = usThemesOf(u);
+    const lead = usLeadOf(themes);
     const max = themes.reduce((a, s) => Math.max(a, s.avg), 0);
     const idx = usIndexHTML(u);
     return '<section class="us" aria-labelledby="usTitle">' +
@@ -7390,7 +7483,9 @@ const REPORT_DATA = [
       "</div>" +
       (idx ? '<div class="us-idx">' + idx + "</div>" : "") +
       (u.note ? '<p class="us-note">' + rich(u.note) + "</p>" : "") +
-      '<div class="us-grid">' + themes.map((s) => usTileHTML(s, max, "us")).join("") + "</div>" +
+      usLeadHTML(themes, "us") +
+      '<div class="us-grid">' + themes.map((s, i) =>
+        usTileHTML(s, max, "us", lead.span, lead.pos && i < 2 ? i + 1 : 0)).join("") + "</div>" +
     "</section>";
   }
 
@@ -7414,6 +7509,7 @@ const REPORT_DATA = [
     const date = String(u.date || (report && report.date) || "").replace(/-/g, ".");
     const dow = dowOfDate(u.date || (report && report.date));
     const themes = usThemesOf(u);
+    const lead = usLeadOf(themes);
     const max = themes.reduce((a, s) => Math.max(a, s.avg), 0);
     const idx = (u.indices || []).map((ix) =>
       '<div class="ush-ix"><span class="k">' + esc(ix.name) + "</span>" +
@@ -7426,7 +7522,9 @@ const REPORT_DATA = [
       "</div>" +
       (u.asOf ? '<p class="ush-asof">' + esc(u.asOf) + "</p>" : "") +
       (idx ? '<div class="ush-idx">' + idx + "</div>" : "") +
-      '<div class="ush-grid">' + themes.map((s) => usTileHTML(s, max, "ush")).join("") + "</div>" +
+      usLeadHTML(themes, "ush") +
+      '<div class="ush-grid">' + themes.map((s, i) =>
+        usTileHTML(s, max, "ush", lead.span, lead.pos && i < 2 ? i + 1 : 0)).join("") + "</div>" +
       (u.note ? '<p class="ush-note">' + esc(String(u.note).replace(/<[^>]*>/g, "")) + "</p>" : "") +
       '<p class="ush-disc"><span>국내 증시 수급 대시보드 · 미장 마감 리포트</span><span>정보 정리용 · 투자 권유 아님</span></p>' +
     "</article>";
