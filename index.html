@@ -7416,10 +7416,12 @@ const REPORT_DATA = [
   function usLeadOf(themes) {
     const span = themes.reduce((a, s) => Math.max(a, Math.abs(s.avg)), 0);
     const pos = themes.length > 0 && themes[0].avg > 0;
-    /* 상승일 = 센 순서(평균 내림차순) / 전멸 하락일 = 떨어진 폭이 큰 순서(막대 긴 쪽이 1위) */
-    const top = pos
+    const neg = themes.length > 0 && themes[themes.length - 1].avg < 0;
+    /* 상승일 = 센 순서(평균 내림차순) / 전멸 하락일 = 떨어진 폭이 큰 순서(막대 긴 쪽이 1위)
+       전부 0.00%(자료 없음·보합)면 주도도 약세도 없으니 줄을 그리지 않는다 */
+    const top = !pos && !neg ? [] : (pos
       ? themes.filter((s) => s.avg > 0).slice(0, 2)
-      : themes.slice().sort((a, b) => a.avg - b.avg).slice(0, 2);
+      : themes.slice().sort((a, b) => a.avg - b.avg).slice(0, 2));
     return { span: span, pos: pos, top: top };
   }
 
