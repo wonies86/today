@@ -7,14 +7,17 @@
 <script>
   /* 첫 페인트 전에 보기 모드와 테마를 확정한다 — 저장값이 깜빡이지 않게 */
   try {
-    var m = localStorage.getItem("kr_dash_mode");
-    /* 2026-11-28 5탭(리포트·심플·상세·조건식·내 종목) 개편 — 예전에 골라 둔 보기(상세 등)가 있어도
-       첫 한 번은 심플로 연다(리포트는 사용자가 거의 안 보던 화면이라 앞에 두지 않는다). */
-    if (!localStorage.getItem("kr_dash_mode5")) {
-      localStorage.setItem("kr_dash_mode5", "1");
-      localStorage.setItem("kr_dash_mode", "simple");
-      m = "simple";
-    }
+    /* 2026-11-30 — 앱을 끄거나 탭을 닫았다가 다시 열면 늘 `리포트`로 시작한다.
+       고른 보기는 같은 세션 안에서만 남긴다(sessionStorage) — 세션이 끝나면 지워져
+       다음 실행은 다시 리포트. 예전에 localStorage 에 남아 있던 보기
+       (kr_dash_mode · kr_dash_mode5)는 지워서 기존 사용자·APK 도 첫 실행부터 리포트로 간다. */
+    try {
+      localStorage.removeItem("kr_dash_mode");
+      localStorage.removeItem("kr_dash_mode5");
+    } catch (eL) { /* 저장소를 못 쓰는 환경 — 그냥 진행 */ }
+    var m = "";
+    try { m = sessionStorage.getItem("kr_dash_mode") || ""; } catch (eS) { m = ""; }
+    if (!m) m = "report";   /* 새 세션의 기본 화면 = 리포트 */
     /* 숨은 탭(조건식·스레드) 공개는 두 갈래 — 탭별 권한 플래그로 나눠 둔다.
        · 브라우저: 좌측 로고 5연타로 이 탭 세션에서만 연다(kr_scan_revealed_v1, 창 닫으면 사라짐)
        · 앱(APK): 쿠폰별 권한(allow_scanner / allow_threads)이 정한다 — TodayApp.getPerms() 를
@@ -46,7 +49,7 @@
       m === "report" || m === "detail" || m === "scanner" || m === "threads" || m === "portfolio"
         ? m : "simple");
   } catch (e) {
-    document.documentElement.setAttribute("data-mode", "simple");
+    document.documentElement.setAttribute("data-mode", "report");
   }
   /* 테마: 저장된 선택이 없으면 야간모드가 기본. 라이트를 저장한 경우에만 라이트 */
   try {
@@ -4472,8 +4475,8 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
         <span class="brand-name">국내 증시 수급 대시보드</span>
       </div>
       <div class="mode-toggle" id="modeToggle" role="tablist" aria-label="보기 방식">
-        <button type="button" role="tab" data-mode="report" aria-selected="false">리포트</button>
-        <button type="button" role="tab" data-mode="simple" aria-selected="true">심플</button>
+        <button type="button" role="tab" data-mode="report" aria-selected="true">리포트</button>
+        <button type="button" role="tab" data-mode="simple" aria-selected="false">심플</button>
         <button type="button" role="tab" data-mode="detail" aria-selected="false">상세</button>
         <button type="button" role="tab" data-mode="scanner" aria-selected="false">조건식</button>
         <button type="button" role="tab" data-mode="threads" aria-selected="false">스레드</button>
@@ -11794,8 +11797,8 @@ const REPORT_DATA = [
 
   /* ======================================================================
      심플 뷰 — 상세 뷰와 같은 data.json, 같은 날짜·세션 상태를 공유한다.
-     · 기본 보기(심플). 상단 토글로 상세 뷰와 즉시 전환
-     · 선택은 localStorage(kr_dash_mode)에 남는다
+     · 기본 보기(리포트). 상단 토글로 다른 뷰와 즉시 전환
+     · 선택은 sessionStorage(kr_dash_mode)에만 남는다 — 앱/탭을 닫으면 지워져 다음 실행은 리포트
      · 기술적 분석은 두 뷰가 같은 #taDialog 를 쓴다
      ====================================================================== */
   const MODE_KEY = "kr_dash_mode";
@@ -13438,10 +13441,11 @@ const REPORT_DATA = [
 
   function readMode() {
     let saved = "";
-    try { saved = localStorage.getItem(MODE_KEY) || ""; } catch (e) { saved = ""; }
-    const m = normMode(saved);
+    try { saved = sessionStorage.getItem(MODE_KEY) || ""; } catch (e) { saved = ""; }
+    /* 새 세션(저장값 없음)은 늘 리포트로 연다 — 앱 재시작·탭 닫고 다시 열기 모두 리포트 */
+    const m = saved ? normMode(saved) : "report";
     /* 숨은 탭이 닫힌 세션인데 저장값만 조건식으로 남아 있으면 심플로 되돌려 둔다 */
-    if (saved && saved !== m) { try { localStorage.setItem(MODE_KEY, m); } catch (e) { /* 무시 */ } }
+    if (saved && saved !== m) { try { sessionStorage.setItem(MODE_KEY, m); } catch (e) { /* 무시 */ } }
     return m;
   }
 
@@ -13449,7 +13453,7 @@ const REPORT_DATA = [
      저장된 보기도 심플로 되돌린다(새로고침해도 4탭 심플). 앱은 쿠폰 권한이 남아 있으니 탭을 감추지 않는다 */
   function scanRelock() {
     scanRevealSet(false);
-    try { localStorage.setItem(MODE_KEY, "simple"); } catch (e) { /* 무시 */ }
+    try { sessionStorage.setItem(MODE_KEY, "simple"); } catch (e) { /* 무시 */ }
     applyMode("simple");
     window.scrollTo(0, 0);
   }
@@ -13529,7 +13533,7 @@ const REPORT_DATA = [
   function setMode(mode) {
     const next = normMode(mode);
     if (next === dashMode) return;
-    try { localStorage.setItem(MODE_KEY, next); } catch (e) { /* 저장 실패해도 동작은 유지 */ }
+    try { sessionStorage.setItem(MODE_KEY, next); } catch (e) { /* 저장 실패해도 동작은 유지 */ }
     applyMode(next);
     window.scrollTo(0, 0);
   }
