@@ -15103,8 +15103,14 @@ const REPORT_DATA = [
       avg: allRets.length ? allRets.reduce((a, b) => a + b, 0) / allRets.length : null,
       dates: scanDates
     };
+    /* `대기` 안내는 포착이 있는 마지막 날 기준 — 관망일이 마지막이어도 대기 건수를 놓치지 않게 */
+    const rowDates = [];
+    rows.forEach((r) => { if (rowDates.indexOf(r.date) < 0) rowDates.push(r.date); });
+    rowDates.sort();
     return { rows: rows, stats: stats, totals: totals, dates: scanDates,
-      last: scanDates.length ? scanDates[scanDates.length - 1] : "", zeroDays: zeroDays };
+      last: rowDates.length ? rowDates[rowDates.length - 1]
+        : (scanDates.length ? scanDates[scanDates.length - 1] : ""),
+      zeroDays: zeroDays };
   }
 
   function scoreCardHTML(s) {
