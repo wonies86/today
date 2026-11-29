@@ -3,11 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b0d14">
 <meta name="referrer" content="no-referrer">
 <title>🎫 오늘의 국장 · 쿠폰 관리자</title>
+<script>
+  /* 테마: 저장된 선택이 없으면 야간(다크)이 기본 — 라이트를 저장한 경우에만 라이트.
+     첫 페인트 전에 적용해 라이트에서 어두운 화면이 번쩍이지 않게 한다. */
+  (function () {
+    var t = "dark";
+    try { t = localStorage.getItem("today_admin_theme") === "light" ? "light" : "dark"; } catch (e) { t = "dark"; }
+    document.documentElement.setAttribute("data-theme", t);
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute("content", t === "light" ? "#f3f4f9" : "#0b0d14");
+  })();
+</script>
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <style>
   /* ============================================================
@@ -46,6 +57,33 @@
            "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", "Segoe UI",
            "Liberation Sans", system-ui, sans-serif;
   }
+  /* ---------- 낮(라이트) 모드 토큰 — index.html 과 같은 밝은 팔레트 ---------- */
+  html{color-scheme:dark}
+  html[data-theme="light"]{
+    color-scheme:light;
+    --bg:#f3f4f9;
+    --bg-soft:#f8f9fc;
+    --card:#ffffff;
+    --line:#e3e7f0;
+    --line-2:#edf0f6;
+    --line-3:#dfe4ef;
+    --ink:#101828;
+    --ink-2:#44506a;
+    --mute:#697386;
+    --violet:#6d28d9;
+    --violet-2:#a855f7;
+    --violet-soft:#f4efff;
+    --rose:#be123c;
+    --rose-soft:#fff1f5;
+    --teal:#0f766e;
+    --teal-soft:#e9f7f4;
+    --amber:#b45309;
+    --amber-soft:#fff6e8;
+    --green:#15803d;
+    --green-soft:#eefaf0;
+    --shadow:0 1px 2px rgba(16,24,40,.05), 0 10px 26px -20px rgba(16,24,40,.45);
+    --shadow-2:0 1px 2px rgba(16,24,40,.05), 0 18px 34px -26px rgba(16,24,40,.5);
+  }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{
@@ -68,7 +106,24 @@
     font-size:13px;font-weight:850;letter-spacing:-.03em;color:var(--ink);
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   }
-  .cp-top .cp-lockbtn{margin-left:auto}
+  /* ---------- 테마 전환 버튼 — index.html 상단 버튼과 같은 알약형 토큰 ---------- */
+  .cp-top .cp-themebtn{margin-left:auto}
+  .cp-top .cp-lockbtn{margin-left:0}
+  .cp-themebtn{
+    flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+    width:26px;height:26px;padding:0;color:var(--ink-2);background:var(--card);
+    border:1px solid var(--line);border-radius:999px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    transition:background .15s ease,border-color .15s ease,color .15s ease,transform .12s ease;
+  }
+  .cp-themebtn:hover{color:var(--ink);background:var(--bg-soft);border-color:var(--line-3)}
+  .cp-themebtn:active{transform:scale(.94)}
+  .cp-themebtn:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+  .cp-themebtn .ic{display:block;flex:0 0 auto}
+  .cp-themebtn .ic-sun{display:none}
+  .cp-themebtn .ic-moon{display:block}
+  html[data-theme="dark"] .cp-themebtn .ic-sun{display:block}
+  html[data-theme="dark"] .cp-themebtn .ic-moon{display:none}
 
   /* ---------- 페이지 본문 ---------- */
   #cpApp{display:block;max-width:600px;margin:0 auto;padding:14px 0 4px}
@@ -254,6 +309,17 @@
     #cpApp .cp-chip{padding:3px 7px;font-size:9.5px}
     .cp-brandtxt{font-size:12.5px}
   }
+
+  /* ---------- 라이트에서만 덮는 색 (다크 전용 rgba·흰 글자) ---------- */
+  html[data-theme="light"] .cp-top{border-bottom-color:var(--line)}
+  html[data-theme="light"] #cpApp .cp-gatego,
+  html[data-theme="light"] #cpApp .cp-create,
+  html[data-theme="light"] #cpApp .cp-histitem.cur .cp-histv b{color:#fff}
+  html[data-theme="light"] #cpApp .cp-gateinput:focus,
+  html[data-theme="light"] #cpApp .cp-inp:focus{box-shadow:0 0 0 3px rgba(109,40,217,.14)}
+  html[data-theme="light"] #cpApp .cp-perm-box{background:#c8d2e1}
+  html[data-theme="light"] #cpApp .cp-perm-box::after{background:#fff;box-shadow:0 0 0 1px rgba(16,24,40,.14)}
+  html[data-theme="light"] #cpApp .cp-toast{background:rgba(16,24,40,.94);color:#f8fafc;box-shadow:0 8px 22px rgba(16,24,40,.3)}
 </style>
 </head>
 <body>
@@ -264,6 +330,17 @@
       <span class="cp-brandico" aria-hidden="true">🎫</span>
       <span class="cp-brandtxt">오늘의 국장 · 쿠폰 관리자</span>
     </div>
+    <button type="button" class="cp-themebtn" id="cpThemeBtn" aria-pressed="true"
+            aria-label="주간(라이트) 모드로 전환" title="주간(라이트) 모드">
+      <svg class="ic ic-moon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"
+           stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20.4 14.3A8.6 8.6 0 1 1 9.7 3.6a7 7 0 0 0 10.7 10.7z"/>
+      </svg>
+      <svg class="ic ic-sun" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"
+           stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/>
+      </svg>
+    </button>
     <button type="button" class="cp-lockbtn" id="cpLockBtn" hidden title="관리자 암호를 지우고 잠급니다">🔒 잠그기</button>
   </header>
 
@@ -461,6 +538,43 @@
   };
 
   function $(sel) { return document.querySelector(sel); }
+
+  /* ---------------- 테마 전환 (야간 ↔ 라이트 · 저장은 today_admin_theme) ---------------- */
+  var THEME_KEY = "today_admin_theme";
+
+  function normTheme(t) { return t === "light" ? "light" : "dark"; }
+
+  function readTheme() {
+    try { return normTheme(localStorage.getItem(THEME_KEY)); } catch (e) { return "dark"; }
+  }
+
+  function applyTheme(theme) {
+    var t = normTheme(theme);
+    var dark = t === "dark";
+    document.documentElement.setAttribute("data-theme", t);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", dark ? "#0b0d14" : "#f3f4f9");
+    var b = $("#cpThemeBtn");
+    if (!b) return;
+    b.setAttribute("aria-pressed", String(dark));
+    b.setAttribute("aria-label", dark ? "주간(라이트) 모드로 전환" : "야간(다크) 모드로 전환");
+    b.setAttribute("title", dark ? "주간(라이트) 모드" : "야간(다크) 모드");
+  }
+
+  function setTheme(theme) {
+    var next = normTheme(theme);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* 저장 실패해도 전환은 유지 */ }
+    applyTheme(next);
+  }
+
+  function wireTheme() {
+    applyTheme(readTheme());
+    var b = $("#cpThemeBtn");
+    if (!b) return;
+    b.addEventListener("click", function () {
+      setTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light");
+    });
+  }
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -867,6 +981,8 @@
   }
 
   function wire() {
+    wireTheme();
+
     var gateForm = $("#cpGateForm");
     if (gateForm) gateForm.addEventListener("submit", function (e) {
       e.preventDefault();
