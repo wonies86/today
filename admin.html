@@ -176,7 +176,7 @@
   #cpApp .cp-inp::placeholder{font-weight:600;color:var(--mute);letter-spacing:-.01em}
   #cpApp .cp-numin{font-variant-numeric:tabular-nums;text-align:center;padding:0 6px}
   #cpApp .cp-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  #cpApp .cp-chips{display:flex;gap:4px;margin:0 0 5px}
+  #cpApp .cp-chips{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 5px}
   #cpApp .cp-chip{appearance:none;flex:0 0 auto;font-family:inherit;font-size:10px;font-weight:800;letter-spacing:-.01em;
     color:var(--ink-2);background:var(--card);border:1px solid var(--line-3);border-radius:999px;padding:3px 9px;cursor:pointer;line-height:1.4}
   #cpApp .cp-chip:hover{border-color:var(--mute)}
@@ -387,8 +387,9 @@
                 <button type="button" class="cp-chip" data-cp-days="7" aria-pressed="true">7일</button>
                 <button type="button" class="cp-chip" data-cp-days="30" aria-pressed="false">30일</button>
                 <button type="button" class="cp-chip" data-cp-days="90" aria-pressed="false">90일</button>
+                <button type="button" class="cp-chip" data-cp-days="36500" aria-pressed="false" title="100년 — 사실상 무제한">무제한</button>
               </div>
-              <input class="cp-inp cp-numin" id="cpDays" type="number" inputmode="numeric" min="1" max="365" value="7" aria-label="사용 기간(일)">
+              <input class="cp-inp cp-numin" id="cpDays" type="number" inputmode="numeric" min="1" max="36500" value="7" aria-label="사용 기간(일)">
             </div>
             <div class="cp-field">
               <span>기기 수</span>
@@ -778,8 +779,13 @@
     return { used: used, max: max, text: used + "/" + max + "대" };
   }
 
+  /* 무제한 프리셋 — 36500일(100년). DB 스키마는 그대로 두고 기간만 크게 준다 */
+  var CP_FOREVER_DAYS = 36500;
+  var CP_FOREVER_LABEL = "무제한(100년)";
+
   function cpExpiryOf(it) {
     var days = Math.max(1, parseInt(it.duration_days, 10) || 7);
+    if (days >= CP_FOREVER_DAYS) return CP_FOREVER_LABEL;
     if (it.expires_at) {
       var exp = Date.parse(it.expires_at);
       var stamp = cpFmtDate(it.expires_at);
@@ -938,7 +944,7 @@
     var thInp = $("#cpAllowThreads");
     var code = (codeInp ? codeInp.value : "").trim().toUpperCase();
     var label = (labelInp ? labelInp.value : "").trim();
-    var days = Math.min(365, Math.max(1, parseInt(daysInp ? daysInp.value : "7", 10) || 7));
+    var days = Math.min(CP_FOREVER_DAYS, Math.max(1, parseInt(daysInp ? daysInp.value : "7", 10) || 7));
     var max = Math.min(999, Math.max(1, parseInt(maxInp ? maxInp.value : "1", 10) || 1));
     var allowScan = !!(scanInp && scanInp.checked);
     var allowTh = !!(thInp && thInp.checked);
