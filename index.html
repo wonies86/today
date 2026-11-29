@@ -3200,6 +3200,135 @@ html[data-theme="dark"] #viewScanner .scx-bd.wait{color:#94a3b8;background:#171e
 html[data-theme="dark"] #viewScanner .scx-bd.nod{color:#fbbf24;background:#2a2010;border-color:#5b4527}
 html[data-theme="dark"] #viewScanner .scx-card.on{border-color:#a78bfa;box-shadow:inset 0 0 0 1px #7c3aed}
 html[data-theme="dark"] #viewScanner .scx-more{color:#c4b5fd}
+/* ---------- 📊 성적표 — 채점 기준 선택 · 내 조건 카드 · 추가 폼 ---------- */
+#viewScanner .scx-rules{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:9px 0 0}
+#viewScanner .scx-rules-l{flex:0 0 auto;font-size:9px;font-weight:850;color:var(--mute);letter-spacing:-.01em}
+#viewScanner .scx-rule{
+  appearance:none;border:1px solid var(--line);background:var(--card);color:var(--mute);
+  border-radius:999px;padding:3px 8px;font-family:inherit;font-size:9.5px;font-weight:800;
+  letter-spacing:-.02em;line-height:1.35;cursor:pointer;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums;
+}
+#viewScanner .scx-rule.on{color:#5b21b6;background:var(--violet-soft);border-color:#c4b5fd;box-shadow:inset 0 0 0 1px #c4b5fd}
+#viewScanner .scx-rule:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
+#viewScanner .scx-guide{
+  display:flex;align-items:center;gap:6px;width:100%;margin:6px 0 0;appearance:none;
+  border:1px dashed var(--line-3);background:var(--bg-soft);color:var(--ink-2);
+  border-radius:10px;padding:6px 9px;font-family:inherit;font-size:10px;font-weight:800;
+  letter-spacing:-.02em;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent;
+}
+#viewScanner .scx-guide:hover{border-color:#a78bfa;color:#5b21b6}
+#viewScanner .scx-guide:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
+#viewScanner .scx-guide span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#viewScanner .scx-guide i{flex:0 0 auto;font-style:normal;font-size:8.5px;font-weight:750;color:var(--mute)}
+#viewScanner .scx-add{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-height:92px;appearance:none;border:1px dashed var(--line-3);border-radius:12px;
+  background:transparent;color:#5b21b6;font-family:inherit;cursor:pointer;padding:10px 8px;
+  -webkit-tap-highlight-color:transparent;
+}
+#viewScanner .scx-add b{font-size:11.5px;font-weight:850;letter-spacing:-.02em}
+#viewScanner .scx-add span{font-size:8.5px;font-weight:700;color:var(--mute);letter-spacing:-.02em;text-align:center}
+#viewScanner .scx-add:hover{border-color:#a78bfa;background:#faf7ff}
+#viewScanner .scx-add:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
+#viewScanner .scx-card.custom{cursor:pointer;display:block}
+#viewScanner .scx-cond{
+  margin:3px 0 0;font-size:8.5px;font-weight:750;color:#5b21b6;letter-spacing:-.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;
+}
+#viewScanner .scx-cfoot{
+  display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:6px;padding-top:6px;
+  border-top:1px dashed var(--line-2);
+}
+#viewScanner .scx-tag{
+  flex:0 0 auto;font-size:8.5px;font-weight:850;color:#5b21b6;background:var(--violet-soft);
+  border:1px solid #ddd0ff;border-radius:999px;padding:1px 6px;letter-spacing:-.01em;
+}
+#viewScanner .scx-rb{
+  flex:1 1 auto;min-width:0;font-size:8px;font-weight:750;color:var(--mute);letter-spacing:-.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;
+}
+#viewScanner .scx-del{
+  flex:0 0 auto;appearance:none;border:1px solid var(--line);background:var(--bg-soft);color:#be123c;
+  border-radius:6px;padding:1px 6px;font-family:inherit;font-size:8.5px;font-weight:800;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+#viewScanner .scx-del:hover{border-color:#fecdd3}
+html[data-theme="dark"] #viewScanner .scx-rule.on{color:#c4b5fd;background:#1d1932;border-color:#4a3678;box-shadow:inset 0 0 0 1px #4a3678}
+html[data-theme="dark"] #viewScanner .scx-guide{color:#c9d2e3;background:#151b26;border-color:#33405a}
+html[data-theme="dark"] #viewScanner .scx-guide:hover{color:#c4b5fd;border-color:#6d4ec4}
+html[data-theme="dark"] #viewScanner .scx-guide i{color:#8b98ad}
+html[data-theme="dark"] #viewScanner .scx-add{color:#c4b5fd}
+html[data-theme="dark"] #viewScanner .scx-add:hover{background:#1a1626;border-color:#6d4ec4}
+html[data-theme="dark"] #viewScanner .scx-cond{color:#c4b5fd}
+html[data-theme="dark"] #viewScanner .scx-tag{color:#c4b5fd;background:#1d1932;border-color:#4a3678}
+html[data-theme="dark"] #viewScanner .scx-del{color:#fb7185;background:#171e2b;border-color:#2c3646}
+
+/* ---------- 모달: 조건식·채점 기준표 / 내 조건 추가 ---------- */
+.scx-dialog{
+  width:min(560px, calc(100vw - 20px));max-height:86vh;padding:0;
+  border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);
+  box-shadow:0 30px 60px -24px rgba(16,24,40,.45);overflow:hidden;
+  display:flex;flex-direction:column;
+}
+.scx-dialog:not([open]){display:none}
+.scx-dialog::backdrop{background:rgba(16,24,40,.42);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.scx-dhead{
+  flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:12px 13px 10px;
+  border-bottom:1px solid var(--line);background:linear-gradient(180deg,#faf7ff,#fff);
+}
+.scx-dhead-main{flex:1 1 auto;min-width:0}
+.scx-deb{display:block;font-size:8.5px;font-weight:850;letter-spacing:.06em;color:#5b21b6}
+.scx-dtitle{margin:1px 0 0;font-size:15px;font-weight:850;letter-spacing:-.03em;line-height:1.25}
+.scx-dbody{flex:1 1 auto;min-height:0;overflow-y:auto;padding:11px 13px 14px;-webkit-overflow-scrolling:touch}
+.scx-dfoot{
+  flex:0 0 auto;padding:8px 13px 10px;border-top:1px solid var(--line);
+  font-size:9px;line-height:1.5;color:var(--mute);background:#fcfcfd;
+}
+.scxg-lead{margin:0 0 8px;font-size:10px;line-height:1.6;color:var(--ink-2)}
+.scxg-h{margin:12px 0 5px;font-size:10.5px;font-weight:850;letter-spacing:-.02em;color:#5b21b6}
+.scxg-p{margin:0;font-size:9.5px;line-height:1.65;color:var(--ink-2)}
+.scxg-tbl{width:100%;border-collapse:collapse;font-size:9px;line-height:1.5}
+.scxg-tbl th{
+  text-align:left;font-size:8.5px;font-weight:850;color:var(--mute);letter-spacing:.01em;
+  padding:0 6px 4px;border-bottom:1px solid var(--line);
+}
+.scxg-tbl td{padding:6px;vertical-align:top;border-bottom:1px solid var(--line-2);color:var(--ink-2)}
+.scxg-tbl td.k{width:30%;font-weight:850;color:var(--ink);letter-spacing:-.02em}
+.scxg-tbl td em{display:block;margin-top:2px;font-style:normal;font-size:8.5px;font-weight:800;color:#5b21b6}
+.scxg-tbl b{color:var(--ink);font-weight:850}
+.scxf-field{display:flex;flex-direction:column;gap:3px;margin:0 0 8px;min-width:0}
+.scxf-field>span{font-size:9px;font-weight:800;color:var(--mute);letter-spacing:-.01em}
+.scxf-inp,.scxf-field select{
+  width:100%;box-sizing:border-box;appearance:none;border:1px solid var(--line-2);background:var(--bg-soft);
+  color:var(--ink);border-radius:8px;padding:7px 9px;font-family:inherit;font-size:12px;font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+.scxf-inp:focus,.scxf-field select:focus{outline:2px solid var(--violet-soft);border-color:#a78bfa}
+.scxf-row2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.scxf-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.scxf-check{
+  display:flex;align-items:center;gap:6px;margin:2px 0 9px;font-size:11px;font-weight:750;color:var(--ink-2);
+}
+.scxf-check input{width:16px;height:16px;accent-color:#7c3aed}
+.scxf-err{margin:2px 0 8px;font-size:10px;font-weight:800;color:#be123c;line-height:1.5}
+.scxf-err[hidden]{display:none !important}
+.scxf-foot{display:grid;grid-template-columns:auto 1fr;gap:7px;margin-top:4px}
+.scxf-cancel,.scxf-save{
+  appearance:none;border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-family:inherit;
+  font-size:12px;font-weight:850;cursor:pointer;background:var(--card);color:var(--mute);
+}
+.scxf-save{background:#7c3aed;border-color:#7c3aed;color:#fff}
+.scxf-save:focus-visible,.scxf-cancel:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
+html[data-theme="dark"] .scx-dialog{background:#161c28;border-color:#2c3646}
+html[data-theme="dark"] .scx-dhead{background:linear-gradient(180deg,#1b1730,#161c28);border-color:#2c3646}
+html[data-theme="dark"] .scx-deb{color:#c4b5fd}
+html[data-theme="dark"] .scx-dfoot{background:#131926}
+html[data-theme="dark"] .scxg-h{color:#c4b5fd}
+html[data-theme="dark"] .scxg-tbl td,html[data-theme="dark"] .scxg-tbl b{color:#cbd5e1}
+html[data-theme="dark"] .scxg-tbl td em{color:#c4b5fd}
+html[data-theme="dark"] .scxf-inp,html[data-theme="dark"] .scxf-field select{background:#111722;border-color:#2c3646;color:#e6ebf2}
+html[data-theme="dark"] .scxf-cancel{background:#111722;border-color:#2c3646;color:#94a3b8}
 @media (max-width:430px){
   #viewScanner .sc-h1{font-size:17px}
   #viewScanner .sc-name{font-size:12px}
@@ -4892,6 +5021,82 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   </div>
   <div class="raw-scroll" id="scRawBody"></div>
   <div class="raw-foot" id="scRawFoot">영웅문 원문 그대로입니다 · 대시보드 계산은 같은 조건을 일봉 120거래일 실측값으로 재현합니다.</div>
+</dialog>
+
+<!-- ======================= 📊 성적표 — 조건식·채점 기준표 (팝업) =======================
+     · 5개 기본 조건식의 원본 조건과 채점 계산 방식을 한 곳에 모아 둔다
+     · 화면은 짧게 두고, 설명은 이 팝업을 눌렀을 때만 펼친다(본문은 JS가 그린다) -->
+<dialog class="scx-dialog" id="scxGuideDlg" aria-labelledby="scxGuideTitle">
+  <div class="scx-dhead">
+    <div class="scx-dhead-main">
+      <span class="scx-deb">📊 실전 성적표</span>
+      <h3 class="scx-dtitle" id="scxGuideTitle">조건식 · 채점 기준표</h3>
+    </div>
+    <button type="button" class="ta-x" id="scxGuideClose" aria-label="채점 기준표 닫기">✕</button>
+  </div>
+  <div class="scx-dbody" id="scxGuideBody"></div>
+  <div class="scx-dfoot">data.json 스캔 기록 × charts.json 일봉 실측값만으로 화면에서 계산합니다 · 추정·보정 없음</div>
+</dialog>
+
+<!-- ======================= ＋ 내 조건 추가 (폼) =======================
+     · 저장은 이 브라우저 localStorage(today_custom_scanners_v1)에만 — 서버·GitHub 전송 없음 -->
+<dialog class="scx-dialog" id="scxForm" aria-labelledby="scxFormTitle">
+  <div class="scx-dhead">
+    <div class="scx-dhead-main">
+      <span class="scx-deb">📊 실전 성적표</span>
+      <h3 class="scx-dtitle" id="scxFormTitle">＋ 내 조건 추가</h3>
+    </div>
+    <button type="button" class="ta-x" id="scxFmtClose" aria-label="내 조건 추가 닫기">✕</button>
+  </div>
+  <form class="scx-dbody" id="scxFormEl" autocomplete="off" novalidate>
+    <label class="scxf-field"><span>조건식 이름</span>
+      <input class="scxf-inp" id="scxfName" type="text" maxlength="24"
+             placeholder="예: 내 단타 조건 1" enterkeyhint="done" aria-label="조건식 이름"></label>
+    <div class="scxf-row2">
+      <label class="scxf-field"><span>당일 등락률 최소 (%)</span>
+        <input class="scxf-inp" id="scxfChgMin" type="text" inputmode="decimal" placeholder="예: 3"></label>
+      <label class="scxf-field"><span>최대 (%)</span>
+        <input class="scxf-inp" id="scxfChgMax" type="text" inputmode="decimal" placeholder="예: 15"></label>
+    </div>
+    <label class="scxf-field"><span>최소 거래대금 (억)</span>
+      <input class="scxf-inp" id="scxfVal" type="text" inputmode="numeric" placeholder="예: 300"></label>
+    <label class="scxf-check"><input type="checkbox" id="scxfMa" checked>
+      <span>이평선 정배열 (5 &gt; 10 &gt; 20)</span></label>
+    <div class="scxf-row2">
+      <label class="scxf-field"><span>최근 급등(+10%↑) 이력</span>
+        <select class="scxf-inp" id="scxfSurge" aria-label="급등 이력">
+          <option value="">없음</option>
+          <option value="2-5">2~5일 전</option>
+          <option value="2-7">2~7일 전</option>
+        </select></label>
+      <label class="scxf-field"><span>5·20 이격 상한 (%)</span>
+        <input class="scxf-inp" id="scxfGap" type="text" inputmode="decimal" placeholder="예: 20"></label>
+    </div>
+    <label class="scxf-field"><span>채점 기준</span>
+      <select class="scxf-inp" id="scxfRule" aria-label="내 조건 채점 기준">
+        <option value="inherit">전체 기준 따름</option>
+        <option value="close">D+1 종가</option>
+        <option value="tp">익절 · 손절 직접 설정</option>
+      </select></label>
+    <div class="scxf-row3" id="scxfTpRow" hidden>
+      <label class="scxf-field"><span>익절 %</span>
+        <input class="scxf-inp" id="scxfTp" type="text" inputmode="decimal" placeholder="5"></label>
+      <label class="scxf-field"><span>손절 %</span>
+        <input class="scxf-inp" id="scxfSl" type="text" inputmode="decimal" placeholder="3"></label>
+      <label class="scxf-field"><span>최대 보유일</span>
+        <input class="scxf-inp" id="scxfDays" type="text" inputmode="numeric" placeholder="5"></label>
+    </div>
+    <label class="scxf-field"><span>검증 범위</span>
+      <select class="scxf-inp" id="scxfScope" aria-label="내 조건 검증 범위">
+        <option value="scan">스캔일과 동일 (기본 5개 조건식과 같은 날)</option>
+        <option value="all">최근 120거래일 전체</option>
+      </select></label>
+    <p class="scxf-err" id="scxfErr" role="alert" hidden></p>
+    <div class="scxf-foot">
+      <button type="button" class="scxf-cancel" id="scxfCancel">취소</button>
+      <button type="submit" class="scxf-save">저장하고 채점하기</button>
+    </div>
+  </form>
 </dialog>
 
 <!-- ======================= 날짜 선택 달력 (상단 날짜 버튼) ======================= -->
@@ -14920,22 +15125,112 @@ const REPORT_DATA = [
   }
 
   /* ======================================================================
-     📊 실전 성적표 (테스트) — 조건식이 실제로 잡은 종목의 D+1 결과
+     📊 실전 성적표 (테스트) — 조건식이 실제로 잡은 종목의 채점 결과
      ----------------------------------------------------------------------
      입력 ① data.json 그날의 복호화된 scanners[].hits[] — 포착일·종목·포착가(그 시점 가격)
-          ② charts.json 일봉 [시,고,저,종] — 포착일 정규장 종가(15:35 마감)와 다음 거래일 종가
-     계산 D+1 등락률 = (다음 거래일 정규장 종가 ÷ 포착일 정규장 종가 − 1) × 100 · 0% 초과 = 승
+          ② charts.json 일봉 [시,고,저,종] + 거래량 — 포착일 정규장 종가·다음 봉들
+     채점 기준 — 위 `채점 기준`에서 고른 하나를 기본 5개 조건식 전부에 똑같이 적용한다
+       · D+1 종가     : 다음 거래일 정규장 종가 ÷ 포착일 정규장 종가 − 1 · 0% 초과 = 승
+       · 익절/손절 N일: 다음 거래일부터 N거래일 안에 고가가 익절가에 닿으면 익절,
+                        저가가 손절가에 닿으면 손절 — 같은 날 둘 다 닿으면 보수적으로 손절 먼저,
+                        N일 안에 둘 다 안 닿으면 N일째 종가로 채점
      · 기준가는 언제나 그날 정규장 종가(charts.json) — 그날 일봉이 없을 때만 포착가로 대체한다
        (포착가가 장중·시간외에 튀면 채점이 왜곡되므로 정규장 종가 마감 기준으로 통일)
      · 0종목(관망) 스캔일은 이기지도 지지도 않은 날 — 승률·평균 분모에서 빼고 `관망 N일`로만 센다
-     · 없는 값은 만들지 않는다 — 다음 거래일 봉이 없으면 `대기`,
-       종목 일봉이 차트에 없으면 `무데이터`로 남기고 승률·평균에서는 뺡다
+     · 없는 값은 만들지 않는다 — 채점할 다음 봉이 없으면 `대기`,
+       종목 일봉이 차트에 없으면 `무데이터`로 남기고 승률·평균에서는 뺀다
+     · `내 조건`은 같은 일봉·같은 채점 규칙으로 화면에서 다시 계산한다(저장은 이 브라우저에만)
      · 화면에서 계산하므로 data.json·charts.json 이 갱신되면 그대로 따라간다(별도 JSON 없음)
      ====================================================================== */
-  const SCORE = { idx: null, idxSrc: null };
+  const SCORE = { idx: null, idxSrc: null, names: null, namesSrc: null, cust: {}, serial: 0 };
   const SCAN_VIEW = { mode: "picks", pick: "", all: false, loaded: false, K: "kr_scan_view_v1" };
   const SB_ORDER = ["세력꿈틀이", "추세지속주", "종가베팅 핵심", "주도돌파 100점", "급등후 눌림목"];
   const SB_PAGE = 20;
+
+  /* 채점 기준 — 화면 위 선택 하나를 기본 5개 조건식 전부에 적용한다 */
+  const SCORE_RULES = [
+    { id: "close", kind: "close", short: "D+1 종가", name: "D+1 종가 채점" },
+    { id: "tp5sl3", kind: "tp", tp: 5, sl: 3, days: 5, short: "+5/−3 · 5일",
+      name: "익절 +5% / 손절 −3% · 최대 5거래일" },
+    { id: "tp3sl3", kind: "tp", tp: 3, sl: 3, days: 5, short: "+3/−3 · 5일",
+      name: "익절 +3% / 손절 −3% · 최대 5거래일" }
+  ];
+  const SCORE_RULE_KEY = "today_score_rule_v1";
+  const CUSTOM_KEY = "today_custom_scanners_v1";
+  const CUSTOM_MAX = 6;
+
+  function numOrNull(v) {
+    if (v == null || v === "") return null;
+    const s = String(v).replace(/[^0-9.\-]/g, "");
+    /* 숫자가 하나도 안 남으면 null — 빈 문자열을 0으로 읽어 조건이 조용히 바뀌는 것을 막는다 */
+    if (!/[0-9]/.test(s)) return null;
+    const n = Number(s);
+    return isFinite(n) ? n : null;
+  }
+
+  function scoreRuleById(id) {
+    for (let i = 0; i < SCORE_RULES.length; i++) if (SCORE_RULES[i].id === id) return SCORE_RULES[i];
+    return SCORE_RULES[0];
+  }
+  function scoreRuleGet() {
+    let id = "";
+    try { id = localStorage.getItem(SCORE_RULE_KEY) || ""; } catch (e) { /* 무시 */ }
+    return scoreRuleById(id);
+  }
+  function scoreRuleSet(id) {
+    const r = scoreRuleById(id);
+    try { localStorage.setItem(SCORE_RULE_KEY, r.id); } catch (e) { /* 무시 */ }
+    SCORE.cust = {};
+    return r;
+  }
+  function ruleLabel(rule) {
+    if (!rule || rule.kind !== "tp") return "D+1 승률";
+    return Math.round(rule.days) + "일 승률";
+  }
+  function ruleShort(rule) {
+    if (!rule || rule.kind !== "tp") return "D+1 종가";
+    return "+" + rule.tp + "/−" + rule.sl + " · " + rule.days + "일";
+  }
+  function ruleLong(rule) {
+    if (!rule || rule.kind !== "tp") return "다음 거래일 종가(D+1)";
+    return "익절 +" + rule.tp + "% / 손절 −" + rule.sl + "% · 최대 " + rule.days + "거래일";
+  }
+  /* 내 조건의 채점 기준 — `전체 기준 따름`이면 위 선택을 그대로 쓴다 */
+  function ruleOfCfg(cfg) {
+    if (!cfg || cfg.rule === "inherit") return scoreRuleGet();
+    if (cfg.rule === "tp" && cfg.tp > 0 && cfg.sl > 0) {
+      return { id: "c-" + cfg.id, kind: "tp", tp: cfg.tp, sl: cfg.sl,
+        days: Math.max(1, Math.round(cfg.days || 5)) };
+    }
+    return SCORE_RULES[0];
+  }
+
+  /* 내 조건식 — 이 브라우저 localStorage 에만 남는다(서버·GitHub 로 아무것도 보내지 않음) */
+  function customList() {
+    let list = null;
+    try { list = JSON.parse(localStorage.getItem(CUSTOM_KEY) || "null"); } catch (e) { list = null; }
+    if (!Array.isArray(list)) return [];
+    return list.filter((c) => c && typeof c.name === "string" && c.name).map((c) => ({
+      id: String(c.id || ("c" + Math.random().toString(36).slice(2, 8))),
+      name: String(c.name).slice(0, 24),
+      chgMin: numOrNull(c.chgMin), chgMax: numOrNull(c.chgMax),
+      valMin: numOrNull(c.valMin), ma: !!c.ma,
+      surge: c.surge === "2-5" || c.surge === "2-7" ? c.surge : "",
+      gapMax: numOrNull(c.gapMax),
+      rule: c.rule === "close" || c.rule === "tp" ? c.rule : "inherit",
+      tp: numOrNull(c.tp), sl: numOrNull(c.sl), days: numOrNull(c.days),
+      scope: c.scope === "all" ? "all" : "scan"
+    })).slice(0, CUSTOM_MAX);
+  }
+  function customSave(list) {
+    try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(list.slice(0, CUSTOM_MAX))); } catch (e) { /* 무시 */ }
+    SCORE.cust = {};
+  }
+  function customById(id) {
+    const list = customList();
+    for (let i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
 
   function scanViewLoad() {
     try {
@@ -14950,31 +15245,105 @@ const REPORT_DATA = [
     renderScanner(findReport(activeDate));
   }
 
-  /* charts.json 모든 블록의 일봉을 {code:{yyyymmdd:종가}} + 거래일 목록으로 병합(차트 1회 로드 뒤 캐시) */
+  /* charts.json 모든 블록의 일봉을 종목별 '날짜 정렬 배열'로 병합한다(차트 1회 로드 뒤 캐시)
+     · 블록 키 순서(최신 생성분 먼저)가 이기고, 값이 없는 날은 비워 둔다(추정·보정 없음)
+     · 거래량은 volUnit(보통 1000주)을 곱해 '주' 단위로 맞춘다 — 거래대금 = 종가 × 거래량 */
   function scoreIdx() {
     if (!CHARTS.byDate) return null;
     if (SCORE.idx && SCORE.idxSrc === CHARTS.byDate) return SCORE.idx;
-    const closes = {}, seen = {};
+    const seen = {}, blocks = [];
     Object.keys(CHARTS.byDate).forEach((bk) => {
-      const blk = CHARTS.byDate[bk];
-      if (!blk || !Array.isArray(blk.dates) || !blk.stocks) return;
-      const dts = blk.dates;
-      for (let i = 0; i < dts.length; i++) seen[dts[i]] = 1;
-      Object.keys(blk.stocks).forEach((code) => {
-        const arr = blk.stocks[code];
+      const b = CHARTS.byDate[bk];
+      if (!b || !Array.isArray(b.dates) || !b.stocks) return;
+      blocks.push(b);
+      for (let i = 0; i < b.dates.length; i++) seen[b.dates[i]] = 1;
+    });
+    const dates = Object.keys(seen).sort();
+    const pos = {};
+    for (let i = 0; i < dates.length; i++) pos[dates[i]] = i;
+    const serial = {}, codes = [];
+    const mk = (code) => {
+      let s = serial[code];
+      if (!s) {
+        s = serial[code] = { c: new Array(dates.length), o: new Array(dates.length),
+          h: new Array(dates.length), l: new Array(dates.length), v: new Array(dates.length) };
+        codes.push(code);
+      }
+      return s;
+    };
+    blocks.forEach((b) => {
+      const vu = Number(b.volUnit) || 1;
+      const ds = b.dates;
+      Object.keys(b.stocks).forEach((code) => {
+        const arr = b.stocks[code];
         if (!Array.isArray(arr)) return;
-        const m = closes[code] || (closes[code] = {});
-        const n = Math.min(dts.length, arr.length);
+        const s = mk(code);
+        const n = Math.min(ds.length, arr.length);
         for (let i = 0; i < n; i++) {
+          const p = pos[ds[i]];
+          if (p == null) continue;
           const bar = arr[i];
           if (!bar || bar.length < 4) continue;
-          if (m[dts[i]] == null) m[dts[i]] = bar[3];
+          const o = Number(bar[0]), h = Number(bar[1]), l = Number(bar[2]), c = Number(bar[3]);
+          if (!(o > 0 && h > 0 && l > 0 && c > 0)) continue;
+          if (s.c[p] == null) { s.o[p] = o; s.h[p] = h; s.l[p] = l; s.c[p] = c; }
+        }
+      });
+      const vv = b.vols || {};
+      Object.keys(vv).forEach((code) => {
+        const arr = vv[code];
+        if (!Array.isArray(arr)) return;
+        const s = mk(code);
+        const n = Math.min(ds.length, arr.length);
+        for (let i = 0; i < n; i++) {
+          const p = pos[ds[i]];
+          if (p == null || s.v[p] != null) continue;
+          const v = Number(arr[i]);
+          if (isFinite(v) && v >= 0) s.v[p] = v * vu;
         }
       });
     });
-    SCORE.idx = { closes: closes, dates: Object.keys(seen).sort() };
+    SCORE.serial++;
+    SCORE.idx = { dates: dates, pos: pos, serial: serial, codes: codes };
     SCORE.idxSrc = CHARTS.byDate;
     return SCORE.idx;
+  }
+
+  function sC(s, i) { const v = s && i >= 0 ? s.c[i] : null; return (typeof v === "number" && v > 0) ? v : null; }
+  function sH(s, i) { const v = s && i >= 0 ? s.h[i] : null; return (typeof v === "number" && v > 0) ? v : null; }
+  function sL(s, i) { const v = s && i >= 0 ? s.l[i] : null; return (typeof v === "number" && v > 0) ? v : null; }
+  function sV(s, i) { const v = s && i >= 0 ? s.v[i] : null; return (typeof v === "number" && v >= 0) ? v : null; }
+  function sMA(s, i, n) {
+    let sum = 0, cnt = 0;
+    for (let j = i; j >= 0; j--) {
+      const v = sC(s, j);
+      if (v == null) continue;
+      sum += v; cnt++;
+      if (cnt >= n) return sum / n;
+    }
+    return null;
+  }
+  function dashYmd(ymd) {
+    const s = String(ymd || "");
+    return s.length === 8 ? s.slice(0, 4) + "-" + s.slice(4, 6) + "-" + s.slice(6, 8) : s;
+  }
+
+  /* 종목 코드 → 이름 — data.json 이 가진 이름만 쓴다(차트에만 있는 종목은 코드로 표시) */
+  function scoreNameMap() {
+    if (SCORE.names && SCORE.namesSrc === REPORT_DATA) return SCORE.names;
+    const map = {};
+    const add = (code, name) => { if (code && name && !map[code]) map[code] = String(name); };
+    REPORT_DATA.forEach((r) => {
+      if (!r) return;
+      (r.allStocks || []).forEach((a) => add(a && a[0], a && a[1]));
+      (r.watchlist || []).forEach((w) => add(w && w.ticker, w && w.name));
+      (r.scanners || []).forEach((sc) => (sc.hits || []).forEach((h) => add(h && h.code, h && h.name)));
+      const sd = r.sectorDominance || {};
+      (sd.sectors || []).forEach((sec) => (sec.stocks || []).forEach((x) => add(x && x.code, x && x.name)));
+    });
+    SCORE.names = map;
+    SCORE.namesSrc = REPORT_DATA;
+    return map;
   }
 
   function sbWon(v) {
@@ -15005,54 +15374,201 @@ const REPORT_DATA = [
     return "";
   }
 
+  /* 한 행 채점 — 기준가는 그날 정규장 종가, 없을 때만 포착가로 대체
+     · close : 다음 거래일 종가 하나로 승·패
+     · tp    : 다음 거래일부터 N거래일, 고가 익절 / 저가 손절 (같은 날 겹치면 손절 먼저) */
+  function scoreRowEval(idx, row, rule) {
+    const ymd = String(row.date).replace(/-/g, "");
+    const di = idx.pos[ymd];
+    const s = di == null ? null : (idx.serial[row.code] || null);
+    const c0 = s ? sC(s, di) : null;
+    row.entryClose = c0 != null;
+    row.entry = c0 != null ? c0 : row.hitPrice;
+    row.nd = ""; row.exit = null; row.ret = null; row.exitDay = 0; row.exitKind = "";
+    /* 포착일이 차트의 마지막 날보다 뒤면 아직 일봉이 안 올라온 것 — 무데이터가 아니라 대기 */
+    if (di == null) {
+      row.state = idx.dates.length && ymd > idx.dates[idx.dates.length - 1] ? "wait" : "nodata";
+      return;
+    }
+    if (!isFinite(row.entry) || row.entry <= 0) { row.state = "nodata"; return; }
+    if (!rule || rule.kind !== "tp") {
+      const j = di + 1;
+      if (j >= idx.dates.length) { row.state = "wait"; return; }
+      row.nd = idx.dates[j];
+      const c = sC(s, j);
+      if (c == null) { row.state = "nodata"; return; }
+      row.exit = c;
+      row.exitDay = 1;
+      row.exitKind = "close";
+      row.ret = Math.round((c / row.entry - 1) * 10000) / 100;
+      row.state = row.ret > 0 ? "win" : (row.ret < 0 ? "loss" : "flat");
+      return;
+    }
+    const tp = Number(rule.tp) > 0 ? Number(rule.tp) : 0;
+    const sl = Number(rule.sl) > 0 ? Number(rule.sl) : 0;
+    const maxD = Math.max(1, Math.min(30, Math.round(Number(rule.days) || 5)));
+    const tpPx = tp ? row.entry * (1 + tp / 100) : null;
+    const slPx = sl ? row.entry * (1 - sl / 100) : null;
+    let bars = 0, lastClose = null, full = true;
+    for (let k = 1; k <= maxD; k++) {
+      const j = di + k;
+      if (j >= idx.dates.length) { full = false; break; }
+      row.nd = idx.dates[j];
+      const h = sH(s, j), l = sL(s, j), c = sC(s, j);
+      if (c != null) lastClose = c;
+      if (h == null || l == null) continue;
+      bars++;
+      if (slPx && l <= slPx) {
+        row.exit = slPx; row.exitDay = k; row.exitKind = "sl";
+        row.ret = Math.round((slPx / row.entry - 1) * 10000) / 100;
+        row.state = row.ret > 0 ? "win" : (row.ret < 0 ? "loss" : "flat");
+        return;
+      }
+      if (tpPx && h >= tpPx) {
+        row.exit = tpPx; row.exitDay = k; row.exitKind = "tp";
+        row.ret = Math.round((tpPx / row.entry - 1) * 10000) / 100;
+        row.state = "win";
+        return;
+      }
+      if (k === maxD && c != null) {
+        row.exit = c; row.exitKind = "close";
+        row.ret = Math.round((c / row.entry - 1) * 10000) / 100;
+        row.state = row.ret > 0 ? "win" : (row.ret < 0 ? "loss" : "flat");
+        return;
+      }
+    }
+    if (!full) { row.state = "wait"; return; }         /* 기간이 아직 안 끝남 */
+    if (lastClose == null || !bars) { row.state = "nodata"; return; }
+    row.exit = lastClose; row.exitKind = "close"; row.exitDay = maxD;
+    row.ret = Math.round((lastClose / row.entry - 1) * 10000) / 100;
+    row.state = row.ret > 0 ? "win" : (row.ret < 0 ? "loss" : "flat");
+  }
+
+  /* 내 조건 — 그날 일봉으로 조건을 다시 계산한다(기본 조건식과 같은 실측 자료·같은 규칙)
+     · 등락률  : 종가 ÷ 전일 종가 − 1 (전일 봉이 없으면 그 종목은 건너뛴다)
+     · 거래대금: 종가 × 거래량 (charts.json volUnit 반영, 억 원)
+     · 정배열  : 5이평 > 10이평 > 20이평 · 이격 상한: (5이평 ÷ 20이평 − 1) × 100
+     · 급등    : 오늘을 뺀 2~5 / 2~7거래일 전에 종가 +10%↑ 양봉 (급등후 눌림목과 같은 정의) */
+  function customHits(idx, cfg, ymd) {
+    const di = idx.pos[ymd];
+    if (di == null) return [];
+    const names = scoreNameMap();
+    const out = [];
+    const needPrev = cfg.chgMin != null || cfg.chgMax != null;
+    const needMA = cfg.ma || cfg.gapMax != null;
+    const gapRange = cfg.surge === "2-5" ? 5 : (cfg.surge === "2-7" ? 7 : 0);
+    for (let ci = 0; ci < idx.codes.length; ci++) {
+      const code = idx.codes[ci];
+      const s = idx.serial[code];
+      const c = sC(s, di);
+      if (c == null) continue;
+      if (needPrev) {
+        let prev = null;
+        for (let j = di - 1; j >= 0; j--) { const v = sC(s, j); if (v != null) { prev = v; break; } }
+        if (prev == null) continue;
+        const chg = (c / prev - 1) * 100;
+        if (cfg.chgMin != null && chg < cfg.chgMin) continue;
+        if (cfg.chgMax != null && chg > cfg.chgMax) continue;
+      }
+      if (cfg.valMin != null) {
+        const v = sV(s, di);
+        if (v == null || c * v / 1e8 < cfg.valMin) continue;
+      }
+      if (needMA) {
+        const m5 = sMA(s, di, 5), m10 = sMA(s, di, 10), m20 = sMA(s, di, 20);
+        if (m5 == null || m20 == null) continue;
+        if (cfg.ma && (m10 == null || !(m5 > m10 && m10 > m20))) continue;
+        if (cfg.gapMax != null && (m5 / m20 - 1) * 100 > cfg.gapMax) continue;
+      }
+      if (gapRange) {
+        let ok = false;
+        for (let g = 2; g <= gapRange && !ok; g++) {
+          const j = di - g;
+          if (j < 1) continue;
+          const cj = sC(s, j), pj = sC(s, j - 1), oj = s.o[j];
+          if (cj == null || pj == null || !(oj > 0)) continue;
+          if (cj >= pj * 1.10 && cj > oj) ok = true;
+        }
+        if (!ok) continue;
+      }
+      out.push({ code: code, name: names[code] || code, close: c });
+    }
+    return out;
+  }
+
+  function customRows(idx, cfg, datesFor) {
+    const key = [cfg.id, cfg.name, cfg.chgMin, cfg.chgMax, cfg.valMin, cfg.ma ? 1 : 0, cfg.surge,
+      cfg.gapMax, cfg.scope, idx.serial, datesFor.length, datesFor[0],
+      datesFor[datesFor.length - 1], REPORT_DATA.length].join("|");
+    const hit = SCORE.cust[key];
+    if (hit) return hit;
+    const out = [];
+    for (let i = 0; i < datesFor.length; i++) {
+      const ymd = datesFor[i];
+      const hits = customHits(idx, cfg, ymd);
+      for (let j = 0; j < hits.length; j++) {
+        out.push({ date: dashYmd(ymd), ymd: ymd, code: hits[j].code, name: hits[j].name,
+          close: hits[j].close });
+      }
+    }
+    SCORE.cust = {};
+    SCORE.cust[key] = out;
+    return out;
+  }
+
   /* 조건식별 표본·승률·평균·최고·최저 — 전부 실측값에서만 계산한다
-     · 기준가 = 그 스캔일의 정규장 종가(charts.json 15:35 마감). 그날 일봉이 차트에 없을 때만
+     · 기준가 = 그 스캔일의 정규장 종가(charts.json). 그날 일봉이 차트에 없을 때만
        조건식이 잡은 시점 가격(hit.price)으로 대체하고, 대체한 건수는 하단 안내에 적는다
      · 0종목(관망) 스캔일은 이기지도 지지도 않은 날이라 승률·평균 분모에서 빼고 `관망 N일`로만 센다 */
   function scoreCompute() {
     const idx = scoreIdx();
     if (!idx) return null;
-    const rows = [];
-    const scan = {};   /* {조건식: {days: 기록된 스캔일수, zero: 그중 0종목(관망)일수}} */
-    const days = {};   /* {스캔일: 그날 모든 조건식 포착 합계} — 0이면 그날은 전 조건식 관망 */
+    const rule = scoreRuleGet();
+    const rows = [];      /* 채점 대상 전부 — 기본 5개 + 내 조건 */
+    const builtin = [];   /* 위 전체 요약(전체 승률)은 기본 5개 조건식만 센다 */
+    const scan = {};      /* {조건식: {days: 기록된 스캔일수, zero: 그중 0종목(관망)일수, custom}} */
+    const days = {};      /* {스캔일: 그날 기본 조건식 포착 합계} — 0이면 그날은 전 조건식 관망 */
     REPORT_DATA.forEach((r) => {
       if (!r || !r.date || !Array.isArray(r.scanners)) return;
       r.scanners.forEach((s) => {
         const name = s.name || "";
         const hits = (s.hits || []).filter((h) => h && h.code && h.name);
         if (name) {
-          const d = scan[name] || (scan[name] = { days: 0, zero: 0 });
+          const d = scan[name] || (scan[name] = { days: 0, zero: 0, custom: null });
           d.days++;
           if (!hits.length) d.zero++;
         }
         days[r.date] = (days[r.date] || 0) + hits.length;
         hits.forEach((h) => {
-          rows.push({ date: r.date, scanner: name, code: String(h.code), name: h.name,
-            hitPrice: Number(h.price) });
+          const row = { date: r.date, scanner: name, code: String(h.code), name: h.name,
+            hitPrice: Number(h.price) };
+          rows.push(row);
+          builtin.push(row);
         });
       });
     });
     const scanDates = Object.keys(days).sort();
     const zeroDays = scanDates.filter((k) => !days[k]).length;
+    /* 내 조건 — 기본 5개와 같은 스캔일(또는 최근 120거래일)에 같은 채점 규칙으로 다시 돌린다 */
+    const customs = customList();
+    const cfgById = {};
+    customs.forEach((cfg) => {
+      cfgById[cfg.id] = cfg;
+      const datesFor = cfg.scope === "all" ? idx.dates.slice()
+        : scanDates.map((d) => String(d).replace(/-/g, "")).filter((d) => idx.pos[d] != null);
+      if (!datesFor.length) return;
+      const d = scan[cfg.name] || (scan[cfg.name] = { days: 0, zero: 0, custom: cfg });
+      d.days += datesFor.length;
+      const hits = customRows(idx, cfg, datesFor);
+      const byDay = {};
+      hits.forEach((h) => { byDay[h.ymd] = (byDay[h.ymd] || 0) + 1; });
+      for (let i = 0; i < datesFor.length; i++) if (!byDay[datesFor[i]]) d.zero++;
+      hits.forEach((h) => rows.push({ date: h.date, scanner: cfg.name, code: h.code, name: h.name,
+        hitPrice: h.close, customId: cfg.id }));
+    });
     rows.forEach((row) => {
-      const ymd = String(row.date).replace(/-/g, "");
-      const m = idx.closes[row.code] || null;
-      /* 기준가 — 그날 정규장 종가. 일봉이 없을 때만 포착가로 대체 */
-      const sc = m ? Number(m[ymd]) : NaN;
-      row.entryClose = isFinite(sc) && sc > 0;
-      row.entry = row.entryClose ? sc : row.hitPrice;
-      let nd = "";
-      for (let i = 0; i < idx.dates.length; i++) if (idx.dates[i] > ymd) { nd = idx.dates[i]; break; }
-      row.nd = nd;
-      if (!isFinite(row.entry) || row.entry <= 0) { row.state = "nodata"; return; }
-      const c = m && nd ? Number(m[nd]) : NaN;
-      if (nd && isFinite(c) && c > 0) {
-        row.exit = c;
-        row.ret = Math.round(((c / row.entry) - 1) * 10000) / 100;
-        row.state = row.ret > 0 ? "win" : (row.ret < 0 ? "loss" : "flat");
-      } else {
-        row.state = nd ? "nodata" : "wait";
-      }
+      const cfg = row.customId ? cfgById[row.customId] : null;
+      scoreRowEval(idx, row, cfg ? ruleOfCfg(cfg) : rule);
     });
     /* 카드는 실제로 스캔이 돈 조건식 전부 — 한 번도 못 잡고 관망만 한 조건식도 `관망 N일`로 보인다 */
     const names = [];
@@ -15065,7 +15581,7 @@ const REPORT_DATA = [
     const stats = names.map((name) => {
       const d = scan[name] || null;
       return { name: name, n: 0, win: 0, loss: 0, flat: 0, wait: 0, nodata: 0, rets: [],
-        days: d ? d.days : 0, zero: d ? d.zero : 0 };
+        days: d ? d.days : 0, zero: d ? d.zero : 0, custom: d ? d.custom : null };
     });
     const byName = {};
     stats.forEach((s) => { byName[s.name] = s; });
@@ -15086,10 +15602,13 @@ const REPORT_DATA = [
       s.avg = s.verified ? s.rets.reduce((a, b) => a + b, 0) / s.verified : null;
       s.best = s.verified ? Math.max.apply(null, s.rets) : null;
       s.worst = s.verified ? Math.min.apply(null, s.rets) : null;
+      const rl = s.custom ? ruleOfCfg(s.custom) : rule;
+      s.rateLabel = ruleLabel(rl) + (s.custom ? " · " + (s.custom.scope === "all" ? "120일" : "스캔일") : "");
+      s.ruleShort = ruleShort(rl);
     });
     const allRets = [];
     let win = 0, wait = 0, nodata = 0, fallback = 0;
-    rows.forEach((r) => {
+    builtin.forEach((r) => {
       if (!r.entryClose) fallback++;
       if (r.state === "wait") { wait++; return; }
       if (r.state === "nodata") { nodata++; return; }
@@ -15097,7 +15616,7 @@ const REPORT_DATA = [
       if (r.state === "win") win++;
     });
     const totals = {
-      n: rows.length, verified: allRets.length, win: win, wait: wait, nodata: nodata,
+      n: builtin.length, verified: allRets.length, win: win, wait: wait, nodata: nodata,
       fallback: fallback, zeroDays: zeroDays,
       rate: allRets.length ? (win / allRets.length) * 100 : null,
       avg: allRets.length ? allRets.reduce((a, b) => a + b, 0) / allRets.length : null,
@@ -15108,27 +15627,65 @@ const REPORT_DATA = [
     rows.forEach((r) => { if (rowDates.indexOf(r.date) < 0) rowDates.push(r.date); });
     rowDates.sort();
     return { rows: rows, stats: stats, totals: totals, dates: scanDates,
+      rule: rule, customs: customs.length,
       last: rowDates.length ? rowDates[rowDates.length - 1]
         : (scanDates.length ? scanDates[scanDates.length - 1] : ""),
       zeroDays: zeroDays };
+  }
+
+  function numTxt(v) {
+    const n = Number(v);
+    if (!isFinite(n)) return "—";
+    return String(Math.round(n * 100) / 100);
+  }
+  function customCondText(cfg) {
+    const out = [];
+    if (cfg.chgMin != null || cfg.chgMax != null) {
+      out.push((cfg.chgMin != null ? (cfg.chgMin > 0 ? "+" : "") + numTxt(cfg.chgMin) : "…") + "~" +
+        (cfg.chgMax != null ? (cfg.chgMax > 0 ? "+" : "") + numTxt(cfg.chgMax) : "…") + "%");
+    }
+    if (cfg.valMin != null) out.push("거래대금 " + numTxt(cfg.valMin) + "억↑");
+    if (cfg.ma) out.push("정배열 5>10>20");
+    if (cfg.surge) out.push("급등 " + (cfg.surge === "2-5" ? "2~5" : "2~7") + "일 전");
+    if (cfg.gapMax != null) out.push("5·20 이격 ≤" + numTxt(cfg.gapMax) + "%");
+    return out.length ? out.join(" · ") : "조건 없음(전 종목)";
+  }
+  function customRuleText(cfg) {
+    if (cfg.rule === "tp" && cfg.tp > 0 && cfg.sl > 0) return "채점 " + ruleShort(ruleOfCfg(cfg));
+    if (cfg.rule === "close") return "채점 D+1 종가";
+    return "채점 전체 · " + ruleShort(scoreRuleGet());
   }
 
   function scoreCardHTML(s) {
     const on = SCAN_VIEW.pick === s.name;
     const rate = s.rate;
     const bar = rate == null ? 0 : Math.max(2, Math.min(100, rate));
-    return '<button type="button" class="scx-card' + (on ? " on" : "") + '" data-sbscanner="' + esc(s.name) +
-      '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(s.name) + ' 포착만 보기">' +
+    const inner =
       '<div class="scx-ctop"><span class="scx-cn">' + esc(s.name) + '</span><span class="scx-cnt">' + s.n + '건</span></div>' +
       '<div class="scx-rate' + (rate == null ? " dim" : "") + '">' + (rate == null ? "—" : rate.toFixed(1) + "<i>%</i>") + '</div>' +
-      '<div class="scx-rl">D+1 승률</div>' +
+      '<div class="scx-rl">' + esc(s.rateLabel) + '</div>' +
+      (s.custom ? '<div class="scx-cond" title="' + esc(customCondText(s.custom)) + '">' +
+        esc(customCondText(s.custom)) + "</div>" : "") +
       '<div class="scx-bar"><i style="width:' + bar.toFixed(1) + '%"></i></div>' +
       '<div class="scx-kv"><span>평균</span><b class="' + (s.avg > 0 ? "up" : s.avg < 0 ? "down" : "") + '">' + sbPct(s.avg) + '</b></div>' +
       '<div class="scx-kv"><span>최고</span><b class="up">' + sbPct(s.best, 1) + '</b></div>' +
       '<div class="scx-kv"><span>최저</span><b class="down">' + sbPct(s.worst, 1) + '</b></div>' +
       '<div class="scx-fine">검증 ' + s.verified + ' · 대기 ' + s.wait + (s.nodata ? " · 무데이터 " + s.nodata : "") +
         (s.zero > 0 ? ' · <span class="scx-wd">관망 ' + s.zero + '일</span>' : "") + '</div>' +
-      '</button>';
+      (s.custom
+        ? '<div class="scx-cfoot"><span class="scx-tag">내 조건</span>' +
+          '<span class="scx-rb" title="' + esc(s.ruleShort) + '">' + esc(customRuleText(s.custom)) + '</span>' +
+          '<button type="button" class="scx-del" data-sbdel="' + esc(s.custom.id) + '" ' +
+          'aria-label="' + esc(s.name) + ' 삭제">삭제</button></div>'
+        : "");
+    if (!s.custom) {
+      return '<button type="button" class="scx-card' + (on ? " on" : "") + '" data-sbscanner="' + esc(s.name) +
+        '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(s.name) + ' 포착만 보기">' + inner + "</button>";
+    }
+    /* 내 조건 카드는 안에 `삭제` 버튼이 있어 button 중첩을 피하려고 div role=button 을 쓴다 */
+    return '<div class="scx-card custom' + (on ? " on" : "") + '" data-sbscanner="' + esc(s.name) +
+      '" role="button" tabindex="0" aria-pressed="' + (on ? "true" : "false") +
+      '" title="' + esc(s.name) + ' 포착만 보기">' + inner + "</div>";
   }
 
   function scoreRowHTML(r) {
@@ -15139,7 +15696,9 @@ const REPORT_DATA = [
           : r.state === "wait" ? '<span class="scx-bd wait">대기</span>'
             : '<span class="scx-bd nod">무데이터</span>';
     const pct = done ? sbPct(r.ret) : "—";
-    const px = done ? sbWon(r.entry) + " → " + sbWon(r.exit)
+    const how = r.exitKind === "tp" ? " · 익절" : r.exitKind === "sl" ? " · 손절"
+      : (done && r.exitDay > 1 ? " · " + r.exitDay + "일째 종가" : "");
+    const px = done ? sbWon(r.entry) + " → " + sbWon(r.exit) + how
       : r.state === "wait" ? sbWon(r.entry) + " → 대기" : sbWon(r.entry) + " → 차트없음";
     return '<div class="scx-row ' + r.state + '">' +
       '<span class="scx-date">' + sbDay(r.date) + '</span>' +
@@ -15165,6 +15724,7 @@ const REPORT_DATA = [
       return;
     }
     const t = data.totals;
+    const rule = data.rule;
     const picked = SCAN_VIEW.pick;
     let rows = data.rows.slice();
     if (picked) rows = rows.filter((r) => r.scanner === picked);
@@ -15181,33 +15741,241 @@ const REPORT_DATA = [
     const stat = data.stats.filter((s) => !picked || s.name === picked);
 
     host.innerHTML =
-      '<p class="scx-sub"><b>정규장 종가 마감(15:35) 기준</b> → <b>다음 거래일 종가 채점</b> · ' +
-        "포착 <b>" + t.n + "건</b> · 스캔 <b>" + data.dates.length + "회</b> (" + period + ")</p>" +
+      '<p class="scx-sub"><b>정규장 종가 마감(15:35) 기준</b> → <b>' +
+        esc(rule.kind === "tp" ? ruleLong(rule) : "다음 거래일 종가 채점") + '</b> · ' +
+        "포착 <b>" + t.n + "건</b> · 스캔 <b>" + data.dates.length + "회</b> (" + period + ")" +
+        (data.customs ? " · 내 조건 <b>" + data.customs + "개</b>" : "") + '</p>' +
+      '<div class="scx-rules" role="group" aria-label="채점 기준">' +
+        '<span class="scx-rules-l">채점 기준</span>' +
+        SCORE_RULES.map((r) => '<button type="button" class="scx-rule' + (r.id === rule.id ? " on" : "") +
+          '" data-scorerule="' + r.id + '" aria-pressed="' + (r.id === rule.id ? "true" : "false") +
+          '" title="' + esc(r.name) + '">' + esc(r.short) + '</button>').join("") +
+      '</div>' +
+      '<button type="button" class="scx-guide" id="scxGuideBtn">' +
+        '<span>ℹ️ 조건식 · 채점 기준표</span><i>5개 조건식 · 채점 계산 방식</i></button>' +
       '<div class="scx-tot">' +
-        '<div class="scx-totc"><b>' + (t.rate == null ? "—" : t.rate.toFixed(1) + "%") + '</b><span>전체 D+1 승률</span></div>' +
+        '<div class="scx-totc"><b>' + (t.rate == null ? "—" : t.rate.toFixed(1) + "%") + '</b><span>전체 ' + esc(ruleLabel(rule)) + '</span></div>' +
         '<div class="scx-totc"><b class="' + (t.avg > 0 ? "up" : t.avg < 0 ? "down" : "") + '">' + sbPct(t.avg) + '</b><span>평균 수익률</span></div>' +
         '<div class="scx-totc"><b>' + t.verified + '<i style="font-style:normal;font-size:10px;font-weight:800;color:var(--mute)">건</i></b><span>검증 표본</span></div>' +
       '</div>' +
-      '<div class="scx-cards">' + stat.map(scoreCardHTML).join("") + '</div>' +
+      '<div class="scx-cards">' + stat.map(scoreCardHTML).join("") +
+        '<button type="button" class="scx-add" id="scxAddBtn"><b>＋ 내 조건 추가</b>' +
+        '<span>등락률 · 거래대금 · 정배열</span></button>' +
+      '</div>' +
       '<div class="scx-filt"><h3>' + (picked ? esc(picked) : "최근 검증 픽") + '</h3><span class="n">' + rows.length + '건</span>' +
         (picked ? '<button type="button" class="x" data-sbpick="">전체 보기 ✕</button>' : '') + '</div>' +
       '<div class="scx-list">' + shown.map((r, i) =>
         (i === done.length && pend.length
-          ? '<div class="scx-div">D+1 대기 ' + pend.length + '건 · 다음 거래일 종가가 나오면 자동으로 채원집니다</div>' : '') +
+          ? '<div class="scx-div">' + (rule.kind === "tp" ? "채점 대기" : "D+1 대기") + " " + pend.length +
+            "건 · 다음 거래일 봉이 나오면 자동으로 채워집니다</div>" : "") +
         scoreRowHTML(r)).join("") +
-        (!shown.length ? '<div class="scx-div">이 기간 포착 0건 — 전 조건식이 관망했습니다</div>' : '') +
+        (!shown.length ? '<div class="scx-div">이 기간 포착 0건 — 전 조건식이 관망했습니다</div>' : "") +
         (!SCAN_VIEW.all && rows.length > shown.length
-          ? '<button type="button" class="scx-more" data-sbmore="1">전체 ' + rows.length + '건 보기</button>' : '') +
+          ? '<button type="button" class="scx-more" data-sbmore="1">전체 ' + rows.length + '건 보기</button>' : "") +
       '</div>' +
-      '<p class="scx-note">D+1 = <b>포착일 정규장 종가(15:35 마감)</b> → <b>다음 거래일 정규장 종가</b> 등락률 (0% 초과 = 승). ' +
+      '<p class="scx-note">' +
+        (rule.kind === "tp"
+          ? "채점 = 기준가(포착일 정규장 종가 15:35) → 다음 거래일부터 " + rule.days +
+            "거래일 안에 고가가 익절가(+" + rule.tp + "%)에 닿으면 익절, 저가가 손절가(−" + rule.sl +
+            "%)에 닿으면 손절, 둘 다 아니면 " + rule.days + "일째 종가 (같은 날 겹치면 손절 먼저). "
+          : "D+1 = <b>포착일 정규장 종가(15:35 마감)</b> → <b>다음 거래일 정규장 종가</b> 등락률 (0% 초과 = 승). ") +
         "기준가는 조건식이 잡은 시점 가격이 아니라 charts.json 그날 정규장 종가입니다" +
         (t.fallback ? "(그날 일봉이 없는 " + t.fallback + "건만 포착가로 대체)" : "") + ". " +
-        (waitRows ? sbDay(data.last) + " 포착 " + waitRows + "건은 다음 거래일" +
-          (sbNextWeekday(data.last) ? "(예: " + sbNextWeekday(data.last) + ")" : "") +
-          " 종가가 나오면 자동으로 채워집니다. " : "") +
+        (waitRows ? sbDay(data.last) + " 포착 " + waitRows + "건은 " +
+          (rule.kind === "tp" ? "채점 기간이 끝나면" : "다음 거래일" +
+            (sbNextWeekday(data.last) ? "(예: " + sbNextWeekday(data.last) + ")" : "") + " 종가가 나오면") +
+          " 자동으로 채워집니다. " : "") +
         (t.nodata ? "차트에 일봉이 없는 종목 " + t.nodata + "건은 승률·평균에서 뺐습니다. " : "") +
         (t.zeroDays ? "관망(0종목) 스캔 " + t.zeroDays + "일은 이기지도 지지도 않은 날이라 승률·평균에서 뺐습니다. " : "") +
+        (data.customs ? "`내 조건`은 기본 5개와 같은 일봉·같은 채점 규칙으로 화면에서 다시 계산한 값이고, 위 전체 요약은 기본 5개 조건식만 셉니다. " : "") +
         "표본이 적어 통계라기보다 기록에 가깝습니다(테스트).</p>";
+  }
+
+  /* ---------- 조건식 · 채점 기준표 (팝업) ---------- */
+  const SCORE_GUIDE = [
+    { name: "세력꿈틀이", min: "당일 거래대금 100억↑", body: "20<60<115 이평 배열(A) · 5일 평균 거래량·거래대금 중 하나(B/C) · 종가 > 20이평(D) · 20·60이평 2% 이내(E)" },
+    { name: "추세지속주", min: "당일 거래대금 300억↑", body: "최근 5거래일 중 3일 이상 상승 · 20/60일선 정배열 · 20일 고점 근접" },
+    { name: "종가베팅 핵심", min: "당일 거래대금 300억↑", body: "52주 신고가 −10% 이내 · 60일 최대 거래량 매물대 소화 · 13:00 이후 오후장 수급(13:00 전엔 대기)" },
+    { name: "주도돌파 100점", min: "당일 거래대금 300억↑", body: "정배열(종가>20>60) · 지수 초과 상승 → 100점 채점(주도 40 · 정배열 25 · 과거 승률 25 · 수급 10), 51점 초과만 표시" },
+    { name: "급등후 눌림목", min: "당일 거래대금 100억↑", body: "오늘을 뺀 2~7거래일 전 +10%↑ 양봉 · 당일 거래량 감소 · 10일 고점 대비 −4~−11% · 20일선 지지(97%) · 5>10>20 정배열" }
+  ];
+
+  function renderScoreGuide() {
+    const body = $("#scxGuideBody");
+    if (!body) return;
+    const rows = SCORE_GUIDE.map((g) =>
+      '<tr><td class="k">' + esc(g.name) + '</td><td>' + esc(g.body) + '<em>' + esc(g.min) + "</em></td></tr>").join("");
+    body.innerHTML =
+      '<p class="scxg-lead">조건식이 <b>실제로 잡은 종목</b>을 일봉 실측값으로 채점합니다. ' +
+        "위 <b>채점 기준</b>을 바꾸면 기본 5개 조건식 전부가 같은 규칙으로 다시 채점됩니다.</p>" +
+      '<h4 class="scxg-h">① 기본 조건식 5개 — 무엇을 잡나</h4>' +
+      '<table class="scxg-tbl"><thead><tr><th>조건식</th><th>잡는 자리 (영웅문 원본 조건)</th></tr></thead><tbody>' +
+        rows + "</tbody></table>" +
+      '<h4 class="scxg-h">② 채점 기준 — 어떻게 이기고 지는지</h4>' +
+      '<table class="scxg-tbl"><tbody>' +
+        '<tr><td class="k">기준가</td><td>포착일 <b>정규장 종가(15:35 마감)</b>. 그날 일봉이 차트에 없을 때만 포착 시점 가격으로 대체하고, 대체 건수를 아래에 적습니다.</td></tr>' +
+        '<tr><td class="k">D+1 종가</td><td>다음 거래일 정규장 종가 ÷ 기준가 − 1. <b>0% 초과 = 승</b>, 0% = 보합, 0% 미만 = 패.</td></tr>' +
+        '<tr><td class="k">익절 / 손절<br>(최대 N일)</td><td>다음 거래일부터 N거래일(기본 5일) 안에서 봅니다. ' +
+          "장중 <b>고가</b>가 익절가(+X%)에 닿으면 익절, <b>저가</b>가 손절가(−Y%)에 닿으면 손절. " +
+          "<b>같은 날 둘 다 닿으면 손절 먼저</b>(보수적). N일 안에 둘 다 안 닿으면 <b>N일째 종가</b>로 채점합니다.</td></tr>" +
+        '<tr><td class="k">관망 N일</td><td>그날 <b>0종목</b>을 잡은 스캔일은 이기지도 지지도 않은 날 — 승률·평균 <b>분모에서 빼고</b> `관망 N일`로만 셉니다.</td></tr>' +
+        '<tr><td class="k">대기 · 무데이터</td><td>채점할 다음 봉이 아직 없으면 <b>대기</b>, 종목 일봉이 차트에 없으면 <b>무데이터</b> — 둘 다 승률·평균에서 뺍니다.</td></tr>' +
+      "</tbody></table>" +
+      '<h4 class="scxg-h">③ 내 조건 (+ 내 조건 추가)</h4>' +
+      '<p class="scxg-p">등락률·거래대금·정배열·급등 이력·이격도를 조합해 <b>내 조건</b>을 만들면, ' +
+        "기본 5개와 <b>같은 일봉·같은 채점 규칙</b>으로 다시 계산해 나란히 비교할 수 있습니다. " +
+        "채점 기준은 `전체 기준 따름`(위 선택) 또는 조건마다 따로(익절·손절·최대 보유일) 고를 수 있고, " +
+        "검증 범위는 <b>스캔일과 동일</b> 또는 <b>최근 120거래일 전체</b>입니다. " +
+        "만든 조건은 <b>이 브라우저에만</b> 저장됩니다(서버·GitHub 전송 없음).</p>";
+  }
+
+  let SCX_GUIDE_OPENER = null;
+  function openScoreGuide(btn) {
+    const dlg = $("#scxGuideDlg");
+    if (!dlg) return;
+    renderScoreGuide();
+    SCX_GUIDE_OPENER = btn || null;
+    if (typeof dlg.showModal === "function") { if (!dlg.open) dlg.showModal(); }
+    else dlg.setAttribute("open", "");
+  }
+  function wireScoreGuide() {
+    const dlg = $("#scxGuideDlg");
+    if (!dlg) return;
+    const close = $("#scxGuideClose");
+    if (close) close.addEventListener("click", () => dlg.close());
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener("close", () => {
+      const op = SCX_GUIDE_OPENER;
+      if (op && typeof op.focus === "function") op.focus();
+      SCX_GUIDE_OPENER = null;
+    });
+  }
+
+  /* ---------- 내 조건 추가 (폼) ---------- */
+  function customFormNumbers() {
+    const g = (id) => {
+      const el = $(id);
+      return el ? String(el.value == null ? "" : el.value).trim() : "";
+    };
+    return {
+      name: g("#scxfName"), chgMin: g("#scxfChgMin"), chgMax: g("#scxfChgMax"),
+      valMin: g("#scxfVal"), ma: !!($("#scxfMa") && $("#scxfMa").checked),
+      surge: g("#scxfSurge"), gapMax: g("#scxfGap"),
+      rule: g("#scxfRule"), tp: g("#scxfTp"), sl: g("#scxfSl"), days: g("#scxfDays"),
+      scope: g("#scxfScope")
+    };
+  }
+  function customFormError(msg) {
+    const el = $("#scxfErr");
+    if (!el) return;
+    el.hidden = !msg;
+    el.textContent = msg || "";
+  }
+  function customFormFill() {
+    const set = (id, v) => { const el = $(id); if (el) el.value = v == null ? "" : String(v); };
+    set("#scxfName", "");
+    set("#scxfChgMin", "3"); set("#scxfChgMax", "15");
+    set("#scxfVal", "300");
+    const ma = $("#scxfMa"); if (ma) ma.checked = true;
+    set("#scxfSurge", ""); set("#scxfGap", "");
+    set("#scxfRule", "inherit"); set("#scxfTp", "5"); set("#scxfSl", "3"); set("#scxfDays", "5");
+    set("#scxfScope", "scan");
+    const tpRow = $("#scxfTpRow"); if (tpRow) tpRow.hidden = true;
+    customFormError("");
+  }
+  function customFormOpen() {
+    const dlg = $("#scxForm");
+    if (!dlg) return;
+    customFormFill();
+    if (typeof dlg.showModal === "function") { if (!dlg.open) dlg.showModal(); }
+    else dlg.setAttribute("open", "");
+    if (customList().length >= CUSTOM_MAX) {
+      customFormError("내 조건은 최대 " + CUSTOM_MAX + "개까지 만들 수 있습니다. 하나를 지우고 다시 추가해 주세요.");
+      return;
+    }
+    const nameEl = $("#scxfName");
+    if (nameEl) nameEl.focus();
+  }
+  function customFormSave() {
+    const v = customFormNumbers();
+    const name = v.name.replace(/\s+/g, " ").trim();
+    if (!name) return customFormError("조건식 이름을 적어 주세요.");
+    if (name.length > 24) return customFormError("이름은 24자까지 가능합니다.");
+    const list = customList();
+    const taken = SB_ORDER.indexOf(name) >= 0 || list.some((c) => c.name === name);
+    if (taken) return customFormError("같은 이름의 조건식이 이미 있습니다.");
+    if (list.length >= CUSTOM_MAX) return customFormError("내 조건은 최대 " + CUSTOM_MAX + "개까지 만들 수 있습니다.");
+    const chgMin = numOrNull(v.chgMin), chgMax = numOrNull(v.chgMax);
+    if (v.chgMin !== "" && chgMin == null) return customFormError("등락률 최소값이 숫자가 아닙니다.");
+    if (v.chgMax !== "" && chgMax == null) return customFormError("등락률 최대값이 숫자가 아닙니다.");
+    if (chgMin != null && chgMax != null && chgMin > chgMax) return customFormError("등락률은 최소가 최대보다 클 수 없습니다.");
+    const valMin = numOrNull(v.valMin);
+    if (v.valMin !== "" && (valMin == null || valMin < 0)) return customFormError("최소 거래대금이 올바르지 않습니다.");
+    const gapMax = numOrNull(v.gapMax);
+    if (v.gapMax !== "" && (gapMax == null || gapMax < 0)) return customFormError("이격 상한이 올바르지 않습니다.");
+    let tp = null, sl = null, days = null;
+    if (v.rule === "tp") {
+      tp = numOrNull(v.tp); sl = numOrNull(v.sl); days = numOrNull(v.days);
+      if (tp == null || tp <= 0 || tp > 50) return customFormError("익절 %는 0보다 크고 50 이하로 적어 주세요.");
+      if (sl == null || sl <= 0 || sl > 50) return customFormError("손절 %는 0보다 크고 50 이하로 적어 주세요.");
+      if (days == null || days < 1 || days > 20) return customFormError("최대 보유일은 1~20일로 적어 주세요.");
+      days = Math.round(days);
+    }
+    if (chgMin == null && chgMax == null && valMin == null && !v.ma && !v.surge && gapMax == null) {
+      return customFormError("조건을 하나 이상 골라 주세요. (그대로 저장하면 전 종목이 잡힙니다)");
+    }
+    list.push({
+      id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      name: name, chgMin: chgMin, chgMax: chgMax, valMin: valMin, ma: v.ma,
+      surge: v.surge === "2-5" || v.surge === "2-7" ? v.surge : "",
+      gapMax: gapMax,
+      rule: v.rule === "tp" || v.rule === "close" ? v.rule : "inherit",
+      tp: tp, sl: sl, days: days,
+      scope: v.scope === "all" ? "all" : "scan"
+    });
+    customSave(list);
+    const dlg = $("#scxForm");
+    if (dlg && dlg.close) dlg.close();
+    SCAN_VIEW.all = false;
+    renderScanner(findReport(activeDate));
+  }
+  function customDelete(id) {
+    const list = customList();
+    const cfg = list.filter((c) => c.id === id)[0];
+    if (!cfg) return;
+    let ok = true;
+    try { ok = window.confirm("‘" + cfg.name + "’ 조건을 삭제할까요? 저장된 조건은 이 브라우저에서만 지워집니다."); }
+    catch (e) { ok = true; }
+    if (!ok) return;
+    customSave(list.filter((c) => c.id !== id));
+    if (SCAN_VIEW.pick === cfg.name) SCAN_VIEW.pick = "";
+    renderScanner(findReport(activeDate));
+  }
+  function wireCustomForm() {
+    const dlg = $("#scxForm");
+    if (!dlg) return;
+    const form = $("#scxFormEl");
+    const close = $("#scxFmtClose");
+    const cancel = $("#scxfCancel");
+    const ruleSel = $("#scxfRule");
+    const shut = () => { if (dlg.close) dlg.close(); };
+    if (close) close.addEventListener("click", shut);
+    if (cancel) cancel.addEventListener("click", shut);
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) shut(); });
+    if (ruleSel) ruleSel.addEventListener("change", () => {
+      const row = $("#scxfTpRow");
+      if (row) row.hidden = ruleSel.value !== "tp";
+      customFormError("");
+    });
+    if (form) form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      customFormSave();
+    });
+  }
+
+  function wireScoreUI() {
+    wireScoreGuide();
+    wireCustomForm();
   }
 
   function renderScanner(report) {
@@ -15329,6 +16097,23 @@ const REPORT_DATA = [
       /* ① 포착 종목 | 📊 실전 성적표 화면 전환 */
       const mode = e.target.closest("[data-scanview]");
       if (mode) { scanViewSet(mode.getAttribute("data-scanview")); return; }
+      /* 성적표 — 내 조건 삭제(카드보다 먼저 본다) */
+      const del = e.target.closest("[data-sbdel]");
+      if (del) { customDelete(del.getAttribute("data-sbdel")); return; }
+      /* 성적표 — 채점 기준 전환 */
+      const rbtn = e.target.closest("[data-scorerule]");
+      if (rbtn) {
+        scoreRuleSet(rbtn.getAttribute("data-scorerule"));
+        SCAN_VIEW.all = false;
+        renderScanner(findReport(activeDate));
+        return;
+      }
+      /* 성적표 — 조건식·채점 기준표 팝업 */
+      const guide = e.target.closest("#scxGuideBtn");
+      if (guide) { openScoreGuide(guide); return; }
+      /* 성적표 — 내 조건 추가 폼 */
+      const addBtn = e.target.closest("#scxAddBtn");
+      if (addBtn) { customFormOpen(); return; }
       /* 성적표 — 조건식 카드를 누르면 그 조건식 포착만 (다시 누르면 해제) */
       const card = e.target.closest("[data-sbscanner]");
       if (card) {
@@ -15347,6 +16132,17 @@ const REPORT_DATA = [
       SCANNER.id = chip.getAttribute("data-scanner");
       SCANNER.saved = SCANNER.id;
       scannerPickSave(SCANNER.id);
+      renderScanner(findReport(activeDate));
+    });
+    /* 내 조건 카드는 div role=button — 키보드 Enter·Space 로도 같은 동작 */
+    if (page) page.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const card = e.target.closest && e.target.closest("[data-sbscanner]");
+      if (!card || card.tagName !== "DIV") return;
+      e.preventDefault();
+      const nm = card.getAttribute("data-sbscanner");
+      SCAN_VIEW.pick = SCAN_VIEW.pick === nm ? "" : nm;
+      SCAN_VIEW.all = false;
       renderScanner(findReport(activeDate));
     });
     const all = $("#scanAll");
@@ -16901,6 +17697,7 @@ const REPORT_DATA = [
     wireScan();
     wireScanner();
     wireScannerRaw();
+    wireScoreUI();                     /* 성적표 — 채점 기준표·내 조건 폼 */
     wireScannerLock();
     paintCoupon();                      /* 앱이면 하단 `내 쿠폰` — 웹에는 없음 */
     wireCoupon();
