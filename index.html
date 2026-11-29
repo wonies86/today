@@ -20,9 +20,9 @@
     var scOn = false;
     try { scOn = sessionStorage.getItem("kr_scan_revealed_v1") === "1"; } catch (e2) { scOn = false; }
     if (scOn) document.documentElement.setAttribute("data-scan", "on");
-    if ((m === "scanner" || m === "threads" || m === "coupons") && !scOn) m = "simple";   /* 숨은 탭으로 저장돼 있었으면 심플로 */
+    if ((m === "scanner" || m === "threads") && !scOn) m = "simple";   /* 숨은 탭으로 저장돼 있었으면 심플로 */
     document.documentElement.setAttribute("data-mode",
-      m === "report" || m === "detail" || m === "scanner" || m === "threads" || m === "coupons" || m === "portfolio"
+      m === "report" || m === "detail" || m === "scanner" || m === "threads" || m === "portfolio"
         ? m : "simple");
   } catch (e) {
     document.documentElement.setAttribute("data-mode", "simple");
@@ -2436,8 +2436,7 @@
   .mode-toggle button:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
   /* 숨은 탭 — 조건식·스레드는 로고 5연타로 연 세션에서만 버튼이 나온다(기본은 4탭) */
   html:not([data-scan="on"]) .mode-toggle button[data-mode="scanner"],
-  html:not([data-scan="on"]) .mode-toggle button[data-mode="threads"],
-  html:not([data-scan="on"]) .mode-toggle button[data-mode="coupons"]{display:none}
+  html:not([data-scan="on"]) .mode-toggle button[data-mode="threads"]{display:none}
 
   /* 모드별 표시 — 첫 페인트부터 깜빡임 없이 (html[data-mode] + hidden 둘 다 사용)
      리포트 | 심플 | 상세 | 조건식 | 내 종목 — 다섯 뷰 중 하나만 보인다 */
@@ -2451,16 +2450,7 @@
   html[data-mode="scanner"] #viewDetail,html[data-mode="scanner"] #viewPortfolio,
   html[data-mode="portfolio"] #viewReport,html[data-mode="portfolio"] #viewSimple,
   html[data-mode="portfolio"] #viewDetail,html[data-mode="portfolio"] #viewScanner{display:none !important}
-  #viewReport[hidden],#viewDetail[hidden],#viewSimple[hidden],#viewScanner[hidden],#viewPortfolio[hidden],#viewThreads[hidden],#viewCoupons[hidden]{display:none !important}
-  /* 쿠폰 관리 — 다른 보기에서는 늘 감추고, 쿠폰 보기에서는 나머지를 감춘다 */
-  html[data-mode="report"] #viewCoupons,html[data-mode="simple"] #viewCoupons,
-  html[data-mode="detail"] #viewCoupons,html[data-mode="scanner"] #viewCoupons,
-  html[data-mode="threads"] #viewCoupons,html[data-mode="portfolio"] #viewCoupons,
-  html:not([data-mode="coupons"]) #viewCoupons{display:none !important}
-  html[data-mode="coupons"] #viewReport,html[data-mode="coupons"] #viewSimple,
-  html[data-mode="coupons"] #viewDetail,html[data-mode="coupons"] #viewScanner,
-  html[data-mode="coupons"] #viewThreads,html[data-mode="coupons"] #viewPortfolio{display:none !important}
-  html:not([data-scan="on"]) #viewCoupons{display:none !important}
+  #viewReport[hidden],#viewDetail[hidden],#viewSimple[hidden],#viewScanner[hidden],#viewPortfolio[hidden],#viewThreads[hidden]{display:none !important}
   /* 숨은 스레드 뷰 — threads 모드에서만 보이고, 다른 모드에서는 늘 감춘다(공개 전 세션은 modes 자체가 심플로 떨어진다) */
   html[data-mode="threads"] #viewReport,html[data-mode="threads"] #viewSimple,
   html[data-mode="threads"] #viewDetail,html[data-mode="threads"] #viewScanner,
@@ -2468,8 +2458,8 @@
   html:not([data-mode="threads"]) #viewThreads{display:none !important}
   html:not([data-scan="on"]) #viewThreads{display:none !important}
   /* 세션 탭은 지수·세션·섹터를 다루는 심플·상세에만 — 리포트는 자체 구간 머리를 쓴다 */
-  body.mode-simple .topbar .tabs,body.mode-scanner .topbar .tabs,body.mode-report .topbar .tabs,body.mode-threads .topbar .tabs,body.mode-coupons .topbar .tabs{display:none}
-  body.mode-simple .wrap,body.mode-scanner .wrap,body.mode-report .wrap,body.mode-coupons .wrap{padding-bottom:0}
+  body.mode-simple .topbar .tabs,body.mode-scanner .topbar .tabs,body.mode-report .topbar .tabs,body.mode-threads .topbar .tabs{display:none}
+  body.mode-simple .wrap,body.mode-scanner .wrap,body.mode-report .wrap{padding-bottom:0}
 
   /* ============================================================
      수급 시나리오 — 큰 판의 배경 · 체크 변수 (상세 뷰)
@@ -4060,126 +4050,6 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
     .pf-sum-big{font-size:24px}
   }
 
-  /* ============================================================
-     쿠폰 관리 — 숨은 탭 (로고 5연타 공개 + 관리자 암호)
-     · Supabase admin_coupons RPC — 암호는 이 파일에 넣지 않는다(입력 → sessionStorage)
-     · 쿠폰 표는 anon 에 닫혀 있고 RPC 만 목록·발급·정지·연장·기기초기화·삭제를 한다
-     ============================================================ */
-  #viewCoupons{display:block;max-width:600px;margin:0 auto;padding:14px 0 4px}
-  #viewCoupons .cp-gate{display:flex;align-items:center;justify-content:center;min-height:54vh;padding:6px 0}
-  #viewCoupons .cp-gatecard{width:100%;max-width:340px;background:var(--card);border:1px solid var(--line);
-    border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 18px 18px;text-align:center}
-  #viewCoupons .cp-gateico{width:46px;height:46px;margin:0 auto 10px;border-radius:14px;background:var(--violet-soft);
-    border:1px solid var(--line-3);display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1}
-  #viewCoupons .cp-gatetitle{margin:0;font-size:15.5px;font-weight:850;letter-spacing:-.03em;color:var(--ink)}
-  #viewCoupons .cp-gatedesc{margin:6px 0 0;font-size:11px;line-height:1.55;color:var(--mute)}
-  #viewCoupons .cp-gateform{display:flex;gap:6px;margin:14px 0 0}
-  #viewCoupons .cp-gateinput{flex:1 1 auto;min-width:0;height:38px;padding:0 12px;border:1px solid var(--line-3);
-    border-radius:10px;background:var(--bg-soft);font-family:inherit;font-size:12.5px;font-weight:800;
-    letter-spacing:.04em;color:var(--ink);outline:none}
-  #viewCoupons .cp-gateinput:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(109,40,217,.12)}
-  #viewCoupons .cp-gateinput::placeholder{letter-spacing:.02em;font-weight:600;color:var(--mute)}
-  #viewCoupons .cp-gatego{flex:0 0 auto;height:38px;padding:0 14px;border:0;border-radius:10px;background:var(--violet);
-    color:#fff;font-family:inherit;font-size:12px;font-weight:850;letter-spacing:-.01em;cursor:pointer}
-  #viewCoupons .cp-gatego:active{transform:translateY(1px)}
-  #viewCoupons .cp-gatego[disabled]{opacity:.6;cursor:default}
-  html[data-theme="dark"] #viewCoupons .cp-gatego{color:#141022}
-  #viewCoupons .cp-gateerr{margin:9px 0 0;font-size:10.5px;font-weight:750;line-height:1.45;color:var(--rose)}
-  #viewCoupons .cp-gateerr[hidden]{display:none !important}
-  #viewCoupons .cp-gatenote{margin:12px 0 0;font-size:9px;line-height:1.5;color:var(--mute)}
-  #viewCoupons .cp-gate.shake .cp-gatecard{animation:cpShake .3s ease}
-  @keyframes cpShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-
-  /* 관리자 화면 */
-  #viewCoupons .cp-gate[hidden],#viewCoupons .cp-body[hidden]{display:none !important}
-  #viewCoupons .cp-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:2px 2px 0}
-  #viewCoupons .cp-eyebrow{flex:0 0 auto;font-size:8.5px;font-weight:850;letter-spacing:.06em;color:var(--violet);
-    background:var(--violet-soft);border:1px solid var(--line-3);border-radius:999px;padding:2px 8px}
-  #viewCoupons .cp-h1{margin:0;font-size:16.5px;font-weight:850;letter-spacing:-.03em;color:var(--ink)}
-  #viewCoupons .cp-lockbtn{margin-left:auto;flex:0 0 auto;border:1px solid var(--line-3);background:var(--card);
-    border-radius:999px;padding:3.5px 9px;font-family:inherit;font-size:9.5px;font-weight:800;color:var(--ink-2);cursor:pointer}
-  #viewCoupons .cp-lockbtn:hover{background:var(--bg-soft)}
-  #viewCoupons .cp-note{margin:6px 2px 0;font-size:9.5px;font-weight:650;line-height:1.5;color:var(--mute)}
-
-  #viewCoupons .cp-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-    box-shadow:var(--shadow);padding:12px 12px 11px;margin:10px 0 0}
-  #viewCoupons .cp-card-h{margin:0 0 9px;font-size:12.5px;font-weight:850;letter-spacing:-.02em;color:var(--ink)}
-  #viewCoupons .cp-field{display:block;margin:0 0 9px;min-width:0}
-  #viewCoupons .cp-field > span{display:block;margin:0 0 4px;font-size:10px;font-weight:800;letter-spacing:-.01em;color:var(--mute)}
-  #viewCoupons .cp-field > span em{font-style:normal;margin-left:3px;font-size:9px;font-weight:750;color:var(--mute);opacity:.8}
-  #viewCoupons .cp-inp{display:block;width:100%;box-sizing:border-box;height:36px;padding:0 10px;border:1px solid var(--line-3);
-    border-radius:9px;background:var(--bg-soft);color:var(--ink);font-family:inherit;font-size:12.5px;font-weight:700;outline:none}
-  #viewCoupons .cp-inp:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(109,40,217,.12)}
-  #viewCoupons .cp-inp::placeholder{font-weight:600;color:var(--mute);letter-spacing:-.01em}
-  #viewCoupons .cp-numin{font-variant-numeric:tabular-nums;text-align:center;padding:0 6px}
-  #viewCoupons .cp-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  #viewCoupons .cp-chips{display:flex;gap:4px;margin:0 0 5px}
-  #viewCoupons .cp-chip{appearance:none;flex:0 0 auto;font-family:inherit;font-size:10px;font-weight:800;letter-spacing:-.01em;
-    color:var(--ink-2);background:var(--card);border:1px solid var(--line-3);border-radius:999px;padding:3px 9px;cursor:pointer;line-height:1.4}
-  #viewCoupons .cp-chip:hover{border-color:var(--mute)}
-  #viewCoupons .cp-chip[aria-pressed="true"]{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}
-  #viewCoupons .cp-chip:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
-  #viewCoupons .cp-create{width:100%;height:40px;border:0;border-radius:11px;background:var(--violet);color:#fff;
-    font-family:inherit;font-size:12.5px;font-weight:850;letter-spacing:-.01em;cursor:pointer;margin-top:2px}
-  #viewCoupons .cp-create:active{transform:translateY(1px)}
-  #viewCoupons .cp-create[disabled]{opacity:.6;cursor:default}
-  html[data-theme="dark"] #viewCoupons .cp-create{color:#141022}
-  #viewCoupons .cp-err{margin:8px 0 0;font-size:10.5px;font-weight:750;line-height:1.45;color:var(--rose)}
-  #viewCoupons .cp-err[hidden]{display:none !important}
-
-  #viewCoupons .cp-listhead{display:flex;align-items:center;gap:7px;margin:14px 2px 8px}
-  #viewCoupons .cp-listhead h2{margin:0;font-size:12.5px;font-weight:850;letter-spacing:-.02em;color:var(--ink)}
-  #viewCoupons .cp-listhead .n{font-size:10.5px;font-weight:800;color:var(--mute);font-variant-numeric:tabular-nums}
-  #viewCoupons .cp-refresh{margin-left:auto;appearance:none;border:1px solid var(--line-3);background:var(--card);border-radius:999px;
-    padding:4px 9px;font-family:inherit;font-size:9.5px;font-weight:800;color:var(--ink-2);cursor:pointer;line-height:1.4}
-  #viewCoupons .cp-refresh:hover{background:var(--bg-soft)}
-
-  #viewCoupons .cp-item{background:var(--card);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);
-    padding:10px 11px 9px;margin:0 0 8px}
-  #viewCoupons .cp-itop{display:flex;align-items:center;gap:6px;min-width:0}
-  #viewCoupons .cp-code{appearance:none;display:flex;align-items:center;gap:5px;min-width:0;max-width:100%;
-    background:var(--bg-soft);border:1px dashed var(--line-3);border-radius:8px;padding:4px 8px;
-    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;font-weight:850;letter-spacing:.01em;
-    color:var(--ink);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  #viewCoupons .cp-code:hover{border-color:var(--violet)}
-  #viewCoupons .cp-code em{flex:0 0 auto;font-style:normal;font-family:inherit;font-size:8.5px;font-weight:800;letter-spacing:-.02em;
-    color:var(--mute);background:var(--card);border:1px solid var(--line-2);border-radius:5px;padding:0 4px;line-height:1.5}
-  #viewCoupons .cp-code.ok{border-style:solid;border-color:var(--teal)}
-  #viewCoupons .cp-code.ok em{color:var(--teal)}
-  #viewCoupons .cp-badge{margin-left:auto;flex:0 0 auto;font-size:9.5px;font-weight:850;letter-spacing:-.01em;
-    border-radius:999px;padding:2px 8px;line-height:1.4;white-space:nowrap}
-  #viewCoupons .cp-badge.on{color:var(--green);background:var(--green-soft)}
-  #viewCoupons .cp-badge.off{color:var(--rose);background:var(--rose-soft)}
-  #viewCoupons .cp-badge.exp{color:var(--mute);background:var(--bg-soft);border:1px solid var(--line-2)}
-  #viewCoupons .cp-label{margin:7px 0 0;font-size:11.5px;font-weight:750;line-height:1.45;color:var(--ink-2);
-    word-break:keep-all;overflow-wrap:anywhere}
-  #viewCoupons .cp-label.empty{color:var(--mute);font-weight:650}
-  #viewCoupons .cp-meta{display:flex;flex-wrap:wrap;gap:2px 9px;margin:4px 0 0;font-size:10px;font-weight:700;color:var(--mute);
-    font-variant-numeric:tabular-nums;line-height:1.45}
-  #viewCoupons .cp-meta b{font-weight:850;color:var(--ink-2)}
-  #viewCoupons .cp-meta .warn,#viewCoupons .cp-meta .warn b{color:var(--amber);font-weight:800}
-  #viewCoupons .cp-acts{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 0;padding-top:8px;border-top:1px solid var(--line-2)}
-  #viewCoupons .cp-act{appearance:none;font-family:inherit;font-size:10px;font-weight:800;letter-spacing:-.01em;color:var(--ink-2);
-    background:var(--bg-soft);border:1px solid var(--line-3);border-radius:8px;padding:4px 9px;cursor:pointer;line-height:1.4}
-  #viewCoupons .cp-act:hover{border-color:var(--mute);color:var(--ink)}
-  #viewCoupons .cp-act.danger{color:var(--rose);border-color:var(--rose-soft);background:var(--rose-soft)}
-  #viewCoupons .cp-empty{padding:16px 12px;text-align:center;font-size:11px;font-weight:650;line-height:1.65;color:var(--mute);
-    background:var(--bg-soft);border:1px dashed var(--line);border-radius:12px}
-  #viewCoupons .cp-empty[hidden]{display:none !important}
-  #viewCoupons .cp-fine{margin:10px 2px 0;font-size:9px;font-weight:600;line-height:1.55;color:var(--mute)}
-  #viewCoupons .cp-fine b{font-weight:800;color:var(--ink-2)}
-  #viewCoupons .cp-toast{position:fixed;left:50%;bottom:22px;z-index:80;transform:translate(-50%,8px);
-    background:rgba(16,24,40,.93);color:#fff;font-size:11.5px;font-weight:700;line-height:1.45;
-    padding:7px 13px;border-radius:999px;box-shadow:0 8px 22px rgba(16,24,40,.28);
-    opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;max-width:calc(100vw - 32px);text-align:center}
-  #viewCoupons .cp-toast.on{opacity:1;transform:translate(-50%,0)}
-  html[data-theme="dark"] #viewCoupons .cp-toast{background:rgba(233,238,248,.95);color:#101828}
-  @media (max-width:430px){
-    #viewCoupons{padding:10px 0 2px}
-    #viewCoupons .cp-card{padding:11px 10px 10px}
-    #viewCoupons .cp-row{gap:6px}
-    #viewCoupons .cp-chip{padding:3px 7px;font-size:9.5px}
-  }
 </style>
 </head>
 <body>
@@ -4198,7 +4068,6 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
         <button type="button" role="tab" data-mode="detail" aria-selected="false">상세</button>
         <button type="button" role="tab" data-mode="scanner" aria-selected="false">조건식</button>
         <button type="button" role="tab" data-mode="threads" aria-selected="false">스레드</button>
-        <button type="button" role="tab" data-mode="coupons" aria-selected="false">쿠폰</button>
         <button type="button" role="tab" data-mode="portfolio" aria-selected="false">내 종목</button>
       </div>
       <div class="datenav">
@@ -4516,84 +4385,6 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
     <p class="th-note">구어체 · 팩트 기반 · 주도주 수급 중심 (5분할 개별 게시용)</p>
     <div class="th-list" id="sThreadList"></div>
     <div class="th-toast" id="sThreadToast" role="status" aria-live="polite"></div>
-  </main>
-
-  <!-- ======================= 쿠폰 관리 (숨은 탭 · 관리자 전용) =======================
-       · 로고 5연타로 숨은 탭을 연 세션에서만 탭 버튼이 나온다(조건식·스레드와 같은 2중 잠금)
-       · 쿠폰 표는 anon 에 닫혀 있고(RLS), Supabase RPC `admin_coupons` 만 목록·발급·정지·연장을 한다
-       · 관리자 암호는 이 파일·저장소에 적지 않는다 — 입력값은 이 브라우저 세션에만 두고 다시 잠그면 지운다
-       ============================================================================== -->
-  <main id="viewCoupons" aria-label="쿠폰 관리" hidden>
-    <!-- 관리자 암호 카드 — 조건식 잠금을 이미 푼 세션이면 이 카드 없이 바로 열린다 -->
-    <section class="cp-gate" id="cpGate">
-      <div class="cp-gatecard">
-        <div class="cp-gateico" aria-hidden="true">🎫</div>
-        <h1 class="cp-gatetitle">관리자 암호 입력</h1>
-        <p class="cp-gatedesc">쿠폰 발급과 관리는<br>관리자 암호로만 열립니다.</p>
-        <form class="cp-gateform" id="cpGateForm" autocomplete="off" novalidate>
-          <input class="cp-gateinput" id="cpGatePw" type="password" placeholder="관리자 암호"
-                 aria-label="관리자 암호" enterkeyhint="go">
-          <button type="submit" class="cp-gatego" id="cpGateGo">확인</button>
-        </form>
-        <p class="cp-gateerr" id="cpGateErr" role="alert" hidden></p>
-        <p class="cp-gatenote">조건식 잠금을 이미 푼 세션이면 자동으로 열립니다<br>암호는 이 브라우저 세션에서만 쓰고, 다시 잠그면 지웁니다</p>
-      </div>
-    </section>
-
-    <div class="cp-body" id="cpMgmt" hidden>
-      <div class="cp-head">
-        <span class="cp-eyebrow">쿠폰 관리</span>
-        <h1 class="cp-h1">발급 · 관리</h1>
-        <button type="button" class="cp-lockbtn" id="cpLockBtn" title="쿠폰 관리와 숨은 탭을 다시 잠급니다">🔒 다시 잠그기</button>
-      </div>
-      <p class="cp-note" id="cpNote">첫 사용부터 기간이 흐르고, 기기 수를 넘으면 새 기기에서 막힙니다</p>
-
-      <section class="cp-card" aria-labelledby="cpNewTitle">
-        <h2 class="cp-card-h" id="cpNewTitle">새 쿠폰</h2>
-        <form id="cpForm" autocomplete="off" novalidate>
-          <label class="cp-field">
-            <span>코드 <em>비우면 자동</em></span>
-            <input class="cp-inp" id="cpCode" type="text" placeholder="비워두면 자동 생성 (예: TODAY-XXXXXX)"
-                   maxlength="32" autocapitalize="characters" spellcheck="false">
-          </label>
-          <label class="cp-field">
-            <span>이름</span>
-            <input class="cp-inp" id="cpLabel" type="text" placeholder="예: 지인 7일 체험" maxlength="60">
-          </label>
-          <div class="cp-row">
-            <div class="cp-field">
-              <span>사용 기간</span>
-              <div class="cp-chips" role="group" aria-label="사용 기간 빠른 선택">
-                <button type="button" class="cp-chip" data-cp-days="7" aria-pressed="true">7일</button>
-                <button type="button" class="cp-chip" data-cp-days="30" aria-pressed="false">30일</button>
-                <button type="button" class="cp-chip" data-cp-days="90" aria-pressed="false">90일</button>
-              </div>
-              <input class="cp-inp cp-numin" id="cpDays" type="number" inputmode="numeric" min="1" max="365" value="7" aria-label="사용 기간(일)">
-            </div>
-            <div class="cp-field">
-              <span>기기 수</span>
-              <div class="cp-chips" role="group" aria-label="기기 수 빠른 선택">
-                <button type="button" class="cp-chip" data-cp-max="1" aria-pressed="true">1대</button>
-                <button type="button" class="cp-chip" data-cp-max="2" aria-pressed="false">2대</button>
-                <button type="button" class="cp-chip" data-cp-max="99" aria-pressed="false">99대</button>
-              </div>
-              <input class="cp-inp cp-numin" id="cpMax" type="number" inputmode="numeric" min="1" max="999" value="1" aria-label="기기 수">
-            </div>
-          </div>
-          <button type="submit" class="cp-create" id="cpCreate">+ 쿠폰 발급</button>
-          <p class="cp-err" id="cpFormErr" role="alert" hidden></p>
-        </form>
-      </section>
-
-      <div class="cp-listhead">
-        <h2>발급 목록</h2><span class="n" id="cpCount">—</span>
-        <button type="button" class="cp-refresh" id="cpRefresh">🔄 새로고침</button>
-      </div>
-      <div class="cp-list" id="cpList"></div>
-      <p class="cp-empty" id="cpEmpty" hidden>아직 발급한 쿠폰이 없어요.<br>위에서 첫 쿠폰을 만들어 보세요.</p>
-      <p class="cp-fine">기기 수를 넘으면 새 기기에서는 쿠폰이 막힙니다 · <b>기기초기화</b>는 그 쿠폰의 기기 목록을 비웁니다</p>
-    </div>
-    <div class="cp-toast" id="cpToast" role="status" aria-live="polite"></div>
   </main>
 
   <!-- ======================= 조건식 관리 페이지 (상단 `조건식` 탭) =======================
@@ -13016,8 +12807,8 @@ const REPORT_DATA = [
        · Layer 2: 기존 AES-256 잠금 그대로 — 탭이 보여도 비밀번호 전에는 내용이 없다
        · `🔒 다시 잠그기`면 복호화 세션·공개 플래그를 함께 지우고 심플로 돌아간다
      ========================================================================== */
-  const MODE_ORDER = ["report", "simple", "detail", "scanner", "threads", "coupons", "portfolio"];
-  const HIDDEN_MODES = ["scanner", "threads", "coupons"];
+  const MODE_ORDER = ["report", "simple", "detail", "scanner", "threads", "portfolio"];
+  const HIDDEN_MODES = ["scanner", "threads"];
   const SCAN_REVEAL_KEY = "kr_scan_revealed_v1";
 
   function scanRevealed() {
@@ -13057,7 +12848,6 @@ const REPORT_DATA = [
   function scanRelock() {
     scanRevealSet(false);
     try { localStorage.setItem(MODE_KEY, "simple"); } catch (e) { /* 무시 */ }
-    cpForget();                       /* 쿠폰 관리자 암호·목록도 함께 지운다 */
     applyMode("simple");
     window.scrollTo(0, 0);
   }
@@ -13103,28 +12893,24 @@ const REPORT_DATA = [
     const detail = dashMode === "detail";
     const scanner = dashMode === "scanner";
     const threads = dashMode === "threads";
-    const coupons = dashMode === "coupons";
     const portfolio = dashMode === "portfolio";
     document.documentElement.setAttribute("data-mode", dashMode);
     document.body.classList.toggle("mode-report", report);
     document.body.classList.toggle("mode-simple", simple);
     document.body.classList.toggle("mode-scanner", scanner);
     document.body.classList.toggle("mode-threads", threads);
-    document.body.classList.toggle("mode-coupons", coupons);
     document.body.classList.toggle("mode-portfolio", portfolio);
     const vr = $("#viewReport");
     const vs = $("#viewSimple");
     const vd = $("#viewDetail");
     const vc = $("#viewScanner");
     const vt = $("#viewThreads");
-    const vcp = $("#viewCoupons");
     const vp = $("#viewPortfolio");
     if (vr) vr.hidden = !report;
     if (vs) vs.hidden = !simple;
     if (vd) vd.hidden = !detail;
     if (vc) vc.hidden = !scanner;
     if (vt) vt.hidden = !threads;
-    if (vcp) vcp.hidden = !coupons;
     if (vp) vp.hidden = !portfolio;
     const t = $("#modeToggle");
     if (t) Array.prototype.forEach.call(t.children, (b) => {
@@ -13134,7 +12920,6 @@ const REPORT_DATA = [
     scanPlace();
     domPlace();
     render();
-    if (coupons) cpEnter();          /* 쿠폰 탭 — 암호 게이트 또는 목록 */
   }
 
   function setMode(mode) {
@@ -14403,426 +14188,6 @@ const REPORT_DATA = [
       scanLockMsg("");
       scanRelock();
     });
-  }
-
-  /* ---------------- 쿠폰 관리 (숨은 탭 · Supabase admin_coupons RPC) ----------------
-     · 쿠폰 표(public.coupons)는 anon 에 닫혀 있고, security definer 함수 admin_coupons 만
-       목록·발급·정지·연장·기기초기화·삭제를 한다(허용된 action 이름만)
-     · 관리자 암호는 이 파일·저장소에 적지 않는다.
-       ① 조건식 잠금을 이미 푼 세션이면 그 비밀번호로 한 번 시도하고
-       ② 아니면 이 화면에서 받는다 — 확인된 암호만 sessionStorage(이 탭 세션)에 둔다
-     · `🔒 다시 잠그기`면 scanRelock 이 cpForget 으로 메모리·sessionStorage 를 함께 지운다
-     ======================================================================= */
-  const CP = {
-    RPC: "https://ngvvnsmtfjllqqbmuwyl.supabase.co/rest/v1/rpc/admin_coupons",
-    KEY: "sb_publishable_9VDRtG7mC3uiBX3QrT0ISA_biYbt_J2",
-    SKEY: "kr_coupon_secret_v1",
-    secret: null,
-    items: null,
-    loaded: false,
-    busy: false,
-    autoTried: false,
-    autoPw: null
-  };
-
-  function cpPost(secret, action, payload) {
-    return fetch(CP.RPC, {
-      method: "POST",
-      cache: "no-store",
-      headers: {
-        "apikey": CP.KEY,
-        "Authorization": "Bearer " + CP.KEY,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ p_secret: secret || "", p_action: action, p_payload: payload || {} })
-    }).then((r) => r.text().then((t) => {
-      let j = null;
-      try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; }
-      if (j && typeof j === "object" && j.ok !== undefined) return j;
-      if (!r.ok) {                       /* 함수가 없거나 Postgres 오류를 그대로 받은 경우 */
-        const err = new Error((j && j.message) || "http");
-        err.detail = j;
-        throw err;
-      }
-      if (j && typeof j === "object") return j;
-      throw new Error("empty");
-    }));
-  }
-
-  function cpCall(action, payload) { return cpPost(CP.secret, action, payload); }
-
-  function cpSecretSet(s) {
-    CP.secret = s;
-    try { sessionStorage.setItem(CP.SKEY, s); } catch (e) { /* 무시 */ }
-  }
-
-  function cpSecretRestore() {
-    if (CP.secret) return CP.secret;
-    try { CP.secret = sessionStorage.getItem(CP.SKEY) || null; } catch (e) { CP.secret = null; }
-    return CP.secret;
-  }
-
-  function cpView() {
-    const gate = $("#cpGate"), mgmt = $("#cpMgmt");
-    if (!gate || !mgmt) return;
-    const open = !!CP.secret;          /* 암호가 확인된 세션이면 바로 관리자 화면(목록은 받아오는 중) */
-    gate.hidden = open;
-    mgmt.hidden = !open;
-  }
-
-  function cpGateErr(text) {
-    const e = $("#cpGateErr");
-    if (!e) return;
-    e.textContent = text || "";
-    e.hidden = !text;
-  }
-
-  function cpFormErr(text) {
-    const e = $("#cpFormErr");
-    if (!e) return;
-    e.textContent = text || "";
-    e.hidden = !text;
-  }
-
-  function cpGateBusy(on) {
-    const b = $("#cpGateGo");
-    if (!b) return;
-    b.disabled = !!on;
-    b.textContent = on ? "여는 중…" : "확인";
-  }
-
-  function cpGateShake() {
-    const g = $("#cpGate");
-    if (!g) return;
-    g.classList.remove("shake");
-    void g.offsetWidth;
-    g.classList.add("shake");
-  }
-
-  let cpToastTimer = 0;
-  function cpToast(msg) {
-    const t = $("#cpToast");
-    if (!t) return;
-    t.textContent = msg;
-    t.classList.add("on");
-    clearTimeout(cpToastTimer);
-    cpToastTimer = setTimeout(() => t.classList.remove("on"), 2400);
-  }
-
-  /* 암호가 맞지 않게 되면(DB 에서 관리자 암호를 바꿈) 게이트로 돌아가 다시 받는다 */
-  function cpAuthFail(res) {
-    const msg = (res && res.message) || "";
-    if (/관리자 암호/.test(msg)) {
-      cpForget();
-      cpGateErr(msg);
-      return true;
-    }
-    return false;
-  }
-
-  /* 세션에 남은 암호(새로고침 뒤) 복원 — 첫 화면은 게이트, 암호가 있으면 바로 목록 */
-  function cpEnter() {
-    if (!scanRevealed()) return;
-    cpView();
-    if (CP.secret) {
-      if (!CP.loaded) cpLoad();
-      return;
-    }
-    if (!CP.autoTried && SCAN_LOCK.pw && CP.autoPw !== SCAN_LOCK.pw) {   /* 조건식을 이미 푼 세션 — 같은 비밀번호로 한 번 시도 */
-      CP.autoTried = true;
-      CP.autoPw = SCAN_LOCK.pw;
-      cpTrySecret(SCAN_LOCK.pw, true);
-      return;
-    }
-    cpView();
-  }
-
-  function cpTrySecret(pw, silent) {
-    const secret = (pw || "").trim();
-    if (!secret) { if (!silent) cpGateErr("암호를 입력해 주세요."); return; }
-    if (CP.busy) return;
-    CP.busy = true;
-    cpGateErr("");
-    cpGateBusy(true);
-    cpPost(secret, "list", {}).then((res) => {
-      CP.busy = false;
-      cpGateBusy(false);
-      if (res && res.ok) {
-        cpSecretSet(secret);
-        CP.items = Array.isArray(res.items) ? res.items : [];
-        CP.loaded = true;
-        CP.autoTried = true;
-        const inp = $("#cpGatePw");
-        if (inp) inp.value = "";
-        cpView();
-        cpRenderList();
-        return;
-      }
-      if (silent) return;                  /* 조건식 비밀번호로 열리지 않음 — 조용히 암호 카드만 */
-      cpGateShake();
-      cpGateErr((res && res.message) || "암호를 확인하지 못했습니다.");
-      const inp = $("#cpGatePw");
-      if (inp) { try { inp.select(); } catch (e) { /* 무시 */ } }
-    }).catch(() => {
-      CP.busy = false;
-      cpGateBusy(false);
-      if (!silent) cpGateErr("서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
-    });
-  }
-
-  function cpLoad(force) {
-    if (!CP.secret) return Promise.resolve(false);
-    if (!force && CP.loaded && CP.items) return Promise.resolve(true);
-    const note = $("#cpNote");
-    if (note) note.textContent = "불러오는 중…";
-    const box = $("#cpList");
-    if (!CP.items && box) box.innerHTML = '<p class="cp-empty">불러오는 중…</p>';
-    return cpCall("list", {}).then((res) => {
-      if (!res || !res.ok) { cpAuthFail(res); if (box && !CP.items) box.innerHTML = ""; return false; }
-      CP.items = Array.isArray(res.items) ? res.items : [];
-      CP.loaded = true;
-      cpView();
-      cpRenderList();
-      return true;
-    }).catch(() => {
-      cpToast("서버에 연결하지 못했습니다");
-      return false;
-    });
-  }
-
-  function cpFmtDate(iso) {
-    if (!iso) return "";
-    const d = new Date(iso);
-    if (isNaN(d.getTime())) return "";
-    const p = (n) => (n < 10 ? "0" + n : "" + n);
-    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
-  }
-
-  function cpStatusOf(it) {
-    const exp = it && it.expires_at ? Date.parse(it.expires_at) : NaN;
-    if (it && it.is_active === false) return { k: "off", t: "정지" };
-    if (!isNaN(exp) && exp <= Date.now()) return { k: "exp", t: "만료" };
-    return { k: "on", t: "활성" };
-  }
-
-  function cpDeviceOf(it) {
-    const used = Array.isArray(it.device_ids) ? it.device_ids.length : 0;
-    const max = Math.max(1, parseInt(it.max_devices, 10) || 1);
-    return { used: used, max: max, text: used + "/" + max + "대" };
-  }
-
-  function cpExpiryOf(it) {
-    const days = Math.max(1, parseInt(it.duration_days, 10) || 7);
-    if (it.expires_at) {
-      const exp = Date.parse(it.expires_at);
-      const stamp = cpFmtDate(it.expires_at);
-      if (!isNaN(exp)) {
-        const left = Math.ceil((exp - Date.now()) / 86400000);
-        if (left > 0) return stamp + " · " + left + "일 남음";
-        return stamp + " · 만료";
-      }
-      return stamp;
-    }
-    return (it.activated_at ? "사용 중 · " : "첫 사용 후 ") + days + "일";
-  }
-
-  function cpRenderList() {
-    const box = $("#cpList");
-    if (!box) return;
-    const items = CP.items || [];
-    const cnt = $("#cpCount");
-    if (cnt) cnt.textContent = items.length + "개";
-    const empty = $("#cpEmpty");
-    if (empty) empty.hidden = items.length > 0;
-    box.innerHTML = items.map((it) => {
-      const st = cpStatusOf(it);
-      const dev = cpDeviceOf(it);
-      const code = String(it.code || "");
-      const label = String(it.label || "").trim();
-      const act = it.is_active === false ? "재개" : "정지";
-      const devWarn = st.k === "on" && dev.used >= dev.max ? ' class="warn"' : "";
-      return '<article class="cp-item">' +
-        '<div class="cp-itop">' +
-          '<button type="button" class="cp-code" data-cp-copy="' + esc(code) + '" title="눌러서 코드 복사">' +
-            esc(code) + '<em>복사</em></button>' +
-          '<span class="cp-badge ' + st.k + '">' + st.t + '</span>' +
-        '</div>' +
-        '<p class="cp-label' + (label ? '' : ' empty') + '">' + (label ? esc(label) : '이름 없음') + '</p>' +
-        '<p class="cp-meta">' +
-          '<span' + devWarn + '>기기 <b>' + esc(dev.text) + '</b></span>' +
-          '<span>' + esc(cpExpiryOf(it)) + '</span>' +
-          '<span>생성 ' + esc(cpFmtDate(it.created_at)) + '</span>' +
-        '</p>' +
-        '<div class="cp-acts">' +
-          '<button type="button" class="cp-act" data-cp-act="toggle" data-cp-code="' + esc(code) + '">' + act + '</button>' +
-          '<button type="button" class="cp-act" data-cp-act="extend" data-cp-code="' + esc(code) + '">+7일</button>' +
-          '<button type="button" class="cp-act" data-cp-act="reset" data-cp-code="' + esc(code) + '">기기초기화</button>' +
-          '<button type="button" class="cp-act danger" data-cp-act="delete" data-cp-code="' + esc(code) + '">삭제</button>' +
-        '</div>' +
-      '</article>';
-    }).join("");
-    const note = $("#cpNote");
-    if (note) note.textContent = "첫 사용부터 기간이 흐르고, 기기 수를 넘으면 새 기기에서 막힙니다";
-  }
-
-  function cpForget() {
-    CP.secret = null;
-    CP.items = null;
-    CP.loaded = false;
-    CP.busy = false;
-    CP.autoTried = false;
-    CP.autoPw = null;
-    try { sessionStorage.removeItem(CP.SKEY); } catch (e) { /* 무시 */ }
-    const box = $("#cpList");
-    if (box) box.innerHTML = "";
-    const cnt = $("#cpCount");
-    if (cnt) cnt.textContent = "—";
-    cpGateErr("");
-    cpFormErr("");
-    cpGateBusy(false);
-    cpView();
-  }
-
-  function cpAct(kind, code) {
-    if (!code) return;
-    if (kind === "delete" && !window.confirm("'" + code + "' 쿠폰을 삭제할까요? 되돌릴 수 없습니다.")) return;
-    if (CP.busy) return;
-    CP.busy = true;
-    const action = kind === "reset" ? "reset_devices" : kind;
-    const payload = { code: code };
-    if (kind === "extend") payload.days = 7;
-    cpCall(action, payload).then((res) => {
-      CP.busy = false;
-      if (!res || !res.ok) {
-        if (cpAuthFail(res)) return;
-        cpToast((res && res.message) || "요청을 처리하지 못했습니다");
-        return;
-      }
-      cpToast(kind === "delete" ? code + " 삭제"
-        : kind === "extend" ? code + " 기간 +7일"
-        : kind === "reset" ? code + " 기기 목록을 비웠습니다"
-        : code + " " + "상태를 바꿨습니다");
-      cpLoad(true);
-    }).catch(() => {
-      CP.busy = false;
-      cpToast("서버에 연결하지 못했습니다");
-    });
-  }
-
-  function cpChipsSync(kind, value) {
-    const attr = kind === "days" ? "data-cp-days" : "data-cp-max";
-    const n = parseInt(value, 10);
-    Array.prototype.forEach.call(document.querySelectorAll("#viewCoupons [" + attr + "]"), (b) => {
-      b.setAttribute("aria-pressed", String(parseInt(b.getAttribute(attr), 10) === n));
-    });
-  }
-
-  function cpCreate() {
-    if (!CP.secret || CP.busy) return;
-    const codeInp = $("#cpCode");
-    const labelInp = $("#cpLabel");
-    const daysInp = $("#cpDays");
-    const maxInp = $("#cpMax");
-    const code = (codeInp ? codeInp.value : "").trim().toUpperCase();
-    const label = (labelInp ? labelInp.value : "").trim();
-    const days = Math.min(365, Math.max(1, parseInt(daysInp ? daysInp.value : "7", 10) || 7));
-    const max = Math.min(999, Math.max(1, parseInt(maxInp ? maxInp.value : "1", 10) || 1));
-    cpFormErr("");
-    CP.busy = true;
-    const btn = $("#cpCreate");
-    if (btn) { btn.disabled = true; btn.textContent = "발급 중…"; }
-    const done = () => {
-      CP.busy = false;
-      if (btn) { btn.disabled = false; btn.textContent = "+ 쿠폰 발급"; }
-    };
-    cpCall("create", {
-      code: code, label: label, duration_days: days, max_devices: max
-    }).then((res) => {
-      done();
-      if (!res || !res.ok) {
-        if (cpAuthFail(res)) return;
-        cpFormErr((res && res.message) || "쿠폰을 만들지 못했습니다");
-        return;
-      }
-      const made = String(res.code || code);
-      if (codeInp) codeInp.value = "";
-      if (labelInp) labelInp.value = "";
-      copyPlainText(made).then((ok) => {
-        cpToast(ok ? made + " 발급 · 코드를 복사했습니다" : made + " 발급했습니다");
-      });
-      cpLoad(true);
-    }).catch((err) => {
-      done();
-      const d = (err && err.detail) || {};
-      if (/23505|duplicate/i.test(String(d.code || "") + " " + String(d.message || err.message || ""))) {
-        cpFormErr("이미 있는 코드입니다. 다른 코드를 쓰거나 비워 두세요.");
-        return;
-      }
-      cpFormErr("쿠폰을 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
-    });
-  }
-
-  function wireCoupons() {
-    const gateForm = $("#cpGateForm");
-    if (gateForm) gateForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const inp = $("#cpGatePw");
-      cpTrySecret(inp ? inp.value : "", false);
-    });
-    /* 다시 잠그기 — 조건식·스레드와 같은 핸들러(scanForget + scanRelock → cpForget 포함) */
-    const lockBtn = $("#cpLockBtn");
-    if (lockBtn) lockBtn.addEventListener("click", () => {
-      scanForget();
-      SCANNER.id = null;
-      scanLockMsg("");
-      scanRelock();
-    });
-    const refresh = $("#cpRefresh");
-    if (refresh) refresh.addEventListener("click", () => { cpLoad(true); });
-
-    const form = $("#cpForm");
-    if (form) form.addEventListener("submit", (e) => { e.preventDefault(); cpCreate(); });
-
-    Array.prototype.forEach.call(document.querySelectorAll("#viewCoupons [data-cp-days]"), (b) => {
-      b.addEventListener("click", () => {
-        const inp = $("#cpDays");
-        if (inp) inp.value = b.getAttribute("data-cp-days");
-        cpChipsSync("days", b.getAttribute("data-cp-days"));
-      });
-    });
-    Array.prototype.forEach.call(document.querySelectorAll("#viewCoupons [data-cp-max]"), (b) => {
-      b.addEventListener("click", () => {
-        const inp = $("#cpMax");
-        if (inp) inp.value = b.getAttribute("data-cp-max");
-        cpChipsSync("max", b.getAttribute("data-cp-max"));
-      });
-    });
-    const daysInp = $("#cpDays");
-    if (daysInp) daysInp.addEventListener("input", () => cpChipsSync("days", daysInp.value));
-    const maxInp = $("#cpMax");
-    if (maxInp) maxInp.addEventListener("input", () => cpChipsSync("max", maxInp.value));
-
-    const list = $("#cpList");
-    if (list) list.addEventListener("click", (e) => {
-      const copy = e.target.closest("[data-cp-copy]");
-      if (copy) {
-        const code = copy.getAttribute("data-cp-copy") || "";
-        copyPlainText(code).then((ok) => {
-          cpToast(ok ? code + " 복사했습니다" : "복사하지 못했습니다 — 길게 눌러 복사해 주세요");
-          if (ok) {
-            copy.classList.add("ok");
-            setTimeout(() => copy.classList.remove("ok"), 1200);
-          }
-        });
-        return;
-      }
-      const act = e.target.closest("[data-cp-act]");
-      if (!act) return;
-      cpAct(act.getAttribute("data-cp-act"), act.getAttribute("data-cp-code") || "");
-    });
-
-    cpSecretRestore();
-    cpView();
   }
 
   /* ---------------- 조건식 관리 페이지 (상단 `조건식` 탭) ----------------
@@ -16801,7 +16166,6 @@ const REPORT_DATA = [
     wireScanner();
     wireScannerRaw();
     wireScannerLock();
-    wireCoupons();                     /* 쿠폰 관리 — 관리자 암호 게이트·발급 목록 */
     pfInitPortfolio();                  /* 내 종목 — localStorage 매매 기록 */
     scanRestore();                     /* 이 탭 세션에서 이미 풀어 둔 잠금 복원 */
     /* 숨은 탭이 닫힌 세션인데 구버전 sessionStorage 의 복호화 결과만 남아 있으면

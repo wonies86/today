@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0d14">
+<meta name="referrer" content="no-referrer">
+<title>🎫 오늘의 국장 · 쿠폰 관리자</title>
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<style>
+  /* ============================================================
+     쿠폰 관리자 — today 대시보드에서 분리한 관리자 전용 페이지
+     · 관리자 암호는 이 파일·저장소에 적지 않는다 (입력 → sessionStorage, 잠그면 삭제)
+     · Supabase admin_coupons RPC 만 목록·발급·정지·연장·기기초기화·삭제를 한다
+       (쿠폰 표는 anon 에 닫혀 있다)
+     ============================================================ */
+  :root{
+    --bg:#0b0d14;
+    --bg-soft:#12161f;
+    --card:#161b26;
+    --line:#242b38;
+    --line-2:#1d2431;
+    --line-3:#2c3646;
+    --ink:#e9eef8;
+    --ink-2:#b6c1d5;
+    --mute:#8b97ac;
+    --violet:#a78bfa;
+    --violet-2:#c4b5fd;
+    --violet-soft:#1d1932;
+    --rose:#fb7185;
+    --rose-soft:#2b1420;
+    --teal:#2dd4bf;
+    --teal-soft:#0d2320;
+    --amber:#fbbf24;
+    --amber-soft:#2a2010;
+    --green:#4ade80;
+    --green-soft:#0f2418;
+    --radius:16px;
+    --radius-sm:11px;
+    --radius-xs:8px;
+    --shadow:0 1px 2px rgba(0,0,0,.55), 0 10px 26px -20px rgba(0,0,0,.9);
+    --shadow-2:0 1px 2px rgba(0,0,0,.55), 0 18px 34px -26px rgba(0,0,0,.95);
+    --font:-apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo",
+           "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", "Segoe UI",
+           "Liberation Sans", system-ui, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--ink);font-family:var(--font);
+    -webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;
+    min-height:100vh;min-height:100dvh;overflow-x:hidden;
+  }
+  [hidden]{display:none !important}
+
+  /* ---------- 머리 (제목 + 잠그기) ---------- */
+  .cp-shell{max-width:680px;margin:0 auto;padding:0 12px calc(28px + env(safe-area-inset-bottom))}
+  .cp-top{
+    position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;
+    padding:calc(10px + env(safe-area-inset-top)) 2px 9px;background:var(--bg);
+    border-bottom:1px solid var(--line-2);
+  }
+  .cp-brand{display:flex;align-items:center;gap:7px;min-width:0}
+  .cp-brandico{font-size:16px;line-height:1;flex:0 0 auto}
+  .cp-brandtxt{
+    font-size:13px;font-weight:850;letter-spacing:-.03em;color:var(--ink);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .cp-top .cp-lockbtn{margin-left:auto}
+
+  /* ---------- 페이지 본문 ---------- */
+  #cpApp{display:block;max-width:600px;margin:0 auto;padding:14px 0 4px}
+  #cpApp .cp-gate{display:flex;align-items:center;justify-content:center;min-height:56vh;padding:6px 0}
+  #cpApp .cp-gatecard{width:100%;max-width:340px;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 18px 18px;text-align:center}
+  #cpApp .cp-gateico{width:46px;height:46px;margin:0 auto 10px;border-radius:14px;background:var(--violet-soft);
+    border:1px solid var(--line-3);display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1}
+  #cpApp .cp-gatetitle{margin:0;font-size:15.5px;font-weight:850;letter-spacing:-.03em;color:var(--ink)}
+  #cpApp .cp-gatedesc{margin:6px 0 0;font-size:11px;line-height:1.55;color:var(--mute)}
+  #cpApp .cp-gateform{display:flex;gap:6px;margin:14px 0 0}
+  #cpApp .cp-gateinput{flex:1 1 auto;min-width:0;height:38px;padding:0 12px;border:1px solid var(--line-3);
+    border-radius:10px;background:var(--bg-soft);font-family:inherit;font-size:12.5px;font-weight:800;
+    letter-spacing:.04em;color:var(--ink);outline:none}
+  #cpApp .cp-gateinput:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(167,139,250,.16)}
+  #cpApp .cp-gateinput::placeholder{letter-spacing:.02em;font-weight:600;color:var(--mute)}
+  #cpApp .cp-gatego{flex:0 0 auto;height:38px;padding:0 14px;border:0;border-radius:10px;background:var(--violet);
+    color:#141022;font-family:inherit;font-size:12px;font-weight:850;letter-spacing:-.01em;cursor:pointer}
+  #cpApp .cp-gatego:active{transform:translateY(1px)}
+  #cpApp .cp-gatego[disabled]{opacity:.6;cursor:default}
+  #cpApp .cp-gateerr{margin:9px 0 0;font-size:10.5px;font-weight:750;line-height:1.45;color:var(--rose)}
+  #cpApp .cp-gateerr[hidden]{display:none !important}
+  #cpApp .cp-gatenote{margin:12px 0 0;font-size:9px;line-height:1.5;color:var(--mute)}
+  #cpApp .cp-gate.shake .cp-gatecard{animation:cpShake .3s ease}
+  @keyframes cpShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+  /* ---------- 관리자 화면 ---------- */
+  #cpApp .cp-gate[hidden],#cpApp .cp-body[hidden]{display:none !important}
+  #cpApp .cp-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:2px 2px 0}
+  #cpApp .cp-eyebrow{flex:0 0 auto;font-size:8.5px;font-weight:850;letter-spacing:.06em;color:var(--violet);
+    background:var(--violet-soft);border:1px solid var(--line-3);border-radius:999px;padding:2px 8px}
+  #cpApp .cp-h1{margin:0;font-size:16.5px;font-weight:850;letter-spacing:-.03em;color:var(--ink)}
+  #cpApp .cp-lockbtn{flex:0 0 auto;border:1px solid var(--line-3);background:var(--card);
+    border-radius:999px;padding:4.5px 10px;font-family:inherit;font-size:10px;font-weight:800;
+    color:var(--ink-2);cursor:pointer;line-height:1.4}
+  #cpApp .cp-lockbtn:hover{background:var(--bg-soft);border-color:var(--mute);color:var(--ink)}
+  #cpApp .cp-note{margin:6px 2px 0;font-size:9.5px;font-weight:650;line-height:1.5;color:var(--mute)}
+
+  #cpApp .cp-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:12px 12px 11px;margin:10px 0 0}
+  #cpApp .cp-card-h{margin:0 0 9px;font-size:12.5px;font-weight:850;letter-spacing:-.02em;color:var(--ink)}
+  #cpApp .cp-field{display:block;margin:0 0 9px;min-width:0}
+  #cpApp .cp-field > span{display:block;margin:0 0 4px;font-size:10px;font-weight:800;letter-spacing:-.01em;color:var(--mute)}
+  #cpApp .cp-field > span em{font-style:normal;margin-left:3px;font-size:9px;font-weight:750;color:var(--mute);opacity:.8}
+  #cpApp .cp-inp{display:block;width:100%;box-sizing:border-box;height:36px;padding:0 10px;border:1px solid var(--line-3);
+    border-radius:9px;background:var(--bg-soft);color:var(--ink);font-family:inherit;font-size:12.5px;font-weight:700;outline:none}
+  #cpApp .cp-inp:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(167,139,250,.16)}
+  #cpApp .cp-inp::placeholder{font-weight:600;color:var(--mute);letter-spacing:-.01em}
+  #cpApp .cp-numin{font-variant-numeric:tabular-nums;text-align:center;padding:0 6px}
+  #cpApp .cp-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #cpApp .cp-chips{display:flex;gap:4px;margin:0 0 5px}
+  #cpApp .cp-chip{appearance:none;flex:0 0 auto;font-family:inherit;font-size:10px;font-weight:800;letter-spacing:-.01em;
+    color:var(--ink-2);background:var(--card);border:1px solid var(--line-3);border-radius:999px;padding:3px 9px;cursor:pointer;line-height:1.4}
+  #cpApp .cp-chip:hover{border-color:var(--mute)}
+  #cpApp .cp-chip[aria-pressed="true"]{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}
+  #cpApp .cp-chip:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
+  #cpApp .cp-create{width:100%;height:40px;border:0;border-radius:11px;background:var(--violet);color:#141022;
+    font-family:inherit;font-size:12.5px;font-weight:850;letter-spacing:-.01em;cursor:pointer;margin-top:2px}
+  #cpApp .cp-create:active{transform:translateY(1px)}
+  #cpApp .cp-create[disabled]{opacity:.6;cursor:default}
+  #cpApp .cp-err{margin:8px 0 0;font-size:10.5px;font-weight:750;line-height:1.45;color:var(--rose)}
+  #cpApp .cp-err[hidden]{display:none !important}
+
+  #cpApp .cp-listhead{display:flex;align-items:center;gap:7px;margin:14px 2px 8px}
+  #cpApp .cp-listhead h2{margin:0;font-size:12.5px;font-weight:850;letter-spacing:-.02em;color:var(--ink)}
+  #cpApp .cp-listhead .n{font-size:10.5px;font-weight:800;color:var(--mute);font-variant-numeric:tabular-nums}
+  #cpApp .cp-refresh{margin-left:auto;appearance:none;border:1px solid var(--line-3);background:var(--card);border-radius:999px;
+    padding:4px 9px;font-family:inherit;font-size:9.5px;font-weight:800;color:var(--ink-2);cursor:pointer;line-height:1.4}
+  #cpApp .cp-refresh:hover{background:var(--bg-soft);border-color:var(--mute);color:var(--ink)}
+
+  #cpApp .cp-item{background:var(--card);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);
+    padding:10px 11px 9px;margin:0 0 8px}
+  #cpApp .cp-itop{display:flex;align-items:center;gap:6px;min-width:0}
+  #cpApp .cp-code{appearance:none;display:flex;align-items:center;gap:5px;min-width:0;max-width:100%;
+    background:var(--bg-soft);border:1px dashed var(--line-3);border-radius:8px;padding:4px 8px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;font-weight:850;letter-spacing:.01em;
+    color:var(--ink);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #cpApp .cp-code:hover{border-color:var(--violet)}
+  #cpApp .cp-code em{flex:0 0 auto;font-style:normal;font-family:inherit;font-size:8.5px;font-weight:800;letter-spacing:-.02em;
+    color:var(--mute);background:var(--card);border:1px solid var(--line-2);border-radius:5px;padding:0 4px;line-height:1.5}
+  #cpApp .cp-code.ok{border-style:solid;border-color:var(--teal)}
+  #cpApp .cp-code.ok em{color:var(--teal)}
+  #cpApp .cp-badge{margin-left:auto;flex:0 0 auto;font-size:9.5px;font-weight:850;letter-spacing:-.01em;
+    border-radius:999px;padding:2px 8px;line-height:1.4;white-space:nowrap}
+  #cpApp .cp-badge.on{color:var(--green);background:var(--green-soft)}
+  #cpApp .cp-badge.off{color:var(--rose);background:var(--rose-soft)}
+  #cpApp .cp-badge.exp{color:var(--mute);background:var(--bg-soft);border:1px solid var(--line-2)}
+  #cpApp .cp-label{margin:7px 0 0;font-size:11.5px;font-weight:750;line-height:1.45;color:var(--ink-2);
+    word-break:keep-all;overflow-wrap:anywhere}
+  #cpApp .cp-label.empty{color:var(--mute);font-weight:650}
+  #cpApp .cp-meta{display:flex;flex-wrap:wrap;gap:2px 9px;margin:4px 0 0;font-size:10px;font-weight:700;color:var(--mute);
+    font-variant-numeric:tabular-nums;line-height:1.45}
+  #cpApp .cp-meta b{font-weight:850;color:var(--ink-2)}
+  #cpApp .cp-meta .warn,#cpApp .cp-meta .warn b{color:var(--amber);font-weight:800}
+  #cpApp .cp-acts{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 0;padding-top:8px;border-top:1px solid var(--line-2)}
+  #cpApp .cp-act{appearance:none;font-family:inherit;font-size:10px;font-weight:800;letter-spacing:-.01em;color:var(--ink-2);
+    background:var(--bg-soft);border:1px solid var(--line-3);border-radius:8px;padding:4px 9px;cursor:pointer;line-height:1.4}
+  #cpApp .cp-act:hover{border-color:var(--mute);color:var(--ink)}
+  #cpApp .cp-act.danger{color:var(--rose);border-color:var(--rose-soft);background:var(--rose-soft)}
+  #cpApp .cp-empty{padding:16px 12px;text-align:center;font-size:11px;font-weight:650;line-height:1.65;color:var(--mute);
+    background:var(--bg-soft);border:1px dashed var(--line);border-radius:12px}
+  #cpApp .cp-empty[hidden]{display:none !important}
+  #cpApp .cp-fine{margin:10px 2px 0;font-size:9px;font-weight:600;line-height:1.55;color:var(--mute)}
+  #cpApp .cp-fine b{font-weight:800;color:var(--ink-2)}
+  #cpApp .cp-toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:80;transform:translate(-50%,8px);
+    background:rgba(233,238,248,.95);color:#101828;font-size:11.5px;font-weight:700;line-height:1.45;
+    padding:7px 13px;border-radius:999px;box-shadow:0 8px 22px rgba(0,0,0,.5);
+    opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;max-width:calc(100vw - 32px);text-align:center}
+  #cpApp .cp-toast.on{opacity:1;transform:translate(-50%,0)}
+  @media (max-width:430px){
+    #cpApp{padding:10px 0 2px}
+    #cpApp .cp-card{padding:11px 10px 10px}
+    #cpApp .cp-row{gap:6px}
+    #cpApp .cp-chip{padding:3px 7px;font-size:9.5px}
+    .cp-brandtxt{font-size:12.5px}
+  }
+</style>
+</head>
+<body>
+<div class="cp-shell">
+
+  <header class="cp-top">
+    <div class="cp-brand">
+      <span class="cp-brandico" aria-hidden="true">🎫</span>
+      <span class="cp-brandtxt">오늘의 국장 · 쿠폰 관리자</span>
+    </div>
+    <button type="button" class="cp-lockbtn" id="cpLockBtn" hidden title="관리자 암호를 지우고 잠급니다">🔒 잠그기</button>
+  </header>
+
+  <main id="cpApp" aria-label="쿠폰 관리자">
+    <!-- 관리자 암호 카드 -->
+    <section class="cp-gate" id="cpGate">
+      <div class="cp-gatecard">
+        <div class="cp-gateico" aria-hidden="true">🎫</div>
+        <h1 class="cp-gatetitle">관리자 암호 입력</h1>
+        <p class="cp-gatedesc">쿠폰 발급과 관리는<br>관리자 암호로만 열립니다.</p>
+        <form class="cp-gateform" id="cpGateForm" autocomplete="off" novalidate>
+          <input class="cp-gateinput" id="cpGatePw" type="password" placeholder="관리자 암호"
+                 aria-label="관리자 암호" enterkeyhint="go">
+          <button type="submit" class="cp-gatego" id="cpGateGo">확인</button>
+        </form>
+        <p class="cp-gateerr" id="cpGateErr" role="alert" hidden></p>
+        <p class="cp-gatenote">암호는 이 브라우저 탭 세션에서만 쓰고,<br>🔒 잠그기를 누르면 바로 지웁니다</p>
+      </div>
+    </section>
+
+    <div class="cp-body" id="cpMgmt" hidden>
+      <div class="cp-head">
+        <span class="cp-eyebrow">쿠폰 관리</span>
+        <h1 class="cp-h1">발급 · 관리</h1>
+      </div>
+      <p class="cp-note" id="cpNote">첫 사용부터 기간이 흐르고, 기기 수를 넘으면 새 기기에서 막힙니다</p>
+
+      <section class="cp-card" aria-labelledby="cpNewTitle">
+        <h2 class="cp-card-h" id="cpNewTitle">새 쿠폰</h2>
+        <form id="cpForm" autocomplete="off" novalidate>
+          <label class="cp-field">
+            <span>코드 <em>비우면 자동</em></span>
+            <input class="cp-inp" id="cpCode" type="text" placeholder="비워두면 자동 생성 (예: TODAY-XXXXXX)"
+                   maxlength="32" autocapitalize="characters" spellcheck="false">
+          </label>
+          <label class="cp-field">
+            <span>이름</span>
+            <input class="cp-inp" id="cpLabel" type="text" placeholder="예: 지인 7일 체험" maxlength="60">
+          </label>
+          <div class="cp-row">
+            <div class="cp-field">
+              <span>사용 기간</span>
+              <div class="cp-chips" role="group" aria-label="사용 기간 빠른 선택">
+                <button type="button" class="cp-chip" data-cp-days="7" aria-pressed="true">7일</button>
+                <button type="button" class="cp-chip" data-cp-days="30" aria-pressed="false">30일</button>
+                <button type="button" class="cp-chip" data-cp-days="90" aria-pressed="false">90일</button>
+              </div>
+              <input class="cp-inp cp-numin" id="cpDays" type="number" inputmode="numeric" min="1" max="365" value="7" aria-label="사용 기간(일)">
+            </div>
+            <div class="cp-field">
+              <span>기기 수</span>
+              <div class="cp-chips" role="group" aria-label="기기 수 빠른 선택">
+                <button type="button" class="cp-chip" data-cp-max="1" aria-pressed="true">1대</button>
+                <button type="button" class="cp-chip" data-cp-max="2" aria-pressed="false">2대</button>
+                <button type="button" class="cp-chip" data-cp-max="99" aria-pressed="false">99대</button>
+              </div>
+              <input class="cp-inp cp-numin" id="cpMax" type="number" inputmode="numeric" min="1" max="999" value="1" aria-label="기기 수">
+            </div>
+          </div>
+          <button type="submit" class="cp-create" id="cpCreate">+ 쿠폰 발급</button>
+          <p class="cp-err" id="cpFormErr" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <div class="cp-listhead">
+        <h2>발급 목록</h2><span class="n" id="cpCount">—</span>
+        <button type="button" class="cp-refresh" id="cpRefresh">🔄 새로고침</button>
+      </div>
+      <div class="cp-list" id="cpList"></div>
+      <p class="cp-empty" id="cpEmpty" hidden>아직 발급한 쿠폰이 없어요.<br>위에서 첫 쿠폰을 만들어 보세요.</p>
+      <p class="cp-fine">기기 수를 넘으면 새 기기에서는 쿠폰이 막힙니다 · <b>기기초기화</b>는 그 쿠폰의 기기 목록을 비웁니다</p>
+    </div>
+
+    <div class="cp-toast" id="cpToast" role="status" aria-live="polite"></div>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------------- 쿠폰 관리 (Supabase admin_coupons RPC) ----------------
+     · 쿠폰 표(public.coupons)는 anon 에 닫혀 있고, security definer 함수 admin_coupons 만
+       목록·발급·정지·연장·기기초기화·삭제를 한다(허용된 action 이름만)
+     · 관리자 암호는 이 파일·저장소에 적지 않는다 — 확인된 암호만 sessionStorage(이 탭 세션)에 둔다
+     · `🔒 잠그기`면 메모리·sessionStorage 를 함께 지우고 암호 카드로 돌아간다
+     ======================================================================= */
+  var CP = {
+    RPC: "https://ngvvnsmtfjllqqbmuwyl.supabase.co/rest/v1/rpc/admin_coupons",
+    KEY: "sb_publishable_9VDRtG7mC3uiBX3QrT0ISA_biYbt_J2",
+    SKEY: "kr_coupon_admin_secret_v1",
+    secret: null,
+    items: null,
+    loaded: false,
+    busy: false
+  };
+
+  function $(sel) { return document.querySelector(sel); }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function copyPlainText(text) {
+    var t = String(text == null ? "" : text);
+    if (!t) return Promise.resolve(false);
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(t).then(function () { return true; }, function () { return legacyCopy(t); });
+    }
+    return Promise.resolve(legacyCopy(t));
+  }
+
+  function cpPost(secret, action, payload) {
+    return fetch(CP.RPC, {
+      method: "POST",
+      cache: "no-store",
+      headers: {
+        "apikey": CP.KEY,
+        "Authorization": "Bearer " + CP.KEY,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ p_secret: secret || "", p_action: action, p_payload: payload || {} })
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null;
+        try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; }
+        if (j && typeof j === "object" && j.ok !== undefined) return j;
+        if (!r.ok) {
+          var err = new Error((j && j.message) || "http");
+          err.detail = j;
+          throw err;
+        }
+        if (j && typeof j === "object") return j;
+        throw new Error("empty");
+      });
+    });
+  }
+
+  function cpCall(action, payload) { return cpPost(CP.secret, action, payload); }
+
+  function cpSecretSet(s) {
+    CP.secret = s;
+    try { sessionStorage.setItem(CP.SKEY, s); } catch (e) { /* 무시 */ }
+  }
+
+  function cpSecretRestore() {
+    if (CP.secret) return CP.secret;
+    try { CP.secret = sessionStorage.getItem(CP.SKEY) || null; } catch (e) { CP.secret = null; }
+    return CP.secret;
+  }
+
+  function cpView() {
+    var gate = $("#cpGate"), mgmt = $("#cpMgmt"), lock = $("#cpLockBtn");
+    if (!gate || !mgmt) return;
+    var open = !!CP.secret;
+    gate.hidden = open;
+    mgmt.hidden = !open;
+    if (lock) lock.hidden = !open;
+  }
+
+  function cpGateErr(text) {
+    var e = $("#cpGateErr");
+    if (!e) return;
+    e.textContent = text || "";
+    e.hidden = !text;
+  }
+
+  function cpFormErr(text) {
+    var e = $("#cpFormErr");
+    if (!e) return;
+    e.textContent = text || "";
+    e.hidden = !text;
+  }
+
+  function cpGateBusy(on) {
+    var b = $("#cpGateGo");
+    if (!b) return;
+    b.disabled = !!on;
+    b.textContent = on ? "여는 중…" : "확인";
+  }
+
+  function cpGateShake() {
+    var g = $("#cpGate");
+    if (!g) return;
+    g.classList.remove("shake");
+    void g.offsetWidth;
+    g.classList.add("shake");
+  }
+
+  var cpToastTimer = 0;
+  function cpToast(msg) {
+    var t = $("#cpToast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("on");
+    clearTimeout(cpToastTimer);
+    cpToastTimer = setTimeout(function () { t.classList.remove("on"); }, 2400);
+  }
+
+  /* 암호가 맞지 않게 되면(DB 에서 관리자 암호를 바꿈) 암호 카드로 돌아가 다시 받는다 */
+  function cpAuthFail(res) {
+    var msg = (res && res.message) || "";
+    if (/관리자 암호/.test(msg)) {
+      cpLock(msg);
+      return true;
+    }
+    return false;
+  }
+
+  function cpTrySecret(pw, silent) {
+    var secret = (pw || "").trim();
+    if (!secret) { if (!silent) cpGateErr("암호를 입력해 주세요."); return; }
+    if (CP.busy) return;
+    CP.busy = true;
+    cpGateErr("");
+    cpGateBusy(true);
+    cpPost(secret, "list", {}).then(function (res) {
+      CP.busy = false;
+      cpGateBusy(false);
+      if (res && res.ok) {
+        cpSecretSet(secret);
+        CP.items = Array.isArray(res.items) ? res.items : [];
+        CP.loaded = true;
+        var inp = $("#cpGatePw");
+        if (inp) inp.value = "";
+        cpView();
+        cpRenderList();
+        return;
+      }
+      if (silent) { cpLock(""); return; }     /* 저장해 둔 암호가 더는 맞지 않음 — 조용히 암호 카드로 */
+      cpGateShake();
+      cpGateErr((res && res.message) || "암호를 확인하지 못했습니다.");
+      var inp2 = $("#cpGatePw");
+      if (inp2) { try { inp2.select(); } catch (e) { /* 무시 */ } }
+    }).catch(function () {
+      CP.busy = false;
+      cpGateBusy(false);
+      if (!silent) cpGateErr("서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
+    });
+  }
+
+  function cpLoad(force) {
+    if (!CP.secret) return Promise.resolve(false);
+    if (!force && CP.loaded && CP.items) return Promise.resolve(true);
+    var note = $("#cpNote");
+    if (note) note.textContent = "불러오는 중…";
+    var box = $("#cpList");
+    if (!CP.items && box) box.innerHTML = '<p class="cp-empty">불러오는 중…</p>';
+    return cpCall("list", {}).then(function (res) {
+      if (!res || !res.ok) { cpAuthFail(res); if (box && !CP.items) box.innerHTML = ""; return false; }
+      CP.items = Array.isArray(res.items) ? res.items : [];
+      CP.loaded = true;
+      cpView();
+      cpRenderList();
+      return true;
+    }).catch(function () {
+      cpToast("서버에 연결하지 못했습니다");
+      return false;
+    });
+  }
+
+  function cpFmtDate(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    var p = function (n) { return n < 10 ? "0" + n : "" + n; };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+
+  function cpStatusOf(it) {
+    var exp = it && it.expires_at ? Date.parse(it.expires_at) : NaN;
+    if (it && it.is_active === false) return { k: "off", t: "정지" };
+    if (!isNaN(exp) && exp <= Date.now()) return { k: "exp", t: "만료" };
+    return { k: "on", t: "활성" };
+  }
+
+  function cpDeviceOf(it) {
+    var used = Array.isArray(it.device_ids) ? it.device_ids.length : 0;
+    var max = Math.max(1, parseInt(it.max_devices, 10) || 1);
+    return { used: used, max: max, text: used + "/" + max + "대" };
+  }
+
+  function cpExpiryOf(it) {
+    var days = Math.max(1, parseInt(it.duration_days, 10) || 7);
+    if (it.expires_at) {
+      var exp = Date.parse(it.expires_at);
+      var stamp = cpFmtDate(it.expires_at);
+      if (!isNaN(exp)) {
+        var left = Math.ceil((exp - Date.now()) / 86400000);
+        if (left > 0) return stamp + " · " + left + "일 남음";
+        return stamp + " · 만료";
+      }
+      return stamp;
+    }
+    return (it.activated_at ? "사용 중 · " : "첫 사용 후 ") + days + "일";
+  }
+
+  function cpRenderList() {
+    var box = $("#cpList");
+    if (!box) return;
+    var items = CP.items || [];
+    var cnt = $("#cpCount");
+    if (cnt) cnt.textContent = items.length + "개";
+    var empty = $("#cpEmpty");
+    if (empty) empty.hidden = items.length > 0;
+    box.innerHTML = items.map(function (it) {
+      var st = cpStatusOf(it);
+      var dev = cpDeviceOf(it);
+      var code = String(it.code || "");
+      var label = String(it.label || "").trim();
+      var act = it.is_active === false ? "재개" : "정지";
+      var devWarn = st.k === "on" && dev.used >= dev.max ? ' class="warn"' : "";
+      return '<article class="cp-item">' +
+        '<div class="cp-itop">' +
+          '<button type="button" class="cp-code" data-cp-copy="' + esc(code) + '" title="눌러서 코드 복사">' +
+            esc(code) + '<em>복사</em></button>' +
+          '<span class="cp-badge ' + st.k + '">' + st.t + '</span>' +
+        '</div>' +
+        '<p class="cp-label' + (label ? '' : ' empty') + '">' + (label ? esc(label) : '이름 없음') + '</p>' +
+        '<p class="cp-meta">' +
+          '<span' + devWarn + '>기기 <b>' + esc(dev.text) + '</b></span>' +
+          '<span>' + esc(cpExpiryOf(it)) + '</span>' +
+          '<span>생성 ' + esc(cpFmtDate(it.created_at)) + '</span>' +
+        '</p>' +
+        '<div class="cp-acts">' +
+          '<button type="button" class="cp-act" data-cp-act="toggle" data-cp-code="' + esc(code) + '">' + act + '</button>' +
+          '<button type="button" class="cp-act" data-cp-act="extend" data-cp-code="' + esc(code) + '">+7일</button>' +
+          '<button type="button" class="cp-act" data-cp-act="reset" data-cp-code="' + esc(code) + '">기기초기화</button>' +
+          '<button type="button" class="cp-act danger" data-cp-act="delete" data-cp-code="' + esc(code) + '">삭제</button>' +
+        '</div>' +
+      '</article>';
+    }).join("");
+    var note = $("#cpNote");
+    if (note) note.textContent = "첫 사용부터 기간이 흐르고, 기기 수를 넘으면 새 기기에서 막힙니다";
+  }
+
+  /* 잠그기 — 메모리·sessionStorage 의 암호를 지우고 암호 카드로 */
+  function cpLock(msg) {
+    CP.secret = null;
+    CP.items = null;
+    CP.loaded = false;
+    CP.busy = false;
+    try { sessionStorage.removeItem(CP.SKEY); } catch (e) { /* 무시 */ }
+    var box = $("#cpList");
+    if (box) box.innerHTML = "";
+    var cnt = $("#cpCount");
+    if (cnt) cnt.textContent = "—";
+    cpGateErr("");
+    cpFormErr("");
+    cpGateBusy(false);
+    cpView();
+    if (msg) cpGateErr(msg);
+    var pw = $("#cpGatePw");
+    if (pw) { try { pw.value = ""; pw.focus(); } catch (e) { /* 무시 */ } }
+  }
+
+  function cpAct(kind, code) {
+    if (!code) return;
+    if (kind === "delete" && !window.confirm("'" + code + "' 쿠폰을 삭제할까요? 되돌릴 수 없습니다.")) return;
+    if (CP.busy) return;
+    CP.busy = true;
+    var action = kind === "reset" ? "reset_devices" : kind;
+    var payload = { code: code };
+    if (kind === "extend") payload.days = 7;
+    cpCall(action, payload).then(function (res) {
+      CP.busy = false;
+      if (!res || !res.ok) {
+        if (cpAuthFail(res)) return;
+        cpToast((res && res.message) || "요청을 처리하지 못했습니다");
+        return;
+      }
+      cpToast(kind === "delete" ? code + " 삭제"
+        : kind === "extend" ? code + " 기간 +7일"
+        : kind === "reset" ? code + " 기기 목록을 비웠습니다"
+        : code + " 상태를 바꿨습니다");
+      cpLoad(true);
+    }).catch(function () {
+      CP.busy = false;
+      cpToast("서버에 연결하지 못했습니다");
+    });
+  }
+
+  function cpChipsSync(kind, value) {
+    var attr = kind === "days" ? "data-cp-days" : "data-cp-max";
+    var n = parseInt(value, 10);
+    Array.prototype.forEach.call(document.querySelectorAll("#cpApp [" + attr + "]"), function (b) {
+      b.setAttribute("aria-pressed", String(parseInt(b.getAttribute(attr), 10) === n));
+    });
+  }
+
+  function cpCreate() {
+    if (!CP.secret || CP.busy) return;
+    var codeInp = $("#cpCode");
+    var labelInp = $("#cpLabel");
+    var daysInp = $("#cpDays");
+    var maxInp = $("#cpMax");
+    var code = (codeInp ? codeInp.value : "").trim().toUpperCase();
+    var label = (labelInp ? labelInp.value : "").trim();
+    var days = Math.min(365, Math.max(1, parseInt(daysInp ? daysInp.value : "7", 10) || 7));
+    var max = Math.min(999, Math.max(1, parseInt(maxInp ? maxInp.value : "1", 10) || 1));
+    cpFormErr("");
+    CP.busy = true;
+    var btn = $("#cpCreate");
+    if (btn) { btn.disabled = true; btn.textContent = "발급 중…"; }
+    var done = function () {
+      CP.busy = false;
+      if (btn) { btn.disabled = false; btn.textContent = "+ 쿠폰 발급"; }
+    };
+    cpCall("create", {
+      code: code, label: label, duration_days: days, max_devices: max
+    }).then(function (res) {
+      done();
+      if (!res || !res.ok) {
+        if (cpAuthFail(res)) return;
+        cpFormErr((res && res.message) || "쿠폰을 만들지 못했습니다");
+        return;
+      }
+      var made = String(res.code || code);
+      if (codeInp) codeInp.value = "";
+      if (labelInp) labelInp.value = "";
+      copyPlainText(made).then(function (ok) {
+        cpToast(ok ? made + " 발급 · 코드를 복사했습니다" : made + " 발급했습니다");
+      });
+      cpLoad(true);
+    }).catch(function (err) {
+      done();
+      var d = (err && err.detail) || {};
+      if (/23505|duplicate/i.test(String(d.code || "") + " " + String(d.message || err.message || ""))) {
+        cpFormErr("이미 있는 코드입니다. 다른 코드를 쓰거나 비워 두세요.");
+        return;
+      }
+      cpFormErr("쿠폰을 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
+    });
+  }
+
+  function wire() {
+    var gateForm = $("#cpGateForm");
+    if (gateForm) gateForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var inp = $("#cpGatePw");
+      cpTrySecret(inp ? inp.value : "", false);
+    });
+
+    var lockBtn = $("#cpLockBtn");
+    if (lockBtn) lockBtn.addEventListener("click", function () { cpLock(""); });
+
+    var refresh = $("#cpRefresh");
+    if (refresh) refresh.addEventListener("click", function () { cpLoad(true); });
+
+    var form = $("#cpForm");
+    if (form) form.addEventListener("submit", function (e) { e.preventDefault(); cpCreate(); });
+
+    Array.prototype.forEach.call(document.querySelectorAll("#cpApp [data-cp-days]"), function (b) {
+      b.addEventListener("click", function () {
+        var inp = $("#cpDays");
+        if (inp) inp.value = b.getAttribute("data-cp-days");
+        cpChipsSync("days", b.getAttribute("data-cp-days"));
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#cpApp [data-cp-max]"), function (b) {
+      b.addEventListener("click", function () {
+        var inp = $("#cpMax");
+        if (inp) inp.value = b.getAttribute("data-cp-max");
+        cpChipsSync("max", b.getAttribute("data-cp-max"));
+      });
+    });
+    var daysInp = $("#cpDays");
+    if (daysInp) daysInp.addEventListener("input", function () { cpChipsSync("days", daysInp.value); });
+    var maxInp = $("#cpMax");
+    if (maxInp) maxInp.addEventListener("input", function () { cpChipsSync("max", maxInp.value); });
+
+    var list = $("#cpList");
+    if (list) list.addEventListener("click", function (e) {
+      var copy = e.target.closest("[data-cp-copy]");
+      if (copy) {
+        var code = copy.getAttribute("data-cp-copy") || "";
+        copyPlainText(code).then(function (ok) {
+          cpToast(ok ? code + " 복사했습니다" : "복사하지 못했습니다 — 길게 눌러 복사해 주세요");
+          if (ok) {
+            copy.classList.add("ok");
+            setTimeout(function () { copy.classList.remove("ok"); }, 1200);
+          }
+        });
+        return;
+      }
+      var act = e.target.closest("[data-cp-act]");
+      if (!act) return;
+      cpAct(act.getAttribute("data-cp-act"), act.getAttribute("data-cp-code") || "");
+    });
+
+    /* 이 탭 세션에 남아 있는 암호가 있으면 바로 목록으로 */
+    cpSecretRestore();
+    cpView();
+    if (CP.secret) cpLoad();
+  }
+
+  wire();
+})();
+</script>
+</body>
+</html>
