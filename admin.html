@@ -127,6 +127,30 @@
   #cpApp .cp-chip:hover{border-color:var(--mute)}
   #cpApp .cp-chip[aria-pressed="true"]{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}
   #cpApp .cp-chip:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
+  /* 쿠폰별 숨은 탭 권한 — 발급 폼 스위치 · 목록 카드 토글 알약 */
+  #cpApp .cp-perms{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:2px 0 10px}
+  #cpApp .cp-perm{display:flex;align-items:center;gap:6px;min-width:0;cursor:pointer;
+    background:var(--bg-soft);border:1px solid var(--line-3);border-radius:9px;padding:7px 8px}
+  #cpApp .cp-perm input{position:absolute;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+  #cpApp .cp-perm-box{position:relative;flex:0 0 auto;width:26px;height:15px;border-radius:999px;
+    background:var(--line-3);transition:background .15s ease}
+  #cpApp .cp-perm-box::after{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;
+    border-radius:50%;background:#fff;transition:transform .15s ease}
+  #cpApp .cp-perm input:checked + .cp-perm-box{background:var(--violet)}
+  #cpApp .cp-perm input:checked + .cp-perm-box::after{transform:translateX(11px)}
+  #cpApp .cp-perm-txt{min-width:0;font-size:10.5px;font-weight:800;letter-spacing:-.02em;color:var(--mute);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #cpApp .cp-perm input:checked ~ .cp-perm-txt{color:var(--violet)}
+  #cpApp .cp-perm:focus-within{outline:2px solid var(--violet);outline-offset:1px}
+  #cpApp .cp-perms-row{display:flex;flex-wrap:wrap;gap:4px;margin:7px 0 0}
+  #cpApp .cp-pill{appearance:none;display:inline-flex;align-items:center;gap:4px;font-family:inherit;
+    font-size:9.5px;font-weight:800;letter-spacing:-.01em;line-height:1.4;cursor:pointer;
+    color:var(--mute);background:var(--bg-soft);border:1px solid var(--line-3);border-radius:999px;padding:2px 8px}
+  #cpApp .cp-pill b{font-weight:900;font-variant-numeric:tabular-nums}
+  #cpApp .cp-pill.on{color:var(--violet);background:var(--violet-soft);border-color:var(--violet)}
+  #cpApp .cp-pill:hover{border-color:var(--mute)}
+  #cpApp .cp-pill.on:hover{border-color:var(--violet)}
+  #cpApp .cp-pill:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
   #cpApp .cp-create{width:100%;height:40px;border:0;border-radius:11px;background:var(--violet);color:#141022;
     font-family:inherit;font-size:12.5px;font-weight:850;letter-spacing:-.01em;cursor:pointer;margin-top:2px}
   #cpApp .cp-create:active{transform:translateY(1px)}
@@ -256,6 +280,18 @@
               <input class="cp-inp cp-numin" id="cpMax" type="number" inputmode="numeric" min="1" max="999" value="1" aria-label="기기 수">
             </div>
           </div>
+          <div class="cp-perms" role="group" aria-label="이 쿠폰에 허용할 숨은 탭">
+            <label class="cp-perm">
+              <input type="checkbox" id="cpAllowScanner">
+              <span class="cp-perm-box" aria-hidden="true"></span>
+              <span class="cp-perm-txt">🔍 조건식 허용</span>
+            </label>
+            <label class="cp-perm">
+              <input type="checkbox" id="cpAllowThreads">
+              <span class="cp-perm-box" aria-hidden="true"></span>
+              <span class="cp-perm-txt">🧵 스레드 허용</span>
+            </label>
+          </div>
           <button type="submit" class="cp-create" id="cpCreate">+ 쿠폰 발급</button>
           <p class="cp-err" id="cpFormErr" role="alert" hidden></p>
         </form>
@@ -267,7 +303,8 @@
       </div>
       <div class="cp-list" id="cpList"></div>
       <p class="cp-empty" id="cpEmpty" hidden>아직 발급한 쿠폰이 없어요.<br>위에서 첫 쿠폰을 만들어 보세요.</p>
-      <p class="cp-fine">기기 수를 넘으면 새 기기에서는 쿠폰이 막힙니다 · <b>기기초기화</b>는 그 쿠폰의 기기 목록을 비웁니다</p>
+      <p class="cp-fine">기기 수를 넘으면 새 기기에서는 쿠폰이 막힙니다 · <b>기기초기화</b>는 그 쿠폰의 기기 목록을 비웁니다<br>
+        <b>조건식·스레드</b> 스위치는 그 쿠폰으로 인증한 앱에서만 숨은 탭을 열어 줍니다(웹 대시보드·관리자 화면은 해당 없음)</p>
     </div>
 
     <div class="cp-toast" id="cpToast" role="status" aria-live="polite"></div>
@@ -513,6 +550,14 @@
     return (it.activated_at ? "사용 중 · " : "첫 사용 후 ") + days + "일";
   }
 
+  /* 쿠폰별 숨은 탭 권한 알약 — 누를 때마다 set_perms 로 뒤집는다 */
+  function cpPermBtn(code, kind, name, on) {
+    return '<button type="button" class="cp-pill' + (on ? ' on' : '') + '" data-cp-perm="' + kind + '"' +
+      ' data-cp-code="' + esc(code) + '" aria-pressed="' + (on ? 'true' : 'false') + '"' +
+      ' title="' + (on ? '눌러서 차단' : '눌러서 허용') + '">' +
+      name + ' <b>' + (on ? 'ON' : 'OFF') + '</b></button>';
+  }
+
   function cpRenderList() {
     var box = $("#cpList");
     if (!box) return;
@@ -540,6 +585,10 @@
           '<span>' + esc(cpExpiryOf(it)) + '</span>' +
           '<span>생성 ' + esc(cpFmtDate(it.created_at)) + '</span>' +
         '</p>' +
+        '<div class="cp-perms-row">' +
+          cpPermBtn(code, "scanner", "🔍 조건식", !!it.allow_scanner) +
+          cpPermBtn(code, "threads", "🧵 스레드", !!it.allow_threads) +
+        '</div>' +
         '<div class="cp-acts">' +
           '<button type="button" class="cp-act" data-cp-act="toggle" data-cp-code="' + esc(code) + '">' + act + '</button>' +
           '<button type="button" class="cp-act" data-cp-act="extend" data-cp-code="' + esc(code) + '">+7일</button>' +
@@ -598,6 +647,36 @@
     });
   }
 
+  /* 쿠폰별 숨은 탭 권한 뒤집기 — 서버는 넘긴 값만 바꾸므로 지금 값을 둘 다 실어 보낸다 */
+  function cpPerm(kind, code) {
+    if (!code || CP.busy) return;
+    var it = (CP.items || []).filter(function (x) { return String(x.code || "") === code; })[0];
+    if (!it) return;
+    var scan = !!it.allow_scanner;
+    var th = !!it.allow_threads;
+    var next = kind === "scanner" ? !scan : !th;
+    CP.busy = true;
+    cpCall("set_perms", {
+      code: code,
+      allow_scanner: kind === "scanner" ? next : scan,
+      allow_threads: kind === "threads" ? next : th
+    }).then(function (res) {
+      CP.busy = false;
+      if (!res || !res.ok) {
+        if (cpAuthFail(res)) return;
+        cpToast((res && res.message) || "권한을 바꾸지 못했습니다");
+        return;
+      }
+      it[kind === "scanner" ? "allow_scanner" : "allow_threads"] = next;
+      cpRenderList();
+      cpToast(code + (kind === "scanner" ? " 조건식" : " 스레드") + (next ? " 허용" : " 차단"));
+      cpLoad(true);
+    }).catch(function () {
+      CP.busy = false;
+      cpToast("서버에 연결하지 못했습니다");
+    });
+  }
+
   function cpChipsSync(kind, value) {
     var attr = kind === "days" ? "data-cp-days" : "data-cp-max";
     var n = parseInt(value, 10);
@@ -612,10 +691,14 @@
     var labelInp = $("#cpLabel");
     var daysInp = $("#cpDays");
     var maxInp = $("#cpMax");
+    var scanInp = $("#cpAllowScanner");
+    var thInp = $("#cpAllowThreads");
     var code = (codeInp ? codeInp.value : "").trim().toUpperCase();
     var label = (labelInp ? labelInp.value : "").trim();
     var days = Math.min(365, Math.max(1, parseInt(daysInp ? daysInp.value : "7", 10) || 7));
     var max = Math.min(999, Math.max(1, parseInt(maxInp ? maxInp.value : "1", 10) || 1));
+    var allowScan = !!(scanInp && scanInp.checked);
+    var allowTh = !!(thInp && thInp.checked);
     cpFormErr("");
     CP.busy = true;
     var btn = $("#cpCreate");
@@ -625,7 +708,8 @@
       if (btn) { btn.disabled = false; btn.textContent = "+ 쿠폰 발급"; }
     };
     cpCall("create", {
-      code: code, label: label, duration_days: days, max_devices: max
+      code: code, label: label, duration_days: days, max_devices: max,
+      allow_scanner: allowScan, allow_threads: allowTh
     }).then(function (res) {
       done();
       if (!res || !res.ok) {
@@ -636,6 +720,8 @@
       var made = String(res.code || code);
       if (codeInp) codeInp.value = "";
       if (labelInp) labelInp.value = "";
+      if (scanInp) scanInp.checked = false;   /* 다음 쿠폰은 기본 미허용 */
+      if (thInp) thInp.checked = false;
       copyPlainText(made).then(function (ok) {
         cpToast(ok ? made + " 발급 · 코드를 복사했습니다" : made + " 발급했습니다");
       });
@@ -699,6 +785,11 @@
             setTimeout(function () { copy.classList.remove("ok"); }, 1200);
           }
         });
+        return;
+      }
+      var perm = e.target.closest("[data-cp-perm]");
+      if (perm) {
+        cpPerm(perm.getAttribute("data-cp-perm"), perm.getAttribute("data-cp-code") || "");
         return;
       }
       var act = e.target.closest("[data-cp-act]");

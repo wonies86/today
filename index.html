@@ -15,12 +15,33 @@
       localStorage.setItem("kr_dash_mode", "simple");
       m = "simple";
     }
-    /* 조건식·스레드 탭은 숨은 탭 — 좌측 로고를 5번 두드려 이 탭 세션에서 연 적이 있을 때만 나온다.
-       kr_scan_revealed_v1 은 sessionStorage 라 창을 닫으면 사라진다(2026-11-28, 스레드 2026-11-29) */
-    var scOn = false;
-    try { scOn = sessionStorage.getItem("kr_scan_revealed_v1") === "1"; } catch (e2) { scOn = false; }
-    if (scOn) document.documentElement.setAttribute("data-scan", "on");
-    if ((m === "scanner" || m === "threads") && !scOn) m = "simple";   /* 숨은 탭으로 저장돼 있었으면 심플로 */
+    /* 숨은 탭(조건식·스레드) 공개는 두 갈래 — 탭별 권한 플래그로 나눠 둔다.
+       · 브라우저: 좌측 로고 5연타로 이 탭 세션에서만 연다(kr_scan_revealed_v1, 창 닫으면 사라짐)
+       · 앱(APK): 쿠폰별 권한(allow_scanner / allow_threads)이 정한다 — TodayApp.getPerms() 를
+         첫 페인트 전에 읽어 data-allow-scanner / data-allow-threads 를 세워 두면 깜빡임이 없다
+       (2026-11-28 조건식·스레드 숨은 탭, 2026-11-29 쿠폰별 권한) */
+    var allowSc = false, allowTh = false, appP = null;
+    try {
+      if (window.TodayApp && typeof TodayApp.getPerms === "function") {
+        var rawP = TodayApp.getPerms();
+        appP = typeof rawP === "string" ? JSON.parse(rawP) : rawP;
+      }
+    } catch (e4) { appP = null; }
+    if (appP && appP.isApp) {
+      window.__TODAY_APP_PERMS__ = { isApp: true, scanner: !!appP.scanner, threads: !!appP.threads };
+      allowSc = !!appP.scanner; allowTh = !!appP.threads;
+      /* 앱에서는 로고 5연타 공개를 쓰지 않는다 — 이전 세션의 브라우저 공개 플래그를 지운다 */
+      try { sessionStorage.removeItem("kr_scan_revealed_v1"); } catch (e5) { /* 무시 */ }
+    } else {
+      var scOn = false;
+      try { scOn = sessionStorage.getItem("kr_scan_revealed_v1") === "1"; } catch (e2) { scOn = false; }
+      allowSc = allowTh = scOn;   /* 브라우저 5연타는 두 탭을 함께 연다 */
+    }
+    var de = document.documentElement;
+    if (allowSc) de.setAttribute("data-allow-scanner", "on");
+    if (allowTh) de.setAttribute("data-allow-threads", "on");
+    if (allowSc || allowTh) de.setAttribute("data-scan", "on");
+    if ((m === "scanner" && !allowSc) || (m === "threads" && !allowTh)) m = "simple";   /* 못 여는 탭이면 심플로 */
     document.documentElement.setAttribute("data-mode",
       m === "report" || m === "detail" || m === "scanner" || m === "threads" || m === "portfolio"
         ? m : "simple");
@@ -2434,9 +2455,10 @@
     box-shadow:inset 0 0 0 1px var(--line-3), 0 1px 2px rgba(16,24,40,.08);
   }
   .mode-toggle button:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
-  /* 숨은 탭 — 조건식·스레드는 로고 5연타로 연 세션에서만 버튼이 나온다(기본은 4탭) */
-  html:not([data-scan="on"]) .mode-toggle button[data-mode="scanner"],
-  html:not([data-scan="on"]) .mode-toggle button[data-mode="threads"]{display:none}
+  /* 숨은 탭 — 조건식·스레드는 탭별 권한이 있을 때만 버튼이 나온다(기본은 4탭)
+     · 브라우저: 로고 5연타가 두 플래그를 함께 세운다  · 앱: 쿠폰의 allow_scanner / allow_threads */
+  html:not([data-allow-scanner="on"]) .mode-toggle button[data-mode="scanner"],
+  html:not([data-allow-threads="on"]) .mode-toggle button[data-mode="threads"]{display:none}
 
   /* 모드별 표시 — 첫 페인트부터 깜빡임 없이 (html[data-mode] + hidden 둘 다 사용)
      리포트 | 심플 | 상세 | 조건식 | 내 종목 — 다섯 뷰 중 하나만 보인다 */
@@ -2456,7 +2478,9 @@
   html[data-mode="threads"] #viewDetail,html[data-mode="threads"] #viewScanner,
   html[data-mode="threads"] #viewPortfolio{display:none !important}
   html:not([data-mode="threads"]) #viewThreads{display:none !important}
-  html:not([data-scan="on"]) #viewThreads{display:none !important}
+  /* 권한 없는 숨은 탭 뷰는 어떤 경로(?tab=·저장값)로도 그리지 않는다 */
+  html:not([data-allow-threads="on"]) #viewThreads{display:none !important}
+  html:not([data-allow-scanner="on"]) #viewScanner{display:none !important}
   /* 세션 탭은 지수·세션·섹터를 다루는 심플·상세에만 — 리포트는 자체 구간 머리를 쓴다 */
   body.mode-simple .topbar .tabs,body.mode-scanner .topbar .tabs,body.mode-report .topbar .tabs,body.mode-threads .topbar .tabs{display:none}
   body.mode-simple .wrap,body.mode-scanner .wrap,body.mode-report .wrap{padding-bottom:0}
@@ -12811,26 +12835,66 @@ const REPORT_DATA = [
   const HIDDEN_MODES = ["scanner", "threads"];
   const SCAN_REVEAL_KEY = "kr_scan_revealed_v1";
 
-  function scanRevealed() {
-    try { return sessionStorage.getItem(SCAN_REVEAL_KEY) === "1"; } catch (e) { return false; }
+  /* 앱(APK) 세션인가 — MainActivity 가 첫 페인트 전에 넘겨 주는 쿠폰 권한을 보관한다 */
+  function appPerms() {
+    const p = window.__TODAY_APP_PERMS__;
+    return p && p.isApp ? p : null;
   }
 
+  function isAppSession() { return !!appPerms(); }
+
+  /* 탭별 공개 여부 — 실제 기준은 <html> 의 data-allow-scanner / data-allow-threads 다.
+     머리 스크립트(브라우저 5연타 · 앱 쿠폰 권한)가 첫 페인트 전에 세우고, 아래에서 갱신한다 */
+  function allowFor(mode) {
+    if (mode === "scanner") return document.documentElement.getAttribute("data-allow-scanner") === "on";
+    if (mode === "threads") return document.documentElement.getAttribute("data-allow-threads") === "on";
+    return true;
+  }
+
+  function modeAllowed(mode) { return HIDDEN_MODES.indexOf(mode) < 0 || allowFor(mode); }
+
+  function scanRevealed() { return allowFor("scanner") || allowFor("threads"); }
+
   function scanRevealSet(on) {
+    /* 앱에서는 쿠폰 권한만이 숨은 탭을 연다 — 5연타·다시 잠그기가 공개 상태를 바꾸지 않는다 */
+    if (isAppSession()) return;
     try {
       if (on) sessionStorage.setItem(SCAN_REVEAL_KEY, "1");
       else sessionStorage.removeItem(SCAN_REVEAL_KEY);
     } catch (e) { /* 저장 실패해도 이번 화면에서는 동작 */ }
-    if (on) document.documentElement.setAttribute("data-scan", "on");
-    else document.documentElement.removeAttribute("data-scan");
+    /* 브라우저 5연타는 조건식·스레드를 함께 연다(data-scan 은 탭 바 줄바꿈 레이아웃용) */
+    const h = document.documentElement;
+    ["data-scan", "data-allow-scanner", "data-allow-threads"].forEach((k) => {
+      if (on) h.setAttribute(k, "on");
+      else h.removeAttribute(k);
+    });
   }
 
-  /* 지금 쓸 수 있는 탭 — 숨은 탭(조건식·스레드)은 공개된 세션에서만 목록에 넣는다(키보드 ←→ 이동용) */
+  /* 앱이 쿠폰 검증 결과를 넘겨 주는 자리.
+     · 머리 스크립트가 TodayApp.getPerms() 로 먼저 읽어 첫 페인트부터 플래그를 맞춰 두고(깜빡임 없음),
+     · 페이지가 다 그려진 뒤 MainActivity 가 한 번 더 부른다(같은 값이라 화면 변화 없음) */
+  window.applyAppPerms = function (p) {
+    if (!p || !p.isApp) return;   /* 브라우저에서는 아무 것도 바꾸지 않는다 */
+    const as = !!p.scanner, at = !!p.threads;
+    window.__TODAY_APP_PERMS__ = { isApp: true, scanner: as, threads: at };
+    const h = document.documentElement;
+    if (as) h.setAttribute("data-allow-scanner", "on"); else h.removeAttribute("data-allow-scanner");
+    if (at) h.setAttribute("data-allow-threads", "on"); else h.removeAttribute("data-allow-threads");
+    if (as || at) h.setAttribute("data-scan", "on"); else h.removeAttribute("data-scan");
+    try { sessionStorage.removeItem(SCAN_REVEAL_KEY); } catch (e) { /* 무시 */ }
+    /* 권한이 빠진 탭에 머물러 있으면 심플로 내린다 */
+    if (dashMode === "scanner" && !as) setMode("simple");
+    else if (dashMode === "threads" && !at) setMode("simple");
+    if (SCAN_LOCK.open && !scanRevealed()) scanForget();
+  };
+
+  /* 지금 쓸 수 있는 탭 — 탭별 권한이 있는 숨은 탭만 목록에 넣는다(키보드 ←→ 이동용) */
   function modeOrder() {
-    return scanRevealed() ? MODE_ORDER : MODE_ORDER.filter((m) => HIDDEN_MODES.indexOf(m) < 0);
+    return MODE_ORDER.filter(modeAllowed);
   }
 
   function normMode(mode) {
-    if (HIDDEN_MODES.indexOf(mode) >= 0 && !scanRevealed()) return "simple";   /* 숨은 탭으로는 못 간다 */
+    if (!modeAllowed(mode)) return "simple";   /* 권한 없는 숨은 탭(?tab=·저장값)은 심플로 */
     return MODE_ORDER.indexOf(mode) >= 0 ? mode : "simple";
   }
 
@@ -12844,7 +12908,7 @@ const REPORT_DATA = [
   }
 
   /* 조건식·스레드 탭 다시 감추기 — 복호화 세션은 부르는 쪽에서 이미 지웠고, 여기서 공개 플래그를 지운 뒤
-     저장된 보기도 심플로 되돌린다(새로고침해도 4탭 심플) */
+     저장된 보기도 심플로 되돌린다(새로고침해도 4탭 심플). 앱은 쿠폰 권한이 남아 있으니 탭을 감추지 않는다 */
   function scanRelock() {
     scanRevealSet(false);
     try { localStorage.setItem(MODE_KEY, "simple"); } catch (e) { /* 무시 */ }
@@ -12876,6 +12940,8 @@ const REPORT_DATA = [
       brand.classList.add("tap");
       if (BRAND_TAP.times.length < BRAND_TAP.need) return;
       BRAND_TAP.times = [];
+      /* 앱에서는 로고 5연타로 숨은 탭을 열지 않는다 — 쿠폰의 allow_scanner / allow_threads 만이 연다 */
+      if (isAppSession()) return;
       /* 이미 열려 있으면: 아직 잠긴 상태(복호화 전)에서만 다시 감춘다 —
          푼 세션은 `🔒 다시 잠그기`로만 닫는다 */
       if (scanRevealed()) {
