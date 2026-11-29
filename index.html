@@ -4388,6 +4388,26 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
     scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .pf-jfilter[hidden]{display:none}
   .pf-jfilter::-webkit-scrollbar{display:none}
+  /* 매매 일지 날짜 범위 — `전체` · 시작일 ~ 종료일 (📊 실전 성적표와 같은 결) */
+  .pf-jrange{display:flex;align-items:center;gap:4px 6px;flex-wrap:wrap;margin:0 2px 7px}
+  .pf-jrange[hidden]{display:none}
+  .pf-jclear{flex:0 0 auto;appearance:none;border:1px solid var(--line);background:var(--card);
+    color:var(--mute);border-radius:999px;padding:2px 8px;font-family:inherit;font-size:9.5px;
+    font-weight:850;letter-spacing:-.02em;line-height:1.5;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .pf-jclear.on{color:var(--violet);background:var(--violet-soft);border-color:var(--violet)}
+  .pf-jclear:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
+  .pf-jgrp{flex:1 1 190px;min-width:0;max-width:280px;display:flex;align-items:center;gap:3px;
+    border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px 8px}
+  .pf-jgrp:focus-within{border-color:var(--violet);box-shadow:0 0 0 2px var(--violet-soft)}
+  .pf-jinp{flex:1 1 0;min-width:0;width:100%;box-sizing:border-box;appearance:none;border:0;
+    background:transparent;color:var(--ink);font-family:inherit;font-size:10px;font-weight:800;
+    letter-spacing:-.03em;padding:1px 0;font-variant-numeric:tabular-nums}
+  .pf-jinp:focus{outline:0}
+  .pf-jsep{flex:0 0 auto;font-size:9px;font-weight:800;color:var(--mute)}
+  .pf-jhint{flex:0 1 auto;min-width:0;font-size:8.5px;font-weight:750;color:var(--mute);
+    letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pf-sum-dir.up{color:var(--up)}
+  .pf-sum-dir.down{color:var(--down)}
   .pf-chip{appearance:none;flex:0 0 auto;font-family:inherit;font-size:10px;font-weight:800;letter-spacing:-.01em;
     color:var(--ink-2);background:var(--card);border:1px solid var(--line);border-radius:999px;
     padding:4px 9px;cursor:pointer;white-space:nowrap;line-height:1.35}
@@ -4957,6 +4977,16 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
           <button type="button" class="pf-tool" id="pfJrCopy"
                   title="지금 보이는 매매 일지를 글로 복사합니다 (금액 가림 상태 그대로)">📋 일지 복사</button>
         </div>
+      </div>
+      <div class="pf-jrange" id="pfJrRange" hidden>
+        <button type="button" class="pf-jclear on" id="pfJrClear" aria-pressed="true"
+                title="모든 기간의 매매 일지">전체</button>
+        <span class="pf-jgrp">
+          <input class="pf-jinp" id="pfJrFrom" type="date" aria-label="일지 시작일">
+          <span class="pf-jsep" aria-hidden="true">~</span>
+          <input class="pf-jinp" id="pfJrTo" type="date" aria-label="일지 종료일">
+        </span>
+        <span class="pf-jhint" id="pfJrHint" hidden></span>
       </div>
       <div class="pf-jfilter" id="pfJrFilter" role="group" aria-label="매매 일지 월별 조회" hidden></div>
       <p class="pf-jstats" id="pfJrStats" hidden></p>
@@ -16406,7 +16436,8 @@ const REPORT_DATA = [
     K_POS: "siru_today_portfolio_v1",
     K_JR: "siru_today_journal_v1",
     K_CFG: "siru_today_pf_cfg_v1",
-    cfg: null, pos: [], jr: [], open: null, pick: null, sug: [], loaded: false, url: "", jrMonth: ""
+    cfg: null, pos: [], jr: [], open: null, pick: null, sug: [], loaded: false, url: "",
+    jrMonth: "", jrFrom: "", jrTo: ""
   };
   const PF_DEF = { auto: true, buyFee: 0.015, sellFee: 0.015, taxKospi: 0.2, taxKosdaq: 0.2, mask: false };
   const PF_FONT = "'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic','Segoe UI',sans-serif";
@@ -16491,6 +16522,7 @@ const REPORT_DATA = [
       qty: pfNum(t.qty),
       buyDate: String(t.buyDate || ""),
       sellDate: String(t.sellDate || ""),
+      date: String(t.date || ""),
       reason: String(t.reason || "").trim().slice(0, 90),
       feeTax: Math.max(0, pfNum(t.feeTax)),
       net: Number(t.net) || 0,
@@ -16603,14 +16635,32 @@ const REPORT_DATA = [
     const feeTax = rows.reduce((a, r) => a + r.feeTax, 0);
     const netPct = cost > 0 ? net / cost * 100 : 0;
     const mask = PF.cfg.mask;
-    /* 일지 줄은 고른 달이 있으면 그 달 기준(pfJrSumHTML) */
+    const held = rows.length;
+    /* 누적은 일지 전체 기준 — 고른 기간이 있으면 그 기간 줄(pfJrSumHTML)을 아래에 따로 붙인다 */
+    const all = pfJrStats(PF.jr);
     const jrLine = pfJrSumHTML(mask);
+
+    /* 보유가 0이어도 청산 기록이 있으면 누적 실현손익을 큰 글씨로
+       — ‘기록된 종목 0종목’만 보여 아무것도 안 불러온 것처럼 보이던 자리 */
+    if (!held && all.n) {
+      box.innerHTML =
+        '<div class="pf-sum-main">' +
+          '<span class="pf-sum-label">' + (mask ? "누적 매매" : "누적 실현손익(세후)") + "</span>" +
+          '<span class="pf-sum-big ' + (mask ? "flat" : dir(all.realized)) + '">' +
+            (mask ? all.n + "건" : pfSigned(all.realized) + "원") + "</span>" +
+        "</div>" +
+        '<p class="pf-sub" style="margin-top:5px">보유 0 · 청산 ' + all.n + "건 · 승률 " +
+          Math.round(all.winRate) + '% · 평균 <b class="pf-sum-dir ' + dir(all.avgPct) + '">' +
+          pct(all.avgPct) + "</b></p>" +
+        (pfJrFiltered() ? '<div class="pf-sum-jr">' + jrLine + "</div>" : "");
+      return;
+    }
 
     const big = mask ? pct(netPct) : pfSigned(net) + "원";
     const bigDir = dir(net);
     const sub = mask
-      ? "보유 " + rows.length + "종목 · 금액 가림"
-      : pct(netPct) + " · 보유 " + rows.length + "종목";
+      ? "보유 " + held + "종목 · 청산 " + all.n + "건 · 금액 가림"
+      : pct(netPct) + " · 보유 " + held + "종목 · 청산 " + all.n + "건";
 
     let html = '<div class="pf-sum-main">' +
         '<span class="pf-sum-label">' + (mask ? "총 평가수익률" : "총 평가손익(세후)") + "</span>" +
@@ -16621,16 +16671,15 @@ const REPORT_DATA = [
         (mask ? "" : " · 세금·수수료 " + pfMoney(feeTax) + "원 반영") + "</p>" +
       (mask ? "" :
       '<div class="pf-sum-grid">' +
-        '<div class="pf-cell"><span class="k">보유 종목</span><span class="v">' + rows.length + "종목</span></div>" +
+        '<div class="pf-cell"><span class="k">보유 종목</span><span class="v">' + held + "종목</span></div>" +
         '<div class="pf-cell"><span class="k">총 매입금</span><span class="v">' + pfMoney(cost) + "원</span></div>" +
         '<div class="pf-cell"><span class="k">총 평가금</span><span class="v">' + pfMoney(evalAmt) + "원</span></div>" +
       "</div>") +
       '<div class="pf-sum-jr">' + jrLine + "</div>";
-    if (!rows.length) {
+    if (!held) {
       html = '<div class="pf-sum-main"><span class="pf-sum-label">기록된 종목</span>' +
         '<span class="pf-sum-big flat">0종목</span></div>' +
-        '<p class="pf-sub" style="margin-top:5px">매수 기록을 넣으면 현재가·수익률·손익이 바로 계산됩니다</p>' +
-        (PF.jr.length ? '<div class="pf-sum-jr">' + jrLine + "</div>" : "");
+        '<p class="pf-sub" style="margin-top:5px">매수 기록을 넣으면 현재가·수익률·손익이 바로 계산됩니다</p>';
     }
     box.innerHTML = html;
   }
@@ -16804,8 +16853,37 @@ const REPORT_DATA = [
   /* ---------------- 매매 일지 · 월별 조회 ---------------- */
   /* 매도일(YYYY-MM) 기준으로 달을 고른다. 선택은 이 화면 안에서만 쓰고, 새로 열면 ‘전체’로 시작한다 */
   function pfJrMonthOf(t) {
-    const m = String((t && t.sellDate) || "").match(/^(\d{4})-(\d{2})/);
+    const m = String(pfJrDateOf(t)).match(/^(\d{4})-(\d{2})/);
     return m ? m[1] + "-" + m[2] : "";
+  }
+  /* 청산일 — 매도일(sellDate), 예전 기록이면 date */
+  function pfJrDateOf(t) {
+    const d = String((t && (t.sellDate || t.date)) || "");
+    return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : "";
+  }
+  /* 날짜 범위 — 시작일만 · 종료일만 · 둘 다 모두 되고, 뒤집혀 있으면 바꿔서 쓴다 */
+  function pfJrRange() {
+    const ok = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || ""));
+    let a = ok(PF.jrFrom) ? PF.jrFrom : "";
+    let b = ok(PF.jrTo) ? PF.jrTo : "";
+    let swapped = false;
+    if (a && b && a > b) { const t = a; a = b; b = t; swapped = true; }
+    return { from: a, to: b, on: !!(a || b), swapped: swapped };
+  }
+  /* 달 선택·날짜 범위 중 하나라도 걸려 있으면 기간 조회 중 */
+  function pfJrFiltered() { return !!(PF.jrMonth || pfJrRange().on); }
+  /* 지금 고른 기간의 이름 — 전체 / 2026-11 / 11.01~11.30 / 11.01 하루 / 11.01 이후 / 11.30 이전 */
+  function pfJrPeriodLabel() {
+    const rg = pfJrRange();
+    if (rg.on) {
+      if (rg.from && rg.to) {
+        return rg.from === rg.to ? pfDateShort(rg.from) + " 하루"
+          : pfDateShort(rg.from) + "~" + pfDateShort(rg.to);
+      }
+      if (rg.from) return pfDateShort(rg.from) + " 이후";
+      return pfDateShort(rg.to) + " 이전";
+    }
+    return PF.jrMonth || "전체";
   }
   /* 고를 수 있는 달 = 일지에 있는 달 + 이번 달, 최신순 */
   function pfJrMonths() {
@@ -16815,9 +16893,17 @@ const REPORT_DATA = [
     return Object.keys(seen).sort().reverse();
   }
   function pfJrList() {
-    const sel = PF.jrMonth;
-    return PF.jr.filter((t) => !sel || pfJrMonthOf(t) === sel)
-      .slice().sort((a, b) => String(b.sellDate).localeCompare(String(a.sellDate)));
+    const sel = PF.jrMonth, rg = pfJrRange();
+    return PF.jr.filter((t) => {
+      if (rg.on) {
+        const d = pfJrDateOf(t);
+        if (!d) return false;
+        if (rg.from && d < rg.from) return false;
+        if (rg.to && d > rg.to) return false;
+        return true;
+      }
+      return !sel || pfJrMonthOf(t) === sel;
+    }).slice().sort((a, b) => String(pfJrDateOf(b)).localeCompare(String(pfJrDateOf(a))));
   }
   function pfJrStats(list) {
     const n = list.length;
@@ -16826,13 +16912,16 @@ const REPORT_DATA = [
              avgPct: n ? list.reduce((a, t) => a + t.netPct, 0) / n : 0,
              realized: list.reduce((a, t) => a + t.net, 0) };
   }
-  function pfJrLabel() { return PF.jrMonth ? "📒 " + PF.jrMonth + " 일지" : "📒 매매 일지"; }
+  function pfJrLabel() {
+    return "📒 " + (pfJrFiltered() ? pfJrPeriodLabel() + " " : "") + "일지";
+  }
   /* 요약 카드 안의 일지 한 줄 — 고른 달이 있으면 그 달 기준으로 바꿔 보여준다 */
   function pfJrSumHTML(mask) {
     const jr = pfJrList();
     const label = '<span class="t">' + esc(pfJrLabel()) + "</span>";
     if (!jr.length) {
-      return label + (PF.jrMonth ? "이 달 청산 기록 없음"
+      return label + (pfJrRange().on ? "이 기간 청산 기록 없음"
+        : PF.jrMonth ? "이 달 청산 기록 없음"
         : "아직 없음 · 매도 기록을 남기면 승률·평균 수익률이 쌓입니다");
     }
     const s = pfJrStats(jr);
@@ -16848,7 +16937,7 @@ const REPORT_DATA = [
     const counts = {};
     PF.jr.forEach((t) => { const k = pfJrMonthOf(t); if (k) counts[k] = (counts[k] || 0) + 1; });
     box.innerHTML = '<button type="button" class="pf-chip" data-jmonth="" aria-pressed="' +
-        (PF.jrMonth ? "false" : "true") + '" title="모든 달의 매매 일지">전체<span class="c">' +
+        (pfJrFiltered() ? "false" : "true") + '" title="모든 달의 매매 일지">전체<span class="c">' +
         PF.jr.length + "</span></button>" +
       pfJrMonths().map((m) => {
         const n = counts[m] || 0;
@@ -16861,12 +16950,41 @@ const REPORT_DATA = [
     box.hidden = false;
   }
 
+  /* 날짜 범위 막대 — 입력칸은 그대로 두고 값·상태만 맞춘다(포커스·입력 중인 값이 지워지지 않게) */
+  function pfSyncJrRange() {
+    const box = $("#pfJrRange");
+    if (!box) return;
+    if (!PF.jr.length) { box.hidden = true; return; }
+    box.hidden = false;
+    const rg = pfJrRange();
+    const dates = PF.jr.map(pfJrDateOf).filter(Boolean).sort();
+    const lo = dates.length ? dates[0] : "", hi = dates.length ? dates[dates.length - 1] : "";
+    [["#pfJrFrom", rg.from], ["#pfJrTo", rg.to]].forEach((pair) => {
+      const el = $(pair[0]);
+      if (!el) return;
+      if (lo) { el.min = lo; el.max = hi; }
+      else { el.removeAttribute("min"); el.removeAttribute("max"); }
+      if (document.activeElement !== el && el.value !== pair[1]) el.value = pair[1];
+    });
+    const clr = $("#pfJrClear");
+    if (clr) {
+      const allOn = !pfJrFiltered();
+      clr.classList.toggle("on", allOn);
+      clr.setAttribute("aria-pressed", String(allOn));
+    }
+    const hint = $("#pfJrHint");
+    if (hint) {
+      if (rg.on) { hint.textContent = "청산일 " + pfJrPeriodLabel(); hint.hidden = false; }
+      else { hint.textContent = ""; hint.hidden = true; }
+    }
+  }
+
   function pfRenderJrStats() {
     const el = $("#pfJrStats");
     if (!el) return;
     if (!PF.jr.length) { el.hidden = true; el.innerHTML = ""; return; }
     const s = pfJrStats(pfJrList());
-    el.innerHTML = (PF.jrMonth ? esc(PF.jrMonth) : "전체") + " " + s.n + "건 · 승률 <b>" +
+    el.innerHTML = esc(pfJrPeriodLabel()) + " " + s.n + "건 · 승률 <b>" +
       Math.round(s.winRate) + "%</b> · 평균 <b class=\"" + dir(s.avgPct) + "\">" + pct(s.avgPct) + "</b>" +
       (PF.cfg.mask ? "" : " · 실현 <b class=\"" + dir(s.realized) + "\">" + pfSigned(s.realized) + "원</b>");
     el.hidden = false;
@@ -16876,7 +16994,9 @@ const REPORT_DATA = [
     const box = $("#pfJournal");
     const cnt = $("#pfJrCount");
     const list = pfJrList();
-    if (cnt) cnt.textContent = PF.jrMonth ? list.length + "/" + PF.jr.length : String(PF.jr.length);
+    if (cnt) cnt.textContent = pfJrFiltered()
+      ? list.length + "/" + PF.jr.length : String(PF.jr.length);
+    pfSyncJrRange();
     pfRenderJrMonths();
     pfRenderJrStats();
     if (!box) return;
@@ -16885,7 +17005,8 @@ const REPORT_DATA = [
       return;
     }
     if (!list.length) {
-      box.innerHTML = '<div class="pf-empty">' + esc(PF.jrMonth) + ' 청산 기록이 없습니다<br><b>전체</b>를 누르면 모든 달이 보입니다</div>';
+      box.innerHTML = '<div class="pf-empty">' + esc(pfJrPeriodLabel()) + ' 청산 기록이 없습니다<br>' +
+        "날짜를 바꾸거나 <b>전체</b>를 누르면 모든 기록이 보입니다</div>";
       return;
     }
     const mask = PF.cfg.mask;
@@ -16914,7 +17035,7 @@ const REPORT_DATA = [
     const mask = PF.cfg.mask;
     const list = pfJrList();
     const s = pfJrStats(list);
-    const head = "📒 매매일지 · " + (PF.jrMonth || "전체") + " (" + s.n + "건)";
+    const head = "📒 매매일지 · " + pfJrPeriodLabel() + " (" + s.n + "건)";
     if (!s.n) return head + "\n청산한 기록이 없습니다";
     const lines = [head,
       "승률 " + Math.round(s.winRate) + "% · 평균 " + pct(s.avgPct) +
@@ -16946,12 +17067,12 @@ const REPORT_DATA = [
     const btn = $("#pfJrCopy");
     const n = pfJrList().length;
     if (!n) {
-      pfToast(PF.jrMonth ? PF.jrMonth + " 청산 기록이 없습니다" : "복사할 매매 일지가 없습니다");
+      pfToast(pfJrPeriodLabel() + " 청산 기록이 없습니다");
       return;
     }
     const txt = pfJrCopyText();
     const ok = () => {
-      pfToast((PF.jrMonth || "전체") + " 매매 일지 " + n + "건을 복사했습니다");
+      pfToast(pfJrPeriodLabel() + " 매매 일지 " + n + "건을 복사했습니다");
       if (!btn) return;
       btn.textContent = "✅ 복사됨";
       btn.classList.add("ok");
@@ -16974,6 +17095,8 @@ const REPORT_DATA = [
     if (!PF.loaded) pfLoad();
     /* 고른 달이 사라졌으면(기록 삭제 등) ‘전체’로 되돌린다 */
     if (PF.jrMonth && pfJrMonths().indexOf(PF.jrMonth) < 0) PF.jrMonth = "";
+    /* 일지가 비면 기간 조회도 같이 풀어 둔다(나중에 넣은 기록이 숨어 보이지 않게) */
+    if (!PF.jr.length) { PF.jrMonth = ""; PF.jrFrom = ""; PF.jrTo = ""; }
     const rep = pfLatestReport();
     const stamp = $("#pfStamp");
     if (stamp) stamp.textContent = (rep && (rep.stamp || rep.asOf)) || "갱신 전";
@@ -17264,6 +17387,7 @@ const REPORT_DATA = [
     if (!window.confirm("보유 " + PF.pos.length + "종목 · 일지 " + PF.jr.length +
       "건을 모두 지울까요?\n(수수료 설정과 금액 가림 상태는 그대로 둡니다)")) return;
     PF.pos = []; PF.jr = []; PF.open = null;
+    PF.jrMonth = ""; PF.jrFrom = ""; PF.jrTo = "";
     pfSavePos(); pfSaveJr();
     renderPortfolio(true);
     pfToast("기록을 모두 비웠습니다");
@@ -17302,6 +17426,8 @@ const REPORT_DATA = [
         PF.pos = pos.filter(pfValidPos).map(pfPosNorm);
         PF.jr = jr.filter(pfValidPos).map(pfTradeNorm);
         if (d.cfg) PF.cfg = pfCfgNorm(d.cfg);
+        /* 불러온 기록이 기간 필터에 가렸지 않게 일지 조회를 전체로 */
+        PF.jrMonth = ""; PF.jrFrom = ""; PF.jrTo = "";
         pfSaveAll();
         pfSyncCfgInputs();
         PF.open = null;
@@ -17346,9 +17472,14 @@ const REPORT_DATA = [
       c: [c.auto ? 1 : 0, c.buyFee, c.sellFee, c.taxKospi, c.taxKosdaq, c.mask ? 1 : 0],
       p: PF.pos.map((q) => [q.name, q.code, q.market, pfR2(q.buyPrice), pfR2(q.qty),
                            pfR2(q.target), pfR2(q.stop), q.reason, q.buyDate]),
-      j: PF.jr.map((t) => [t.name, t.code, t.market, pfR2(t.buyPrice), pfR2(t.sellPrice), pfR2(t.qty),
-                           t.buyDate, t.sellDate, t.reason, pfR2(t.feeTax), pfR2(t.net),
-                           Math.round((Number(t.netPct) || 0) * 10000) / 10000])
+      j: PF.jr.map((t) => {
+        const a = [t.name, t.code, t.market, pfR2(t.buyPrice), pfR2(t.sellPrice), pfR2(t.qty),
+                   t.buyDate, t.sellDate, t.reason, pfR2(t.feeTax), pfR2(t.net),
+                   Math.round((Number(t.netPct) || 0) * 10000) / 10000];
+        /* 청산일이 sellDate가 아니라 date로만 있는 예전 기록은 그 값도 보존한다(없으면 길이 그대로) */
+        if (t.date) a.push(t.date);
+        return a;
+      })
     };
   }
   function pfUnpack(core) {
@@ -17361,7 +17492,8 @@ const REPORT_DATA = [
           target: a[5], stop: a[6], reason: a[7], buyDate: a[8] } : a;
     const asTrade = (a) => Array.isArray(a)
       ? { name: a[0], code: a[1], market: a[2], buyPrice: a[3], sellPrice: a[4], qty: a[5],
-          buyDate: a[6], sellDate: a[7], reason: a[8], feeTax: a[9], net: a[10], netPct: a[11] } : a;
+          buyDate: a[6], sellDate: a[7], reason: a[8], feeTax: a[9], net: a[10], netPct: a[11],
+          date: a[12] || "" } : a;
     const c = o.c != null ? o.c : o.cfg;
     let cfg = null;
     if (Array.isArray(c)) cfg = { auto: c[0] !== 0, buyFee: c[1], sellFee: c[2], taxKospi: c[3], taxKosdaq: c[4], mask: c[5] === 1 };
@@ -17496,6 +17628,8 @@ const REPORT_DATA = [
     PF.pos = pos;
     PF.jr = jr;
     if (d.cfg) PF.cfg = pfCfgNorm(d.cfg);
+    /* 불러온 기록이 기간 필터에 가리지 않게 일지 조회를 전체로 되돌린다 */
+    PF.jrMonth = ""; PF.jrFrom = ""; PF.jrTo = "";
     pfSaveAll();
     pfSyncCfgInputs();
     PF.open = null;
@@ -17559,20 +17693,27 @@ const REPORT_DATA = [
     y += 30;
 
     /* 큰 수치 */
+    /* 큰 수치 — 보유가 없고 청산 기록만 있으면 누적 실현손익(모바일 요약 카드와 같은 기준) */
+    const onlyJr = !m.count && m.jrCount > 0;
     g.font = F(10, 750);
     g.fillStyle = PF_C.mute;
-    g.fillText(mask ? "총 평가수익률" : "총 평가손익 (세후)", PAD, y + 9);
+    g.fillText(onlyJr ? (mask ? "누적 매매" : "누적 실현손익 (세후)")
+      : (mask ? "총 평가수익률" : "총 평가손익 (세후)"), PAD, y + 9);
     y += 18;
-    const hero = mask ? (m.count ? pct(m.netPct) : "—") : (m.count ? pfSigned(m.net) + "원" : "기록 없음");
+    const hero = onlyJr ? (mask ? m.jrCount + "건" : pfSigned(m.realized) + "원")
+      : mask ? (m.count ? pct(m.netPct) : "—") : (m.count ? pfSigned(m.net) + "원" : "기록 없음");
+    const heroDir = onlyJr ? m.realized : m.net;
     g.font = F(31, 900);
-    g.fillStyle = m.count ? (m.net > 0 ? PF_C.up : m.net < 0 ? PF_C.down : PF_C.ink) : PF_C.ink2;
+    g.fillStyle = (onlyJr || m.count) ? (heroDir > 0 ? PF_C.up : heroDir < 0 ? PF_C.down : PF_C.ink) : PF_C.ink2;
     g.fillText(hero, PAD, y + 24);
     y += 40;
     g.font = F(10, 750);
     g.fillStyle = PF_C.ink2;
-    const lines = mask
-      ? ["보유 " + m.count + "종목 · 금액 가림"]
-      : [pct(m.netPct) + " · 보유 " + m.count + "종목",
+    const lines = onlyJr
+      ? ["보유 0 · 청산 " + m.jrCount + "건 · 승률 " + Math.round(m.winRate) + "% · 평균 " + pct(m.avgPct)]
+      : mask
+      ? ["보유 " + m.count + "종목 · 청산 " + m.jrCount + "건 · 금액 가림"]
+      : [pct(m.netPct) + " · 보유 " + m.count + "종목 · 청산 " + m.jrCount + "건",
          "매입 " + pfMoney(m.cost) + "원 → 평가 " + pfMoney(m.evalAmt) + "원"];
     lines.forEach((t) => { g.fillText(t, PAD, y + 9); y += 16; });
     y += 10;
@@ -17821,8 +17962,34 @@ const REPORT_DATA = [
       const b = e.target.closest("[data-jmonth]");
       if (!b) return;
       const m = b.getAttribute("data-jmonth") || "";
-      if (m === PF.jrMonth) return;
+      if (m === PF.jrMonth && !pfJrRange().on) return;
       PF.jrMonth = m;
+      /* 달을 고르면 날짜 범위는 풀어 두 조건이 엇갈리지 않게 한다 */
+      PF.jrFrom = ""; PF.jrTo = "";
+      renderPortfolio(true);
+    });
+    /* 매매 일지 날짜 범위 — 시작일 · 종료일 · 전체 */
+    const jrFromEl = $("#pfJrFrom"), jrToEl = $("#pfJrTo");
+    const applyJrRange = () => {
+      if (!jrFromEl || !jrToEl) return;
+      let a = /^\d{4}-\d{2}-\d{2}$/.test(jrFromEl.value) ? jrFromEl.value : "";
+      let b = /^\d{4}-\d{2}-\d{2}$/.test(jrToEl.value) ? jrToEl.value : "";
+      if (a && b && a > b) {
+        const t = a; a = b; b = t;
+        jrFromEl.value = a; jrToEl.value = b;
+        pfToast("시작일이 종료일보다 뒤라 순서를 바뀼습니다");
+      }
+      PF.jrFrom = a; PF.jrTo = b;
+      /* 날짜 범위를 고르면 달 선택은 풀린다 */
+      if (a || b) PF.jrMonth = "";
+      renderPortfolio(true);
+    };
+    if (jrFromEl) jrFromEl.addEventListener("change", applyJrRange);
+    if (jrToEl) jrToEl.addEventListener("change", applyJrRange);
+    const jrClear = $("#pfJrClear");
+    if (jrClear) jrClear.addEventListener("click", () => {
+      if (!pfJrFiltered()) return;
+      PF.jrMonth = ""; PF.jrFrom = ""; PF.jrTo = "";
       renderPortfolio(true);
     });
     const jrCopy = $("#pfJrCopy");
