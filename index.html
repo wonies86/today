@@ -3100,9 +3100,10 @@
 #viewScanner .sc-empty{margin:10px 2px;font-size:11px;line-height:1.55;color:var(--mute)}
 
 /* ============================================================
-   📊 실전 성적표 (테스트) — 조건식 포착 → 다음 날 종가 실측
+   📊 실전 성적표 (테스트) — 정규장 종가(15:35) → 다음 거래일 종가 실측
    · 조건식 탭 두 번째 화면 (포착 종목 | 📊 실전 성적표)
    · 스캔 기록(data.json scanners) × 일봉(charts.json)만으로 계산 — 추정·보정 없음
+   · 0종목(관망) 스캔일은 승률·평균에서 빼고 카드에 `관망 N일`로만 센다
    ============================================================ */
 #viewScanner .sc-mode{
   display:flex;gap:3px;margin:9px 0 0;padding:3px;background:var(--bg-soft);
@@ -3155,6 +3156,7 @@
 #viewScanner .scx-kv b.up{color:var(--up)}
 #viewScanner .scx-kv b.down{color:var(--down)}
 #viewScanner .scx-fine{margin-top:4px;padding-top:4px;border-top:1px dashed var(--line-2);font-size:8.5px;font-weight:750;color:var(--mute);font-variant-numeric:tabular-nums}
+#viewScanner .scx-fine .scx-wd{color:var(--violet);font-weight:850}
 /* 검증 픽 목록 */
 #viewScanner .scx-filt{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:12px 3px 6px}
 #viewScanner .scx-filt h3{margin:0;font-size:12.5px;font-weight:850;letter-spacing:-.02em;color:var(--ink)}
@@ -14920,9 +14922,12 @@ const REPORT_DATA = [
   /* ======================================================================
      📊 실전 성적표 (테스트) — 조건식이 실제로 잡은 종목의 D+1 결과
      ----------------------------------------------------------------------
-     입력 ① data.json 그날의 복호화된 scanners[].hits[] — 포착일·종목·포착가(그 시점 종가)
-          ② charts.json 일봉 [시,고,저,종] — 포착일 다음 거래일의 종가
-     계산 D+1 등락률 = (다음 거래일 종가 ÷ 포착가 − 1) × 100 · 0% 초과 = 승
+     입력 ① data.json 그날의 복호화된 scanners[].hits[] — 포착일·종목·포착가(그 시점 가격)
+          ② charts.json 일봉 [시,고,저,종] — 포착일 정규장 종가(15:35 마감)와 다음 거래일 종가
+     계산 D+1 등락률 = (다음 거래일 정규장 종가 ÷ 포착일 정규장 종가 − 1) × 100 · 0% 초과 = 승
+     · 기준가는 언제나 그날 정규장 종가(charts.json) — 그날 일봉이 없을 때만 포착가로 대체한다
+       (포착가가 장중·시간외에 튀면 채점이 왜곡되므로 정규장 종가 마감 기준으로 통일)
+     · 0종목(관망) 스캔일은 이기지도 지지도 않은 날 — 승률·평균 분모에서 빼고 `관망 N일`로만 센다
      · 없는 값은 만들지 않는다 — 다음 거래일 봉이 없으면 `대기`,
        종목 일봉이 차트에 없으면 `무데이터`로 남기고 승률·평균에서는 뺡다
      · 화면에서 계산하므로 data.json·charts.json 이 갱신되면 그대로 따라간다(별도 JSON 없음)
@@ -15000,29 +15005,46 @@ const REPORT_DATA = [
     return "";
   }
 
-  /* 조건식별 표본·승률·평균·최고·최저 — 전부 실측값에서만 계산한다 */
+  /* 조건식별 표본·승률·평균·최고·최저 — 전부 실측값에서만 계산한다
+     · 기준가 = 그 스캔일의 정규장 종가(charts.json 15:35 마감). 그날 일봉이 차트에 없을 때만
+       조건식이 잡은 시점 가격(hit.price)으로 대체하고, 대체한 건수는 하단 안내에 적는다
+     · 0종목(관망) 스캔일은 이기지도 지지도 않은 날이라 승률·평균 분모에서 빼고 `관망 N일`로만 센다 */
   function scoreCompute() {
     const idx = scoreIdx();
     if (!idx) return null;
     const rows = [];
+    const scan = {};   /* {조건식: {days: 기록된 스캔일수, zero: 그중 0종목(관망)일수}} */
+    const days = {};   /* {스캔일: 그날 모든 조건식 포착 합계} — 0이면 그날은 전 조건식 관망 */
     REPORT_DATA.forEach((r) => {
       if (!r || !r.date || !Array.isArray(r.scanners)) return;
       r.scanners.forEach((s) => {
-        (s.hits || []).forEach((h) => {
-          if (!h || !h.code || !h.name) return;
-          const entry = Number(h.price);
-          if (!isFinite(entry) || entry <= 0) return;
-          rows.push({ date: r.date, scanner: s.name || "", code: String(h.code), name: h.name, entry: entry });
+        const name = s.name || "";
+        const hits = (s.hits || []).filter((h) => h && h.code && h.name);
+        if (name) {
+          const d = scan[name] || (scan[name] = { days: 0, zero: 0 });
+          d.days++;
+          if (!hits.length) d.zero++;
+        }
+        days[r.date] = (days[r.date] || 0) + hits.length;
+        hits.forEach((h) => {
+          rows.push({ date: r.date, scanner: name, code: String(h.code), name: h.name,
+            hitPrice: Number(h.price) });
         });
       });
     });
-    if (!rows.length) return { rows: [], stats: [], dates: [], totals: null, last: "" };
+    const scanDates = Object.keys(days).sort();
+    const zeroDays = scanDates.filter((k) => !days[k]).length;
     rows.forEach((row) => {
       const ymd = String(row.date).replace(/-/g, "");
+      const m = idx.closes[row.code] || null;
+      /* 기준가 — 그날 정규장 종가. 일봉이 없을 때만 포착가로 대체 */
+      const sc = m ? Number(m[ymd]) : NaN;
+      row.entryClose = isFinite(sc) && sc > 0;
+      row.entry = row.entryClose ? sc : row.hitPrice;
       let nd = "";
       for (let i = 0; i < idx.dates.length; i++) if (idx.dates[i] > ymd) { nd = idx.dates[i]; break; }
       row.nd = nd;
-      const m = idx.closes[row.code];
+      if (!isFinite(row.entry) || row.entry <= 0) { row.state = "nodata"; return; }
       const c = m && nd ? Number(m[nd]) : NaN;
       if (nd && isFinite(c) && c > 0) {
         row.exit = c;
@@ -15032,13 +15054,19 @@ const REPORT_DATA = [
         row.state = nd ? "nodata" : "wait";
       }
     });
+    /* 카드는 실제로 스캔이 돈 조건식 전부 — 한 번도 못 잡고 관망만 한 조건식도 `관망 N일`로 보인다 */
     const names = [];
-    rows.forEach((r) => { if (names.indexOf(r.scanner) < 0) names.push(r.scanner); });
+    Object.keys(scan).forEach((n) => { if (n && names.indexOf(n) < 0) names.push(n); });
+    rows.forEach((r) => { if (r.scanner && names.indexOf(r.scanner) < 0) names.push(r.scanner); });
     names.sort((a, b) => {
       const ia = SB_ORDER.indexOf(a), ib = SB_ORDER.indexOf(b);
       return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
     });
-    const stats = names.map((name) => ({ name: name, n: 0, win: 0, loss: 0, flat: 0, wait: 0, nodata: 0, rets: [] }));
+    const stats = names.map((name) => {
+      const d = scan[name] || null;
+      return { name: name, n: 0, win: 0, loss: 0, flat: 0, wait: 0, nodata: 0, rets: [],
+        days: d ? d.days : 0, zero: d ? d.zero : 0 };
+    });
     const byName = {};
     stats.forEach((s) => { byName[s.name] = s; });
     rows.forEach((r) => {
@@ -15060,23 +15088,23 @@ const REPORT_DATA = [
       s.worst = s.verified ? Math.min.apply(null, s.rets) : null;
     });
     const allRets = [];
-    let win = 0, wait = 0, nodata = 0;
+    let win = 0, wait = 0, nodata = 0, fallback = 0;
     rows.forEach((r) => {
+      if (!r.entryClose) fallback++;
       if (r.state === "wait") { wait++; return; }
       if (r.state === "nodata") { nodata++; return; }
       allRets.push(r.ret);
       if (r.state === "win") win++;
     });
-    const dates = [];
-    rows.forEach((r) => { if (dates.indexOf(r.date) < 0) dates.push(r.date); });
-    dates.sort();
     const totals = {
       n: rows.length, verified: allRets.length, win: win, wait: wait, nodata: nodata,
+      fallback: fallback, zeroDays: zeroDays,
       rate: allRets.length ? (win / allRets.length) * 100 : null,
       avg: allRets.length ? allRets.reduce((a, b) => a + b, 0) / allRets.length : null,
-      dates: dates
+      dates: scanDates
     };
-    return { rows: rows, stats: stats, totals: totals, dates: dates, last: dates.length ? dates[dates.length - 1] : "" };
+    return { rows: rows, stats: stats, totals: totals, dates: scanDates,
+      last: scanDates.length ? scanDates[scanDates.length - 1] : "", zeroDays: zeroDays };
   }
 
   function scoreCardHTML(s) {
@@ -15092,7 +15120,8 @@ const REPORT_DATA = [
       '<div class="scx-kv"><span>평균</span><b class="' + (s.avg > 0 ? "up" : s.avg < 0 ? "down" : "") + '">' + sbPct(s.avg) + '</b></div>' +
       '<div class="scx-kv"><span>최고</span><b class="up">' + sbPct(s.best, 1) + '</b></div>' +
       '<div class="scx-kv"><span>최저</span><b class="down">' + sbPct(s.worst, 1) + '</b></div>' +
-      '<div class="scx-fine">검증 ' + s.verified + ' · 대기 ' + s.wait + (s.nodata ? " · 무데이터 " + s.nodata : "") + '</div>' +
+      '<div class="scx-fine">검증 ' + s.verified + ' · 대기 ' + s.wait + (s.nodata ? " · 무데이터 " + s.nodata : "") +
+        (s.zero > 0 ? ' · <span class="scx-wd">관망 ' + s.zero + '일</span>' : "") + '</div>' +
       '</button>';
   }
 
@@ -15125,7 +15154,7 @@ const REPORT_DATA = [
       ensureCharts().then((ok) => { if (ok && SCAN_VIEW.mode === "score") renderScore(); });
       return;
     }
-    if (!data.rows.length) {
+    if (!data.rows.length && !data.dates.length) {
       host.innerHTML = '<p class="scx-empty">성적표를 만들 스캔 기록이 없습니다. 최근 거래일로 이동한 뒤 잠금을 풀어 주세요.</p>';
       return;
     }
@@ -15146,7 +15175,7 @@ const REPORT_DATA = [
     const stat = data.stats.filter((s) => !picked || s.name === picked);
 
     host.innerHTML =
-      '<p class="scx-sub">조건식이 실제로 잡은 종목을 <b>다음 거래일 종가</b>로 채점했습니다. ' +
+      '<p class="scx-sub"><b>정규장 종가 마감(15:35) 기준</b> → <b>다음 거래일 종가 채점</b> · ' +
         "포착 <b>" + t.n + "건</b> · 스캔 <b>" + data.dates.length + "회</b> (" + period + ")</p>" +
       '<div class="scx-tot">' +
         '<div class="scx-totc"><b>' + (t.rate == null ? "—" : t.rate.toFixed(1) + "%") + '</b><span>전체 D+1 승률</span></div>' +
@@ -15160,15 +15189,18 @@ const REPORT_DATA = [
         (i === done.length && pend.length
           ? '<div class="scx-div">D+1 대기 ' + pend.length + '건 · 다음 거래일 종가가 나오면 자동으로 채원집니다</div>' : '') +
         scoreRowHTML(r)).join("") +
+        (!shown.length ? '<div class="scx-div">이 기간 포착 0건 — 전 조건식이 관망했습니다</div>' : '') +
         (!SCAN_VIEW.all && rows.length > shown.length
           ? '<button type="button" class="scx-more" data-sbmore="1">전체 ' + rows.length + '건 보기</button>' : '') +
       '</div>' +
-      '<p class="scx-note">D+1 = 포착일 <b>다음 거래일 종가</b> ÷ 포착가 − 1 (0% 초과 = 승). ' +
-        '포착가는 조건식이 잡은 시점의 종가입니다. ' +
+      '<p class="scx-note">D+1 = <b>포착일 정규장 종가(15:35 마감)</b> → <b>다음 거래일 정규장 종가</b> 등락률 (0% 초과 = 승). ' +
+        "기준가는 조건식이 잡은 시점 가격이 아니라 charts.json 그날 정규장 종가입니다" +
+        (t.fallback ? "(그날 일봉이 없는 " + t.fallback + "건만 포착가로 대체)" : "") + ". " +
         (waitRows ? sbDay(data.last) + " 포착 " + waitRows + "건은 다음 거래일" +
           (sbNextWeekday(data.last) ? "(예: " + sbNextWeekday(data.last) + ")" : "") +
           " 종가가 나오면 자동으로 채워집니다. " : "") +
         (t.nodata ? "차트에 일봉이 없는 종목 " + t.nodata + "건은 승률·평균에서 뺐습니다. " : "") +
+        (t.zeroDays ? "관망(0종목) 스캔 " + t.zeroDays + "일은 이기지도 지지도 않은 날이라 승률·평균에서 뺐습니다. " : "") +
         "표본이 적어 통계라기보다 기록에 가깝습니다(테스트).</p>";
   }
 
