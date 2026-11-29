@@ -3237,7 +3237,7 @@ html[data-theme="dark"] #viewScanner .scx-more{color:#c4b5fd}
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;
 }
 #viewScanner .scx-cfoot{
-  display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:6px;padding-top:6px;
+  display:flex;align-items:center;flex-wrap:nowrap;gap:4px;margin-top:6px;padding-top:6px;
   border-top:1px dashed var(--line-2);
 }
 #viewScanner .scx-tag{
@@ -15651,9 +15651,9 @@ const REPORT_DATA = [
     return out.length ? out.join(" · ") : "조건 없음(전 종목)";
   }
   function customRuleText(cfg) {
-    if (cfg.rule === "tp" && cfg.tp > 0 && cfg.sl > 0) return "채점 " + ruleShort(ruleOfCfg(cfg));
-    if (cfg.rule === "close") return "채점 D+1 종가";
-    return "채점 전체 · " + ruleShort(scoreRuleGet());
+    if (cfg.rule === "tp" && cfg.tp > 0 && cfg.sl > 0) return ruleShort(ruleOfCfg(cfg));
+    if (cfg.rule === "close") return "D+1 종가";
+    return "전체 " + ruleShort(scoreRuleGet());
   }
 
   function scoreCardHTML(s) {
