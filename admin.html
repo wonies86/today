@@ -220,6 +220,39 @@
     padding:4px 9px;font-family:inherit;font-size:9.5px;font-weight:800;color:var(--ink-2);cursor:pointer;line-height:1.4}
   #cpApp .cp-refresh:hover{background:var(--bg-soft);border-color:var(--mute);color:var(--ink)}
 
+  /* 발급 목록 찾기 — 코드·이름 검색 + 상태 필터 칩 */
+  #cpApp .cp-tools{margin:0 0 8px}
+  #cpApp .cp-search{display:flex;align-items:center;gap:6px;height:34px;padding:0 8px;
+    background:var(--card);border:1px solid var(--line-3);border-radius:10px}
+  #cpApp .cp-search:focus-within{border-color:var(--violet);box-shadow:0 0 0 3px rgba(167,139,250,.16)}
+  html[data-theme="light"] #cpApp .cp-search:focus-within{box-shadow:0 0 0 3px rgba(109,40,217,.14)}
+  #cpApp .cp-searchico{flex:0 0 auto;font-size:11px;line-height:1;opacity:.85}
+  #cpApp .cp-searchinp{flex:1 1 auto;min-width:0;height:100%;padding:0;border:0;background:transparent;
+    color:var(--ink);font-family:inherit;font-size:12px;font-weight:750;letter-spacing:-.01em;outline:none;appearance:none}
+  #cpApp .cp-searchinp::-webkit-search-cancel-button,
+  #cpApp .cp-searchinp::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+  #cpApp .cp-searchinp::placeholder{font-weight:650;color:var(--mute);letter-spacing:-.01em}
+  #cpApp .cp-searchclr{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+    width:18px;height:18px;padding:0;appearance:none;cursor:pointer;line-height:1;
+    color:var(--mute);background:var(--bg-soft);border:1px solid var(--line-3);border-radius:50%;
+    font-family:inherit;font-size:9.5px;font-weight:900}
+  #cpApp .cp-searchclr:hover{color:var(--ink);border-color:var(--mute)}
+  #cpApp .cp-searchclr:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
+  #cpApp .cp-searchclr[hidden]{display:none !important}
+  #cpApp .cp-filters{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 0}
+  #cpApp .cp-fchip{appearance:none;flex:0 0 auto;font-family:inherit;font-size:9.5px;font-weight:800;
+    letter-spacing:-.01em;line-height:1.4;color:var(--ink-2);background:var(--card);
+    border:1px solid var(--line-3);border-radius:999px;padding:3px 9px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent}
+  #cpApp .cp-fchip:hover{border-color:var(--mute);color:var(--ink)}
+  #cpApp .cp-fchip[aria-pressed="true"]{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}
+  #cpApp .cp-fchip:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
+  #cpApp .cp-empty .cp-emptyact{margin:8px 0 0;appearance:none;font-family:inherit;font-size:9.5px;font-weight:800;
+    letter-spacing:-.01em;color:var(--violet);background:var(--violet-soft);border:1px solid var(--violet);
+    border-radius:999px;padding:3px 10px;cursor:pointer;line-height:1.4}
+  #cpApp .cp-empty .cp-emptyact:hover{color:var(--card);background:var(--violet)}
+  #cpApp .cp-empty .cp-emptyact:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+
   #cpApp .cp-item{background:var(--card);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);
     padding:10px 11px 9px;margin:0 0 8px}
   #cpApp .cp-itop{display:flex;align-items:center;gap:6px;min-width:0}
@@ -441,8 +474,26 @@
         <h2>발급 목록</h2><span class="n" id="cpCount">—</span>
         <button type="button" class="cp-refresh" id="cpRefresh">🔄 새로고침</button>
       </div>
+      <div class="cp-tools">
+        <div class="cp-search">
+          <span class="cp-searchico" aria-hidden="true">🔍</span>
+          <input class="cp-searchinp" id="cpSearch" type="search" placeholder="코드 또는 이름 검색..."
+                 aria-label="쿠폰 코드 또는 이름 검색" autocomplete="off" autocapitalize="off"
+                 spellcheck="false" enterkeyhint="search">
+          <button type="button" class="cp-searchclr" id="cpSearchClr" aria-label="검색어 지우기"
+                  title="검색어 지우기" hidden>✕</button>
+        </div>
+        <div class="cp-filters" role="group" aria-label="쿠폰 상태 필터">
+          <button type="button" class="cp-fchip" data-cp-filter="all" aria-pressed="true">전체</button>
+          <button type="button" class="cp-fchip" data-cp-filter="active" aria-pressed="false">활성</button>
+          <button type="button" class="cp-fchip" data-cp-filter="stop" aria-pressed="false">만료·중지</button>
+          <button type="button" class="cp-fchip" data-cp-filter="perm" aria-pressed="false">권한 보유</button>
+        </div>
+      </div>
       <div class="cp-list" id="cpList"></div>
       <p class="cp-empty" id="cpEmpty" hidden>아직 발급한 쿠폰이 없어요.<br>위에서 첫 쿠폰을 만들어 보세요.</p>
+      <p class="cp-empty" id="cpNoMatch" hidden>검색 조건에 맞는 쿠폰이 없습니다.<br>
+        <button type="button" class="cp-emptyact" id="cpNoMatchReset">조건 초기화</button></p>
       <p class="cp-fine">기기 수를 넘으면 새 기기에서는 쿠폰이 막힙니다 · <b>기기초기화</b>는 그 쿠폰의 기기 목록을 비웁니다<br>
         <b>조건식·스레드</b> 스위치는 그 쿠폰으로 인증한 앱에서만 숨은 탭을 열어 줍니다(웹 대시보드·관리자 화면은 해당 없음)</p>
 
@@ -554,7 +605,9 @@
     secret: null,
     items: null,
     loaded: false,
-    busy: false
+    busy: false,
+    q: "",       /* 검색어 — 코드·이름 부분 일치(대소문자 무시) */
+    f: "all"     /* 상태 필터 — all | active | stop | perm */
   };
 
   function $(sel) { return document.querySelector(sel); }
@@ -848,14 +901,75 @@
       name + ' <b>' + (on ? 'ON' : 'OFF') + '</b></button>';
   }
 
+  /* 검색어·상태 필터 — 카드 하나가 지금 조건에 맞는지 */
+  function cpMatch(it) {
+    var q = String(CP.q || "").trim().toLowerCase();
+    if (q) {
+      var code = String((it && it.code) || "").toLowerCase();
+      var label = String((it && it.label) || "").toLowerCase();
+      if (code.indexOf(q) < 0 && label.indexOf(q) < 0) return false;
+    }
+    var f = CP.f || "all";
+    if (f === "all") return true;
+    if (f === "perm") return !!(it && (it.allow_scanner || it.allow_threads));
+    var k = cpStatusOf(it).k;
+    if (f === "active") return k === "on";
+    if (f === "stop") return k === "exp" || k === "off";
+    return true;
+  }
+
+  /* 검색어나 칩이 걸려 있는가 — 걸려 있으면 개수를 "보이는 수 / 전체"로 적는다 */
+  function cpFiltered() {
+    return !!String(CP.q || "").trim() || (CP.f || "all") !== "all";
+  }
+
+  /* 검색 입력·✕·칩의 겉모습을 CP 상태와 맞춘다 */
+  function cpSyncTools() {
+    var inp = $("#cpSearch");
+    var clr = $("#cpSearchClr");
+    if (inp && inp.value !== CP.q) inp.value = CP.q;
+    if (clr) clr.hidden = !(inp && inp.value);
+    var f = CP.f || "all";
+    Array.prototype.forEach.call(document.querySelectorAll("#cpApp .cp-fchip"), function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-cp-filter") === f));
+    });
+  }
+
+  function cpSetFilter(f) {
+    var ok = { all: 1, active: 1, stop: 1, perm: 1 };
+    CP.f = ok[f] ? f : "all";
+    cpRenderList();
+  }
+
+  function cpSetQuery(q) {
+    CP.q = String(q || "");
+    cpRenderList();
+  }
+
+  function cpResetTools() {
+    CP.q = "";
+    CP.f = "all";
+    var inp = $("#cpSearch");
+    if (inp) inp.value = "";
+    cpRenderList();
+  }
+
   function cpRenderList() {
     var box = $("#cpList");
     if (!box) return;
-    var items = CP.items || [];
+    cpSyncTools();
+    if (!CP.items) return;          /* 아직 목록을 못 받았다 — "불러오는 중…"을 덮지 않는다 */
+    var all = CP.items;
+    var items = all.filter(cpMatch);
     var cnt = $("#cpCount");
-    if (cnt) cnt.textContent = items.length + "개";
+    if (cnt) cnt.textContent = cpFiltered()
+      ? items.length + " / " + all.length + "개"
+      : all.length + "개";
     var empty = $("#cpEmpty");
-    if (empty) empty.hidden = items.length > 0;
+    if (empty) empty.hidden = all.length > 0;
+    var noMatch = $("#cpNoMatch");
+    if (noMatch) noMatch.hidden = !(all.length > 0 && items.length === 0);
+    cpSyncTools();
     box.innerHTML = items.map(function (it) {
       var st = cpStatusOf(it);
       var dev = cpDeviceOf(it);
@@ -904,11 +1018,16 @@
     CP.items = null;
     CP.loaded = false;
     CP.busy = false;
+    CP.q = "";        /* 잠그면 검색·필터도 처음 상태로 */
+    CP.f = "all";
     try { sessionStorage.removeItem(CP.SKEY); } catch (e) { /* 무시 */ }
     var box = $("#cpList");
     if (box) box.innerHTML = "";
     var cnt = $("#cpCount");
     if (cnt) cnt.textContent = "—";
+    var noMatch = $("#cpNoMatch");
+    if (noMatch) noMatch.hidden = true;
+    cpSyncTools();
     cpGateErr("");
     cpFormErr("");
     cpGateBusy(false);
@@ -1063,6 +1182,29 @@
 
     var refresh = $("#cpRefresh");
     if (refresh) refresh.addEventListener("click", function () { cpLoad(true); });
+
+    /* 찾기 — 입력할 때마다 바로 거르고, ✕·Esc 로 지운다 */
+    var search = $("#cpSearch");
+    if (search) {
+      search.addEventListener("input", function () { cpSetQuery(search.value); });
+      search.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && search.value) {
+          e.preventDefault();
+          cpResetTools();
+        }
+      });
+      search.addEventListener("search", function () { cpSetQuery(search.value); });
+    }
+    var clr = $("#cpSearchClr");
+    if (clr) clr.addEventListener("click", function () {
+      cpResetTools();
+      if (search) search.focus();
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#cpApp .cp-fchip"), function (b) {
+      b.addEventListener("click", function () { cpSetFilter(b.getAttribute("data-cp-filter")); });
+    });
+    var noMatchReset = $("#cpNoMatchReset");
+    if (noMatchReset) noMatchReset.addEventListener("click", function () { cpResetTools(); });
 
     var form = $("#cpForm");
     if (form) form.addEventListener("submit", function (e) { e.preventDefault(); cpCreate(); });
