@@ -1069,6 +1069,12 @@
     color:var(--mute);font-variant-numeric:tabular-nums;line-height:1.4;text-align:center;
     -webkit-user-select:none;user-select:none}
   .verbar .vdot{width:5px;height:5px;flex:0 0 auto;border-radius:50%;background:var(--green);opacity:.75}
+  /* 앱(APK)에서만 — 내 쿠폰 번호·남은 기간. 누르면 번호가 복사된다(TodayApp.copyCoupon) */
+  .verbar .vercoupon{display:none;align-items:center;gap:3px;cursor:pointer;color:#a78bfa;
+    border:1px solid var(--line-2);border-radius:999px;padding:1px 8px;margin-left:3px;
+    font-weight:700;letter-spacing:0;background:rgba(109,40,217,.10)}
+  .verbar .vercoupon.on{display:inline-flex}
+  .verbar .vercoupon:active{background:rgba(109,40,217,.22)}
 
   /* ============================================================
      차트 기술적 분석 모달
@@ -4766,7 +4772,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.5 · 2026.11.29</p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.6 · 2026.11.30<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -11356,6 +11362,8 @@ const REPORT_DATA = [
       render();
       /* data.json 이 새로 오면 조건식 암호문도 바뀐다 — 풀어 둔 탭은 그 날짜를 다시 푼다 */
       scanSyncStale();
+      /* 앱(allow_scanner)이면 아직 잠겨 있을 때만 자동 통과를 다시 시도한다 */
+      if (!SCAN_LOCK.open) scanAutoUnlock();
     }
     if (!quiet) {
       /* 스피너가 깜빡이지 않도록 최소 노출 시간 */
@@ -14410,6 +14418,101 @@ const REPORT_DATA = [
     }).catch(() => { SCAN_LOCK.syncing = false; return false; });
   }
 
+  /* ---------------- 앱 자동 통과 (allow_scanner 쿠폰) ----------------
+     · 키는 앱만 안다 — verify_coupon 다음에 부르는 get_scan_key RPC 가 allow_scanner=true 일 때만
+       조건식 비밀번호를 내려 주고, 앱(TodayApp.getScanKey)이 그 값을 넘긴다.
+       공개 index.html·data.json 어디에도 비밀번호는 없다.
+     · 웹 브라우저이거나 앱 권한이 없으면 아무 것도 하지 않는다(기존 로고 5연타 + AES-256 잠금 그대로).
+     · 서버 SQL(app_secrets · get_scan_key)을 아직 넣지 않았으면 키가 비어 자동 통과도 없다 —
+       그때는 지금처럼 잠금 카드에서 비밀번호를 묻는다. */
+  function scanAppKey() {
+    try {
+      if (!window.__TODAY_APP_PERMS__ || !window.__TODAY_APP_PERMS__.scanner) return "";
+      if (!window.TodayApp || typeof TodayApp.getScanKey !== "function") return "";
+      const k = TodayApp.getScanKey();
+      return typeof k === "string" ? k.trim() : "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function scanAutoUnlock() {
+    if (SCAN_LOCK.open || SCAN_LOCK.busy) return Promise.resolve(false);
+    const pw = scanAppKey();
+    if (!pw) return Promise.resolve(false);
+    if (!scanLockTargets().length) return Promise.resolve(false);   /* 잠긴 기록이 아직 없다 */
+    if (!window.crypto || !crypto.subtle) return Promise.resolve(false);
+    SCAN_LOCK.busy = true;
+    return scanUnlock(pw)
+      .then((payloads) => {
+        SCAN_LOCK.busy = false;
+        scanApply(payloads);
+        scanRemember();
+        render();                     /* 잠금 카드 대신 바로 내용이 보인다 */
+        return true;
+      })
+      .catch(() => {
+        SCAN_LOCK.busy = false;
+        return false;                 /* 키가 맞지 않으면 지금처럼 비밀번호 입력 카드 */
+      });
+  }
+  /* 앱이 get_scan_key 응답을 받은 뒤 부른다(페이지 로딩보다 늦게 올 수 있다) */
+  window.__todayScanKeyReady = scanAutoUnlock;
+
+  /* ---------------- 앱 전용: 하단 `내 쿠폰` ----------------
+     · TodayApp.getCouponInfo() 가 있을 때만 그린다 → 웹 브라우저에는 이 줄이 없다.
+     · 누르면 TodayApp.copyCoupon() 으로 앱이 복사·토스트까지 처리한다. */
+  function appCouponInfo() {
+    try {
+      if (!window.TodayApp || typeof TodayApp.getCouponInfo !== "function") return null;
+      const raw = TodayApp.getCouponInfo();
+      if (!raw) return null;
+      const o = typeof raw === "string" ? JSON.parse(raw) : raw;
+      return o && o.code ? o : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function paintCoupon() {
+    const el = $("#myCoupon");
+    if (!el) return;
+    const c = appCouponInfo();
+    if (!c) {
+      el.hidden = true;
+      el.classList.remove("on");
+      el.textContent = "";
+      return;
+    }
+    el.textContent = "내 쿠폰: " + c.code + " · " + (c.left || "기간 무제한");
+    el.hidden = false;
+    el.classList.add("on");
+  }
+
+  function copyCouponCode() {
+    const c = appCouponInfo();
+    if (!c) return;
+    try {
+      if (window.TodayApp && typeof TodayApp.copyCoupon === "function") {
+        TodayApp.copyCoupon();      /* 앱이 클립보드 + 토스트 */
+        return;
+      }
+    } catch (e) { /* 아래 복사로 */ }
+    copyPlainText(c.code);
+  }
+
+  function wireCoupon() {
+    const el = $("#myCoupon");
+    if (!el) return;
+    el.addEventListener("click", copyCouponCode);
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        copyCouponCode();
+      }
+    });
+  }
+
   function scanLockMsg(text) {
     const e = $("#scLockErr");
     if (!e) return;
@@ -16755,8 +16858,12 @@ const REPORT_DATA = [
     wireScanner();
     wireScannerRaw();
     wireScannerLock();
+    paintCoupon();                      /* 앱이면 하단 `내 쿠폰` — 웹에는 없음 */
+    wireCoupon();
     pfInitPortfolio();                  /* 내 종목 — localStorage 매매 기록 */
     scanRestore();                     /* 이 탭 세션에서 이미 풀어 둔 잠금 복원 */
+    /* 앱(allow_scanner 쿠폰)이면 비밀번호 없이 조건식 자동 통과 — 웹은 잠금 그대로 */
+    if (!SCAN_LOCK.open) scanAutoUnlock();
     /* 숨은 탭이 닫힌 세션인데 구버전 sessionStorage 의 복호화 결과만 남아 있으면
        심플 뷰의 조건식 패널로 새어 나가지 않게 함께 지운다 */
     if (SCAN_LOCK.open && !scanRevealed()) scanForget();
