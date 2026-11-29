@@ -101,10 +101,12 @@
   #cpApp .cp-eyebrow{flex:0 0 auto;font-size:8.5px;font-weight:850;letter-spacing:.06em;color:var(--violet);
     background:var(--violet-soft);border:1px solid var(--line-3);border-radius:999px;padding:2px 8px}
   #cpApp .cp-h1{margin:0;font-size:16.5px;font-weight:850;letter-spacing:-.03em;color:var(--ink)}
-  #cpApp .cp-lockbtn{flex:0 0 auto;border:1px solid var(--line-3);background:var(--card);
+  #cpApp .cp-lockbtn,.cp-top .cp-lockbtn{flex:0 0 auto;border:1px solid var(--line-3);background:var(--card);
     border-radius:999px;padding:4.5px 10px;font-family:inherit;font-size:10px;font-weight:800;
-    color:var(--ink-2);cursor:pointer;line-height:1.4}
-  #cpApp .cp-lockbtn:hover{background:var(--bg-soft);border-color:var(--mute);color:var(--ink)}
+    color:var(--ink-2);cursor:pointer;line-height:1.4;white-space:nowrap}
+  #cpApp .cp-lockbtn:hover,.cp-top .cp-lockbtn:hover{background:var(--bg-soft);border-color:var(--mute);color:var(--ink)}
+  #cpApp .cp-lockbtn:active,.cp-top .cp-lockbtn:active{transform:translateY(1px)}
+  #cpApp .cp-lockbtn[hidden],.cp-top .cp-lockbtn[hidden]{display:none !important}
   #cpApp .cp-note{margin:6px 2px 0;font-size:9.5px;font-weight:650;line-height:1.5;color:var(--mute)}
 
   #cpApp .cp-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
