@@ -14240,13 +14240,14 @@ const REPORT_DATA = [
     });
     const btn = $("#scLockBtn");
     if (btn) btn.addEventListener("click", () => {
-      /* 다시 잠그기 = 2중 잠금 전부 되돌리기 — 복호화 결과·비밀번호(scanForget) + 탭 공개(scanRelock) */
+      /* 다시 잠그기 = 2중 잠금 전부 되돌리기 — 복호화 결과·비밀번호(scanForget) + 탭 공개(scanRelock)
+         · 브라우저: 조건식·스레드 탭까지 감춘다  · 앱: 쿠폰 권한이 남아 있으니 탭은 두고 내용만 잠근다 */
       scanForget();
       SCANNER.id = null;
       scanLockMsg("");
-      scanRelock();                 /* 심플로 전환 + 조건식·스레드 탭 감춤 */
+      scanRelock();                 /* 심플로 전환(+ 브라우저에서만 탭 감춤) */
     });
-    /* 스레드 관점 탭의 같은 버튼 — 조건식 잠금과 함께 두 숨은 탭을 한 번에 감는다 */
+    /* 스레드 관점 탭의 같은 버튼 — 조건식 잠금과 함께 두 숨은 탭을 닫는다(브라우저) */
     const thBtn = $("#thLockBtn");
     if (thBtn) thBtn.addEventListener("click", () => {
       scanForget();
