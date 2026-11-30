@@ -1567,7 +1567,7 @@
       CPU.busy = false;
       if (res && res.ok) { CPU.data = res; cpUsageRender(res); return true; }
       if (res && res.reason === "unauthorized") {
-        cpUsageMsg("사용 추이를 열 수 없습니다 — DB admin_pw_hash 와 지금 암호의 SHA-256 이 달라 통계가 거절됐습니다.");
+        cpUsageMsg("사용 추이를 열 수 없습니다 — DB app_secrets 에 admin_pw_hash 가 없거나 지금 암호와 다릅니다.");
         return false;
       }
       cpUsageMsg("사용 추이를 불러오지 못했습니다.");
