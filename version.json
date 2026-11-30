@@ -1,9 +1,9 @@
 {
-  "versionCode": 6,
-  "versionName": "1.0.6",
-  "latestCode": 6,
-  "latestName": "1.0.6",
-  "notes": "핵심 데이터는 쿠폰 인증(RPC get_market_data)으로만 받습니다 — 앱은 기기 ID를 웹에 넘겨 인증합니다(getDeviceId). 웹 브라우저에서도 이용권(쿠폰) 입력·3일 무료체험으로 열립니다",
+  "versionCode": 7,
+  "versionName": "1.0.7",
+  "latestCode": 7,
+  "latestName": "1.0.7",
+  "notes": "1탭 인앱 업데이트(다운로드 즉시 설치창 실행)",
   "url": "https://wonies86.github.io/today/",
-  "apkUrl": "https://github.com/wonies86/today/releases/download/v1.0.6/today-dashboard.apk"
+  "apkUrl": "https://github.com/wonies86/today/releases/download/v1.0.7/today-dashboard.apk"
 }
