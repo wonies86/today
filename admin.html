@@ -395,6 +395,51 @@
     opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;max-width:calc(100vw - 32px);text-align:center}
   #cpApp .cp-toast.on{opacity:1;transform:translate(-50%,0)}
 
+  /* ---------- 📊 쿠폰별 사용 추이 — 카드의 📊 추이 · 팝업(dialog) ---------- */
+  #cpApp .cp-item{cursor:pointer}
+  #cpApp .cp-trend{appearance:none;flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;
+    font-family:inherit;font-size:9.5px;font-weight:850;letter-spacing:-.01em;line-height:1.5;
+    color:var(--violet);background:var(--violet-soft);border:1px solid var(--line-3);border-radius:999px;
+    padding:2px 8px;cursor:pointer;white-space:nowrap}
+  #cpApp .cp-trend:hover{border-color:var(--violet)}
+  #cpApp .cp-trend:active{transform:translateY(1px)}
+  #cpApp .cp-trend:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+  #cpApp .cp-udlg{position:fixed;margin:auto;width:min(calc(100vw - 22px),420px);
+    max-height:min(86vh,660px);padding:0;border:1px solid var(--line-3);border-radius:18px;
+    background:var(--card);color:var(--ink);box-shadow:0 30px 70px -24px rgba(0,0,0,.8);overflow:hidden}
+  #cpApp .cp-udlg:not([open]){display:none}
+  #cpApp .cp-udlg::backdrop{background:rgba(6,8,14,.6);backdrop-filter:blur(3px)}
+  html[data-theme="light"] #cpApp .cp-udlg::backdrop{background:rgba(16,24,40,.36)}
+  #cpApp .cp-udlgwrap{display:flex;flex-direction:column;max-height:min(86vh,660px)}
+  #cpApp .cp-udlghead{display:flex;align-items:center;gap:8px;padding:12px 13px 10px;border-bottom:1px solid var(--line-2)}
+  #cpApp .cp-udlgt{flex:1 1 auto;min-width:0}
+  #cpApp .cp-udlgcode{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:13px;font-weight:850;letter-spacing:.01em;color:var(--ink);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #cpApp .cp-udlgname{margin:3px 0 0;font-size:10.5px;font-weight:700;line-height:1.4;color:var(--mute);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #cpApp .cp-udlgx{appearance:none;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+    width:26px;height:26px;padding:0;border-radius:999px;background:var(--bg-soft);border:1px solid var(--line-3);
+    color:var(--ink-2);font-family:inherit;font-size:11px;font-weight:900;line-height:1;cursor:pointer}
+  #cpApp .cp-udlgx:hover{color:var(--ink);border-color:var(--mute)}
+  #cpApp .cp-udlgx:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+  #cpApp .cp-udlgmeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:9px 13px 0}
+  #cpApp .cp-udlgmeta .cp-badge{margin-left:0}
+  #cpApp .cp-udlgleft{font-size:10px;font-weight:850;letter-spacing:-.01em;color:var(--teal);
+    font-variant-numeric:tabular-nums}
+  #cpApp .cp-udlgleft.soon{color:var(--amber)}
+  #cpApp .cp-udlgleft.over{color:var(--rose)}
+  #cpApp .cp-udlgleft.idle{color:var(--mute)}
+  #cpApp .cp-udlgleft.fore{color:var(--violet)}
+  #cpApp .cp-udlgbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    padding:10px 13px 14px;-webkit-overflow-scrolling:touch}
+  #cpApp .cp-udlgbody .cp-usub:first-child{margin-top:2px}
+  #cpApp .cp-udlgfine{margin:10px 0 0;font-size:8.5px;font-weight:650;line-height:1.55;color:var(--mute)}
+  @media (prefers-reduced-motion:no-preference){
+    #cpApp .cp-udlg[open]{animation:cpDlgIn .16s ease both}
+  }
+  @keyframes cpDlgIn{from{opacity:0;transform:translateY(6px) scale(.985)}to{opacity:1;transform:none}}
+
   /* ---------- 📦 버전 업데이트 히스토리 (관리자 화면 전용) ---------- */
   #cpApp .cp-hist{margin:10px 0 0;background:var(--card);border:1px solid var(--line);
     border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
@@ -645,6 +690,7 @@
             <li class="cp-histitem cur">
               <div class="cp-histv"><b>v1.7</b><i>2026.11.30</i></div>
               <ul>
+                <li>발급 목록 카드의 <b>📊 추이</b>(또는 카드 본문)를 누르면 그 쿠폰만의 <b>최근 30일 접속 횟수 · 마지막 접속 · 일별 접속 · 많이 본 화면</b> 팝업</li>
                 <li>앱 첫 화면이 쿠폰 입력창이 아니라 <b>바로 대시보드</b> — <b>리포트</b>와 <b>심플 상단 시황</b>은 그대로 보인다</li>
                 <li>핵심 영역(<b>상세</b> · <b>내 종목</b> · <b>관찰 5선</b> · <b>수급 시나리오</b>)을 누르면 뒤 화면을 흐리게(<b>blur 6px</b>) 가리고 가운데 <b>🎁 3일 무료로 전체 보기</b> 팝업 — <b>🎁 3일 무료체험 시작</b> / <b>🔑 이용권 입력</b></li>
                 <li>무료체험은 <b>기기(ANDROID_ID)당 1회</b> — 버튼 한 번으로 발급(<code>start_free_trial</code>), 이미 쓴 기기는 안내와 함께 <b>이용권 입력</b>으로</li>
@@ -772,6 +818,25 @@
     </div>
 
     <div class="cp-toast" id="cpToast" role="status" aria-live="polite"></div>
+
+    <!-- ============================ 📊 쿠폰별 사용 추이 팝업 ============================
+         발급 목록 카드의 📊 추이(또는 카드 본문)로 열린다. Supabase admin_coupon_usage
+         (p_admin_pw_hash, p_code, p_days=30) 로 그 쿠폰만의 접속 기록을 본다 -->
+    <dialog class="cp-udlg" id="cpUsageDlg" aria-labelledby="cpUsageDlgCode">
+      <div class="cp-udlgwrap">
+        <header class="cp-udlghead">
+          <div class="cp-udlgt">
+            <span class="cp-udlgcode" id="cpUsageDlgCode">—</span>
+            <p class="cp-udlgname" id="cpUsageDlgName"></p>
+          </div>
+          <button type="button" class="cp-udlgx" id="cpUsageDlgX" aria-label="사용 추이 닫기" title="닫기">✕</button>
+        </header>
+        <div class="cp-udlgmeta" id="cpUsageDlgMeta"></div>
+        <div class="cp-udlgbody" id="cpUsageDlgBody">
+          <p class="cp-usage-msg">불러오는 중…</p>
+        </div>
+      </div>
+    </dialog>
   </main>
 </div>
 
@@ -788,6 +853,7 @@
   var CP = {
     RPC: "https://ngvvnsmtfjllqqbmuwyl.supabase.co/rest/v1/rpc/admin_coupons",
     URPC: "https://ngvvnsmtfjllqqbmuwyl.supabase.co/rest/v1/rpc/admin_usage_stats",
+    CURPC: "https://ngvvnsmtfjllqqbmuwyl.supabase.co/rest/v1/rpc/admin_coupon_usage",
     KEY: "sb_publishable_9VDRtG7mC3uiBX3QrT0ISA_biYbt_J2",
     SKEY: "kr_coupon_admin_secret_v1",
     secret: null,
@@ -1167,11 +1233,13 @@
       var label = String(it.label || "").trim();
       var act = it.is_active === false ? "재개" : "정지";
       var devWarn = st.k === "on" && dev.used >= dev.max ? ' class="warn"' : "";
-      return '<article class="cp-item">' +
+      return '<article class="cp-item" data-cp-item="' + esc(code) + '" title="카드를 누르면 이 쿠폰의 사용 추이">' +
         '<div class="cp-itop">' +
           '<button type="button" class="cp-code" data-cp-copy="' + esc(code) + '" title="눌러서 코드 복사">' +
             esc(code) + '<em>복사</em></button>' +
           '<span class="cp-badge ' + st.k + '">' + st.t + '</span>' +
+          '<button type="button" class="cp-trend" data-cp-trend="' + esc(code) + '"' +
+            ' title="이 쿠폰의 사용 추이" aria-label="' + esc(code) + ' 사용 추이">📊<span>추이</span></button>' +
         '</div>' +
         '<p class="cp-label' + (label ? '' : ' empty') + '">' + (label ? esc(label) : '이름 없음') + '</p>' +
         '<p class="cp-meta">' +
@@ -1203,6 +1271,7 @@
 
   /* 잠그기 — 메모리·sessionStorage 의 암호를 지우고 암호 카드로 */
   function cpLock(msg) {
+    cpUsageClose();   /* 열려 있는 쿠폰별 사용 추이 팝업도 닫는다 */
     CP.secret = null;
     CP.items = null;
     CP.loaded = false;
@@ -1473,9 +1542,9 @@
     return html + "</div>";
   }
 
-  function cpUsageTabs(tabs) {
+  function cpUsageTabs(tabs, emptyText) {
     var list = (Array.isArray(tabs) ? tabs : []).filter(function (t) { return t && t.target; }).slice(0, 6);
-    if (!list.length) return '<p class="cp-usage-msg">아직 화면 열람 기록이 없습니다.</p>';
+    if (!list.length) return '<p class="cp-usage-msg">' + esc(emptyText || "아직 화면 열람 기록이 없습니다.") + '</p>';
     var max = Math.max.apply(null, list.map(function (t) { return parseInt(t.cnt, 10) || 0; }).concat([1]));
     var html = '<div class="cp-utabs">';
     list.forEach(function (t) {
@@ -1567,7 +1636,7 @@
       CPU.busy = false;
       if (res && res.ok) { CPU.data = res; cpUsageRender(res); return true; }
       if (res && res.reason === "unauthorized") {
-        cpUsageMsg("사용 추이를 열 수 없습니다 — DB app_secrets 에 admin_pw_hash 가 없거나 지금 암호와 다릅니다.");
+        cpUsageMsg("사용 추이를 열 수 없습니다 — DB app_secrets 에 admin_pin_hash 가 없거나 지금 암호와 다릅니다.");
         return false;
       }
       cpUsageMsg("사용 추이를 불러오지 못했습니다.");
@@ -1584,6 +1653,177 @@
       }
       return false;
     });
+  }
+
+  /* =======================================================================
+     📊 쿠폰별 사용 추이 — Supabase admin_coupon_usage(p_admin_pw_hash, p_code, p_days)
+     · 발급 목록 카드의 📊 추이(또는 카드 본문)을 누르면 그 쿠폰만의 접속 기록을 팝업으로 본다
+     · 앱 방문은 기기 구분이 쿠폰 코드라서 이 쿠폰으로 셀 수 있다
+       (웹 방문은 익명 UUID 라 쿠폰별로 나뉘지 않는다 — 팝업 아래에 적어 둔다)
+     ======================================================================= */
+  var CUD = { code: null, busy: false, seq: 0 };
+
+  /* 타임스탬프 → KST "MM/DD HH:MM" (브라우저 시간대와 무관하게 한국 시간으로 적는다) */
+  function cpCouponKst(iso) {
+    if (!iso) return "";
+    var ms = Date.parse(iso);
+    if (isNaN(ms)) return "";
+    var d = new Date(ms + 9 * 3600 * 1000);
+    var p = function (n) { return n < 10 ? "0" + n : "" + n; };
+    return p(d.getUTCMonth() + 1) + "/" + p(d.getUTCDate()) + " " + p(d.getUTCHours()) + ":" + p(d.getUTCMinutes());
+  }
+
+  /* 최근 14일 일별 접속(visit) 막대 — 서버 daily 에 없는 날도 0으로 그린다 */
+  function cpCouponChart(daily) {
+    var days = 14;
+    var map = {};
+    (Array.isArray(daily) ? daily : []).forEach(function (r) { if (r && r.day) map[r.day] = r; });
+    var list = cpUsageDays(days);
+    var vals = list.map(function (k) { var r = map[k.key]; return r ? (parseInt(r.visits, 10) || 0) : 0; });
+    var max = Math.max.apply(null, vals.concat([1]));
+    var todayKey = list[list.length - 1].key;
+    var html = '<div class="cp-uchart" role="img" aria-label="최근 14일 일별 접속 횟수">';
+    list.forEach(function (k, i) {
+      var v = vals[i];
+      var h = v ? Math.max(3, Math.round(v / max * 52)) : 2;
+      var tip = k.m + "/" + k.d + " · 접속 " + v + "회";
+      html += '<div class="cp-ucol' + (v ? "" : " zero") + (k.key === todayKey ? " today" : "") +
+        '" title="' + esc(tip) + '">' +
+        '<span class="v">' + (v || "") + '</span>' +
+        '<i class="b" style="height:' + h + 'px"></i>' +
+        '<span class="d">' + k.d + '</span></div>';
+    });
+    return html + "</div>";
+  }
+
+  function cpCouponStat(k, v, sub) {
+    return '<div class="cp-ustat"><span class="cp-ustat-k">' + esc(k) + '</span>' +
+      '<p class="cp-ustat-v">' + esc(v) + '</p>' +
+      '<p class="cp-ustat-sub">' + esc(sub) + '</p></div>';
+  }
+
+  function cpCouponMsg(text) {
+    var box = $("#cpUsageDlgBody");
+    if (box) box.innerHTML = '<p class="cp-usage-msg">' + esc(text) + '</p>';
+  }
+
+  function cpCouponRender(res) {
+    var box = $("#cpUsageDlgBody");
+    if (!box) return;
+    var visits = parseInt(res.visits, 10) || 0;
+    var last = cpCouponKst(res.last_visit);
+    var days = Math.max(1, Math.min(90, parseInt(res.days, 10) || 30));
+    var html = '<div class="cp-ustats">' +
+      cpCouponStat("최근 " + days + "일 접속", cpUsageNum(visits) + "회", "앱 방문 기록") +
+      cpCouponStat("마지막 접속", last || "기록 없음", last ? "KST" : "아직 없음") +
+      '</div>';
+    if (!visits) {
+      html += '<p class="cp-usage-msg cp-usage-foot">이 쿠폰으로는 아직 접속 기록이 없습니다 — 앱에서 이 쿠폰을 등록하고 접속하면 여기에 쌓입니다.</p>';
+    } else {
+      var list = cpUsageDays(14);
+      html += '<p class="cp-usub"><b>일별 접속</b> 최근 14일</p>' + cpCouponChart(res.daily) +
+        '<p class="cp-ucap">' + list[0].m + "/" + list[0].d + " ~ " +
+        list[list.length - 1].m + "/" + list[list.length - 1].d + " · 막대에 올리면 숫자</p>";
+      html += '<p class="cp-usub"><b>많이 본 화면</b> 이 쿠폰 기준</p>' +
+        cpUsageTabs(res.tabs, "이 쿠폰으로 열어 본 화면 기록이 없습니다.");
+    }
+    html += '<p class="cp-udlgfine">앱에서 이 쿠폰으로 접속한 기록만 셉니다 — 웹 방문은 기기 구분이 없어 쿠폰별로 나뉘지 않습니다 · KST 기준</p>';
+    box.innerHTML = html;
+  }
+
+  function cpCouponLoad(code) {
+    var seq = ++CUD.seq;
+    CUD.busy = true;
+    cpCouponMsg("최근 30일 사용 추이를 불러오는 중…");
+    var ready = (CPU.hash && CPU.hashFor === CP.secret)
+      ? Promise.resolve(CPU.hash)
+      : cpSha256Hex(CP.secret).then(function (h) { CPU.hash = h; CPU.hashFor = CP.secret; return h; });
+    return ready.then(function (hash) {
+      if (!hash) { var e0 = new Error("nohash"); e0.nohash = true; throw e0; }
+      return fetch(CP.CURPC, {
+        method: "POST",
+        cache: "no-store",
+        headers: {
+          "apikey": CP.KEY,
+          "Authorization": "Bearer " + CP.KEY,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ p_admin_pw_hash: hash, p_code: code, p_days: 30 })
+      }).then(function (r) {
+        return r.text().then(function (t) {
+          var j = null;
+          try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; }
+          if (!r.ok) {
+            var err = new Error((j && (j.message || j.details)) || ("HTTP " + r.status));
+            err.status = r.status;
+            err.code = (j && j.code) || "";
+            throw err;
+          }
+          return j || {};
+        });
+      });
+    }).then(function (res) {
+      if (seq !== CUD.seq || CUD.code !== code) return false;   /* 다른 쿠폰을 열었다 — 늦은 응답은 버린다 */
+      CUD.busy = false;
+      if (res && res.ok) { cpCouponRender(res); return true; }
+      if (res && res.reason === "unauthorized") {
+        cpCouponMsg("이 팝업을 열 수 없습니다 — 관리자 암호가 DB 값과 달랐습니다. 🔒 잠그고 다시 넣어 주세요.");
+        return false;
+      }
+      if (res && res.reason === "invalid_code") { cpCouponMsg("쿠폰 코드가 비어 있습니다."); return false; }
+      cpCouponMsg((res && res.message) || "사용 추이를 불러오지 못했습니다.");
+      return false;
+    }).catch(function (err) {
+      if (seq !== CUD.seq || CUD.code !== code) return false;
+      CUD.busy = false;
+      if (err && err.nohash) { cpCouponMsg("이 브라우저에서는 사용 추이를 열 수 없습니다(보안 연결 필요)."); return false; }
+      var st = err && err.status;
+      var cd = (err && err.code) || "";
+      if (st === 404 || cd === "PGRST202" || /PGRST202|Could not find the function/i.test(String(err && err.message))) {
+        cpCouponMsg("쿠폰별 사용 추이 SQL(admin_coupon_usage)이 아직 DB에 없습니다 — SQL을 실행하면 바로 열립니다.");
+      } else {
+        cpCouponMsg("사용 추이를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
+      }
+      return false;
+    });
+  }
+
+  function cpUsageOpen(code) {
+    var dlg = $("#cpUsageDlg");
+    if (!dlg || !code || !CP.secret) return;
+    var it = (CP.items || []).filter(function (x) { return String(x.code || "") === String(code); })[0] || {};
+    CUD.code = String(code);
+    CUD.busy = false;
+    CUD.seq++;
+    var codeEl = $("#cpUsageDlgCode"), nameEl = $("#cpUsageDlgName"), metaEl = $("#cpUsageDlgMeta");
+    if (codeEl) codeEl.textContent = String(code);
+    var label = String(it.label || "").trim();
+    if (nameEl) nameEl.textContent = label || "이름 없음";
+    if (metaEl) {
+      var st = cpStatusOf(it);
+      var tm = cpTimes(it);
+      var dev = cpDeviceOf(it);
+      metaEl.innerHTML = '<span class="cp-badge ' + st.k + '">' + st.t + '</span>' +
+        '<span class="cp-udlgleft ' + tm.cls + '">' + esc(tm.left || "기간 없음") + '</span>' +
+        '<span class="cp-udlgleft idle">기기 ' + esc(dev.text) + '</span>';
+    }
+    cpCouponMsg("최근 30일 사용 추이를 불러오는 중…");
+    if (typeof dlg.showModal === "function") {
+      if (!dlg.open) dlg.showModal();
+    } else {
+      dlg.setAttribute("open", "");   /* 아주 오래된 브라우저 — Esc·바깥 클릭은 포기 */
+    }
+    cpCouponLoad(CUD.code);
+  }
+
+  function cpUsageClose() {
+    var dlg = $("#cpUsageDlg");
+    CUD.code = null;
+    CUD.busy = false;
+    CUD.seq++;
+    if (!dlg) return;
+    if (typeof dlg.close === "function" && dlg.open) dlg.close();
+    else dlg.removeAttribute("open");
   }
 
   function wire() {
@@ -1669,6 +1909,8 @@
 
     var list = $("#cpList");
     if (list) list.addEventListener("click", function (e) {
+      var trend = e.target.closest("[data-cp-trend]");
+      if (trend) { cpUsageOpen(trend.getAttribute("data-cp-trend") || ""); return; }
       var copy = e.target.closest("[data-cp-copy]");
       if (copy) {
         var code = copy.getAttribute("data-cp-copy") || "";
@@ -1687,9 +1929,22 @@
         return;
       }
       var act = e.target.closest("[data-cp-act]");
-      if (!act) return;
-      cpAct(act.getAttribute("data-cp-act"), act.getAttribute("data-cp-code") || "");
+      if (act) { cpAct(act.getAttribute("data-cp-act"), act.getAttribute("data-cp-code") || ""); return; }
+      /* 카드 본문(버튼이 아닌 곳)을 누르면 그 쿠폰의 사용 추이 팝업 */
+      var card = e.target.closest(".cp-item");
+      if (card && !e.target.closest("button, a, input, label, select")) {
+        cpUsageOpen(card.getAttribute("data-cp-item") || "");
+      }
     });
+
+    /* 📊 쿠폰별 사용 추이 팝업 — ✕ · 바깥 클릭 · Esc(브라우저 기본) 로 닫힌다 */
+    var udlg = $("#cpUsageDlg");
+    if (udlg) {
+      var udlgX = $("#cpUsageDlgX");
+      if (udlgX) udlgX.addEventListener("click", cpUsageClose);
+      udlg.addEventListener("click", function (e) { if (e.target === udlg) cpUsageClose(); });
+      udlg.addEventListener("close", function () { CUD.code = null; CUD.busy = false; CUD.seq++; });
+    }
 
     /* 이 탭 세션에 남아 있는 암호가 있으면 바로 목록으로 */
     cpSecretRestore();
