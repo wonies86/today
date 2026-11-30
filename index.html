@@ -11887,10 +11887,12 @@ const REPORT_DATA = [
     return { code: String(a.code).trim(), dev: dev };
   }
 
-  async function loadMarketRpc() {
+  async function loadMarketRpc(limit) {
     const id = accessIdentity();
     if (!id) return null;
-    const r = await sbRpc("get_market_data", { p_code: id.code, p_device_id: id.dev });
+    const body = { p_code: id.code, p_device_id: id.dev };
+    if (limit) body.p_days = limit;          /* 1 이면 오늘 하루만 — 60초 자동 갱신용(전송량 절감) */
+    const r = await sbRpc("get_market_data", body);
     if (!r) return null;
     if (r.ok === false) {
       if (WEB_DENY.indexOf(String(r.reason || "")) >= 0) webLockOut(r);
@@ -11900,6 +11902,14 @@ const REPORT_DATA = [
     if (!days) return null;
     const valid = days.filter(looksLikeReport);
     return valid.length ? valid : null;
+  }
+
+  /* 하루치만 받은 폴링 결과를 화면의 기존 날짜 목록에 합친다(지난 날짜는 그대로) */
+  function mergeMarketDays(fresh) {
+    const by = new Map();
+    (REPORT_DATA || []).forEach((r) => { if (r && r.date) by.set(r.date, r); });
+    (fresh || []).forEach((r) => { if (r && r.date) by.set(r.date, r); });
+    return Array.from(by.values()).sort((a, b) => (a.date < b.date ? 1 : -1));
   }
 
   /* 서버가 쿠폰을 거부했다 — 웹은 저장을 지우고 다시 잠근다(앱은 앱이 처리하므로 건드리지 않는다) */
@@ -11942,11 +11952,13 @@ const REPORT_DATA = [
     return (first && (first.updatedAt || first.date)) || "";
   }
 
-  async function loadLiveData() {
+  async function loadLiveData(opts) {
     if (!location.protocol.startsWith("http")) return false;
+    const light = !!(opts && opts.light);     /* light = 60초 자동 갱신 — 오늘 하루만 받아 합친다 */
     let data = null;
     /* 1순위 — 쿠폰 인증 RPC. 비어 있거나 막히면 공개 data.json 으로 폴백 */
-    try { data = await loadMarketRpc(); } catch (e) { data = null; }
+    try { data = await loadMarketRpc(light ? 1 : 10); } catch (e) { data = null; }
+    if (data && light) data = mergeMarketDays(data);
     if (!data || !data.length) {
       data = null;
       for (const path of LIVE_PATHS) {
@@ -11984,7 +11996,7 @@ const REPORT_DATA = [
   async function liveRefresh(options) {
     const quiet = !!(options && options.quiet);
     const started = Date.now();
-    const ok = await loadLiveData();
+    const ok = await loadLiveData({ light: !!(options && options.light) });
     if (ok) {
       render();
       /* data.json 이 새로 오면 조건식 암호문도 바뀐다 — 풀어 둔 탭은 그 날짜를 다시 푼다 */
@@ -13384,7 +13396,7 @@ const REPORT_DATA = [
       if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) return;  /* 입력 중엔 건드리지 않음 */
       if (document.querySelector("dialog[open]")) return;                      /* 모달 열려 있으면 대기 */
       busy = true;
-      try { await liveRefresh({ quiet: true }); } catch (e) { /* 실패는 다음 주기에 다시 */ }
+      try { await liveRefresh({ quiet: true, light: true }); } catch (e) { /* 실패는 다음 주기에 다시 */ }
       busy = false;
     };
     setInterval(tick, DOM_POLL_MS);
