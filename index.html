@@ -14989,6 +14989,15 @@ const REPORT_DATA = [
     if (el) el.innerHTML = text;
   }
 
+  /* 체험을 이미 쓴 기기에서는 `3일 무료체험 시작` 버튼을 숨긴다 — 눌러 봐야 실패한다 */
+  function trialStartVisible(on) {
+    const go = $("#tgateStart");
+    if (go) {
+      go.hidden = !on;
+      if (!on) go.disabled = false;
+    }
+  }
+
   /* pending = 팝업을 닫힌 뒤 열어 줄 화면 — {kind:"mode",mode} | {kind:"panel",panel} | {kind:"stock",name} */
   function trialOpen(pending) {
     if (!trialLocked()) return false;
@@ -14999,6 +15008,7 @@ const REPORT_DATA = [
     const a = trialAccess();
     const used = !!(a && a.trialUsed);
     trialSub(used ? TRIAL_SUB_USED : TRIAL_SUB_DEFAULT);
+    trialStartVisible(!used);
     trialCouponOpen(used);        /* 체험을 이미 쓴 기기는 바로 이용권 칸부터 */
     const el = $("#trialGate");
     if (el) el.hidden = false;
@@ -15020,6 +15030,7 @@ const REPORT_DATA = [
     trialMsg("");
     trialCouponOpen(false);
     trialSub(TRIAL_SUB_DEFAULT);
+    trialStartVisible(true);
     if (toReport) setMode("report");
   }
 
@@ -15070,6 +15081,7 @@ const REPORT_DATA = [
     const a = trialAccess();
     if (a && a.trialUsed) {
       trialSub(TRIAL_SUB_USED);
+      trialStartVisible(false);
       trialCouponOpen(true);      /* “이미 사용” 이면 이용권 칸으로 바로 */
     }
     paintCoupon();
