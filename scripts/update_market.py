@@ -3018,6 +3018,7 @@ SCANNER_DEFS = [
         "minValue": LEADER_MIN_VALUE,
         "ctx": True,
         "naverSearch": True,
+        "noPm": True,            # 오후장 수급은 이 조건식의 판정·표시에 쓰지 않는다(행의 '오후장' 배지 금지)
         "limit": LEADER_TOP,
         "rules": [
             {"key": "A", "label": "주도 섹터 소속",
@@ -3242,7 +3243,7 @@ def build_scanner_scan(definition, series, info, extra_codes, now, *, deep_serie
             value_eok = round(rows[-1]["c"] * rows[-1]["v"] / 1e8, 1)
         dmap = (deep_map or {}).get(code) or {}
         pm = None
-        if flow and (definition.get("pm") or code in pm_codes):
+        if flow and not definition.get("noPm") and (definition.get("pm") or code in pm_codes):
             pm = flow.get(code, value_eok)
         ctx = None
         if use_ctx:

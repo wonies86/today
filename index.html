@@ -14888,12 +14888,14 @@ const REPORT_DATA = [
     const edge = item.scannerId === "closing-edge" || name === "종가베팅 핵심";
     /* 급등후 눌림목은 gap 이 '고점 대비 눌림 폭'이라 20·60 이격으로 쓰면 안 된다 — line2 를 그대로 */
     const pbk = item.scannerId === "pullback" || name === "급등후 눌림목";
+    /* 주도섹터 대장주도 gap 이 없다(섹터·순위·대금이 이유) — line2 를 그대로 보여준다 */
+    const ldk = item.scannerId === "sector-leader" || name === "주도섹터 대장주";
     const scored = item.score != null;
     const bt = item.backtest || {};
     const gap = item.gap == null ? "—" : Number(item.gap).toFixed(2) + "%";
     /* 조건식마다 보여줄 '수급·이격'이 다르다 — 점수·종가베팅은 지수 대비, 나머지는 20·60 이격 */
     const supply = scored ? (scoreRelText(item) || "—")
-      : ((edge || pbk ? (item.line2 || (pbk ? "고점 대비 —" : "지수 대비 —"))
+      : ((edge || pbk || ldk ? (item.line2 || (pbk ? "고점 대비 —" : (ldk ? "섹터 순위 —" : "지수 대비 —")))
         : ("20·60 이격 " + gap)));
     const verdict = item.passed
       ? "교집합 통과 " + (item.valueText || "")
