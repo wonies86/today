@@ -436,9 +436,12 @@
             <div class="cp-field">
               <span>사용 기간</span>
               <div class="cp-chips" role="group" aria-label="사용 기간 빠른 선택">
-                <button type="button" class="cp-chip" data-cp-days="7" aria-pressed="true">7일</button>
-                <button type="button" class="cp-chip" data-cp-days="30" aria-pressed="false">30일</button>
-                <button type="button" class="cp-chip" data-cp-days="90" aria-pressed="false">90일</button>
+                <button type="button" class="cp-chip" data-cp-days="1" aria-pressed="false" title="1일">1일</button>
+                <button type="button" class="cp-chip" data-cp-days="7" aria-pressed="true" title="7일">1주일</button>
+                <button type="button" class="cp-chip" data-cp-days="30" aria-pressed="false" title="30일">1개월</button>
+                <button type="button" class="cp-chip" data-cp-days="90" aria-pressed="false" title="90일">3개월</button>
+                <button type="button" class="cp-chip" data-cp-days="180" aria-pressed="false" title="180일">6개월</button>
+                <button type="button" class="cp-chip" data-cp-days="365" aria-pressed="false" title="365일">12개월</button>
                 <button type="button" class="cp-chip" data-cp-days="36500" aria-pressed="false" title="100년 — 사실상 무제한">무제한</button>
               </div>
               <input class="cp-inp cp-numin" id="cpDays" type="number" inputmode="numeric" min="1" max="36500" value="7" aria-label="사용 기간(일)">
@@ -503,13 +506,24 @@
         <summary>
           <span class="cp-histico" aria-hidden="true">📦</span>
           <span>버전 업데이트 히스토리</span>
-          <span class="cp-histnow">v1.6 · APK v1.0.4</span>
+          <span class="cp-histnow">v1.7 · APK v1.0.5</span>
           <span class="cp-histchev" aria-hidden="true"></span>
         </summary>
         <div class="cp-histbody">
           <h3 class="cp-histsub">웹 대시보드 <span>wonies86.github.io/today</span></h3>
           <ol class="cp-histlist">
             <li class="cp-histitem cur">
+              <div class="cp-histv"><b>v1.7</b><i>2026.11.30</i></div>
+              <ul>
+                <li>앱 첫 화면이 쿠폰 입력창이 아니라 <b>바로 대시보드</b> — <b>리포트</b>와 <b>심플 상단 시황</b>은 그대로 보인다</li>
+                <li>핵심 영역(<b>상세</b> · <b>내 종목</b> · <b>관찰 5선</b> · <b>수급 시나리오</b>)을 누르면 뒤 화면을 흐리게(<b>blur 6px</b>) 가리고 가운데 <b>🎁 3일 무료로 전체 보기</b> 팝업 — <b>🎁 3일 무료체험 시작</b> / <b>🔑 이용권 입력</b></li>
+                <li>무료체험은 <b>기기(ANDROID_ID)당 1회</b> — 버튼 한 번으로 발급(<code>start_free_trial</code>), 이미 쓴 기기는 안내와 함께 <b>이용권 입력</b>으로</li>
+                <li>팝업 <b>✕</b> 를 누르면 흐린 핵심 화면은 열지 않고 즉시 <b>리포트</b>로 돌아간다(뒤 화면 노출 없음)</li>
+                <li>쿠폰 발급 기간에 <b>6개월(180일)</b> 프리셋 추가 — <b>1일 · 1주일 · 1개월 · 3개월 · 6개월 · 12개월 · 무제한</b></li>
+                <li>일반 웹 브라우저(<code>wonies86.github.io/today</code>)는 예전과 똑같이 동작 — 팝업 없음</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
               <div class="cp-histv"><b>v1.6</b><i>2026.11.30</i></div>
               <ul>
                 <li>앱 하단 <b>내 쿠폰: TODAY-XXXX · N일 남음</b> — 누르면 번호 복사(<b>웹에는 없음</b>)</li>
@@ -574,6 +588,15 @@
           <h3 class="cp-histsub">안드로이드 APK <span>com.wonies.today</span></h3>
           <ol class="cp-histlist">
             <li class="cp-histitem cur">
+              <div class="cp-histv"><b>v1.0.5</b><i>2026.11.30</i></div>
+              <ul>
+                <li><b>첫 화면이 쿠폰 입력창이 아니라 대시보드</b> — 리포트·심플 시황은 그대로, 핵심만 웹(v1.7) 팝업이 잠근다</li>
+                <li>새 브리지 <code>getAccessState()</code> · <code>startFreeTrial()</code> · <code>verifyCoupon(code)</code> — 콜백 <code>onTodayAccessChanged</code> · <code>onTodayTrialError</code> · <code>onTodayCouponError</code></li>
+                <li>기기당 1회 <b>3일 무료체험</b>(<code>start_free_trial</code>) · 저장된 쿠폰은 백그라운드 검증만</li>
+                <li class="meta">build 10:19 · 66,013 bytes · <code>sha256 2674a963…</code></li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
               <div class="cp-histv"><b>v1.0.4</b><i>2026.11.30</i></div>
               <ul>
                 <li>앱 하단 <b>내 쿠폰</b> 표시·복사 — <code>TodayApp.getCouponInfo()</code> · <code>copyCoupon()</code></li>
