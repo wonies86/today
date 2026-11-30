@@ -3317,6 +3317,13 @@ html[data-theme="dark"] #viewScanner .scx-more{color:#c4b5fd}
 #viewScanner .scx-add:hover{border-color:#a78bfa;background:#faf7ff}
 #viewScanner .scx-add:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
 #viewScanner .scx-card.custom{cursor:pointer;display:block}
+/* 관찰 5선 — 기본 5개와 같은 채점, 비교용 카드(테두리 점선으로 구분) */
+#viewScanner .scx-card.watch{border-style:dashed;border-color:var(--line-3)}
+#viewScanner .scx-card.watch:hover{border-color:#a78bfa}
+#viewScanner .scx-card.watch.on{border-style:solid}
+#viewScanner .scx-card.watch .scx-bar>i{background:linear-gradient(90deg,#6ee7b7,#10b981)}
+#viewScanner .scx-tag.cmp{color:#0f766e;background:#ccfbf1;border-color:#99f6e4}
+html[data-theme="dark"] #viewScanner .scx-tag.cmp{color:#5eead4;background:#10231f;border-color:#1d4a41}
 #viewScanner .scx-cond{
   margin:3px 0 0;font-size:8.5px;font-weight:750;color:#5b21b6;letter-spacing:-.02em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;
@@ -3347,6 +3354,7 @@ html[data-theme="dark"] #viewScanner .scx-add{color:#c4b5fd}
 html[data-theme="dark"] #viewScanner .scx-add:hover{background:#1a1626;border-color:#6d4ec4}
 html[data-theme="dark"] #viewScanner .scx-cond{color:#c4b5fd}
 html[data-theme="dark"] #viewScanner .scx-tag{color:#c4b5fd;background:#1d1932;border-color:#4a3678}
+html[data-theme="dark"] #viewScanner .scx-card.watch .scx-bar>i{background:linear-gradient(90deg,#34d399,#059669)}
 html[data-theme="dark"] #viewScanner .scx-del{color:#fb7185;background:#171e2b;border-color:#2c3646}
 
 /* ---------- 모달: 조건식·채점 기준표 / 내 조건 추가 ---------- */
@@ -4554,6 +4562,36 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   .tgate-foot{margin:10px 0 0;font-size:9.5px;font-weight:650;line-height:1.5;color:var(--mute);text-align:center}
   body.tgate-lock{overflow:hidden}
 
+  /* 💳 이용권 안내 — 🔑 이용권(쿠폰) 입력 아래 펼침 영역 */
+  .tgate-plan{margin-top:8px;border:1px solid var(--line-3);border-radius:12px;background:var(--bg-soft);overflow:hidden}
+  .tgate-plan > summary{display:flex;align-items:center;gap:6px;padding:9px 10px;cursor:pointer;list-style:none;
+    font-size:10.5px;font-weight:850;letter-spacing:-.02em;line-height:1.45;color:var(--ink-2);
+    -webkit-tap-highlight-color:transparent}
+  .tgate-plan > summary::-webkit-details-marker{display:none}
+  .tgate-plan > summary:focus-visible{outline:2px solid var(--violet);outline-offset:-2px}
+  .tgate-plan > summary b{font-weight:800;color:var(--mute);white-space:nowrap}
+  .tgate-planico{flex:0 0 auto;font-size:12px;line-height:1}
+  .tgate-planchev{flex:0 0 auto;width:6px;height:6px;margin:-3px 1px 0 auto;
+    border-right:1.6px solid var(--mute);border-bottom:1.6px solid var(--mute);
+    transform:rotate(45deg);transition:transform .18s ease}
+  .tgate-plan[open] .tgate-planchev{transform:rotate(225deg)}
+  .tgate-plan[open] > summary{border-bottom:1px solid var(--line-2)}
+  .tgate-planbody{padding:9px 10px 11px}
+  .tgate-planrows{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px}
+  .tgate-planrows li{flex:0 0 auto;font-size:9.5px;font-weight:800;letter-spacing:-.01em;line-height:1.5;
+    color:var(--violet);background:var(--violet-soft);border:1px solid var(--line-3);border-radius:999px;
+    padding:2px 8px}
+  .tgate-planp{margin:8px 0 0;font-size:10px;font-weight:700;line-height:1.55;color:var(--mute);
+    word-break:keep-all}
+  .tgate-planp b{font-weight:850;color:var(--ink-2)}
+  .tgate-planbuy{appearance:none;display:block;width:100%;box-sizing:border-box;margin-top:9px;padding:10px;
+    text-align:center;text-decoration:none;font-family:inherit;font-size:11.5px;font-weight:850;
+    letter-spacing:-.01em;color:#221503;background:linear-gradient(135deg,#fbbf24,#f97316);
+    border:0;border-radius:10px;cursor:pointer;line-height:1.4}
+  .tgate-planbuy:active{transform:translateY(1px)}
+  .tgate-planbuy[hidden]{display:none !important}
+  .tgate-plannote{margin:8px 0 0;font-size:9px;font-weight:650;line-height:1.5;color:var(--mute);text-align:center}
+
 </style>
 </head>
 <body>
@@ -5143,6 +5181,25 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
                aria-label="이용권 코드" autocapitalize="characters" spellcheck="false" enterkeyhint="go">
         <button type="submit" class="tgate-ok" id="tgateOk">확인</button>
       </form>
+      <!-- 💳 이용권 안내 — 구매 문의 링크는 상단 JS 상수 PURCHASE_URL 한 줄로 켠다 -->
+      <details class="tgate-plan" id="tgatePlan">
+        <summary>
+          <span class="tgate-planico" aria-hidden="true">💳</span>
+          <span>이용권 안내 <b>(1주 · 1개월 · 3개월 · 6개월 · 12개월)</b></span>
+          <span class="tgate-planchev" aria-hidden="true"></span>
+        </summary>
+        <div class="tgate-planbody">
+          <ul class="tgate-planrows" aria-label="이용권 기간 구성">
+            <li>1주일</li><li>1개월</li><li>3개월</li><li>6개월</li><li>12개월</li>
+          </ul>
+          <p class="tgate-planp">
+            기간을 골라 결제하시면 <b>이용권(쿠폰) 코드</b>를 받습니다 —<br>
+            결제 후 받으신 쿠폰 코드를 위 <b>'이용권(쿠폰) 입력'</b>에 넣어 주세요.
+          </p>
+          <a class="tgate-planbuy" id="tgatePlanBuy" hidden>💳 구매 문의</a>
+          <p class="tgate-plannote" id="tgatePlanNote">구매 문의 링크는 준비되는 대로 열립니다</p>
+        </div>
+      </details>
       <p class="tgate-msg" id="tgateMsg" role="alert"></p>
       <p class="tgate-foot" id="tgateFoot">무료체험은 기기당 1회 · 회원가입 없이 바로 시작해요</p>
     </div>
@@ -15036,6 +15093,10 @@ const REPORT_DATA = [
   const TRIAL_SUB_USED = "이 기기에서는 <b>3일 무료체험</b>을 이미 사용했어요.<br><b>이용권(쿠폰)</b>을 입력하면 바로 열립니다.";
   const TRIAL = { open: false, busy: false, pending: null, couponOpen: false, timer: 0 };
 
+  /* 💳 이용권 구매 문의 링크 — 오픈채팅 / 카카오페이 송금링크 URL 을 받으면 이 한 줄만 채운다.
+     비어 있으면 팝업에는 기간 구성·안내만 보이고, 채우면 `💳 구매 문의` 버튼이 외부 브라우저로 연다. */
+  const PURCHASE_URL = "";
+
   /* 앱이 알려 주는 접근 상태 — 웹 브라우저·구버전 APK 면 null */
   function trialAccess() {
     try {
@@ -15195,9 +15256,28 @@ const REPORT_DATA = [
     trialCouponOpen(true);
   };
 
+  /* 💳 이용권 안내의 구매 문의 버튼 — PURCHASE_URL 이 채워졌을 때만 보인다 */
+  function paintPurchaseLink() {
+    const a = $("#tgatePlanBuy"), note = $("#tgatePlanNote");
+    const url = String(PURCHASE_URL || "").trim();
+    if (!a) return;
+    if (!url) {
+      a.hidden = true;
+      a.removeAttribute("href");
+      if (note) note.hidden = false;
+      return;
+    }
+    a.hidden = false;
+    a.setAttribute("href", url);
+    a.setAttribute("target", "_blank");
+    a.setAttribute("rel", "noopener noreferrer");
+    if (note) note.hidden = true;
+  }
+
   function wireTrialGate() {
     const el = $("#trialGate");
     if (!el) return;
+    paintPurchaseLink();
     const x = $("#tgateClose");
     if (x) x.addEventListener("click", () => trialClose(true));
     const go = $("#tgateStart");
@@ -15752,6 +15832,10 @@ const REPORT_DATA = [
   ];
   const SB_ORDER = SB_DEFS.map((d) => d.name);
   const SB_PAGE = 20;
+  /* 관찰 5선 — 조건식이 아니라 리포트가 그날 올린 관찰 종목. 성적표에서는
+     기본 5개와 같은 기준가·같은 채점 규칙으로 채점한 `비교` 카드 하나로만 보여 준다
+     (위 전체 승률 요약은 기본 5개 조건식만 새므로 숫자가 왜곡되지 않는다). */
+  const WATCH_NAME = "관찰 5선";
 
   /* 채점 기준 — 화면 위 선택 하나를 기본 5개 조건식 전부에 적용한다 */
   const SCORE_RULES = [
@@ -16157,6 +16241,21 @@ const REPORT_DATA = [
     });
     const scanDates = Object.keys(days).sort();
     const zeroDays = scanDates.filter((k) => !days[k]).length;
+    /* 관찰 5선 — data.json 그날의 watchlist(최대 5종목)를 같은 채점 규칙으로. 기준가는
+       역시 그날 정규장 종가(charts.json)이고, 그날 일봉이 없을 때만 기록된 가격으로 대체한다 */
+    const watch = { days: 0, zero: 0 };
+    REPORT_DATA.forEach((r) => {
+      if (!r || !r.date) return;
+      const list = (r.watchlist || []).filter((w) => w && w.ticker && w.name);
+      watch.days++;
+      if (!list.length) watch.zero++;
+      list.forEach((w) => {
+        rows.push({ date: r.date, scanner: WATCH_NAME, code: String(w.ticker), name: w.name,
+          hitPrice: Number(String(w.price == null ? "" : w.price).replace(/[^0-9.\-]/g, "")),
+          watch: true });
+      });
+    });
+    if (watch.days) scan[WATCH_NAME] = { days: watch.days, zero: watch.zero, custom: null, watch: true };
     /* 내 조건 — 기본 5개와 같은 스캔일(또는 최근 120거래일)에 같은 채점 규칙으로 다시 돌린다 */
     const customs = customList();
     const cfgById = {};
@@ -16182,14 +16281,18 @@ const REPORT_DATA = [
     const names = [];
     Object.keys(scan).forEach((n) => { if (n && names.indexOf(n) < 0) names.push(n); });
     rows.forEach((r) => { if (r.scanner && names.indexOf(r.scanner) < 0) names.push(r.scanner); });
-    names.sort((a, b) => {
-      const ia = SB_ORDER.indexOf(a), ib = SB_ORDER.indexOf(b);
-      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
-    });
+    /* 카드 순서 = 기본 5개 → 관찰 5선(비교) → 내 조건 */
+    const rankOf = (n) => {
+      const i = SB_ORDER.indexOf(n);
+      if (i >= 0) return i;
+      return n === WATCH_NAME ? SB_ORDER.length : 99;
+    };
+    names.sort((a, b) => rankOf(a) - rankOf(b));
     const stats = names.map((name) => {
       const d = scan[name] || null;
       return { name: name, n: 0, win: 0, loss: 0, flat: 0, wait: 0, nodata: 0, rets: [],
-        days: d ? d.days : 0, zero: d ? d.zero : 0, custom: d ? d.custom : null };
+        days: d ? d.days : 0, zero: d ? d.zero : 0, custom: d ? d.custom : null,
+        watch: !!(d && d.watch) };
     });
     const byName = {};
     stats.forEach((s) => { byName[s.name] = s; });
@@ -16213,6 +16316,7 @@ const REPORT_DATA = [
       const rl = s.custom ? ruleOfCfg(s.custom) : rule;
       s.rateLabel = ruleLabel(rl) + (s.custom ? " · " + (s.custom.scope === "all" ? "120일" : "스캔일") : "");
       s.ruleShort = ruleShort(rl);
+      if (s.watch) s.rateLabel = ruleLabel(rl) + " · 비교";
     });
     const allRets = [];
     let win = 0, wait = 0, nodata = 0, fallback = 0;
@@ -16285,9 +16389,12 @@ const REPORT_DATA = [
           '<span class="scx-rb" title="' + esc(s.ruleShort) + '">' + esc(customRuleText(s.custom)) + '</span>' +
           '<button type="button" class="scx-del" data-sbdel="' + esc(s.custom.id) + '" ' +
           'aria-label="' + esc(s.name) + ' 삭제">삭제</button></div>'
-        : "");
+        : s.watch
+          ? '<div class="scx-cfoot"><span class="scx-tag cmp">비교</span>' +
+            '<span class="scx-rb" title="리포트 관찰 종목을 기본 5개와 같은 기준가·같은 채점 규칙으로">관찰 종목 · 같은 채점</span></div>'
+          : "");
     if (!s.custom) {
-      return '<button type="button" class="scx-card' + (on ? " on" : "") + '" data-sbscanner="' + esc(s.name) +
+      return '<button type="button" class="scx-card' + (s.watch ? " watch" : "") + (on ? " on" : "") + '" data-sbscanner="' + esc(s.name) +
         '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(s.name) + ' 포착만 보기">' + inner + "</button>";
     }
     /* 내 조건 카드는 안에 `삭제` 버튼이 있어 button 중첩을 피하려고 div role=button 을 쓴다 */
@@ -16377,7 +16484,13 @@ const REPORT_DATA = [
     const rule = data.rule;
     const picked = SCAN_VIEW.pick;
     let rows = data.rows.slice();
-    if (picked) rows = rows.filter((r) => r.scanner === picked);
+    if (picked) {
+      rows = rows.filter((r) => r.scanner === picked);
+    } else {
+      /* 기본 화면의 `최근 검증 픽` 은 예전과 똑같이 조건식 포착만 — 관찰 5선은
+         카드를 누를 때만 보여 준다(전체 건수·승률 숫자가 흔들리지 않게) */
+      rows = rows.filter((r) => r.scanner !== WATCH_NAME);
+    }
     /* 날짜 범위 — 조건식 카드 필터와 같이 걸는다. 시작일만/종료일만/둘 다 모두 지원 */
     const rg = scxRange();
     const rowDates = [];
@@ -16402,7 +16515,7 @@ const REPORT_DATA = [
       '<p class="scx-sub"><b>정규장 종가 마감(15:35) 기준</b> → <b>' +
         esc(rule.kind === "tp" ? ruleLong(rule) : "다음 거래일 종가 채점") + '</b> · ' +
         "포착 <b>" + t.n + "건</b> · 스캔 <b>" + data.dates.length + "회</b> (" + period + ")" +
-        (data.customs ? " · 내 조건 <b>" + data.customs + "개</b>" : "") + '</p>' +
+        (data.customs ? " · 내 조건 <b>" + data.customs + "개</b>" : "") + ' · 관찰 5선 <b>비교</b></p>' +
       '<div class="scx-rules" role="group" aria-label="채점 기준">' +
         '<span class="scx-rules-l">채점 기준</span>' +
         SCORE_RULES.map((r) => '<button type="button" class="scx-rule' + (r.id === rule.id ? " on" : "") +
@@ -16456,6 +16569,7 @@ const REPORT_DATA = [
         (t.nodata ? "차트에 일봉이 없는 종목 " + t.nodata + "건은 승률·평균에서 뺐습니다. " : "") +
         (t.zeroDays ? "관망(0종목) 스캔 " + t.zeroDays + "일은 이기지도 지지도 않은 날이라 승률·평균에서 뺐습니다. " : "") +
         (data.customs ? "`내 조건`은 기본 5개와 같은 일봉·같은 채점 규칙으로 화면에서 다시 계산한 값이고, 위 전체 요약은 기본 5개 조건식만 셉니다. " : "") +
+        "`관찰 5선` 은 조건식이 아니라 리포트가 그날 올린 관찰 종목(최대 5개)을 기본 5개와 같은 기준가·같은 채점 규칙으로 계산한 비교 카드이고, 기본 화면 픽과 위 전체 승률에는 들어가지 않습니다(카드를 누르면 그 픽만 보입니다). " +
         "표본이 적어 통계라기보다 기록에 가깝습니다(테스트).</p>";
   }
 
@@ -16479,6 +16593,9 @@ const REPORT_DATA = [
       '<h4 class="scxg-h">① 기본 조건식 ' + SB_DEFS.length + '개 — 무엇을 잡나</h4>' +
       '<table class="scxg-tbl"><thead><tr><th>조건식</th><th>잡는 자리 (영웅문 원본 조건)</th></tr></thead><tbody>' +
         rows + "</tbody></table>" +
+      '<h4 class="scxg-h">🔎 관찰 5선 <span class="scxg-cnt">비교</span></h4>' +
+      '<p class="scxg-p">리포트가 그날 <b>관찰 5선</b>에 올린 종목(최대 5개)을 기본 ' + SB_DEFS.length + '개 조건식과 <b>같은 기준가(그날 정규장 종가)·같은 채점 규칙</b>으로 채점해 성적표에 <b>비교 카드</b> 하나로 보여 줍니다. ' +
+        "카드를 누르면 그 픽만 걸러 보이고, 위 <b>전체 승률</b> 요약은 기본 " + SB_DEFS.length + "개 조건식만 세므로 숫자는 그대로입니다.</p>" +
       '<h4 class="scxg-h">② 내 추가 조건 <span class="scxg-cnt">현재 ' + customs.length + '개</span></h4>' +
       (customs.length
         ? '<table class="scxg-tbl"><thead><tr><th>내 조건</th><th>조건 · 채점 규칙</th></tr></thead><tbody>' +

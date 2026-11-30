@@ -384,6 +384,8 @@
     background:var(--bg-soft);border:1px solid var(--line-3);border-radius:8px;padding:4px 9px;cursor:pointer;line-height:1.4}
   #cpApp .cp-act:hover{border-color:var(--mute);color:var(--ink)}
   #cpApp .cp-act.danger{color:var(--rose);border-color:var(--rose-soft);background:var(--rose-soft)}
+  #cpApp .cp-act-edit{color:var(--violet);background:var(--violet-soft)}
+  #cpApp .cp-act-edit:hover{border-color:var(--violet);color:var(--violet)}
   #cpApp .cp-empty{padding:16px 12px;text-align:center;font-size:11px;font-weight:650;line-height:1.65;color:var(--mute);
     background:var(--bg-soft);border:1px dashed var(--line);border-radius:12px}
   #cpApp .cp-empty[hidden]{display:none !important}
@@ -439,6 +441,50 @@
     #cpApp .cp-udlg[open]{animation:cpDlgIn .16s ease both}
   }
   @keyframes cpDlgIn{from{opacity:0;transform:translateY(6px) scale(.985)}to{opacity:1;transform:none}}
+
+  /* ---------- ✏️ 쿠폰 수정·연장 팝업 (껍데기는 .cp-udlg 재사용) ---------- */
+  #cpApp .cp-edlg{width:min(calc(100vw - 18px),400px);max-height:min(90vh,700px)}
+  #cpApp .cp-edlg .cp-udlgwrap{max-height:min(90vh,700px)}
+  #cpApp .cp-edlg .cp-udlgmeta{padding:8px 13px 2px;font-variant-numeric:tabular-nums}
+  #cpApp .cp-edlg .cp-udlgbody{display:block;padding:10px 13px 13px}
+  #cpApp .cp-edlg .cp-field{margin:0 0 11px}
+  #cpApp .cp-edlg .cp-field > span{margin:0 0 4px}
+  #cpApp .cp-edlg .cp-inp{height:38px}
+  /* 최대 기기 수 — 숫자칸 + 지금 몇 대 쓰는지 */
+  #cpApp .cp-editdev{display:flex;align-items:center;gap:7px;min-width:0}
+  #cpApp .cp-editdev .cp-inp{flex:0 0 82px;width:82px;font-size:15px;font-weight:850;color:var(--violet)}
+  #cpApp .cp-editdevtext{min-width:0;font-size:9px;font-weight:750;line-height:1.45;color:var(--mute);
+    word-break:keep-all}
+  #cpApp .cp-editdevtext b{font-weight:850;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  /* 변경 후 예상 만료일 미리보기 */
+  #cpApp .cp-editprev{margin:1px 0 12px;padding:9px 10px 10px;background:var(--bg-soft);
+    border:1px solid var(--line-2);border-radius:10px}
+  #cpApp .cp-editprev-k{display:block;font-size:8.5px;font-weight:850;letter-spacing:.02em;color:var(--mute)}
+  #cpApp .cp-editprev-v{margin:3px 0 0;font-size:14px;font-weight:900;letter-spacing:-.02em;line-height:1.25;
+    color:var(--ink);font-variant-numeric:tabular-nums}
+  #cpApp .cp-editprev-v em{font-style:normal;font-size:9px;font-weight:800;letter-spacing:0;color:var(--mute);
+    margin-left:3px}
+  #cpApp .cp-editprev.plus{border-color:var(--violet);background:var(--violet-soft)}
+  #cpApp .cp-editprev.plus .cp-editprev-v{color:var(--violet)}
+  #cpApp .cp-editprev.fore .cp-editprev-v{color:var(--violet)}
+  #cpApp .cp-editprev-s{margin:4px 0 0;font-size:9px;font-weight:700;line-height:1.5;color:var(--mute);
+    word-break:keep-all}
+  /* 저장 · 취소 */
+  #cpApp .cp-editfoot{display:flex;gap:6px;margin:2px 0 0}
+  #cpApp .cp-editcancel{flex:0 0 88px;height:42px;border:1px solid var(--line-3);border-radius:11px;
+    background:var(--card);color:var(--ink-2);font-family:inherit;font-size:12px;font-weight:800;
+    letter-spacing:-.01em;cursor:pointer}
+  #cpApp .cp-editcancel:hover{border-color:var(--mute);color:var(--ink)}
+  #cpApp .cp-editsave{flex:1 1 auto;height:42px;border:0;border-radius:11px;background:var(--violet);
+    color:#141022;font-family:inherit;font-size:12.5px;font-weight:850;letter-spacing:-.01em;cursor:pointer}
+  #cpApp .cp-editcancel:active,#cpApp .cp-editsave:active{transform:translateY(1px)}
+  #cpApp .cp-editsave[disabled],#cpApp .cp-editcancel[disabled]{opacity:.6;cursor:default}
+  #cpApp .cp-editcancel:focus-visible,#cpApp .cp-editsave:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+  @media (max-width:430px){
+    #cpApp .cp-edlg .cp-radios{gap:5px}
+    #cpApp .cp-edlg .cp-rad{height:32px}
+    #cpApp .cp-edlg .cp-rad-t{font-size:9.5px}
+  }
 
   /* ---------- 📦 버전 업데이트 히스토리 (관리자 화면 전용) ---------- */
   #cpApp .cp-hist{margin:10px 0 0;background:var(--card);border:1px solid var(--line);
@@ -697,6 +743,9 @@
                 <li>팝업 <b>✕</b> 를 누르면 흐린 핵심 화면은 열지 않고 즉시 <b>리포트</b>로 돌아간다(뒤 화면 노출 없음)</li>
                 <li>쿠폰 발급 기간에 <b>6개월(180일)</b> 프리셋 추가 — <b>1일 · 1주일 · 1개월 · 3개월 · 6개월 · 12개월 · 무제한</b></li>
                 <li>일반 웹 브라우저(<code>wonies86.github.io/today</code>)는 예전과 똑같이 동작 — 팝업 없음</li>
+                <li>발급 목록 카드 <b>✏️ 수정·연장</b> — 이름·최대 기기 수·기간 연장(+7일/+1개월/+3개월/+6개월/+12개월/직접입력)을 한 팝업에서 고치고, <b>변경 후 예상 만료일</b>을 저장 전에 보여 준다</li>
+                <li>앱 첫 진입 팝업(<b>🎁 3일 무료로 전체 보기</b>) 아래 <b>💳 이용권 안내</b> — 1주일·1개월·3개월·6개월·12개월 구성과 <b>구매 문의</b> 자리</li>
+                <li><b>📊 실전 성적표</b>에 <b>관찰 5선</b> 비교 카드 — 그날 관찰 종목을 기본 5개와 <b>같은 기준가·같은 채점 규칙</b>으로 채점(전체 승률 요약은 기본 5개 그대로, 카드를 누르면 관찰 픽만 필터)</li>
               </ul>
             </li>
             <li class="cp-histitem">
@@ -835,6 +884,73 @@
         <div class="cp-udlgbody" id="cpUsageDlgBody">
           <p class="cp-usage-msg">불러오는 중…</p>
         </div>
+      </div>
+    </dialog>
+
+    <!-- ============================ ✏️ 쿠폰 수정·연장 팝업 ============================
+         발급 목록 카드의 ✏️ 수정·연장 으로 열린다. Supabase admin_coupons
+         (p_action='update', p_payload={code,label,max_devices,add_days}) 로 이름·기기 수·기간을 한 번에 고친다
+         · 기간 연장은 max(현재 만료일, 지금) + 추가 일수 — 저장 전에 예상 만료일을 바로 보여 준다 -->
+    <dialog class="cp-udlg cp-edlg" id="cpEditDlg" aria-labelledby="cpEditCode">
+      <div class="cp-udlgwrap">
+        <header class="cp-udlghead">
+          <div class="cp-udlgt">
+            <span class="cp-udlgcode" id="cpEditCode">—</span>
+            <p class="cp-udlgname" id="cpEditName">이름 없음</p>
+          </div>
+          <button type="button" class="cp-udlgx" id="cpEditX" aria-label="수정·연장 닫기" title="닫기">✕</button>
+        </header>
+        <div class="cp-udlgmeta" id="cpEditMeta"></div>
+        <form class="cp-udlgbody" id="cpEditForm" autocomplete="off" novalidate>
+          <label class="cp-field">
+            <span>이름</span>
+            <input class="cp-inp" id="cpEditLabelInp" type="text" maxlength="60"
+                   placeholder="예: 지인 1개월" spellcheck="false">
+          </label>
+          <div class="cp-field cp-sec">
+            <span id="cpEditDevHead">최대 기기 수</span>
+            <div class="cp-editdev">
+              <input class="cp-inp cp-numin" id="cpEditMax" type="number" inputmode="numeric"
+                     min="1" max="999" step="1" value="1" aria-labelledby="cpEditDevHead">
+              <span class="cp-numunit">대</span>
+              <span class="cp-editdevtext" id="cpEditDevText"></span>
+            </div>
+          </div>
+          <div class="cp-field cp-sec">
+            <span id="cpEditDaysHead">기간 연장<b class="cp-now" id="cpEditDaysNow">연장 안 함</b></span>
+            <div class="cp-radios" id="cpEditDaysRadios" role="radiogroup" aria-labelledby="cpEditDaysHead">
+              <label class="cp-rad" title="연장 안 함(+0일)">
+                <input type="radio" name="cpEditDays" value="0" data-cp-add="0" checked><span class="cp-rad-t">연장 안 함</span></label>
+              <label class="cp-rad" title="+7일">
+                <input type="radio" name="cpEditDays" value="7" data-cp-add="7"><span class="cp-rad-t">+7일</span></label>
+              <label class="cp-rad" title="+1개월(30일)">
+                <input type="radio" name="cpEditDays" value="30" data-cp-add="30"><span class="cp-rad-t">+1개월</span></label>
+              <label class="cp-rad" title="+3개월(90일)">
+                <input type="radio" name="cpEditDays" value="90" data-cp-add="90"><span class="cp-rad-t">+3개월</span></label>
+              <label class="cp-rad" title="+6개월(180일)">
+                <input type="radio" name="cpEditDays" value="180" data-cp-add="180"><span class="cp-rad-t">+6개월</span></label>
+              <label class="cp-rad" title="+12개월(365일)">
+                <input type="radio" name="cpEditDays" value="365" data-cp-add="365"><span class="cp-rad-t">+12개월</span></label>
+              <label class="cp-rad" title="원하는 일수를 직접 입력">
+                <input type="radio" name="cpEditDays" value="custom" data-cp-custom="edit"><span class="cp-rad-t">직접입력</span></label>
+            </div>
+            <div class="cp-numwrap" id="cpEditDaysWrap" hidden>
+              <input class="cp-inp cp-numin" id="cpEditDays" type="number" inputmode="numeric" min="1" max="3650"
+                     step="1" value="7" aria-label="연장 일수">
+              <span class="cp-numunit">일 더하기</span>
+            </div>
+          </div>
+          <div class="cp-editprev" id="cpEditPrev">
+            <span class="cp-editprev-k">변경 후 예상 만료일</span>
+            <p class="cp-editprev-v" id="cpEditPrevV">—</p>
+            <p class="cp-editprev-s" id="cpEditPrevS">기간을 고르면 바로 계산합니다</p>
+          </div>
+          <div class="cp-editfoot">
+            <button type="button" class="cp-editcancel" id="cpEditCancel">취소</button>
+            <button type="submit" class="cp-editsave" id="cpEditSave">저장</button>
+          </div>
+          <p class="cp-err" id="cpEditErr" role="alert" hidden></p>
+        </form>
       </div>
     </dialog>
   </main>
@@ -1259,7 +1375,7 @@
         '</div>' +
         '<div class="cp-acts">' +
           '<button type="button" class="cp-act" data-cp-act="toggle" data-cp-code="' + esc(code) + '">' + act + '</button>' +
-          '<button type="button" class="cp-act" data-cp-act="extend" data-cp-code="' + esc(code) + '">+7일</button>' +
+          '<button type="button" class="cp-act cp-act-edit" data-cp-act="edit" data-cp-code="' + esc(code) + '">✏️ 수정·연장</button>' +
           '<button type="button" class="cp-act" data-cp-act="reset" data-cp-code="' + esc(code) + '">기기초기화</button>' +
           '<button type="button" class="cp-act danger" data-cp-act="delete" data-cp-code="' + esc(code) + '">삭제</button>' +
         '</div>' +
@@ -1272,6 +1388,7 @@
   /* 잠그기 — 메모리·sessionStorage 의 암호를 지우고 암호 카드로 */
   function cpLock(msg) {
     cpUsageClose();   /* 열려 있는 쿠폰별 사용 추이 팝업도 닫는다 */
+    cpEditClose();    /* ✏️ 수정·연장 팝업도 같이 닫는다 */
     CP.secret = null;
     CP.items = null;
     CP.loaded = false;
@@ -1299,6 +1416,7 @@
 
   function cpAct(kind, code) {
     if (!code) return;
+    if (kind === "edit") { cpEditOpen(code); return; }   /* ✏️ 수정·연장 팝업 */
     if (kind === "delete" && !window.confirm("'" + code + "' 쿠폰을 삭제할까요? 되돌릴 수 없습니다.")) return;
     if (CP.busy) return;
     CP.busy = true;
@@ -1334,6 +1452,192 @@
     }).catch(function () {
       CP.busy = false;
       cpToast("서버에 연결하지 못했습니다");
+    });
+  }
+
+  /* =======================================================================
+     ✏️ 쿠폰 수정·연장 — Supabase admin_coupons(p_action='update')
+     · p_payload = {code, label, max_devices, add_days}
+     · 좋은 기간은 서버도 max(현재 만료일, 지금) + add_days 로 계산한다(같은 규칙으로 미리보기)
+     · add_days 0 이면 이름·기기 수만 바뀌고 만료일은 그대로
+     ======================================================================= */
+  var CED = { code: null, busy: false, seq: 0, base: 0, fore: false };
+
+  /* ms → KST "YYYY-MM-DD HH:mm" — 브라우저 시간대와 상관없이 한국 시간으로 적는다 */
+  function cpKstFull(ms) {
+    var d = new Date(Number(ms) + 9 * 3600 * 1000);
+    if (isNaN(d.getTime())) return "";
+    var p = function (n) { return n < 10 ? "0" + n : "" + n; };
+    return d.getUTCFullYear() + "-" + p(d.getUTCMonth() + 1) + "-" + p(d.getUTCDate()) +
+      " " + p(d.getUTCHours()) + ":" + p(d.getUTCMinutes());
+  }
+
+  /* 고른 연장 일수 — 직접입력이면 숫자칸에서 읽는다(비었거나 음수면 null) */
+  function cpEditAddDays() {
+    var r = document.querySelector("#cpEditDaysRadios input[type=radio]:checked");
+    if (!r) return 0;
+    if (!r.hasAttribute("data-cp-custom")) return parseInt(r.getAttribute("data-cp-add"), 10) || 0;
+    var el = $("#cpEditDays");
+    var n = parseInt(el ? el.value : "", 10);
+    if (isNaN(n) || n < 0) return null;
+    return Math.min(3650, n);
+  }
+
+  /* 직접입력 숫자칸은 직접입력을 골랐을 때만 */
+  function cpEditCustomShow(on) {
+    var w = $("#cpEditDaysWrap");
+    if (w) w.hidden = !on;
+  }
+
+  /* 변경 후 예상 만료일 — max(현재 만료일, 지금) + 추가 일수 */
+  function cpEditPreview() {
+    var v = $("#cpEditPrevV"), s = $("#cpEditPrevS"), box = $("#cpEditPrev");
+    if (!v) return;
+    var add = cpEditAddDays();
+    if (CED.fore) {
+      if (box) box.className = "cp-editprev fore";
+      v.innerHTML = '무제한<em>100년</em>';
+      if (s) s.textContent = "무제한 쿠폰이라 기간은 그대로입니다";
+      return;
+    }
+    var base = CED.base || Date.now();
+    var days = add == null ? 0 : add;
+    if (box) box.className = "cp-editprev" + (days > 0 ? " plus" : "");
+    v.innerHTML = esc(cpKstFull(base + days * 86400000)) + '<em>KST</em>';
+    if (s) s.textContent = days > 0
+      ? "지금 만료 " + cpKstFull(base) + " 에서 +" + days + "일"
+      : "기간 연장 없이 이름·기기 수만 바꿉니다";
+  }
+
+  function cpEditErr(text) {
+    var e = $("#cpEditErr");
+    if (!e) return;
+    e.textContent = text || "";
+    e.hidden = !text;
+  }
+
+  function cpEditBusy(on) {
+    var b = $("#cpEditSave"), c = $("#cpEditCancel");
+    if (b) { b.disabled = !!on; b.textContent = on ? "저장 중…" : "저장"; }
+    if (c) c.disabled = !!on;
+  }
+
+  function cpEditOpen(code) {
+    var dlg = $("#cpEditDlg");
+    if (!dlg || !code || !CP.secret) return;
+    var it = (CP.items || []).filter(function (x) { return String(x.code || "") === String(code); })[0] || {};
+    CED.code = String(code);
+    CED.busy = false;
+    CED.seq++;
+    /* 기간이 100년(무제한)인 쿠폰은 연장해도 그대로다 */
+    CED.fore = (parseInt(it.duration_days, 10) || 0) >= CP_FOREVER_DAYS;
+    var exp = it.expires_at ? Date.parse(it.expires_at) : NaN;
+    /* 연장 기준점 — expires_at 이 없는 예전 쿠폰은 지금부터 */
+    CED.base = isNaN(exp) ? Date.now() : Math.max(exp, Date.now());
+
+    var codeEl = $("#cpEditCode"), nameEl = $("#cpEditName"), metaEl = $("#cpEditMeta");
+    var label = String(it.label || "").trim();
+    if (codeEl) codeEl.textContent = CED.code;
+    if (nameEl) nameEl.textContent = label || "이름 없음";
+    var li = $("#cpEditLabelInp");
+    if (li) li.value = label;
+
+    var dev = cpDeviceOf(it);
+    var mx = $("#cpEditMax");
+    if (mx) mx.value = dev.max;
+    var dt = $("#cpEditDevText");
+    if (dt) dt.innerHTML = "지금 <b>" + dev.used + "</b>대 사용 중";
+
+    var st = cpStatusOf(it), tm = cpTimes(it);
+    var expTxt = !isNaN(exp) ? cpKstFull(exp) + " KST" : (tm.to || "—");
+    if (metaEl) {
+      metaEl.innerHTML = '<span class="cp-badge ' + st.k + '">' + st.t + '</span>' +
+        '<span class="cp-udlgleft ' + tm.cls + '">' + esc(tm.left || "기간 없음") + '</span>' +
+        '<span class="cp-udlgleft idle">현재 만료 ' + esc(expTxt) + '</span>';
+    }
+
+    /* 열 때마다 기본값으로 — 연장 안 함 + 직접입력 칸 닫힘 */
+    var first = document.querySelector("#cpEditDaysRadios input[data-cp-add='0']");
+    Array.prototype.forEach.call(document.querySelectorAll("#cpEditDaysRadios input[type=radio]"), function (r) {
+      r.checked = r === first;
+    });
+    var dn = $("#cpEditDays");
+    if (dn) dn.value = 7;
+    cpEditCustomShow(false);
+    var nowEl = $("#cpEditDaysNow");
+    if (nowEl) nowEl.textContent = "연장 안 함";
+    cpEditErr("");
+    cpEditBusy(false);
+    cpEditPreview();
+
+    if (typeof dlg.showModal === "function") {
+      if (!dlg.open) dlg.showModal();
+    } else {
+      dlg.setAttribute("open", "");
+    }
+    if (li) { try { li.focus(); li.select(); } catch (e) { /* 무시 */ } }
+  }
+
+  function cpEditClose() {
+    var dlg = $("#cpEditDlg");
+    CED.code = null;
+    CED.busy = false;
+    CED.seq++;
+    cpEditErr("");
+    if (!dlg) return;
+    if (typeof dlg.close === "function" && dlg.open) dlg.close();
+    else dlg.removeAttribute("open");
+  }
+
+  function cpEditSave() {
+    if (!CP.secret || !CED.code || CED.busy) return;
+    cpEditErr("");
+    var li = $("#cpEditLabelInp");
+    var label = String(li ? li.value : "").trim().slice(0, 60);
+    var mxEl = $("#cpEditMax");
+    var max = parseInt(mxEl ? mxEl.value : "", 10);
+    if (isNaN(max) || max < 1) {
+      cpEditErr("최대 기기 수는 1대 이상으로 넣어 주세요.");
+      if (mxEl) { try { mxEl.focus(); } catch (e) { /* 무시 */ } }
+      return;
+    }
+    if (max > 999) max = 999;
+    var add = cpEditAddDays();
+    if (add === null) {
+      cpEditErr("연장 일수를 0일 이상 숫자로 넣어 주세요.");
+      return;
+    }
+    var code = CED.code;
+    CED.busy = true;
+    cpEditBusy(true);
+    cpCall("update", { code: code, label: label, max_devices: max, add_days: add }).then(function (res) {
+      CED.busy = false;
+      cpEditBusy(false);
+      if (!res || !res.ok) {
+        if (cpAuthFail(res)) { cpEditClose(); return; }
+        var msg = (res && res.message) || "저장하지 못했습니다";
+        if (/알 수 없는 요청/.test(msg)) msg = "서버(admin_coupons)에 update 가 아직 없습니다 — SQL 실행이 필요합니다";
+        cpEditErr(msg);
+        return;
+      }
+      /* 저장 응답 뒤 목록을 새로 받기 전에 카드의 이름·기기 수·만료를 먼저 맞춰 둔다 */
+      var it = (CP.items || []).filter(function (x) { return String(x.code || "") === code; })[0];
+      if (it) {
+        it.label = label;
+        it.max_devices = max;
+        if (add > 0) {
+          it.expires_at = new Date((CED.base || Date.now()) + add * 86400000).toISOString();
+          if (it.duration_days) it.duration_days = (parseInt(it.duration_days, 10) || 0) + add;
+        }
+        cpRenderList();
+      }
+      cpEditClose();
+      cpToast(code + " 수정" + (add > 0 ? " · +" + add + "일" : ""));
+      cpLoad(true);
+    }).catch(function () {
+      CED.busy = false;
+      cpEditBusy(false);
+      cpEditErr("서버에 연결하지 못했습니다");
     });
   }
 
@@ -1944,6 +2248,39 @@
       if (udlgX) udlgX.addEventListener("click", cpUsageClose);
       udlg.addEventListener("click", function (e) { if (e.target === udlg) cpUsageClose(); });
       udlg.addEventListener("close", function () { CUD.code = null; CUD.busy = false; CUD.seq++; });
+    }
+
+    /* ✏️ 쿠폰 수정·연장 팝업 — 연장 라디오 · 직접입력 칸 · 저장/취소 · 바깥 클릭 */
+    var edlg = $("#cpEditDlg");
+    var edays = $("#cpEditDaysRadios");
+    if (edays) {
+      edays.addEventListener("change", function (e) {
+        var r = e.target;
+        if (!r || r.type !== "radio") return;
+        var custom = r.hasAttribute("data-cp-custom");
+        cpEditCustomShow(custom);
+        var nowEl = $("#cpEditDaysNow");
+        if (nowEl) nowEl.textContent = custom ? "직접입력" : (parseInt(r.getAttribute("data-cp-add"), 10) || 0) + "일 추가";
+        cpEditPreview();
+      });
+      edays.addEventListener("click", function (e) {
+        var rad = e.target && e.target.closest ? e.target.closest(".cp-rad") : null;
+        var r = rad ? rad.querySelector("input[type=radio]") : null;
+        if (!r || !r.hasAttribute("data-cp-custom")) return;
+        setTimeout(function () { cpEditCustomShow(true); cpEditPreview(); }, 0);
+      });
+    }
+    var edaysInp = $("#cpEditDays");
+    if (edaysInp) edaysInp.addEventListener("input", function () { cpEditPreview(); });
+    var eform = $("#cpEditForm");
+    if (eform) eform.addEventListener("submit", function (e) { e.preventDefault(); cpEditSave(); });
+    var ecancel = $("#cpEditCancel");
+    if (ecancel) ecancel.addEventListener("click", cpEditClose);
+    if (edlg) {
+      var edlgX = $("#cpEditX");
+      if (edlgX) edlgX.addEventListener("click", cpEditClose);
+      edlg.addEventListener("click", function (e) { if (e.target === edlg) cpEditClose(); });
+      edlg.addEventListener("close", function () { CED.code = null; CED.busy = false; CED.seq++; });
     }
 
     /* 이 탭 세션에 남아 있는 암호가 있으면 바로 목록으로 */
