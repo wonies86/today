@@ -1,5 +1,342 @@
 [
   {
+    "date": "2026-12-01",
+    "updatedAt": "2026-12-01T06:38:51+09:00",
+    "defaultSession": "pre",
+    "label": "2026-12-01 (화) · 12월 첫 거래일 — 미장 반도체 2일째, 속내는 알파벳·보안",
+    "shortLabel": "12/1",
+    "asOf": "2026-11-30 20:50 NXT 마감 · 미장 11/30(월) 종가 반영",
+    "stamp": "장전 준비",
+    "indicatorBasis": "2026-11-30 종가",
+    "usMarket": {
+      "asOf": "미국 11/30(월) 마감 · 정규장 (16:00 ET / 12/1 06:00 KST)",
+      "date": "2026-11-30",
+      "note": "알파벳 +7.4%가 S&P 상승분의 절반 · 그래도 하락/상승 1.6:1·11개 업종 중 6개 하락 · 11월 S&P -3.1%·나스닥 -3.8%",
+      "indices": [
+        {
+          "name": "다우",
+          "value": "50,823.73",
+          "chg": 0.1
+        },
+        {
+          "name": "S&P500",
+          "value": "7,344.73",
+          "chg": 0.65
+        },
+        {
+          "name": "나스닥",
+          "value": "24,479.21",
+          "chg": 1.45
+        },
+        {
+          "name": "SOX",
+          "value": "9,438.71",
+          "chg": 2.74
+        }
+      ],
+      "sectors": [
+        {
+          "name": "전력·냉각",
+          "upCount": 3,
+          "totalCount": 3,
+          "avgPct": 9.55,
+          "stocks": [
+            {
+              "ticker": "BE",
+              "pct": 18.03
+            },
+            {
+              "ticker": "GEV",
+              "pct": 5.57
+            },
+            {
+              "ticker": "VRT",
+              "pct": 5.05
+            }
+          ]
+        },
+        {
+          "name": "보안",
+          "upCount": 5,
+          "totalCount": 5,
+          "avgPct": 8.64,
+          "stocks": [
+            {
+              "ticker": "NET",
+              "pct": 11.78
+            },
+            {
+              "ticker": "PANW",
+              "pct": 10.14
+            },
+            {
+              "ticker": "ZS",
+              "pct": 8.76
+            },
+            {
+              "ticker": "CRWD",
+              "pct": 8.31
+            },
+            {
+              "ticker": "OKTA",
+              "pct": 4.21
+            }
+          ]
+        },
+        {
+          "name": "메모리·스토리지",
+          "upCount": 4,
+          "totalCount": 4,
+          "avgPct": 8.16,
+          "stocks": [
+            {
+              "ticker": "STX",
+              "pct": 10.58
+            },
+            {
+              "ticker": "WDC",
+              "pct": 10.11
+            },
+            {
+              "ticker": "MU",
+              "pct": 6.73
+            },
+            {
+              "ticker": "SNDK",
+              "pct": 5.24
+            }
+          ]
+        },
+        {
+          "name": "광통신",
+          "upCount": 2,
+          "totalCount": 2,
+          "avgPct": 7.72,
+          "stocks": [
+            {
+              "ticker": "COHR",
+              "pct": 8.42
+            },
+            {
+              "ticker": "LITE",
+              "pct": 7.02
+            }
+          ]
+        },
+        {
+          "name": "클라우드·서버",
+          "upCount": 6,
+          "totalCount": 6,
+          "avgPct": 5.23,
+          "stocks": [
+            {
+              "ticker": "IREN",
+              "pct": 9.4
+            },
+            {
+              "ticker": "CRWV",
+              "pct": 8.63
+            },
+            {
+              "ticker": "NBIS",
+              "pct": 6.56
+            },
+            {
+              "ticker": "DELL",
+              "pct": 3.61
+            },
+            {
+              "ticker": "ORCL",
+              "pct": 3.09
+            },
+            {
+              "ticker": "SMCI",
+              "pct": 0.08
+            }
+          ]
+        },
+        {
+          "name": "네트워킹·연결",
+          "upCount": 5,
+          "totalCount": 5,
+          "avgPct": 4.22,
+          "stocks": [
+            {
+              "ticker": "ALAB",
+              "pct": 6.0
+            },
+            {
+              "ticker": "APH",
+              "pct": 5.51
+            },
+            {
+              "ticker": "ANET",
+              "pct": 4.24
+            },
+            {
+              "ticker": "CRDO",
+              "pct": 4.21
+            },
+            {
+              "ticker": "CSCO",
+              "pct": 1.12
+            }
+          ]
+        },
+        {
+          "name": "반도체 장비",
+          "upCount": 4,
+          "totalCount": 4,
+          "avgPct": 3.88,
+          "stocks": [
+            {
+              "ticker": "TER",
+              "pct": 6.12
+            },
+            {
+              "ticker": "KLAC",
+              "pct": 3.63
+            },
+            {
+              "ticker": "AMAT",
+              "pct": 2.98
+            },
+            {
+              "ticker": "LRCX",
+              "pct": 2.8
+            }
+          ]
+        },
+        {
+          "name": "AI 칩·설계",
+          "upCount": 5,
+          "totalCount": 5,
+          "avgPct": 2.44,
+          "stocks": [
+            {
+              "ticker": "AVGO",
+              "pct": 3.83
+            },
+            {
+              "ticker": "INTC",
+              "pct": 3.14
+            },
+            {
+              "ticker": "MRVL",
+              "pct": 3.12
+            },
+            {
+              "ticker": "NVDA",
+              "pct": 1.37
+            },
+            {
+              "ticker": "AMD",
+              "pct": 0.76
+            }
+          ]
+        },
+        {
+          "name": "하이퍼스케일러",
+          "upCount": 3,
+          "totalCount": 4,
+          "avgPct": 2.19,
+          "stocks": [
+            {
+              "ticker": "GOOGL",
+              "pct": 7.35
+            },
+            {
+              "ticker": "AMZN",
+              "pct": 1.82
+            },
+            {
+              "ticker": "META",
+              "pct": 0.72
+            },
+            {
+              "ticker": "MSFT",
+              "pct": -1.15
+            }
+          ]
+        },
+        {
+          "name": "아날로그 반도체",
+          "upCount": 2,
+          "totalCount": 2,
+          "avgPct": 1.17,
+          "stocks": [
+            {
+              "ticker": "ADI",
+              "pct": 1.41
+            },
+            {
+              "ticker": "TXN",
+              "pct": 0.92
+            }
+          ]
+        },
+        {
+          "name": "경기소비",
+          "upCount": 1,
+          "totalCount": 2,
+          "avgPct": 0.89,
+          "stocks": [
+            {
+              "ticker": "TSLA",
+              "pct": 3.43
+            },
+            {
+              "ticker": "COST",
+              "pct": -1.65
+            }
+          ]
+        },
+        {
+          "name": "원자재·금융",
+          "upCount": 0,
+          "totalCount": 2,
+          "avgPct": -0.71,
+          "stocks": [
+            {
+              "ticker": "JPM",
+              "pct": -0.2
+            },
+            {
+              "ticker": "NEM",
+              "pct": -1.23
+            }
+          ]
+        }
+      ]
+    },
+    "indices": [],
+    "flows": [],
+    "sessions": [
+      {
+        "key": "pre",
+        "tab": "장전 이슈",
+        "code": "PRE",
+        "name": "프리장",
+        "window": "08:00~08:50",
+        "mode": "full",
+        "strip": "",
+        "cards": [],
+        "note": "",
+        "noteSummary": ""
+      }
+    ],
+    "articles": [],
+    "watchlist": [],
+    "disclaimer": "본 대시보드는 당일 거래대금·수급·재료 기반 객관적 관찰 정리이며, 특정 종목 매수·투자 추천이 아닙니다.",
+    "threads": {
+      "pre": "간밤(현지 11/30) 미장은 기술주 반등이 이틀째 이어져서 나스닥 +1.45%, S&P500 +0.65%, 다우는 +0.1%로 거의 제자리였음\n필라델피아 반도체는 +2.74%로 더 셌고, 9,000선 위에서 이틀째 버팀\n\n이 상승의 절반은 알파벳 혼자 만든 것임(+7.35%). 모건스탠리 매수 리스트에 새로 들어갔고, 제미나이4 사용량 기록 소식에 머스크가 '구글이 스페이스X 컴퓨팅을 더 빌리려 한다'고 한 말까지 겹쳤음\n정작 엔비디아는 +1.4%로 처졌는데, 화요일 비공개에 목요일 상원 공개 청문회(현지 12/1·12/3)가 앞에 있어서임\n\n테마에선 메모리·스토리지가 제일 셌음. 씨게이트 +10.6%, 웨스턴디지털 +10.1%, 마이크론 +6.7%, 샌디스크 +5.2%이고 광모듈도 코히런트 +8.4%, 루멘텀 +7.0%임. SK하이닉스 ADR도 +6.7%로 본주보다 앞섰음\n보안도 강했는데 팔로알토 +10.1%, 클라우드플레어 +11.8%, 크라우드스트라이크 +8.3%임\n\n우리 국장은 어제 코스피 +6.21% 5,221.17, 코스닥 +3.89% 736.55로 이틀 연속 폭등했고 외국인은 이틀 연속 조 단위로 샀음\n원/달러도 1,325원까지 내려서 시초 여건은 아직 우호적임\n다만 어제 종가가 동시호가에만 60포인트 붙은 마감이라, 오늘 시초에 그 물량 소화가 먼저 나올 수 있음\n\n오전엔 메모리·기판·광통신으로 수급이 이어지는지, 어제 상한가까지 간 양자·보안에서 차익이 나오면서 반도체로 다시 옮겨가는지가 관전임\n9시 11월 수출입동향에서 반도체 수출이 어떻게 나오는지도 첫 관문임\n\n미장은 지수보다 속내가 갈렸음. S&P500은 하락 종목이 상승의 1.6배였고 11개 업종 중 6개가 빠졌음\n10년물이 4.9%대에서 안 내려오고 12월 9일 인상 확률이 96%라, 오늘도 지수 추격보다 종목 선별이 맞는 자리인 듯",
+      "krxAm": "",
+      "krxPm": "",
+      "aft": "",
+      "next": ""
+    }
+  },
+  {
     "date": "2026-11-30",
     "updatedAt": "2026-11-30T20:50:30+09:00",
     "defaultSession": "aft",
