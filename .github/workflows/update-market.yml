@@ -29,6 +29,8 @@ jobs:
       - name: data.json 갱신
         env:
           TZ: Asia/Seoul
+          SUPABASE_URL: https://ngvvnsmtfjllqqbmuwyl.supabase.co
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             python3 scripts/update_market.py --force
