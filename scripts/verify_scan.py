@@ -551,6 +551,47 @@ def main(argv) -> int:
                   f"[급등후 눌림목] {nm}: 요약에 고점·급등 표시",
                   f"[급등후 눌림목] {nm}: 요약에 고점·급등 없음 '{line2}'")
 
+    # ── 주도섹터 대장주 — 주도 섹터 내 거래대금 1~3위 + 300억↑ · +3%↑ (2026-11-30 추가) ──
+    ld = next((s for s in scanners if s.get("id") == "sector-leader"), None)
+    check(bool(ld), "주도섹터 대장주 조건식 있음", "주도섹터 대장주 조건식 없음")
+    if ld:
+        check(ld.get("formula") == "A and B and C and D",
+              "주도섹터 대장주 수식 A and B and C and D", f"수식 다름 {ld.get('formula')}")
+        check(ld.get("minValue") == 300, "주도섹터 대장주 교집합 300억",
+              f"교집합 다름 {ld.get('minValue')}")
+        check(ld.get("limit") == 15, "주도섹터 대장주 상위 15종목",
+              f"상위 종목 수 다름 {ld.get('limit')}")
+        check(len(ld.get("rules") or []) == 4, "주도섹터 대장주 필터 기준 4개(A~D)",
+              f"필터 기준 개수 다름 {len(ld.get('rules') or [])}")
+        check(0 < len(ld.get("hits") or []) <= 15,
+              f"주도섹터 대장주 {len(ld.get('hits') or [])}종목 포착(15 이하)",
+              f"주도섹터 대장주 포착 수 이상 {len(ld.get('hits') or [])}")
+        dom = entry.get("sectorDominance") or {}
+        dom_names = {str((s or {}).get("name") or "")
+                     for s in (dom.get("sectors") or [])
+                     + ((dom.get("turnover") or {}).get("sectors") or [])}
+        for item in ld.get("hits") or []:
+            nm = item.get("name")
+            sector = item.get("sector")
+            rank = item.get("sectorRank")
+            check(bool(sector) and sector in dom_names,
+                  f"[주도섹터 대장주] {nm}: 주도 섹터 '{sector}' 소속",
+                  f"[주도섹터 대장주] {nm}: 주도 섹터 아님 '{sector}'")
+            check(isinstance(rank, int) and 1 <= rank <= 3,
+                  f"[주도섹터 대장주] {nm}: 섹터 내 {rank}위",
+                  f"[주도섹터 대장주] {nm}: 섹터 순위 이상 {rank}")
+            check((item.get("value_eok") or 0) >= 300 and (item.get("chg") or 0) >= 3.0,
+                  f"[주도섹터 대장주] {nm}: 거래대금 {item.get('valueText')} · "
+                  f"등락 {item.get('chg')}%",
+                  f"[주도섹터 대장주] {nm}: 기준 미달 {item.get('value_eok')}억 / {item.get('chg')}%")
+            line2 = str(item.get("line2") or "")
+            check(sector and sector in line2 and "위" in line2 and "거래대금" in line2,
+                  f"[주도섹터 대장주] {nm}: 한 줄 요약 '{line2}'",
+                  f"[주도섹터 대장주] {nm}: 요약에 섹터·순위·대금 없음 '{line2}'")
+            nv = item.get("naverSearchRank")
+            check(nv is None or (isinstance(nv, int) and 1 <= nv <= 30),
+                  f"[주도섹터 대장주] {nm}: 네이버 검색 순위 {nv if nv else '—'}",
+                  f"[주도섹터 대장주] {nm}: 검색 순위 이상 {nv}")
     charts = entry.get("charts") or charts_by_date.get(str(entry.get("date"))) or {}
     check("charts" not in entry or not entry.get("charts"),
           "data.json 에 charts 없음 (charts.json 분리)",

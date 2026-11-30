@@ -305,6 +305,21 @@ PULLBACK_HIGH_DAYS = 10       # 눌림 기준 고점 창(거래일, 오늘 고�
 PULLBACK_MA20_TOL = 0.97      # 20일선 지지 — 오늘 종가가 20이평의 97% 이상
 PULLBACK_MA_TRIPLE = (5, 10, 20)      # 필수 조건 E — 단기 이평 정배열(5 > 10 > 20)
 PULLBACK_MA_OVERHEAT = 20.0   # 5·20 이격((5이평−20이평)÷20이평) 과열 기준(%) — 이 이상이면 '이격과열'
+# ── 주도섹터 대장주 (2026-11-30) — 주도 섹터 안에서 거래대금이 가장 큰 1~3위만 ────
+#   2026-11-30 사용자 요청: "👑 주도섹터 대장주 조건식 추가" — 주도 섹터(점유율 상위 3~4개)와
+#   시총 대비 회전율 상위 섹터(2종목↑) 안에서 거래대금 1~3위이면서 당일 300억↑ · +3.0%↑인
+#   종목만 '그 섹터의 대장주'로 본다. 네이버 증권 실시간 검색 상위 30에 들면 검색 순위를
+#   이유 줄에 함께 적는다(조회 실패는 빈 맵 — 검색 순위 없이 계산).
+#   과거 날짜는 그날 sectorDominance(화면 카드와 같은 종목·같은 순서)만으로 같은 기준을 다시
+#   세어 1회 백필한다 — 네이버 실시간 검색 순위는 그날 값이 없으므로 비운다.
+LEADER_ID = "sector-leader"
+LEADER_NAME = "주도섹터 대장주"
+LEADER_MIN_VALUE = 300        # 당일 거래대금 교집합(억 원)
+LEADER_MIN_CHG = 3.0          # 당일 등락률 하한(%)
+LEADER_SECTOR_RANK = 3        # 섹터 내 거래대금 순위 상한(1~3위)
+LEADER_TOP = 15               # 목록 상한 — 거래대금 내림차순
+LEADER_SEARCH_SIZE = 30       # 네이버 실시간 검색 상위 N(그 안의 순위만 안다)
+LEADER_SEARCH_URL = "https://m.stock.naver.com/api/stocks/searchTop/all"
 PULLBACK_WIN_BARS = 120       # D+1 승률 백테스트 창(거래일)
 MINUTE_URL = FCHART + "?symbol={code}&timeframe=minute&count=400&requestType=0"
 
@@ -2666,6 +2681,117 @@ def pullback_scan(rows, ctx=None):
     return out
 
 
+# ---------------------------------------------------------------- 주도섹터 대장주
+def fetch_naver_search_top(size: int = LEADER_SEARCH_SIZE) -> dict:
+    """네이버 증권 실시간 검색 상위 — {종목코드: 순위(1부터)}.
+
+    검색 순위는 '그 섹터 대장주를 사람들이 지금 얼마나 찾는지'를 보여 주는 참고값이다.
+    조회가 실패하면 빈 맵을 돌려주고 순위 없이 계산한다(조건 판정에는 쓰지 않는다).
+    """
+    url = f"{LEADER_SEARCH_URL}?page=1&pageSize={int(size)}"
+    try:
+        payload = get_json(url, timeout=8, tries=2)
+    except Exception as exc:                # noqa: BLE001 — 검색 순위는 참고값, 실패는 격리
+        warn(f"네이버 실시간 검색 상위 조회 실패({type(exc).__name__}) — 검색 순위 없이 계산")
+        return {}
+    out = {}
+    for idx, stock in enumerate((payload or {}).get("stocks") or [], 1):
+        code = str((stock or {}).get("itemCode") or "").strip()
+        if code and code not in out:
+            out[code] = idx
+    return out
+
+
+def leader_sector_rows(dominance) -> list:
+    """주도 섹터 + 회전율 상위 섹터의 종목 줄 — [(섹터명, [종목...])].
+
+    · 주도 섹터(sectorDominance.sectors)를 먼저 쓰고, 회전율 블록(turnover.sectors)에만
+      있는 섹터(예: 보안)는 그 블록의 종목으로 채운다 — 같은 섹터는 점유율 블록이 우선
+    · 두 블록의 stocks 는 그 섹터에서 거래대금 큰 순서다(화면 카드와 같은 순서·같은 종목)
+      → 앞의 세 종목이 곧 섹터 내 거래대금 1~3위다
+    """
+    sd = dominance if isinstance(dominance, dict) else {}
+    blocks, order = {}, []
+    pools = list(sd.get("sectors") or [])
+    pools += list((sd.get("turnover") or {}).get("sectors") or [])
+    for sector in pools:
+        name = str((sector or {}).get("name") or "")
+        if not name or name == "개별이슈" or name in blocks:
+            continue
+        stocks = [s for s in (sector.get("stocks") or []) if (s or {}).get("code")]
+        if not stocks:
+            continue
+        blocks[name] = stocks
+        order.append(name)
+    return [(name, blocks[name]) for name in order]
+
+
+def leader_rank_map(dominance) -> dict:
+    """{종목코드: {sector, rank, valueEok, chg, price, name}} — 섹터 내 거래대금 1~3위만.
+
+    한 종목이 두 섹터 블록에 나오더라도(점유율·회전율 중복) 앞에서 만난 순위를 쓴다.
+    """
+    out = {}
+    for name, stocks in leader_sector_rows(dominance):
+        for rank, stock in enumerate(stocks[:LEADER_SECTOR_RANK], 1):
+            code = str((stock or {}).get("code") or "")
+            if not code or code in out:
+                continue
+            out[code] = {"sector": name, "rank": rank,
+                         "valueEok": stock.get("valueEok"), "chg": stock.get("chg"),
+                         "price": stock.get("price"), "name": stock.get("name"),
+                         "market": stock.get("market")}
+    return out
+
+
+def leader_scan(rows, ctx):
+    """주도섹터 대장주 — 주도 섹터 안 거래대금 1~3위 + 당일 300억↑ · +3.0%↑.
+
+    A 주도 섹터 소속(점유율 상위 섹터 또는 회전율 상위 2종목↑ 섹터)
+    B 섹터 내 거래대금 1~3위
+    C 당일 거래대금 300억↑
+    D 당일 등락률 +3.0%↑
+    조건식: A and B and C and D — minValue 교집합(LEADER_MIN_VALUE)과 같은 기준을 쓴다
+    이유 줄(line2)에는 `반도체 1위 · 거래대금 3조1,813억 · 당일 +8.29% · 네이버 검색 2위`처럼
+    섹터·순위·대금·등락·검색 순위를 그대로 적는다(검색 순위는 조회됐을 때만).
+    """
+    ctx = ctx or {}
+    lead = ctx.get("leader") or {}
+    sector = str(lead.get("sector") or "")
+    rank = lead.get("rank")
+    chg = ctx.get("chg")
+    if chg is None:
+        chg = lead.get("chg")
+    value_eok = ctx.get("value_eok")
+    if value_eok is None:
+        value_eok = lead.get("valueEok")
+    value_eok = float(value_eok) if value_eok is not None else None
+    naver = ctx.get("naverRank")
+    cond = {
+        "A": bool(sector),
+        "B": bool(rank) and rank <= LEADER_SECTOR_RANK,
+        "C": value_eok is not None and value_eok >= LEADER_MIN_VALUE,
+        "D": chg is not None and chg >= LEADER_MIN_CHG,
+    }
+    bits = []
+    if sector and rank:
+        bits.append(f"{sector} {rank}위")
+    if value_eok is not None:
+        bits.append(f"거래대금 {_large_eok(value_eok)}")
+    if chg is not None:
+        bits.append(f"당일 {chg:+.2f}%")
+    if naver:
+        bits.append(f"네이버 검색 {naver}위")
+    return {"gap": None,
+            "conditions": cond,
+            "pass": all(cond.values()),
+            "line2": " · ".join(bits),
+            "reason": " · ".join(bits),
+            "sector": sector or None,
+            "sectorRank": rank if lead else None,
+            "naverSearchRank": naver}
+
+
 # ---------------------------------------------------------------- 조건식 정의
 #  등록된 조건식 — 여기에 항목 하나만 더하면 data.json·대시보드에 자동으로 늘어난다.
 #   · evaluate(rows): 일봉 리스트 → 조건 판정 dict (계산 불가면 None)
@@ -2882,6 +3008,51 @@ SCANNER_DEFS = [
         "evaluate": pullback_scan,
         "pick": lambda scan: bool(scan["pass"]),
     },
+    {
+        "id": LEADER_ID,
+        "name": LEADER_NAME,
+        "summary": "주도 섹터(점유율 상위)·회전율 상위 섹터 안에서 당일 거래대금 1~3위 "
+                   "+ 당일 거래대금 300억↑ · 등락률 +3.0%↑ — 네이버 실시간 검색 순위를 "
+                   "이유 줄에 함께 표시",
+        "formula": "A and B and C and D",
+        "minValue": LEADER_MIN_VALUE,
+        "ctx": True,
+        "naverSearch": True,
+        "limit": LEADER_TOP,
+        "rules": [
+            {"key": "A", "label": "주도 섹터 소속",
+             "detail": "주도 섹터 점유율 상위(3~4개) 또는 시총 대비 회전율 상위 2종목↑ 섹터"},
+            {"key": "B", "label": "섹터 내 거래대금 1~3위",
+             "detail": f"그 섹터에서 당일 거래대금 순위 {LEADER_SECTOR_RANK}위 이내"},
+            {"key": "C", "label": f"당일 거래대금 {LEADER_MIN_VALUE}억↑",
+             "detail": f"당일 거래대금 {LEADER_MIN_VALUE}억 이상"},
+            {"key": "D", "label": f"당일 +{LEADER_MIN_CHG:g}%↑",
+             "detail": f"당일 등락률 +{LEADER_MIN_CHG:g}% 이상(주도 섹터 안에서도 강한 상승)"},
+        ],
+        "intersection": f"당일 거래대금 {LEADER_MIN_VALUE}억↑ · "
+                        f"주도 섹터 내 거래대금 1~{LEADER_SECTOR_RANK}위 · "
+                        f"거래대금 내림차순 상위 {LEADER_TOP}종목",
+        "rawSource": "시루 자체 조건식 (주도 섹터 점유율·회전율 + 당일 시세 실측)",
+        "rawTarget": "주도 섹터·회전율 상위 섹터의 종목(거래대금 순위 1~3위)",
+        "rawRules": [
+            {"key": "A", "text": "[섹터] 주도 섹터 점유율 상위 3~4개 또는 시총 대비 회전율 상위 "
+                                  "2종목↑ 섹터에 소속"},
+            {"key": "B", "text": f"[섹터] 그 섹터 안 당일 거래대금 순위 {LEADER_SECTOR_RANK}위 이내"},
+            {"key": "C", "text": f"[당일] 누적 거래대금 {LEADER_MIN_VALUE}억 이상"},
+            {"key": "D", "text": f"[당일] 등락률 +{LEADER_MIN_CHG:g}% 이상"},
+            {"key": "표시", "text": f"네이버 증권 실시간 검색 상위 {LEADER_SEARCH_SIZE} 안에 들면 "
+                                       "검색 순위를 이유 줄에 함께 표시(조건 판정에는 쓰지 않음)"},
+        ],
+        "rawFormula": "A and B and C and D",
+        "rawIntersection": f"당일 거래대금 {LEADER_MIN_VALUE}억+ 교집합 · "
+                            f"주도 섹터 내 1~{LEADER_SECTOR_RANK}위 · 거래대금 내림차순 상위 {LEADER_TOP}종목",
+        "rawNote": "주도 섹터와 회전율 섹터의 종목 목록은 점유율·회전율 카드에 보이는 그 종목·그 "
+                   "순서입니다(그 섹터에서 거래대금 큰 순서). 그래서 종목 줄의 `반도체 2위`는 그날 "
+                   "반도체 카드의 두 번째 종목이라는 뜻입니다. 네이버 실시간 검색 순위는 참고"
+                   "표시이고, 과거 날짜는 그날의 검색 순위가 없어 비워 둡니다.",
+        "evaluate": leader_scan,
+        "pick": lambda scan: bool(scan["pass"]),
+    },
 ]
 
 
@@ -3054,6 +3225,8 @@ def build_scanner_scan(definition, series, info, extra_codes, now, *, deep_serie
     sector_rank = base.get("sector_rank") or {}
     sector_share = base.get("sector_share") or {}
     dominance_top = base.get("dominance_top") or 0
+    leader_map = base.get("leader_map") or {}
+    naver_rank = base.get("naver_rank") or {}
     src = deep_series if (definition.get("deep") and deep_series) else series
     scanned = 0
     hits = []
@@ -3094,6 +3267,8 @@ def build_scanner_scan(definition, series, info, extra_codes, now, *, deep_serie
                 "sector_rank": sector_rank.get(theme),
                 "sector_share": sector_share.get(theme),
                 "dominance_top": dominance_top,
+                "leader": leader_map.get(code),
+                "naverRank": naver_rank.get(code),
             }
         scan = evaluate(rows, ctx) if use_ctx else evaluate(rows)
         if not scan:
@@ -3147,7 +3322,8 @@ def build_scanner_scan(definition, series, info, extra_codes, now, *, deep_serie
                     "winN", "winM", "winRule", "relPct",
                     "pullback", "surge", "ma20dist", "volRatio",
                     "ma5_10SpreadPct", "ma10_20SpreadPct", "ma5_20SpreadPct",
-                    "maAlign", "maOverheat"):
+                    "maAlign", "maOverheat",
+                    "sector", "sectorRank", "naverSearchRank", "reason"):
             if scan.get(key) is not None:
                 item[key] = scan[key]
         if is_extra and not passed:
@@ -3234,7 +3410,14 @@ def build_condition_scan(series, all_stocks, extra_codes, now, *, deep_series=No
     ctx_base = {"pm_flow": flow, "pm_codes": pm_codes,
                 "index_chg": index_chg or {}, "investor": investor or {},
                 "sector_rank": sector_rank, "sector_share": sector_share,
-                "dominance_top": len(sectors)}
+                "dominance_top": len(sectors),
+                "leader_map": leader_rank_map(dominance),
+                "naver_rank": {}} 
+    if any(defn.get("naverSearch") for defn in SCANNER_DEFS):
+        ctx_base["naver_rank"] = fetch_naver_search_top()
+        if ctx_base["naver_rank"]:
+            log(f"    네이버 실시간 검색 상위 {len(ctx_base['naver_rank'])}종목 확보 — "
+                f"주도섹터 대장주 이유 줄에 검색 순위 표시")
 
     # ── 1단계: 오후장 판정 후보를 먼저 찾는다 ───────────────────────────────────
     # 분봉은 종목당 한 번씩 비용이 든다. 예전에는 거래대금 상위 24종목만 받아서,
@@ -4851,7 +5034,142 @@ def scan_only(argv):
     return 0
 
 
+def leader_backfill_result(entry, now):
+    """과거 날짜 한 건의 `주도섹터 대장주` 결과 — 그날 sectorDominance 만으로 다시 센다.
+
+    · 화면 카드와 같은 종목 목록·같은 순서(거래대금 내림차순)라 섹터 내 1~3위가 그대로 맞는다
+    · 그날의 네이버 실시간 검색 순위는 남아 있지 않으므로 naverSearchRank 는 비운다
+    · 일봉(차트 구조·과거 반응)은 그날 시점 일봉이 없어 계산하지 않는다 — 성적표가 쓰는
+      종목·포착가·날짜만 정확하면 되고, 없는 값을 지어내지 않는다
+    """
+    defn = next((d for d in SCANNER_DEFS if d.get("id") == LEADER_ID), None)
+    if not defn:
+        return None
+    dominance = entry.get("sectorDominance") or {}
+    ranks = leader_rank_map(dominance)
+    date = str(entry.get("date") or "")
+    ymd = date.replace("-", "")
+    hits = []
+    for code, lead in ranks.items():
+        value_eok = lead.get("valueEok")
+        value_eok = float(value_eok) if value_eok is not None else None
+        chg = lead.get("chg")
+        sector, rank = lead.get("sector") or "", lead.get("rank")
+        bits = [f"{sector} {rank}위"]
+        if value_eok is not None:
+            bits.append(f"거래대금 {_large_eok(value_eok)}")
+        if chg is not None:
+            bits.append(f"당일 {chg:+.2f}%")
+        if not (value_eok is not None and value_eok >= LEADER_MIN_VALUE
+                and chg is not None and chg >= LEADER_MIN_CHG):
+            continue
+        reason = " · ".join(bits)
+        hits.append({
+            "code": code, "name": lead.get("name") or code,
+            "market": lead.get("market") or "",
+            "price": lead.get("price"),
+            "chg": chg,
+            "value_eok": round(value_eok, 1),
+            "valueText": turnover_text(value_eok),
+            "gap": None,
+            "conditions": {"A": True, "B": True, "C": True, "D": True},
+            "passed": True,
+            "pattern": [], "patternText": "", "backtest": None,
+            "summary": reason, "line2": reason, "reason": reason,
+            "sector": sector, "sectorRank": rank, "naverSearchRank": None,
+        })
+    hits.sort(key=lambda h: -(h.get("value_eok") or 0))
+    result = scanner_meta(defn)
+    result.update({
+        "asOf": ymd,
+        "basis": f"{date} 종가" if len(ymd) == 8 else "",
+        "updatedAt": str(entry.get("updatedAt") or now.isoformat(timespec="seconds")),
+        "scanned": len(ranks),
+        "passed": len(hits), "passedTotal": len(hits),
+        "hits": hits[:LEADER_TOP], "reactions": {},
+        "limit": LEADER_TOP,
+        "backfilled": True,
+    })
+    return result
+
+
+def backfill_leader(argv):
+    """과거 날짜 항목에 6번째 조건식 `주도섹터 대장주`를 1회 채워 넣는다.
+
+    · 그날 항목에 이미 들어 있으면 건드리지 않는다(여러 번 돌려도 안전)
+    · 스캔은 암호문으로만 저장 — 기존 payload 에 항목 하나를 더해 같은 키로 다시 암호화한다
+    · 스캔 암호문 말고 다른 필드가 한 글자라도 바뀌면 쓰기를 중단한다
+    """
+    now = datetime.now(KST)
+    password = scanner_key()
+    if not password:
+        log("  · 잠금 키가 없어 과거 날짜를 채우지 않습니다.")
+        return 1
+    if not DATA_PATH.exists():
+        log("  · data.json 없음")
+        return 1
+    data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
+    if not isinstance(data, list) or not data:
+        log("  · data.json 형식이 아닙니다.")
+        return 1
+
+    def rest(entry):
+        return json.dumps({k: v for k, v in entry.items() if k != SCAN_ENC_KEY},
+                          ensure_ascii=False, sort_keys=True)
+
+    before = {id(e): rest(e) for e in data}
+    filled, skipped = [], []
+    for entry in data:
+        if not isinstance(entry, dict):
+            continue
+        blob = entry.get(SCAN_ENC_KEY)
+        if not (isinstance(blob, dict) and blob.get("ct")):
+            continue
+        date = str(entry.get("date") or "")
+        try:
+            payload = decrypt_scan_payload(blob, password)
+        except Exception as exc:            # noqa: BLE001
+            warn(f"{date} 스캔을 풀지 못해 건너뜁니다({type(exc).__name__})")
+            skipped.append(date)
+            continue
+        scanners = payload.get("scanners")
+        if not isinstance(scanners, list) or not scanners:
+            skipped.append(date)
+            continue
+        if any(s.get("id") == LEADER_ID or s.get("name") == LEADER_NAME for s in scanners):
+            continue
+        dominance = entry.get("sectorDominance") or {}
+        if not leader_sector_rows(dominance):
+            log(f"  · {date}: 주도 섹터 기록이 없어 채우지 않습니다")
+            skipped.append(date)
+            continue
+        result = leader_backfill_result(entry, now)
+        scanners.append(result)
+        payload["scanners"] = scanners
+        entry[SCAN_ENC_KEY] = encrypt_scan_payload(payload, password)
+        filled.append((date, len(result["hits"])))
+
+    if not filled:
+        log("  · 채울 과거 날짜가 없습니다(이미 모두 들어 있거나 섹터 기록이 없음).")
+        return 0
+    for entry in data:
+        if id(entry) in before and rest(entry) != before[id(entry)]:
+            log(f"  · {entry.get('date')} 스캔 외 필드가 바뀌었습니다 — 쓰기를 중단합니다.")
+            return 1
+    scrub_scan_plaintext(data)
+    data_changed, _charts_changed, text = save_data_files(data, load_charts_cache())
+    for date, n in filled:
+        log(f"  · {date}: {LEADER_NAME} {n}종목 백필")
+    if skipped:
+        log(f"  · 건너뜀: {', '.join(skipped)}")
+    log(f"  · data.json {'갱신' if data_changed else '변경 없음'} "
+        f"({len(text.encode()) / 1024:.1f}KB)")
+    return 0
+
+
 def main(argv):
+    if "--backfill-leader" in argv:
+        return backfill_leader(argv)
     if "--charts-only" in argv:
         return charts_only(argv)
     if "--scan-only" in argv:
