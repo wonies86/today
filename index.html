@@ -564,6 +564,13 @@
   }
   .sechead p{margin:0;font-size:11.5px;color:var(--mute);font-weight:600}
 
+  /* 관찰 5선 — 언제 바뀌는지(정규 4회 + 급변 시 즉시) · 마지막 변경 시점 */
+  .watch-meta{flex:1 1 100%;display:block;margin:1px 0 0;font-size:9.5px;font-weight:700;line-height:1.5;
+    letter-spacing:-.02em;color:var(--mute);word-break:keep-all;overflow-wrap:anywhere}
+  .watch-meta b{font-weight:850;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .watch-meta[hidden]{display:none !important}
+  #viewSimple .watch-meta{margin:0 2px 6px;font-size:9px;line-height:1.45}
+
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
 
   /* ============================================================
@@ -4690,6 +4697,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
       <h2 id="h-watch">관찰 5선</h2>
       <button type="button" class="shot-btn" data-shot aria-haspopup="dialog">📸 한화면 캡처</button>
       <p style="flex:1 1 100%">수급 집중 테마 × 거래대금 상위 · 카드를 누르면 차트 기술적 분석</p>
+      <p class="watch-meta" id="watchMeta"></p>
     </div>
     <div class="picks" id="watchList"></div>
   </section>
@@ -4810,6 +4818,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
         <div class="panel" id="sPanel-watch" role="tabpanel">
           <div class="panel-head"><span>오늘 볼 종목</span><span class="r">탭하면 차트 분석</span>
             <button type="button" class="shot-btn" data-shot aria-haspopup="dialog">📸 한화면 캡처</button></div>
+          <p class="watch-meta" id="sWatchMeta"></p>
           <ul class="watch card" id="sWatchList"></ul>
           <p class="tlock" id="tlockWatch">
             <b>🔒 관찰 5선은 무료체험 후 볼 수 있어요</b>
@@ -8788,7 +8797,29 @@ const REPORT_DATA = [
       '<span class="pat-dot" aria-hidden="true"></span>' + esc(p.label) + "</span>";
   }
 
+  /* ---------------- 관찰 5선 — 언제 바뀌는지·마지막 변경 시점 ----------------
+     정규 4회(06:55·09:05·15:35·20:05) + 장중 수급 급변 시 즉시 교체.
+     시각은 data.json 의 watchlistAsOf(없으면 asOf)에서 읽고, 가격만 따로 장중 60초마다 갱신된다. */
+  function watchMetaHTML(report) {
+    const raw = String((report && (report.watchlistAsOf || report.asOf)) || "");
+    const m = raw.match(/(\d{4})-(\d{2})-(\d{2})[ T]+(\d{2}):(\d{2})/);
+    const when = m
+      ? (Number(m[2]) + "/" + Number(m[3]) + " " + m[4] + ":" + m[5])
+      : (raw.split("기준")[0].replace(/[-]/g, "/").trim() || "—");
+    return '마지막 변경 <b>' + esc(when) + "</b> · 정규 <b>06:55·09:05·15:35·20:05</b>" +
+      "<br>장중 수급 급변 시 즉시 교체 · 가격은 60초마다 갱신";
+  }
+
+  function paintWatchMeta(report) {
+    const html = watchMetaHTML(report);
+    ["#watchMeta", "#sWatchMeta"].forEach((sel) => {
+      const box = $(sel);
+      if (box) box.innerHTML = html;
+    });
+  }
+
   function renderWatchlist(report) {
+    paintWatchMeta(report);
     const box = $("#watchList");
     box.innerHTML = "";
     (report.watchlist || []).forEach((w) => {
@@ -13393,6 +13424,7 @@ const REPORT_DATA = [
   function renderSimpleWatch(report) {
     const box = $("#sWatchList");
     if (!box) return;
+    paintWatchMeta(report);
     box.innerHTML = (report.watchlist || []).map((w, i) => {
       const pat = patOf(w);
       /* 종가배팅 패턴 배지·가격·등락이 한 줄에 다 있으면 이름이 너무 짧아진다 —
@@ -13633,6 +13665,72 @@ const REPORT_DATA = [
     });
   }
 
+  /* ---------------- 🧾 조용한 사용 기록 (Supabase log_usage_event) ----------------
+     · 방문(visit) · 탭 열람(tab_view) · 무료체험 클릭(trial_start) 만 남긴다.
+     · 성공·실패 모두 화면·콘솔에 아무 것도 드러내지 않는다(실패는 조용히 버린다).
+     · 기기 구분: 앱(APK)이면 쿠폰 코드(TodayApp.getAccessState().code), 웹이면 localStorage 익명 UUID 앞 16자
+     --------------------------------------------------------------------------------------------- */
+  var USAGE_RPC = "https://ngvvnsmtfjllqqbmuwyl.supabase.co/rest/v1/rpc/log_usage_event";
+  var USAGE_KEY = "sb_publishable_9VDRtG7mC3uiBX3QrT0ISA_biYbt_J2";
+  var USAGE_ANON_KEY = "kr_usage_anon_v1";
+  var USAGE_PANEL = { watch: "watchlist", core: "rotation", rank: "rank", news: "news" };
+  var USAGE_DEV = "";
+  var USAGE_VISIT = false;
+
+  function usageAnonId() {
+    var id = "";
+    try { id = localStorage.getItem(USAGE_ANON_KEY) || ""; } catch (e) { id = ""; }
+    if (/^[a-z0-9]{8,32}$/i.test(id)) return id.slice(0, 16);
+    try {
+      var rnd = (window.crypto && typeof crypto.randomUUID === "function")
+        ? crypto.randomUUID()
+        : (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2));
+      id = String(rnd).replace(/[^a-z0-9]/gi, "").slice(0, 16);
+      if (id) localStorage.setItem(USAGE_ANON_KEY, id);
+    } catch (e2) { id = id || "anon"; }
+    return id || "anon";
+  }
+
+  function usageDevice() {
+    if (USAGE_DEV) return USAGE_DEV;
+    var code = "";
+    try {
+      if (window.TodayApp && typeof TodayApp.getAccessState === "function") {
+        var raw = TodayApp.getAccessState();
+        var o = typeof raw === "string" ? JSON.parse(raw) : raw;
+        if (o && typeof o.code === "string") code = o.code.trim();
+      }
+    } catch (e) { code = ""; }
+    USAGE_DEV = (code ? code.slice(0, 32) : usageAnonId());
+    return USAGE_DEV;
+  }
+
+  function logUsage(type, target) {
+    try {
+      if (!type) return;
+      var body = JSON.stringify({
+        p_source: window.TodayApp ? "app" : "web",
+        p_device_hash: usageDevice(),
+        p_event_type: String(type).slice(0, 40),
+        p_target: String(target || "").slice(0, 60)
+      });
+      var p = fetch(USAGE_RPC, {
+        method: "POST",
+        cache: "no-store",
+        keepalive: true,
+        headers: { "apikey": USAGE_KEY, "Authorization": "Bearer " + USAGE_KEY, "Content-Type": "application/json" },
+        body: body
+      });
+      if (p && typeof p.catch === "function") p.catch(function () { /* 조용히 */ });
+    } catch (e) { /* 조용히 */ }
+  }
+
+  function logUsageVisit() {
+    if (USAGE_VISIT) return;
+    USAGE_VISIT = true;
+    logUsage("visit", "");
+  }
+
   function applyMode(mode) {
     dashMode = normMode(mode);
     const report = dashMode === "report";
@@ -13679,6 +13777,7 @@ const REPORT_DATA = [
     if (next === dashMode) return;
     try { sessionStorage.setItem(MODE_KEY, next); } catch (e) { /* 저장 실패해도 동작은 유지 */ }
     applyMode(next);
+    logUsage("tab_view", next);
     window.scrollTo(0, 0);
   }
 
@@ -13763,6 +13862,7 @@ const REPORT_DATA = [
       }
       SVIEW.panel = panel;
       syncSimplePanels();
+      logUsage("tab_view", USAGE_PANEL[panel] || panel);
       /* 5탭이 화면 폭을 넘길 때 — 고른 탭이 보이도록 탭 줄만 가로로 움직인다 */
       if (tabs.scrollWidth > tabs.clientWidth + 1) {
         const left = b.offsetLeft - (tabs.clientWidth - b.offsetWidth) / 2;
@@ -15103,6 +15203,7 @@ const REPORT_DATA = [
     const go = $("#tgateStart");
     if (go) go.addEventListener("click", () => {
       if (TRIAL.busy) return;
+      logUsage("trial_start", "");
       if (!window.TodayApp || typeof TodayApp.startFreeTrial !== "function") {
         trialMsg("이 화면에서는 무료체험을 시작할 수 없어요. 이용권을 입력해 주세요.");
         trialCouponOpen(true);
@@ -18482,6 +18583,7 @@ const REPORT_DATA = [
     /* 앱이 미인증이면 상세·내 종목으로는 시작하지 않는다(저장값·?tab= 모두 리포트로) */
     if (trialLocked() && TRIAL_GATE_MODES.indexOf(boot) >= 0) boot = "report";
     applyMode(boot);
+    logUsageVisit();                   /* 조용한 방문 기록 — 화면에는 아무 것도 없음 */
     startLivePoll();                    /* 장중엔 60초마다 data.json 재조회 */
     if (location.protocol.startsWith("http")) {
       liveRefresh({ quiet: true });

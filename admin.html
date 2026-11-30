@@ -175,13 +175,39 @@
   #cpApp .cp-inp:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(167,139,250,.16)}
   #cpApp .cp-inp::placeholder{font-weight:600;color:var(--mute);letter-spacing:-.01em}
   #cpApp .cp-numin{font-variant-numeric:tabular-nums;text-align:center;padding:0 6px}
-  #cpApp .cp-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  #cpApp .cp-chips{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 5px}
-  #cpApp .cp-chip{appearance:none;flex:0 0 auto;font-family:inherit;font-size:10px;font-weight:800;letter-spacing:-.01em;
-    color:var(--ink-2);background:var(--card);border:1px solid var(--line-3);border-radius:999px;padding:3px 9px;cursor:pointer;line-height:1.4}
-  #cpApp .cp-chip:hover{border-color:var(--mute)}
-  #cpApp .cp-chip[aria-pressed="true"]{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}
-  #cpApp .cp-chip:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
+  /* ---------- 사용 기간 · 기기 수 : 라디오 단일 선택(풀폭 섹션) ---------- */
+  #cpApp .cp-sec{display:block;margin:0 0 12px}
+  #cpApp .cp-sec > span{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 5px}
+  #cpApp .cp-now{flex:0 0 auto;font-size:9px;font-weight:850;letter-spacing:-.01em;color:var(--violet);
+    font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+  #cpApp .cp-radios{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  #cpApp .cp-rad{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;height:34px;
+    padding:0 3px;border:1px solid var(--line-3);border-radius:9px;background:var(--bg-soft);cursor:pointer;
+    user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+    transition:border-color .15s ease,background .15s ease,color .15s ease,transform .1s ease}
+  #cpApp .cp-rad-wide{grid-column:1 / -1}
+  #cpApp .cp-rad input{position:absolute;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+  #cpApp .cp-rad-t{min-width:0;font-size:10.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink-2);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #cpApp .cp-rad:hover{border-color:var(--mute)}
+  #cpApp .cp-rad:active{transform:translateY(1px)}
+  #cpApp .cp-rad:has(input:checked){background:var(--violet-soft);border-color:var(--violet);
+    box-shadow:inset 0 0 0 1px var(--violet)}
+  #cpApp .cp-rad:has(input:checked) .cp-rad-t{color:var(--violet);font-weight:850}
+  #cpApp .cp-rad:has(input:focus-visible){outline:2px solid var(--violet);outline-offset:2px}
+  #cpApp .cp-rad::after{content:"";position:absolute;top:-5px;right:-5px;width:14px;height:14px;border-radius:50%;
+    background:var(--violet);color:#141022;font-size:8.5px;font-weight:900;line-height:14px;text-align:center;
+    opacity:0;transform:scale(.5);transition:opacity .14s ease,transform .14s ease;pointer-events:none}
+  #cpApp .cp-rad:has(input:checked)::after{content:"✓";opacity:1;transform:scale(1)}
+  html[data-theme="light"] #cpApp .cp-rad:has(input:checked)::after{color:#fff}
+  /* 직접입력 숫자칸 — 직접입력일 때만 부드럽게 나타난다 */
+  #cpApp .cp-numwrap{display:flex;align-items:center;gap:6px;margin:8px 0 0;animation:cpNumIn .18s ease both}
+  #cpApp .cp-numwrap[hidden]{display:none !important}
+  #cpApp .cp-numwrap .cp-inp{flex:1 1 auto;min-width:0;width:auto;height:40px;font-size:16px;font-weight:850;
+    letter-spacing:.01em;color:var(--violet);text-align:center;padding:0 8px}
+  #cpApp .cp-numunit{flex:0 0 auto;font-size:10px;font-weight:800;color:var(--mute)}
+  @keyframes cpNumIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){#cpApp .cp-numwrap{animation:none}}
   /* 쿠폰별 숨은 탭 권한 — 발급 폼 스위치 · 목록 카드 토글 알약 */
   #cpApp .cp-perms{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:2px 0 10px}
   #cpApp .cp-perm{display:flex;align-items:center;gap:6px;min-width:0;cursor:pointer;
@@ -212,6 +238,63 @@
   #cpApp .cp-create[disabled]{opacity:.6;cursor:default}
   #cpApp .cp-err{margin:8px 0 0;font-size:10.5px;font-weight:750;line-height:1.45;color:var(--rose)}
   #cpApp .cp-err[hidden]{display:none !important}
+
+  /* ---------- 📊 사용 추이 (admin_usage_stats) ---------- */
+  #cpApp .cp-usage{margin:10px 0 0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);overflow:hidden}
+  #cpApp .cp-usage > summary{display:flex;align-items:center;gap:6px;padding:11px 12px;cursor:pointer;list-style:none;
+    font-size:12.5px;font-weight:850;letter-spacing:-.02em;color:var(--ink)}
+  #cpApp .cp-usage > summary::-webkit-details-marker{display:none}
+  #cpApp .cp-usage > summary:focus-visible{outline:2px solid var(--violet);outline-offset:-2px}
+  #cpApp .cp-usage[open] > summary{border-bottom:1px solid var(--line-2)}
+  #cpApp .cp-usage-now{margin-left:auto;font-size:9px;font-weight:800;color:var(--mute);font-variant-numeric:tabular-nums}
+  #cpApp .cp-usagechev{flex:0 0 auto;width:6px;height:6px;margin:-3px 3px 0 0;border-right:2px solid var(--mute);
+    border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .18s ease}
+  #cpApp .cp-usage[open] .cp-usagechev{transform:rotate(225deg)}
+  #cpApp .cp-usagebody{padding:10px 12px 12px}
+  #cpApp .cp-usagetop{display:flex;align-items:center;gap:6px;margin:0 0 9px}
+  #cpApp .cp-usagetop .cp-refresh{margin-left:auto}
+  #cpApp .cp-seg{display:inline-flex;gap:2px;padding:2px;background:var(--bg-soft);border:1px solid var(--line-3);border-radius:999px}
+  #cpApp .cp-segbtn{appearance:none;border:0;border-radius:999px;padding:3px 11px;font-family:inherit;font-size:9.5px;
+    font-weight:800;color:var(--mute);background:transparent;cursor:pointer;line-height:1.5}
+  #cpApp .cp-segbtn:hover{color:var(--ink)}
+  #cpApp .cp-segbtn[aria-pressed="true"]{background:var(--violet);color:#141022}
+  #cpApp .cp-segbtn:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+  #cpApp .cp-usage-msg{margin:0;font-size:10px;font-weight:700;line-height:1.55;color:var(--mute);word-break:keep-all}
+  #cpApp .cp-ustats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  #cpApp .cp-ustat{min-width:0;padding:7px 8px 8px;background:var(--bg-soft);border:1px solid var(--line-2);border-radius:10px}
+  #cpApp .cp-ustat-k{display:block;font-size:8.5px;font-weight:800;letter-spacing:-.01em;color:var(--mute);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #cpApp .cp-ustat-v{margin:3px 0 0;font-size:15px;font-weight:900;letter-spacing:-.03em;line-height:1.1;color:var(--ink);
+    font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #cpApp .cp-ustat-sub{margin:2px 0 0;font-size:8.5px;font-weight:700;letter-spacing:-.01em;color:var(--mute);
+    font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #cpApp .cp-usplit{display:flex;height:5px;border-radius:999px;overflow:hidden;background:var(--line-3);margin:5px 0 0}
+  #cpApp .cp-usplit b{height:100%}
+  #cpApp .cp-usplit .app{background:var(--violet)}
+  #cpApp .cp-usplit .web{background:var(--teal)}
+  #cpApp .cp-usub{display:flex;align-items:center;gap:5px;margin:11px 0 5px;font-size:8.5px;font-weight:850;
+    letter-spacing:.02em;color:var(--mute)}
+  #cpApp .cp-usub b{font-weight:850;color:var(--ink-2)}
+  #cpApp .cp-uchart{display:flex;align-items:flex-end;gap:2px;margin:0 0 2px}
+  #cpApp .cp-ucol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px}
+  #cpApp .cp-ucol .v{font-size:7px;font-weight:800;line-height:1;color:var(--mute);font-variant-numeric:tabular-nums}
+  #cpApp .cp-ucol .b{width:100%;max-width:17px;height:2px;border:1px solid var(--violet);border-bottom:0;
+    border-radius:3px 3px 0 0;background:var(--violet-soft);transition:height .2s ease}
+  #cpApp .cp-ucol.zero .b{background:var(--line-2);border-color:var(--line-2)}
+  #cpApp .cp-ucol.today .b{background:var(--violet);border-color:var(--violet)}
+  #cpApp .cp-ucol .d{height:9px;font-size:7px;font-weight:700;line-height:1;color:var(--mute);white-space:nowrap}
+  #cpApp .cp-ucol.today .d{color:var(--violet);font-weight:850}
+  #cpApp .cp-ucap{margin:4px 0 0;font-size:8px;font-weight:700;color:var(--mute);text-align:right;
+    font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  #cpApp .cp-usage-foot{margin:8px 0 0}
+  #cpApp .cp-utabs{display:flex;flex-direction:column;gap:4px}
+  #cpApp .cp-utab{display:grid;grid-template-columns:58px minmax(0,1fr) 24px;align-items:center;gap:6px}
+  #cpApp .cp-utab .k{font-size:9.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink-2);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #cpApp .cp-utab .t{height:7px;border-radius:999px;background:var(--line-2);overflow:hidden}
+  #cpApp .cp-utab .t i{display:block;height:100%;border-radius:999px;background:var(--violet);min-width:3px}
+  #cpApp .cp-utab .n{font-size:9px;font-weight:800;color:var(--mute);font-variant-numeric:tabular-nums;text-align:right}
 
   #cpApp .cp-listhead{display:flex;align-items:center;gap:7px;margin:14px 2px 8px}
   #cpApp .cp-listhead h2{margin:0;font-size:12.5px;font-weight:850;letter-spacing:-.02em;color:var(--ink)}
@@ -357,8 +440,9 @@
   @media (max-width:430px){
     #cpApp{padding:10px 0 2px}
     #cpApp .cp-card{padding:11px 10px 10px}
-    #cpApp .cp-row{gap:6px}
-    #cpApp .cp-chip{padding:3px 7px;font-size:9.5px}
+    #cpApp .cp-radios{gap:5px}
+    #cpApp .cp-rad{height:32px}
+    #cpApp .cp-rad-t{font-size:9.8px}
     .cp-brandtxt{font-size:12.5px}
   }
 
@@ -369,6 +453,7 @@
   html[data-theme="light"] #cpApp .cp-histitem.cur .cp-histv b{color:#fff}
   html[data-theme="light"] #cpApp .cp-gateinput:focus,
   html[data-theme="light"] #cpApp .cp-inp:focus{box-shadow:0 0 0 3px rgba(109,40,217,.14)}
+  html[data-theme="light"] #cpApp .cp-segbtn[aria-pressed="true"]{color:#fff}
   html[data-theme="light"] #cpApp .cp-perm-box{background:#c8d2e1}
   html[data-theme="light"] #cpApp .cp-perm-box::after{background:#fff;box-shadow:0 0 0 1px rgba(16,24,40,.14)}
   html[data-theme="light"] #cpApp .cp-toast{background:rgba(16,24,40,.94);color:#f8fafc;box-shadow:0 8px 22px rgba(16,24,40,.3)}
@@ -432,28 +517,50 @@
             <span>이름</span>
             <input class="cp-inp" id="cpLabel" type="text" placeholder="예: 지인 7일 체험" maxlength="60">
           </label>
-          <div class="cp-row">
-            <div class="cp-field">
-              <span>사용 기간</span>
-              <div class="cp-chips" role="group" aria-label="사용 기간 빠른 선택">
-                <button type="button" class="cp-chip" data-cp-days="1" aria-pressed="false" title="1일">1일</button>
-                <button type="button" class="cp-chip" data-cp-days="7" aria-pressed="true" title="7일">1주일</button>
-                <button type="button" class="cp-chip" data-cp-days="30" aria-pressed="false" title="30일">1개월</button>
-                <button type="button" class="cp-chip" data-cp-days="90" aria-pressed="false" title="90일">3개월</button>
-                <button type="button" class="cp-chip" data-cp-days="180" aria-pressed="false" title="180일">6개월</button>
-                <button type="button" class="cp-chip" data-cp-days="365" aria-pressed="false" title="365일">12개월</button>
-                <button type="button" class="cp-chip" data-cp-days="36500" aria-pressed="false" title="100년 — 사실상 무제한">무제한</button>
-              </div>
-              <input class="cp-inp cp-numin" id="cpDays" type="number" inputmode="numeric" min="1" max="36500" value="7" aria-label="사용 기간(일)">
+          <div class="cp-field cp-sec">
+            <span id="cpDaysHead">사용 기간<b class="cp-now" id="cpDaysNow">1주일 · 7일</b></span>
+            <div class="cp-radios" id="cpDaysRadios" role="radiogroup" aria-labelledby="cpDaysHead">
+              <label class="cp-rad" title="1일">
+                <input type="radio" name="cpDaysRadio" value="1" data-cp-days="1"><span class="cp-rad-t">1일</span></label>
+              <label class="cp-rad" title="7일">
+                <input type="radio" name="cpDaysRadio" value="7" data-cp-days="7" checked><span class="cp-rad-t">1주일</span></label>
+              <label class="cp-rad" title="30일">
+                <input type="radio" name="cpDaysRadio" value="30" data-cp-days="30"><span class="cp-rad-t">1개월</span></label>
+              <label class="cp-rad" title="90일">
+                <input type="radio" name="cpDaysRadio" value="90" data-cp-days="90"><span class="cp-rad-t">3개월</span></label>
+              <label class="cp-rad" title="180일">
+                <input type="radio" name="cpDaysRadio" value="180" data-cp-days="180"><span class="cp-rad-t">6개월</span></label>
+              <label class="cp-rad" title="365일">
+                <input type="radio" name="cpDaysRadio" value="365" data-cp-days="365"><span class="cp-rad-t">12개월</span></label>
+              <label class="cp-rad" title="100년 — 사실상 무제한">
+                <input type="radio" name="cpDaysRadio" value="36500" data-cp-days="36500"><span class="cp-rad-t">무제한</span></label>
+              <label class="cp-rad" title="원하는 일수를 직접 입력">
+                <input type="radio" name="cpDaysRadio" value="custom" data-cp-custom="days"><span class="cp-rad-t">직접입력</span></label>
             </div>
-            <div class="cp-field">
-              <span>기기 수</span>
-              <div class="cp-chips" role="group" aria-label="기기 수 빠른 선택">
-                <button type="button" class="cp-chip" data-cp-max="1" aria-pressed="true">1대</button>
-                <button type="button" class="cp-chip" data-cp-max="2" aria-pressed="false">2대</button>
-                <button type="button" class="cp-chip" data-cp-max="99" aria-pressed="false">99대</button>
-              </div>
-              <input class="cp-inp cp-numin" id="cpMax" type="number" inputmode="numeric" min="1" max="999" value="1" aria-label="기기 수">
+            <div class="cp-numwrap" id="cpDaysWrap" hidden>
+              <input class="cp-inp cp-numin" id="cpDays" type="number" inputmode="numeric" min="1" max="36500" step="1"
+                     value="7" aria-label="사용 기간(일)">
+              <span class="cp-numunit">일</span>
+            </div>
+          </div>
+          <div class="cp-field cp-sec">
+            <span id="cpDevHead">기기 수<b class="cp-now" id="cpDevNow">1대</b></span>
+            <div class="cp-radios" id="cpDevRadios" role="radiogroup" aria-labelledby="cpDevHead">
+              <label class="cp-rad" title="1대">
+                <input type="radio" name="cpDevRadio" value="1" data-cp-max="1" checked><span class="cp-rad-t">1대</span></label>
+              <label class="cp-rad" title="2대">
+                <input type="radio" name="cpDevRadio" value="2" data-cp-max="2"><span class="cp-rad-t">2대</span></label>
+              <label class="cp-rad" title="5대">
+                <input type="radio" name="cpDevRadio" value="5" data-cp-max="5"><span class="cp-rad-t">5대</span></label>
+              <label class="cp-rad" title="99대">
+                <input type="radio" name="cpDevRadio" value="99" data-cp-max="99"><span class="cp-rad-t">99대</span></label>
+              <label class="cp-rad cp-rad-wide" title="기기 수를 직접 입력 (최대 999대)">
+                <input type="radio" name="cpDevRadio" value="custom" data-cp-custom="max"><span class="cp-rad-t">직접입력</span></label>
+            </div>
+            <div class="cp-numwrap" id="cpDevWrap" hidden>
+              <input class="cp-inp cp-numin" id="cpMax" type="number" inputmode="numeric" min="1" max="999" step="1"
+                     value="1" aria-label="기기 수">
+              <span class="cp-numunit">대</span>
             </div>
           </div>
           <div class="cp-perms" role="group" aria-label="이 쿠폰에 허용할 숨은 탭">
@@ -472,6 +579,29 @@
           <p class="cp-err" id="cpFormErr" role="alert" hidden></p>
         </form>
       </section>
+
+      <!-- ============================ 📊 사용 추이 ============================
+           Supabase admin_usage_stats(p_admin_pw_hash, p_days) 로 쿠폰 앱·웹 방문·탭 열람·체험 클릭을 본다 -->
+      <details class="cp-usage" id="cpUsage" open>
+        <summary>
+          <span aria-hidden="true">📊</span>
+          <span>사용 추이</span>
+          <span class="cp-usage-now" id="cpUsageNow">7일</span>
+          <span class="cp-usagechev" aria-hidden="true"></span>
+        </summary>
+        <div class="cp-usagebody">
+          <div class="cp-usagetop">
+            <div class="cp-seg" role="group" aria-label="사용 추이 조회 기간">
+              <button type="button" class="cp-segbtn" data-cp-udays="7" aria-pressed="true">7일</button>
+              <button type="button" class="cp-segbtn" data-cp-udays="30" aria-pressed="false">30일</button>
+            </div>
+            <button type="button" class="cp-refresh" id="cpUsageRefresh">🔄 새로고침</button>
+          </div>
+          <div id="cpUsageBody">
+            <p class="cp-usage-msg">확인 중…</p>
+          </div>
+        </div>
+      </details>
 
       <div class="cp-listhead">
         <h2>발급 목록</h2><span class="n" id="cpCount">—</span>
@@ -657,6 +787,7 @@
      ======================================================================= */
   var CP = {
     RPC: "https://ngvvnsmtfjllqqbmuwyl.supabase.co/rest/v1/rpc/admin_coupons",
+    URPC: "https://ngvvnsmtfjllqqbmuwyl.supabase.co/rest/v1/rpc/admin_usage_stats",
     KEY: "sb_publishable_9VDRtG7mC3uiBX3QrT0ISA_biYbt_J2",
     SKEY: "kr_coupon_admin_secret_v1",
     secret: null,
@@ -784,6 +915,7 @@
     gate.hidden = open;
     mgmt.hidden = !open;
     if (lock) lock.hidden = !open;
+    if (open && !CPU.tried && !CPU.busy) cpUsageLoad(CPU.days);
   }
 
   function cpGateErr(text) {
@@ -1077,6 +1209,8 @@
     CP.busy = false;
     CP.q = "";        /* 잠그면 검색·필터도 처음 상태로 */
     CP.f = "all";
+    CPU.data = null; CPU.tried = false; CPU.busy = false; CPU.hash = ""; CPU.hashFor = null;
+    cpUsageMsg("확인 중…");
     try { sessionStorage.removeItem(CP.SKEY); } catch (e) { /* 무시 */ }
     var box = $("#cpList");
     if (box) box.innerHTML = "";
@@ -1164,12 +1298,57 @@
     });
   }
 
-  function cpChipsSync(kind, value) {
+  /* ---------- 사용 기간 · 기기 수 : 라디오 ↔ 숫자칸 동기화 ---------- */
+  function cpRadEl(kind) {
+    return kind === "days" ? $("#cpDays") : $("#cpMax");
+  }
+  function cpRadWrap(kind) {
+    return kind === "days" ? $("#cpDaysWrap") : $("#cpDevWrap");
+  }
+  function cpRadCustom(kind) {
+    return document.querySelector("#cpApp [data-cp-custom=\"" + kind + "\"]");
+  }
+  function cpRadNowText(kind) {
+    var inp = cpRadEl(kind);
+    var now = $(kind === "days" ? "#cpDaysNow" : "#cpDevNow");
+    if (!inp || !now) return;
+    var unit = kind === "days" ? "일" : "대";
+    var n = parseInt(inp.value, 10);
+    if (!n || n < 1) { now.textContent = "숫자 입력"; return; }
+    var custom = cpRadCustom(kind);
+    if (custom && custom.checked) { now.textContent = "직접입력 · " + n + unit; return; }
+    if (kind === "days" && n >= 36500) { now.textContent = "무제한"; return; }
+    var sel = document.querySelector("#cpApp input[name='" + (kind === "days" ? "cpDaysRadio" : "cpDevRadio") + "']:checked");
+    var lab = sel && sel.closest(".cp-rad") ? sel.closest(".cp-rad").querySelector(".cp-rad-t") : null;
+    var txt = lab ? String(lab.textContent || "") : "";
+    if (kind !== "days") { now.textContent = txt && txt !== "직접입력" ? txt : n + unit; return; }
+    now.textContent = txt && txt !== "직접입력" ? txt + " · " + n + unit : n + unit;
+  }
+  /* 숫자칸은 '직접입력'일 때만 보인다 */
+  function cpRadShow(kind, show, focus) {
+    var wrap = cpRadWrap(kind);
+    var inp = cpRadEl(kind);
+    if (!wrap) return;
+    wrap.hidden = !show;
+    if (show && focus && inp) { try { inp.focus(); inp.select(); } catch (e) {} }
+    cpRadNowText(kind);
+  }
+  /* 현재 숫자값에 맞는 라디오를 체크한다 — 맞는 프리셋이 없으면 '직접입력' */
+  function cpChipsSync(kind) {
     var attr = kind === "days" ? "data-cp-days" : "data-cp-max";
-    var n = parseInt(value, 10);
-    Array.prototype.forEach.call(document.querySelectorAll("#cpApp [" + attr + "]"), function (b) {
-      b.setAttribute("aria-pressed", String(parseInt(b.getAttribute(attr), 10) === n));
+    var inp = cpRadEl(kind);
+    var n = parseInt(inp ? inp.value : "", 10);
+    var hit = false;
+    Array.prototype.forEach.call(document.querySelectorAll("#cpApp [" + attr + "]"), function (r) {
+      var on = n > 0 && parseInt(r.getAttribute(attr), 10) === n;
+      r.checked = on;
+      if (on) hit = true;
     });
+    if (!hit) {
+      var c = cpRadCustom(kind);
+      if (c) c.checked = true;
+    }
+    cpRadShow(kind, !hit, false);
   }
 
   function cpCreate() {
@@ -1224,6 +1403,189 @@
     });
   }
 
+  /* =======================================================================
+     📊 사용 추이 — Supabase admin_usage_stats(p_admin_pw_hash, p_days)
+     · 이 화면의 관리자 암호를 SHA-256(hex) 로 바꿔 p_admin_pw_hash 로 보낸다
+     · 함수가 아직 없거나(404/PGRST202) 암호 해시가 달라도 화면은 깨지지 않고 안내만 한다
+     ======================================================================= */
+  var CPU = { days: 7, data: null, busy: false, tried: false, hash: "", hashFor: null };
+
+  var CP_TAB_NAME = {
+    report: "리포트", simple: "심플 시황", detail: "상세", portfolio: "내 종목",
+    scanner: "조건식", threads: "스레드", watchlist: "관찰 5선", rotation: "수급 시나리오",
+    coupons: "쿠폰", home: "홈", pre: "장전", after: "애프터"
+  };
+
+  function cpUsageMsg(text) {
+    var box = $("#cpUsageBody");
+    if (!box) return;
+    box.innerHTML = '<p class="cp-usage-msg">' + esc(text) + "</p>";
+  }
+
+  function cpUsageNum(n) { return (parseInt(n, 10) || 0).toLocaleString("ko-KR"); }
+
+  function cpSha256Hex(text) {
+    if (!window.crypto || !window.crypto.subtle || !window.TextEncoder) return Promise.resolve("");
+    try {
+      return window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(text || ""))).then(function (buf) {
+        var b = new Uint8Array(buf), out = "";
+        for (var i = 0; i < b.length; i++) out += (b[i] < 16 ? "0" : "") + b[i].toString(16);
+        return out;
+      }, function () { return ""; });
+    } catch (e) { return Promise.resolve(""); }
+  }
+
+  /* 최근 N일 날짜(한국 시간 기준) — 서버 daily 에 없는 날도 0으로 그린다 */
+  function cpUsageDays(days) {
+    var now = new Date(Date.now() + 9 * 3600 * 1000);
+    var base = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    var out = [];
+    for (var i = days - 1; i >= 0; i--) {
+      var d = new Date(base - i * 86400000);
+      var y = d.getUTCFullYear(), m = d.getUTCMonth() + 1, dd = d.getUTCDate();
+      out.push({
+        key: y + "-" + (m < 10 ? "0" + m : m) + "-" + (dd < 10 ? "0" + dd : dd),
+        m: m, d: dd
+      });
+    }
+    return out;
+  }
+
+  function cpUsageChart(days, daily) {
+    var map = {};
+    (Array.isArray(daily) ? daily : []).forEach(function (r) { if (r && r.day) map[r.day] = r; });
+    var list = cpUsageDays(days);
+    var vals = list.map(function (k) { var r = map[k.key]; return r ? (parseInt(r.devices, 10) || 0) : 0; });
+    var max = Math.max.apply(null, vals.concat([1]));
+    var todayKey = list[list.length - 1].key;
+    var html = '<div class="cp-uchart" role="img" aria-label="일별 접속 기기 수">';
+    list.forEach(function (k, i) {
+      var v = vals[i];
+      var r = map[k.key];
+      var h = v ? Math.max(3, Math.round(v / max * 56)) : 2;
+      var lab = days <= 7 ? k.m + "/" + k.d : "";
+      var tip = k.m + "/" + k.d + " · 기기 " + v + "대 · 접속 " + (r ? (parseInt(r.visits, 10) || 0) : 0) + "회";
+      html += '<div class="cp-ucol' + (v ? "" : " zero") + (k.key === todayKey ? " today" : "") + '" title="' + esc(tip) + '">' +
+        (days <= 7 ? '<span class="v">' + v + "</span>" : "") +
+        '<i class="b" style="height:' + h + 'px"></i>' +
+        '<span class="d">' + esc(lab) + "</span></div>";
+    });
+    return html + "</div>";
+  }
+
+  function cpUsageTabs(tabs) {
+    var list = (Array.isArray(tabs) ? tabs : []).filter(function (t) { return t && t.target; }).slice(0, 6);
+    if (!list.length) return '<p class="cp-usage-msg">아직 화면 열람 기록이 없습니다.</p>';
+    var max = Math.max.apply(null, list.map(function (t) { return parseInt(t.cnt, 10) || 0; }).concat([1]));
+    var html = '<div class="cp-utabs">';
+    list.forEach(function (t) {
+      var k = String(t.target);
+      var n = parseInt(t.cnt, 10) || 0;
+      html += '<div class="cp-utab" title="' + esc(k + " · " + n + "회") + '">' +
+        '<span class="k">' + esc(CP_TAB_NAME[k] || k) + "</span>" +
+        '<span class="t"><i style="width:' + Math.max(4, Math.round(n / max * 100)) + '%"></i></span>' +
+        '<span class="n">' + n + "</span></div>";
+    });
+    return html + "</div>";
+  }
+
+  function cpUsageRender(res) {
+    var box = $("#cpUsageBody");
+    if (!box) return;
+    var s = res.summary || {};
+    var days = Math.max(1, Math.min(30, parseInt(res.days, 10) || 7));
+    var tv = parseInt(s.period_visits, 10) || 0;
+    var appV = parseInt(s.app_visits, 10) || 0;
+    var appPct = tv ? Math.round(appV * 100 / tv) : 0;
+    var webPct = tv ? 100 - appPct : 0;
+    var now = $("#cpUsageNow");
+    if (now) now.textContent = days + "일";
+
+    var cell = function (k, v, sub, extra) {
+      return '<div class="cp-ustat"><span class="cp-ustat-k">' + esc(k) + "</span>" +
+        '<p class="cp-ustat-v">' + esc(v) + "</p>" + (extra || "") +
+        '<p class="cp-ustat-sub">' + esc(sub) + "</p></div>";
+    };
+    var split = '<div class="cp-usplit"><b class="app" style="width:' + appPct + '%"></b>' +
+      '<b class="web" style="width:' + webPct + '%"></b></div>';
+
+    var html = '<div class="cp-ustats">' +
+      cell("오늘 접속(기기)", cpUsageNum(s.today_devices) + "대", "접속 " + cpUsageNum(s.today_visits) + "회") +
+      cell("기간 누적(기기)", cpUsageNum(s.period_devices) + "대", "접속 " + cpUsageNum(s.period_visits) + "회") +
+      cell("앱 / 웹 비율", appPct + " : " + webPct, "앱 " + appPct + "% · 웹 " + webPct + "%", split) +
+      cell("무료체험 시작", cpUsageNum(s.trial_clicks) + "회", "trial_start · 기간 내") +
+      "</div>";
+
+    html += '<p class="cp-usub"><b>일별 접속</b> 기기 수</p>' + cpUsageChart(days, res.daily);
+    if (days > 7) {
+      var list = cpUsageDays(days);
+      html += '<p class="cp-ucap">' + list[0].m + "/" + list[0].d + " ~ " +
+        list[list.length - 1].m + "/" + list[list.length - 1].d + " · 막대에 올리면 숫자</p>";
+    }
+    html += '<p class="cp-usub"><b>인기 화면</b> 탭 열람 순위</p>' + cpUsageTabs(res.tabs);
+    if (!tv && !(parseInt(s.trial_clicks, 10) || 0)) {
+      html += '<p class="cp-usage-msg cp-usage-foot">아직 기록된 사용 이벤트가 없습니다 — 새 index.html 배포 뒤 방문부터 쌓입니다.</p>';
+    }
+    box.innerHTML = html;
+  }
+
+  function cpUsageLoad(days) {
+    if (!CP.secret) return Promise.resolve(false);
+    var d = Math.max(1, Math.min(30, parseInt(days, 10) || CPU.days || 7));
+    CPU.days = d;
+    CPU.busy = true;
+    CPU.tried = true;
+    cpUsageMsg(d + "일 사용 추이를 불러오는 중…");
+    var ready = (CPU.hash && CPU.hashFor === CP.secret)
+      ? Promise.resolve(CPU.hash)
+      : cpSha256Hex(CP.secret).then(function (h) { CPU.hash = h; CPU.hashFor = CP.secret; return h; });
+    return ready.then(function (hash) {
+      if (!hash) { var e0 = new Error("nohash"); e0.nohash = true; throw e0; }
+      return fetch(CP.URPC, {
+        method: "POST",
+        cache: "no-store",
+        headers: {
+          "apikey": CP.KEY,
+          "Authorization": "Bearer " + CP.KEY,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ p_admin_pw_hash: hash, p_days: d })
+      }).then(function (r) {
+        return r.text().then(function (t) {
+          var j = null;
+          try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; }
+          if (!r.ok) {
+            var err = new Error((j && (j.message || j.details)) || ("HTTP " + r.status));
+            err.status = r.status;
+            err.code = (j && j.code) || "";
+            throw err;
+          }
+          return j || {};
+        });
+      });
+    }).then(function (res) {
+      CPU.busy = false;
+      if (res && res.ok) { CPU.data = res; cpUsageRender(res); return true; }
+      if (res && res.reason === "unauthorized") {
+        cpUsageMsg("사용 추이를 열 수 없습니다 — DB admin_pw_hash 와 지금 암호의 SHA-256 이 달라 통계가 거절됐습니다.");
+        return false;
+      }
+      cpUsageMsg("사용 추이를 불러오지 못했습니다.");
+      return false;
+    }).catch(function (err) {
+      CPU.busy = false;
+      if (err && err.nohash) { cpUsageMsg("이 브라우저에서는 사용 추이를 열 수 없습니다(보안 연결 필요)."); return false; }
+      var st = err && err.status;
+      var code = (err && err.code) || "";
+      if (st === 404 || code === "PGRST202" || /PGRST202|Could not find the function/i.test(String(err && err.message))) {
+        cpUsageMsg("아직 사용 추이 SQL이 실행되지 않았습니다.");
+      } else {
+        cpUsageMsg("사용 추이를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
+      }
+      return false;
+    });
+  }
+
   function wire() {
     wireTheme();
 
@@ -1266,24 +1628,44 @@
     var form = $("#cpForm");
     if (form) form.addEventListener("submit", function (e) { e.preventDefault(); cpCreate(); });
 
-    Array.prototype.forEach.call(document.querySelectorAll("#cpApp [data-cp-days]"), function (b) {
+    /* 사용 기간 · 기기 수 라디오 — 프리셋은 값만 채우고, 직접입력은 숫자칸을 연다 */
+    ["days", "max"].forEach(function (kind) {
+      var grp = $(kind === "days" ? "#cpDaysRadios" : "#cpDevRadios");
+      var inp = cpRadEl(kind);
+      var attr = kind === "days" ? "data-cp-days" : "data-cp-max";
+      if (grp) grp.addEventListener("change", function (e) {
+        var r = e.target;
+        if (!r || r.type !== "radio") return;
+        var pre = r.getAttribute(attr);
+        if (pre && inp) inp.value = pre;
+        cpRadShow(kind, !pre, true);
+      });
+      if (grp) grp.addEventListener("click", function (e) {
+        var rad = e.target && e.target.closest ? e.target.closest(".cp-rad") : null;
+        var r = rad ? rad.querySelector("input[type=radio]") : null;
+        if (!r || !r.hasAttribute("data-cp-custom")) return;
+        setTimeout(function () { cpRadShow(kind, true, true); }, 0);
+      });
+      if (inp) inp.addEventListener("input", function () { cpRadNowText(kind); });
+      cpChipsSync(kind);
+    });
+
+    /* 📊 사용 추이 — 7일/30일 전환 · 새로고침 · 펼칠 때 처음 한 번 */
+    var usageRefresh = $("#cpUsageRefresh");
+    if (usageRefresh) usageRefresh.addEventListener("click", function () { cpUsageLoad(CPU.days); });
+    Array.prototype.forEach.call(document.querySelectorAll("#cpApp [data-cp-udays]"), function (b) {
       b.addEventListener("click", function () {
-        var inp = $("#cpDays");
-        if (inp) inp.value = b.getAttribute("data-cp-days");
-        cpChipsSync("days", b.getAttribute("data-cp-days"));
+        var d = parseInt(b.getAttribute("data-cp-udays"), 10) || 7;
+        Array.prototype.forEach.call(document.querySelectorAll("#cpApp [data-cp-udays]"), function (o) {
+          o.setAttribute("aria-pressed", String(o === b));
+        });
+        cpUsageLoad(d);
       });
     });
-    Array.prototype.forEach.call(document.querySelectorAll("#cpApp [data-cp-max]"), function (b) {
-      b.addEventListener("click", function () {
-        var inp = $("#cpMax");
-        if (inp) inp.value = b.getAttribute("data-cp-max");
-        cpChipsSync("max", b.getAttribute("data-cp-max"));
-      });
+    var usageBox = $("#cpUsage");
+    if (usageBox) usageBox.addEventListener("toggle", function () {
+      if (usageBox.open && CP.secret && !CPU.data && !CPU.busy) cpUsageLoad(CPU.days);
     });
-    var daysInp = $("#cpDays");
-    if (daysInp) daysInp.addEventListener("input", function () { cpChipsSync("days", daysInp.value); });
-    var maxInp = $("#cpMax");
-    if (maxInp) maxInp.addEventListener("input", function () { cpChipsSync("max", maxInp.value); });
 
     var list = $("#cpList");
     if (list) list.addEventListener("click", function (e) {
