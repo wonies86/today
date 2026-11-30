@@ -59,6 +59,39 @@
         m = "report";   /* 잠긴 앱은 늘 리포트부터 — 저장된 보기가 상세·내 종목이어도 무시 */
       }
     }
+    /* 「2026-11-30 v1.8」 일반 웹 브라우저 — 저장된 이용권 코드가 있으면 바로 열고(서버가 최종 판정),
+       없으면 앱과 똑같이 data-trial-lock 으로 핵심 영역을 가린다.
+       · 웹 기기 식별자(localStorage today_web_dev_id · UUID 1회 생성)와 코드(today_web_code)를 쓴다.
+       · 저장된 만료일이 이미 지났으면 코드를 지우고 잠근 채로 시작한다(깜빡임 없음). */
+    var isAppAcc = !!(acc && acc.isApp);
+    if (!isAppAcc) {
+      var wdev = "", wcode = "", wexp = "";
+      try {
+        wcode = (localStorage.getItem("today_web_code") || "").trim();
+        wdev = localStorage.getItem("today_web_dev_id") || "";
+        wexp = localStorage.getItem("today_web_expires_at") || "";
+        if (!wdev) {
+          wdev = (window.crypto && typeof crypto.randomUUID === "function")
+            ? crypto.randomUUID()
+            : ("web-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2));
+          localStorage.setItem("today_web_dev_id", wdev);
+        }
+        if (wcode && wexp) {
+          var wt = Date.parse(wexp);
+          if (isFinite(wt) && wt <= Date.now()) {
+            if (/^TRIAL-/i.test(wcode)) localStorage.setItem("today_web_trial_used", "1");
+            localStorage.removeItem("today_web_code");
+            localStorage.removeItem("today_web_expires_at");
+            wcode = "";
+          }
+        }
+      } catch (eW) { wdev = wdev || ""; }
+      window.__TODAY_WEB__ = { dev: wdev, code: wcode };
+      if (!wcode) {
+        document.documentElement.setAttribute("data-trial-lock", "on");
+        m = "report";   /* 쿠폰 없는 웹도 리포트부터 */
+      }
+    }
     var de = document.documentElement;
     if (allowSc) de.setAttribute("data-allow-scanner", "on");
     if (allowTh) de.setAttribute("data-allow-threads", "on");
@@ -4497,8 +4530,8 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   }
 
   /* ============================================================
-     🎁 앱 첫 진입 — 3일 무료체험 / 이용권 팝업 게이트 (2026-11-30 v1.7)
-     · TodayApp(앱) 이고 미인증일 때만 <html data-trial-lock="on"> — 웹 브라우저는 이 블록이 전부 꺼져 있다
+     🔑 첫 진입 — 3일 무료체험 / 이용권 팝업 게이트 (2026-11-30 v1.8)
+     · 앱(APK) 미인증 · 웹 브라우저(쿠폰 없음) 모두 <html data-trial-lock="on">
      · 리포트와 심플 상단 시황은 그대로, 핵심(상세·내 종목·관찰 5선·수급 시나리오)만 잠근다
      ============================================================ */
   html[data-trial-lock="on"] #sWatchList,
@@ -5201,14 +5234,14 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
         </div>
       </details>
       <p class="tgate-msg" id="tgateMsg" role="alert"></p>
-      <p class="tgate-foot" id="tgateFoot">무료체험은 기기당 1회 · 회원가입 없이 바로 시작해요</p>
+      <p class="tgate-foot" id="tgateFoot">무료체험은 기기(브라우저)당 1회 · 회원가입 없이 바로 시작해요</p>
     </div>
   </div>
 
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.7 · 2026.11.30<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.8 · 2026.11.30<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -11820,14 +11853,69 @@ const REPORT_DATA = [
   }
 
   /* ---------------- data.json 실시간 갱신 ----------------
-     · http(s)로 열면 ./data.json 을 캐시 없이 받아 내장 REPORT_DATA 를 교체한다.
-     · file:// 이거나 받지 못하면 내장 데이터 그대로 동작한다.
+     · http(s)로 열면 쿠폰 인증 RPC(get_market_data)를 먼저 부르고, 안 되면 ./data.json 을 받아
+       내장 REPORT_DATA 를 교체한다.
+     · file:// 이거나 둘 다 실패하면 내장 데이터 그대로 동작한다.
      ---------------------------------------------------------- */
   const LIVE_FIELDS = ["date", "sessions", "indices"];
 
   function looksLikeReport(r) {
     return r && typeof r === "object" && typeof r.date === "string" &&
       Array.isArray(r.sessions) && r.sessions.length > 0;
+  }
+
+  /* ---------------- 🔒 쿠폰 인증 데이터 (Supabase get_market_data) ----------------
+     · 앱(v1.0.6+ getDeviceId)·웹 쿠폰 인증 상태에서만 부른다 — 쿠폰 코드 + 기기 ID 가 모두 있어야 한다.
+     · 응답 {ok:true, days:[payload…]} 은 data.json 과 같은 모양이라 그대로 REPORT_DATA 로 쓴다.
+     · 비어 있거나 호출이 안 되면 null → 기존 data.json fetch 로 폴백(APK v1.0.5 과도기 호환).
+     · 서버가 만료·중지로 거부하면 웹은 저장된 코드를 지우고 다시 잠근다(앱은 앱이 상태를 관리).
+     ------------------------------------------------------------------------------------ */
+  function accessIdentity() {
+    const a = trialAccess();
+    if (!a || !a.authed || !a.code) return null;
+    let dev = "";
+    if (a.isApp) {
+      try {
+        if (window.TodayApp && typeof TodayApp.getDeviceId === "function") {
+          dev = String(TodayApp.getDeviceId() || "").trim();
+        }
+      } catch (e) { dev = ""; }
+    } else {
+      dev = webDeviceId();
+    }
+    if (!dev) return null;
+    return { code: String(a.code).trim(), dev: dev };
+  }
+
+  async function loadMarketRpc() {
+    const id = accessIdentity();
+    if (!id) return null;
+    const r = await sbRpc("get_market_data", { p_code: id.code, p_device_id: id.dev });
+    if (!r) return null;
+    if (r.ok === false) {
+      if (WEB_DENY.indexOf(String(r.reason || "")) >= 0) webLockOut(r);
+      return null;
+    }
+    const days = Array.isArray(r.days) ? r.days : (Array.isArray(r.items) ? r.items : null);
+    if (!days) return null;
+    const valid = days.filter(looksLikeReport);
+    return valid.length ? valid : null;
+  }
+
+  /* 서버가 쿠폰을 거부했다 — 웹은 저장을 지우고 다시 잠근다(앱은 앱이 처리하므로 건드리지 않는다) */
+  function webLockOut(r) {
+    const a = trialAccess();
+    if (a && a.isApp) return;
+    if (/^TRIAL-/i.test(storeGet(WEB_CODE_KEY))) storeSet(WEB_TRIAL_KEY, "1");
+    storeSet(WEB_CODE_KEY, "");
+    storeSet(WEB_EXP_KEY, "");
+    document.documentElement.setAttribute("data-trial-lock", "on");
+    if (TRIAL_GATE_MODES.indexOf(dashMode) >= 0) setMode("report");
+    paintCoupon();
+    render();
+    if (!TRIAL.open && trialOpen(null)) {
+      trialMsg((r && r.message) || "이용권이 만료되었거나 사용할 수 없습니다. 다시 입력해 주세요.");
+    }
   }
 
   /* 이 파일은 kr-market-project/ 에서도, today-repo/ 안에서도, GitHub Pages(/today/)에서도 열린다.
@@ -11857,12 +11945,17 @@ const REPORT_DATA = [
   async function loadLiveData() {
     if (!location.protocol.startsWith("http")) return false;
     let data = null;
-    for (const path of LIVE_PATHS) {
-      const d = await fetchLiveJSON(path);
-      if (!d || !d.length) continue;
-      /* 첫 성공본을 쓴다 — 없는 대체 경로까지 요청하면 404 콘솔 에러만 남는다 */
-      data = d;
-      break;
+    /* 1순위 — 쿠폰 인증 RPC. 비어 있거나 막히면 공개 data.json 으로 폴백 */
+    try { data = await loadMarketRpc(); } catch (e) { data = null; }
+    if (!data || !data.length) {
+      data = null;
+      for (const path of LIVE_PATHS) {
+        const d = await fetchLiveJSON(path);
+        if (!d || !d.length) continue;
+        /* 첫 성공본을 쓴다 — 없는 대체 경로까지 요청하면 404 콘솔 에러만 남는다 */
+        data = d;
+        break;
+      }
     }
     if (!data) return false;
 
@@ -15079,13 +15172,13 @@ const REPORT_DATA = [
   /* 앱이 get_scan_key 응답을 받은 뒤 부른다(페이지 로딩보다 늦게 올 수 있다) */
   window.__todayScanKeyReady = scanAutoUnlock;
 
-  /* ---------------- 🎁 앱 첫 진입 — 3일 무료체험 / 이용권 팝업 게이트 (v1.7, 2026-11-30) -------------
-     · TodayApp(앱) 이 있고 아직 인증되지 않은 때(access.authed = false)만 동작한다.
-       일반 웹 브라우저에는 TodayApp 이 없으므로 trialLocked() 가 늘 false — 화면은 예전 그대로다.
+  /* ---------------- 🎁 첫 진입 — 3일 무료체험 / 이용권 팝업 게이트 (v1.8, 2026-11-30) -------------
+     · 앱(TodayApp) 미인증 · 웹 브라우저(쿠폰 없음) 에서 동작한다(trialLocked).
      · 잠그는 곳: `상세` · `내 종목` 탭, `심플` 의 `관찰 5선` · `수급 시나리오` 탭, 종목 카드(차트·대응 시나리오)
      · 잠긴 자리는 CSS(html[data-trial-lock="on"])가 가리고 .tlock 안내를 남긴다.
      · 팝업 뒤 화면은 backdrop-filter: blur(6px). ✕ 닫기 = 요청했던 화면을 열지 않고 즉시 `리포트`로.
      · 앱이 결과를 돌려주는 자리: window.onTodayAccessChanged(state) · onTodayTrialError(msg) · onTodayCouponError(msg)
+     · 웹은 아래 webStartTrial() · webVerifyCoupon() 이 Supabase RPC 를 직접 부른다.
      --------------------------------------------------------------------------------------------- */
   const TRIAL_GATE_MODES = ["detail", "portfolio"];
   const TRIAL_GATE_PANELS = ["watch", "core"];
@@ -15097,21 +15190,103 @@ const REPORT_DATA = [
      비어 있으면 팝업에는 기간 구성·안내만 보이고, 채우면 `💳 구매 문의` 버튼이 외부 브라우저로 연다. */
   const PURCHASE_URL = "";
 
-  /* 앱이 알려 주는 접근 상태 — 웹 브라우저·구버전 APK 면 null */
+  /* ---------------- 🇰🇷 쿠폰 인증 — 앱(APK) · 웹 브라우저 공통 (v1.8) ----------------
+     · 앱: verify_coupon / start_free_trial / 기기 ID(ANDROID_ID)를 앱이 맡는다 — TodayApp.getAccessState().
+     · 웹: 쿠폰을 한 번 입력하면 localStorage 에 today_web_dev_id(UUID) · today_web_code 를 두고,
+       같은 RPC(verify_coupon · start_free_trial · get_market_data)를 브라우저에서 직접 부른다.
+     · 어느 쪽이든 서버가 최종 판정한다 — 코드가 만료·중지면 RPC 가 거부하고 화면은 다시 잠긴다.
+     ------------------------------------------------------------------------------------ */
+  const SB_BASE = "https://ngvvnsmtfjllqqbmuwyl.supabase.co";
+  const SB_KEY = "sb_publishable_9VDRtG7mC3uiBX3QrT0ISA_biYbt_J2";
+  const WEB_DEV_KEY = "today_web_dev_id";
+  const WEB_CODE_KEY = "today_web_code";
+  const WEB_EXP_KEY = "today_web_expires_at";
+  const WEB_TRIAL_KEY = "today_web_trial_used";
+  const WEB_DENY = ["not_found", "disabled", "expired", "device_limit", "device_not_registered", "invalid_input"];
+
+  function storeGet(key) { try { return localStorage.getItem(key) || ""; } catch (e) { return ""; } }
+  function storeSet(key, val) {
+    try {
+      if (val === null || val === undefined || val === "") localStorage.removeItem(key);
+      else localStorage.setItem(key, String(val));
+    } catch (e) { /* 저장소를 못 쓰는 환경 */ }
+  }
+
+  function newWebId() {
+    try { if (window.crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID(); } catch (e) { /* 아래 */ }
+    return "web-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+  }
+
+  function webDeviceId() {
+    const pre = window.__TODAY_WEB__ && window.__TODAY_WEB__.dev;
+    let id = pre || storeGet(WEB_DEV_KEY);
+    if (!id) { id = newWebId(); storeSet(WEB_DEV_KEY, id); }
+    return id;
+  }
+
+  function leftLabel(exp) {
+    if (!exp) return "";
+    const t = Date.parse(exp);
+    if (!isFinite(t)) return "";
+    const ms = t - Date.now();
+    if (ms <= 0) return "만료";
+    const d = Math.ceil(ms / 86400000);
+    return d + "일 남음";
+  }
+
+  /* 웹에 저장된 이용권 — 없으면 null */
+  function webAccess() {
+    const code = storeGet(WEB_CODE_KEY).trim();
+    if (!code) return null;
+    const exp = storeGet(WEB_EXP_KEY);
+    return {
+      isApp: false,
+      authed: true,
+      isTrial: /^TRIAL-/i.test(code),
+      trialUsed: storeGet(WEB_TRIAL_KEY) === "1",
+      code: code,
+      expires_at: exp,
+      left: leftLabel(exp),
+    };
+  }
+
+  function isWebSession() {
+    const a = trialAccess();
+    return !(a && a.isApp);
+  }
+
+  function sbRpc(fn, body) {
+    return fetch(SB_BASE + "/rest/v1/rpc/" + fn, {
+      method: "POST",
+      cache: "no-store",
+      headers: {
+        "apikey": SB_KEY,
+        "Authorization": "Bearer " + SB_KEY,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body || {}),
+    }).then((res) => (res && res.ok ? res.json() : null)).catch(() => null);
+  }
+
+  /* 앱이 알려 주는 접근 상태, 없으면 웹에 저장된 이용권 상태 — 둘 다 없으면 null(잠금) */
   function trialAccess() {
     try {
-      if (!window.TodayApp || typeof TodayApp.getAccessState !== "function") return null;
-      const raw = TodayApp.getAccessState();
-      const o = typeof raw === "string" ? JSON.parse(raw) : raw;
-      return o && o.isApp ? o : null;
-    } catch (e) {
-      return null;
-    }
+      if (window.TodayApp && typeof TodayApp.getAccessState === "function") {
+        const raw = TodayApp.getAccessState();
+        const o = typeof raw === "string" ? JSON.parse(raw) : raw;
+        if (o && o.isApp) {
+          o.authed = !!(o.authed || o.auth);
+          return o;
+        }
+      }
+    } catch (e) { /* 웹 경로로 */ }
+    return webAccess();
   }
 
   function trialLocked() {
     const a = trialAccess();
-    return !!(a && a.isApp && !a.authed);
+    if (!a) return true;              /* 웹 · 쿠폰 없음 */
+    return !a.authed;
   }
 
   function trialMsg(text) {
@@ -15256,6 +15431,62 @@ const REPORT_DATA = [
     trialCouponOpen(true);
   };
 
+  /* ---------------- 🌐 웹 브라우저 — 쿠폰/무료체험을 브라우저가 직접 검증 ----------------
+     · 앱과 같은 RPC 를 쓴다: 기기 ID = localStorage 의 today_web_dev_id(UUID).
+     · 성공하면 코드·만료일을 저장하고, 데이터를 Supabase 에서 다시 받은 뒤 잠금을 춘다.
+     --------------------------------------------------------------------------------- */
+  async function webAfterAuth() {
+    trialBusy(false);
+    try { await liveRefresh({ quiet: true }); } catch (e) { /* data.json 폴백 몫 */ }
+    trialUnlocked();
+  }
+
+  async function webStartTrial() {
+    const r = await sbRpc("start_free_trial", { p_device_id: webDeviceId() });
+    if (!r) {
+      trialBusy(false);
+      trialMsg("네트워크 연결을 확인해 주세요.");
+      return;
+    }
+    if (r.ok && r.code) {
+      storeSet(WEB_CODE_KEY, String(r.code).toUpperCase());
+      storeSet(WEB_EXP_KEY, r.expires_at || "");
+      storeSet(WEB_TRIAL_KEY, "1");
+      await webAfterAuth();
+      return;
+    }
+    trialBusy(false);
+    if (r.reason === "trial_used") {
+      storeSet(WEB_TRIAL_KEY, "1");
+      trialSub(TRIAL_SUB_USED);
+      trialStartVisible(false);
+      trialCouponOpen(true);
+      trialMsg(r.message || "3일 무료체험을 이미 사용했습니다. 이용권을 입력해 주세요.");
+      return;
+    }
+    trialMsg(r.message || "무료체험을 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+  }
+
+  async function webVerifyCoupon(code) {
+    const r = await sbRpc("verify_coupon", { p_code: code, p_device_id: webDeviceId() });
+    if (!r) {
+      trialBusy(false);
+      trialMsg("네트워크 연결을 확인해 주세요.");
+      return;
+    }
+    if (r.ok) {
+      const saved = String(r.code || code).toUpperCase();
+      storeSet(WEB_CODE_KEY, saved);
+      storeSet(WEB_EXP_KEY, r.expires_at || "");
+      if (/^TRIAL-/i.test(saved)) storeSet(WEB_TRIAL_KEY, "1");
+      await webAfterAuth();
+      return;
+    }
+    trialBusy(false);
+    trialMsg(r.message || "이용권을 확인하지 못했습니다.");
+    trialCouponOpen(true);
+  }
+
   /* 💳 이용권 안내의 구매 문의 버튼 — PURCHASE_URL 이 채워졌을 때만 보인다 */
   function paintPurchaseLink() {
     const a = $("#tgatePlanBuy"), note = $("#tgatePlanNote");
@@ -15284,19 +15515,22 @@ const REPORT_DATA = [
     if (go) go.addEventListener("click", () => {
       if (TRIAL.busy) return;
       logUsage("trial_start", "");
-      if (!window.TodayApp || typeof TodayApp.startFreeTrial !== "function") {
-        trialMsg("이 화면에서는 무료체험을 시작할 수 없어요. 이용권을 입력해 주세요.");
-        trialCouponOpen(true);
-        return;
-      }
       trialMsg("");
       trialBusy(true);
-      try {
-        TodayApp.startFreeTrial();      /* 결과는 window.onTodayAccessChanged / onTodayTrialError */
-      } catch (e) {
+      /* 앱이면 앱이(ANDROID_ID), 웹이면 브라우저가 Supabase start_free_trial 을 직접 부른다 */
+      if (window.TodayApp && typeof TodayApp.startFreeTrial === "function") {
+        try {
+          TodayApp.startFreeTrial();    /* 결과는 window.onTodayAccessChanged / onTodayTrialError */
+        } catch (e) {
+          trialBusy(false);
+          trialMsg("무료체험을 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+        }
+        return;
+      }
+      webStartTrial().catch(() => {
         trialBusy(false);
         trialMsg("무료체험을 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.");
-      }
+      });
     });
     const cp = $("#tgateCpToggle");
     if (cp) cp.addEventListener("click", () => {
@@ -15312,19 +15546,23 @@ const REPORT_DATA = [
       const inp = $("#tgateCode");
       const code = (inp ? inp.value : "").trim().toUpperCase();
       if (!code) { trialMsg("이용권 코드를 입력해 주세요."); if (inp) inp.focus(); return; }
-      if (!window.TodayApp || typeof TodayApp.verifyCoupon !== "function") {
-        trialMsg("이 화면에서는 이용권을 확인할 수 없어요.");
-        return;
-      }
       if (inp) inp.value = code;
       trialMsg("");
       trialBusy(true);
-      try {
-        TodayApp.verifyCoupon(code); /* 결과는 window.onTodayAccessChanged / onTodayCouponError */
-      } catch (err) {
+      if (window.TodayApp && typeof TodayApp.verifyCoupon === "function") {
+        try {
+          TodayApp.verifyCoupon(code); /* 결과는 window.onTodayAccessChanged / onTodayCouponError */
+        } catch (err) {
+          trialBusy(false);
+          trialMsg("이용권을 확인하지 못했습니다.");
+        }
+        return;
+      }
+      /* 웹 브라우저 — verify_coupon RPC 를 직접 호출 */
+      webVerifyCoupon(code).catch(() => {
         trialBusy(false);
         trialMsg("이용권을 확인하지 못했습니다.");
-      }
+      });
     });
     const inp = $("#tgateCode");
     if (inp) inp.addEventListener("input", () => trialMsg(""));   /* Enter 는 form submit 이 받는다 */
@@ -15360,16 +15598,38 @@ const REPORT_DATA = [
     }
   }
 
+  /* 내 쿠폰 — 앱은 TodayApp, 웹은 localStorage 에 저장된 이용권 코드 */
+  function couponInfo() {
+    const a = appCouponInfo();
+    if (a) return a;
+    const w = webAccess();
+    if (!w || !w.code) return null;
+    return { code: w.code, left: w.left };
+  }
+
   function paintCoupon() {
     const el = $("#myCoupon");
     if (!el) return;
-    const c = appCouponInfo();
+    const c = couponInfo();
     if (!c) {
+      /* 웹에서 쿠폰이 없으면 하단에 `🔑 이용권 입력` 버튼을 둔다 — 눌러서 바로 팝업을 연다 */
+      const w = trialAccess();
+      if (!(w && w.isApp) && !storeGet(WEB_CODE_KEY)) {
+        el.textContent = "🔑 이용권 입력";
+        el.hidden = false;
+        el.classList.add("on");
+        el.setAttribute("data-webcoupon", "1");
+        el.setAttribute("aria-label", "이용권(쿠폰) 입력 열기");
+        return;
+      }
       el.hidden = true;
       el.classList.remove("on");
+      el.removeAttribute("data-webcoupon");
       el.textContent = "";
       return;
     }
+    el.removeAttribute("data-webcoupon");
+    el.setAttribute("aria-label", "내 쿠폰 번호 복사");
     el.textContent = /^TRIAL-/i.test(c.code)
       ? "내 쿠폰: 무료체험 · " + (c.left || "3일 남음")
       : "내 쿠폰: " + c.code + " · " + (c.left || "기간 무제한");
@@ -15378,7 +15638,7 @@ const REPORT_DATA = [
   }
 
   function copyCouponCode() {
-    const c = appCouponInfo();
+    const c = couponInfo();
     if (!c) return;
     try {
       if (window.TodayApp && typeof TodayApp.copyCoupon === "function") {
@@ -15392,11 +15652,17 @@ const REPORT_DATA = [
   function wireCoupon() {
     const el = $("#myCoupon");
     if (!el) return;
-    el.addEventListener("click", copyCouponCode);
+    el.addEventListener("click", () => {
+      if (el.getAttribute("data-webcoupon") === "1") {
+        if (trialOpen(null)) trialCouponOpen(true);   /* 이용권 입력칸부터 */
+        return;
+      }
+      copyCouponCode();
+    });
     el.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        copyCouponCode();
+        el.click();
       }
     });
   }

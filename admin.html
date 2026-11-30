@@ -727,13 +727,23 @@
         <summary>
           <span class="cp-histico" aria-hidden="true">📦</span>
           <span>버전 업데이트 히스토리</span>
-          <span class="cp-histnow">v1.7 · APK v1.0.5</span>
+          <span class="cp-histnow">v1.8 · APK v1.0.6</span>
           <span class="cp-histchev" aria-hidden="true"></span>
         </summary>
         <div class="cp-histbody">
           <h3 class="cp-histsub">웹 대시보드 <span>wonies86.github.io/today</span></h3>
           <ol class="cp-histlist">
             <li class="cp-histitem cur">
+              <div class="cp-histv"><b>v1.8</b><i>2026.11.30</i></div>
+              <ul>
+                <li><b>일반 웹 브라우저도 쿠폰 인증</b> — <b>🔑 이용권 입력</b>·<b>🎁 3일 무료체험</b> 팝업이 웹에서도 뜨고, 브라우저 기기 ID(<code>today_web_dev_id</code> · UUID 1회 생성)로 <code>verify_coupon</code>·<code>start_free_trial</code> 을 직접 부른다</li>
+                <li>웹 미인증이면 앱과 똑같이 <b>리포트·심플 상단</b>만 보이고 핵심 영역은 잠금 — 하단 버전 줄 옆 <b>🔑 이용권 입력</b> 버튼으로 언제든 팝업을 연다</li>
+                <li>시장 데이터는 <b>쿠폰 인증 RPC(<code>get_market_data</code>)</b> 우선 — 비어 있거나 호출이 안 되면 기존 <code>data.json</code> 으로 폴백(APK v1.0.5 과도기 호환)</li>
+                <li>서버가 만료·중지로 거부하면 웹은 저장된 쿠폰을 지우고 다시 잠근다 — 판정은 늘 서버가 한다</li>
+                <li>시세 갱신이 끝나면 <code>data.json</code> 최근 10일을 Supabase <code>market_days</code> 로 자동 업로드(바뀐 날만)</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
               <div class="cp-histv"><b>v1.7</b><i>2026.11.30</i></div>
               <ul>
                 <li>발급 목록 카드의 <b>📊 추이</b>(또는 카드 본문)를 누르면 그 쿠폰만의 <b>최근 30일 접속 횟수 · 마지막 접속 · 일별 접속 · 많이 본 화면</b> 팝업</li>
@@ -813,6 +823,14 @@
           <h3 class="cp-histsub">안드로이드 APK <span>com.wonies.today</span></h3>
           <ol class="cp-histlist">
             <li class="cp-histitem cur">
+              <div class="cp-histv"><b>v1.0.6</b><i>2026.11.30</i></div>
+              <ul>
+                <li>브리지 <code>getDeviceId()</code> 추가 — 웹(v1.8)이 기기 쿠폰 ID(<b>ANDROID_ID</b>)를 받아 <code>get_market_data</code> RPC 로 핵심 데이터를 받는다</li>
+                <li>기존 브리지·동작은 그대로 — v1.0.5 위에 덮어 설치 가능(같은 <code>debug.keystore</code> 서명)</li>
+                <li class="meta">build 12:57 · 66,013 bytes · <code>sha256 c1e4ad4a…</code></li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
               <div class="cp-histv"><b>v1.0.5</b><i>2026.11.30</i></div>
               <ul>
                 <li><b>첫 화면이 쿠폰 입력창이 아니라 대시보드</b> — 리포트·심플 시황은 그대로, 핵심만 웹(v1.7) 팝업이 잠근다</li>

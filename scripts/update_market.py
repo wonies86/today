@@ -3517,6 +3517,102 @@ def stage_charts_in_ci():
         log("    charts.json 스테이징 실패 — 다음 실행에서 다시 시도")
 
 
+# ---------------------------------------------------------------- Supabase 동기화 (데이터 잠금)
+# · data.json 을 저장한 뒤 최근 10일을 Supabase market_days 로 upsert 한다.
+#   대시보드·앱은 쿠폰 인증을 거친 get_market_data RPC 로 같은 데이터를 받는다.
+#   공개 data.json 은 아직 그대로 두므로 이 단계가 실패해도 화면은 예전처럼 동작한다.
+# · 키는 절대 저장소에 적지 않는다 — 환경변수 SUPABASE_SERVICE_KEY 또는
+#   워크스페이스 전용 파일(/workspace/android-build/supabase_service.env)에서만 읽는다.
+# · sb_secret_… 키는 Authorization: Bearer 를 붙이면 403 이라 apikey 헤더만 보낸다.
+SUPABASE_URL_DEFAULT = "https://ngvvnsmtfjllqqbmuwyl.supabase.co"
+SUPABASE_ENV_FILES = (
+    Path("/workspace/android-build/supabase_service.env"),
+    Path(__file__).resolve().parent.parent.parent / "android-build" / "supabase_service.env",
+)
+SUPABASE_DAYS = 10
+_SUPABASE_STATE = {"checked": False, "key": "", "url": ""}
+
+
+def supabase_config():
+    """(url, service_key) — 없으면 ("", ""). 매 실행 한 번만 파일을 읽는다."""
+    if _SUPABASE_STATE["checked"]:
+        return _SUPABASE_STATE["url"], _SUPABASE_STATE["key"]
+    _SUPABASE_STATE["checked"] = True
+    key = (os.environ.get("SUPABASE_SERVICE_KEY") or "").strip()
+    url = (os.environ.get("SUPABASE_URL") or "").strip()
+    if not key:
+        for path in SUPABASE_ENV_FILES:
+            try:
+                if not path.exists():
+                    continue
+                for line in path.read_text(encoding="utf-8").splitlines():
+                    line = line.strip()
+                    if line.startswith("#") or "=" not in line:
+                        continue
+                    name, value = line.split("=", 1)
+                    value = value.strip().strip('"').strip("'")
+                    if name.strip() == "SUPABASE_SERVICE_KEY" and value:
+                        key = value
+                    elif name.strip() == "SUPABASE_URL" and value and not url:
+                        url = value
+                if key:
+                    break
+            except Exception:                     # noqa: BLE001 — 파일을 못 읽으면 그냥 넘어간다
+                continue
+    _SUPABASE_STATE["key"] = key
+    _SUPABASE_STATE["url"] = (url or SUPABASE_URL_DEFAULT).rstrip("/")
+    return _SUPABASE_STATE["url"], _SUPABASE_STATE["key"]
+
+
+def _supabase_call(url, key, method="GET", payload=None, prefer=None):
+    """PostgREST 한 번 호출 — 본문 문자열을 돌려준다(실패는 예외)."""
+    headers = {"apikey": key, "Content-Type": "application/json"}
+    if not key.startswith("sb_secret_"):
+        headers["Authorization"] = "Bearer " + key
+    if prefer:
+        headers["Prefer"] = prefer
+    data = None
+    if payload is not None:
+        data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    req = urllib.request.Request(url, data=data, method=method, headers=headers)
+    with urllib.request.urlopen(req, timeout=30) as res:
+        return res.read().decode("utf-8", "replace")
+
+
+def supabase_sync(data) -> None:
+    """data.json 최근 10일을 market_days 로 upsert — 실패해도 본 작업은 계속한다."""
+    url, key = supabase_config()
+    if not key:
+        return                                     # 키 없음 — 조용히 건너뛴다
+    try:
+        rows = [r for r in (data or []) if isinstance(r, dict) and r.get("date")]
+        rows.sort(key=lambda r: str(r.get("date")))
+        rows = rows[-SUPABASE_DAYS:]
+        if not rows:
+            return
+        base = url + "/rest/v1/market_days"
+        # 이미 같은 날짜·같은 updatedAt 이 올라가 있으면 다시 올리지 않는다(업로드량 절감)
+        known = {}
+        try:
+            raw = _supabase_call(
+                base + "?select=date,updatedAt:payload->>updatedAt&limit=60", key)
+            for item in json.loads(raw or "[]"):
+                if isinstance(item, dict) and item.get("date"):
+                    known[str(item["date"])] = str(item.get("updatedAt") or "")
+        except Exception:                          # noqa: BLE001 — 못 읽으면 전부 올린다
+            known = {}
+        todo = [r for r in rows if known.get(str(r["date"])) != str(r.get("updatedAt") or "")]
+        if not todo:
+            log(f"    Supabase: 최근 {len(rows)}일 이미 최신 — 업로드 생략")
+            return
+        body = [{"date": r["date"], "payload": r} for r in todo]
+        _supabase_call(base + "?on_conflict=date", key, method="POST", payload=body,
+                       prefer="resolution=merge-duplicates,return=minimal")
+        log(f"    Supabase: {len(todo)}일 업로드 ({todo[0]['date']} ~ {todo[-1]['date']})")
+    except Exception as exc:                       # noqa: BLE001 — 업로드 실패가 갱신을 막지 않는다
+        warn(f"Supabase 업로드 실패({type(exc).__name__}) — data.json 은 정상 저장됨")
+
+
 def save_data_files(data, charts_base=None):
     """data.json + charts.json 을 함께 쓴다(내용이 바뀐 파일만).
 
@@ -5049,6 +5145,7 @@ def main(argv):
         charts_changed = save_data_files(old_data, charts_base)[1]
         log("  · 시세가 그대로 — data.json 변경 없음" +
             (" · charts.json 만 갱신." if charts_changed else "."))
+        supabase_sync(old_data)                    # 지난 실행에서 못 올린 날이 있으면 여기서 채운다
         return 0
     by_date = {d.get("date"): d for d in old_data if d.get("date")}
     by_date[date_str] = entry
@@ -5067,10 +5164,12 @@ def main(argv):
     data_changed, charts_changed, text = save_data_files(data, charts_base)
     if not data_changed and not charts_changed:
         log("  · 변경 없음 — data.json 그대로 둡니다.")
+        supabase_sync(data)
         return 0
 
     elapsed = time.time() - started
     log(f"  · data.json 갱신 완료 ({len(data)}개 날짜, {len(text.encode()) / 1024:.1f}KB, {elapsed:.1f}초)")
+    supabase_sync(data)                            # 쿠폰 인증 RPC(get_market_data)용 사본
     if charts_changed:
         log(f"    charts.json {CHARTS_PATH.stat().st_size / 1024:.1f}KB (일봉 분리 저장)")
     if rows:
