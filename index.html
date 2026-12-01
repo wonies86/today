@@ -14109,6 +14109,15 @@ const REPORT_DATA = [
     const meta = $("#labMeta");
     const tabs = $("#labTabs");
     if (!box) return;
+    /* 지난 날짜(data.json 기록)에는 전 종목 시세 인덱스가 없다 — 빈 탭 4개를 남기지 않고 통째로 접는다 */
+    const sec = box.closest("section");
+    if (!labRows(report).length) {
+      if (sec) sec.hidden = true;
+      if (meta) meta.innerHTML = "";
+      box.innerHTML = "";
+      return;
+    }
+    if (sec) sec.hidden = false;
     if (tabs) Array.prototype.forEach.call(tabs.children, (b) => {
       b.setAttribute("aria-selected", String(b.getAttribute("data-lab") === LAB.tab));
     });
