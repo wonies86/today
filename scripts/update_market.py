@@ -4371,6 +4371,43 @@ def build_watch_item(rank, info, quote, ind, why):
     }
 
 
+# ---------------------------------------------- 관찰 5선 급변 감지(로그 전용)
+# 2026-12-02: 30분 피클 점검을 접고 5분 크론이 '관찰 5선 수급 이탈'을 대신 본다.
+#   · data.json 스키마는 건드리지 않는다 — 경고 로그만 남기고, 교체 판단은 리포트 때 사람이 한다.
+#   · 비교 기준은 같은 날 data.json 에 저장된 직전 갱신값(등락률)과 전일 종가다.
+WATCH_DROP_MIN_PP = 4.0        # 직전 갱신 대비 -4%p 이상 밀리면 급락
+WATCH_FALL_MIN_PCT = -4.0      # 전일 종가 대비 -4% 아래면 급락
+
+
+def watch_alerts(watchlist, prev_watchlist=None):
+    """관찰 5선 급변 줄 목록 — 종목명 기준으로 직전 갱신·전일 종가와 비교한다."""
+    prev_chg = {}
+    for w in prev_watchlist or []:
+        if isinstance(w, dict) and w.get("name"):
+            prev_chg[w["name"]] = to_float(w.get("chg"))
+    lines = []
+    for w in watchlist or []:
+        if not isinstance(w, dict):
+            continue
+        name = w.get("name")
+        chg = to_float(w.get("chg"))
+        if not name or chg is None:
+            continue
+        base = prev_chg.get(name)
+        if base is not None:
+            moved = chg - base
+            if moved <= -WATCH_DROP_MIN_PP:
+                lines.append(f"{name} {base:+.2f}% → {chg:+.2f}% "
+                             f"({moved:+.1f}%p · 직전 갱신 대비 급락)")
+                continue
+            if base >= 0 > chg:
+                lines.append(f"{name} {base:+.2f}% → {chg:+.2f}% (플러스→마이너스 전환)")
+                continue
+        if chg <= WATCH_FALL_MIN_PCT:
+            lines.append(f"{name} {chg:+.2f}% (전일 종가 대비)")
+    return lines
+
+
 # ---------------------------------------------------------------- 수급 순환
 ROT_WINDOW = 40          # 순환 후보 판정에 쓰는 거래대금 상위 범위
 ROT_MAX_STOCKS = 3       # 섹터 카드에 보여줄 종목 수
@@ -5429,6 +5466,11 @@ def main(argv):
     entry.pop("_industry_metric", None)
     entry.pop("_value_ranks", None)
     entry["updatedAt"] = now.isoformat(timespec="seconds")
+
+    # 관찰 5선 수급 급변 감지 — data.json 은 그대로 두고 경고 로그만 남긴다.
+    # (접은 30분 피클 점검 대신 5분 크론이 장중 관찰 5선 이탈을 알려 주는 자리)
+    for line in watch_alerts(entry.get("watchlist"), (old_entry or {}).get("watchlist")):
+        warn(f"관찰 5선 급변 — {line}")
 
     # 6-1) 차트(일봉) — 모달 📈 차트 탭용. 전 종목 인덱스 + 관찰·카드 종목
     chart_codes = [row[0] for row in (all_stocks or []) if row] + target_codes + card_codes
