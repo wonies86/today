@@ -4666,7 +4666,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
       font-weight:800;color:var(--mute)}
     .pf-ocr-tbl td[data-l="수량"]{grid-column:3}
     .pf-ocr-tbl td[data-l="매입가"]{grid-column:4}
-    .pf-ocr-tbl td[data-l="매도가"]{grid-column:5}
+    .pf-ocr-tbl td[data-l="매도체결가"]{grid-column:5}
     .pf-ocr-tbl td.p{grid-column:3 / -1;grid-row:3;text-align:left;display:flex;align-items:baseline;gap:6px}
     .pf-ocr-tbl td.p small{display:inline}
   }
@@ -18972,7 +18972,8 @@ const REPORT_DATA = [
     pfRenderJrStats();
     if (!box) return;
     if (!PF.jr.length) {
-      box.innerHTML = '<div class="pf-empty">청산한 기록이 없습니다<br>보유 카드의 <b>매도</b>를 누르면 실현손익이 여기로 옮겨집니다</div>';
+      box.innerHTML = '<div class="pf-empty">청산한 기록이 없습니다<br>보유 카드의 <b>매도</b>를 누르면 실현손익이 여기로 옮겨집니다<br>' +
+        "키움 실현손익 캡처가 있으면 <b>📷 캡처 등록</b>으로 한꺼번에 넣을 수 있습니다</div>";
       return;
     }
     if (!list.length) {
@@ -19842,7 +19843,7 @@ const REPORT_DATA = [
           (r.qty ? pfMoney(r.qty) : "") + '" aria-label="수량"></td>' +
         '<td class="num" data-l="매입가"><input type="text" inputmode="decimal" data-f="buy" value="' +
           (r.buy ? pfMoney(r.buy) : "") + '" aria-label="매입가"></td>' +
-        '<td class="num" data-l="매도가"><input type="text" inputmode="decimal" data-f="sell" value="' +
+        '<td class="num" data-l="매도체결가"><input type="text" inputmode="decimal" data-f="sell" value="' +
           (r.sell ? pfMoney(r.sell) : "") + '" aria-label="매도체결가"></td>' +
         '<td class="p"><span class="' + dir(c.net) + '">' + pfSigned(c.net) + "</span><small>" + pct(c.netPct) + "</small></td>" +
         "</tr>";
@@ -19950,7 +19951,7 @@ const REPORT_DATA = [
           const hasPrice = /매입가|매도/.test(t);
           throw new Error(hasPrice
             ? "표의 줄을 찾지 못했습니다 · 일자·종목명·가격이 한 화면에 다 보이는 캡처인지 확인해 주세요"
-            : "이 사진에는 수량·매입가가 없습니다 · 2장 모드로 왼쪽·오른쪽을 나뉘 넣어 주세요");
+            : "이 사진에는 수량·매입가가 없습니다 · 2장 모드로 왼쪽·오른쪽을 나눠 넣어 주세요");
         }
       } else {
         pfOcrProg("왼쪽 사진 읽는 중 (일자·종목명)");
