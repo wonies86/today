@@ -4742,7 +4742,7 @@ def merge_entry(new, old):
         return out
     for key in ("label", "shortLabel", "context", "articles",
                 "disclaimer", "rangeLabels", "axis", "stages", "issue", "threads",
-                "preMarket", "usMarket"):
+                "preMarket", "usMarket", "overnightThemes"):
         if key in old:
             out[key] = old[key]
 

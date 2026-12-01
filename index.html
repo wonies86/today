@@ -1791,6 +1791,83 @@
     .us-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
   }
 
+  /* ---- 🧭 간밤 테마 재료 → 국내 관련주 (2026-12-01) ----
+     미장 테마판 바로 아래 · 재료(보도) → 미국 반응 → 국내 관련주 순서 한 장 */
+  .ov{position:relative;margin-bottom:12px;border:1px solid var(--line-3);border-radius:var(--radius);
+    background:var(--card);box-shadow:var(--shadow);overflow:hidden}
+  .ov::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+    background:linear-gradient(180deg,var(--amber),var(--violet))}
+  .ov[hidden]{display:none}
+  .ov-head{display:flex;align-items:flex-start;gap:8px;padding:10px 12px 9px 15px;border-bottom:1px solid var(--line-2)}
+  .ov-head-main{flex:1 1 auto;min-width:0}
+  .ov-title{margin:0;font-size:12.5px;font-weight:850;letter-spacing:-.03em;color:var(--ink);line-height:1.35}
+  .ov-ver{flex:0 0 auto;font-size:8.5px;font-weight:900;letter-spacing:-.01em;color:var(--teal);
+    background:var(--teal-soft);border:1px solid var(--line-2);border-radius:999px;padding:2px 6px;white-space:nowrap}
+  .ov-asof{margin:3px 0 0;font-size:9.5px;font-weight:700;color:var(--mute);line-height:1.45}
+  /* 재료 한 칸 */
+  .ov-mat{padding:10px 12px 11px 15px}
+  .ov-mat + .ov-mat{border-top:1px solid var(--line-2)}
+  .ov-kick{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .ov-num{flex:0 0 auto;font-size:8.5px;font-weight:900;letter-spacing:-.01em;color:#fff;
+    background:linear-gradient(135deg,#b45309,#d97706);border-radius:5px;padding:1px 5px}
+  .ov-when{flex:1 1 auto;min-width:0;font-size:9px;font-weight:750;color:var(--mute);
+    font-variant-numeric:tabular-nums;line-height:1.4}
+  .ov-mt{margin:5px 0 0;font-size:11.5px;font-weight:850;letter-spacing:-.03em;color:var(--ink);line-height:1.45}
+  .ov-sum{margin:5px 0 0;font-size:10px;font-weight:650;line-height:1.6;color:var(--ink-2)}
+  .ov-sum b{font-weight:850;color:var(--ink)}
+  /* 미국 반응 — 알약 칩 */
+  .ov-lab{display:flex;align-items:center;gap:4px;margin:9px 0 0;font-size:8.5px;font-weight:900;
+    letter-spacing:.01em;color:var(--mute)}
+  .ov-lab i{font-style:normal;color:var(--line-3);font-weight:700}
+  .ov-us{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  .ov-chip{display:inline-flex;align-items:baseline;gap:3px;padding:2px 6px;border-radius:999px;
+    background:var(--bg-soft);border:1px solid var(--line-2);font-size:9px;font-weight:800;
+    letter-spacing:-.02em;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ov-chip em{font-style:normal;font-weight:750;color:var(--mute);font-size:8.5px}
+  .ov-chip i{font-style:normal;font-weight:900}
+  .ov-chip.hot{background:var(--up-soft);border-color:transparent}
+  .ov-chip i.up{color:var(--up)}
+  .ov-chip i.down{color:var(--down)}
+  .ov-chip.hot i{color:var(--up)}
+  .ov-chip.cool{background:var(--down-soft);border-color:transparent}
+  .ov-chip.cool i{color:var(--down)}
+  .ov-usnote{margin:4px 0 0;font-size:9px;font-weight:700;line-height:1.5;color:var(--mute)}
+  /* 국내 연관 테마 */
+  .ov-theme{margin:8px 0 0;padding:4px 7px;border-radius:8px;background:var(--violet-soft);
+    border:1px solid var(--line-2);font-size:9px;font-weight:800;letter-spacing:-.02em;color:var(--violet);line-height:1.45}
+  /* 국내 관련주 — 이름·배지·등락률 한 줄, 근거는 그 아래 */
+  .ov-stk{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin-top:6px}
+  .ov-row{padding:5px 0;border-top:1px dashed var(--line-2)}
+  .ov-row:first-child{border-top:0}
+  .ov-rh{display:flex;align-items:center;gap:4px;min-width:0;flex-wrap:wrap}
+  .ov-nm{font-size:10.5px;font-weight:850;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+  .ov-code{font-size:8px;font-weight:750;color:var(--mute);font-variant-numeric:tabular-nums}
+  .ov-tag{flex:0 0 auto;font-size:7.5px;font-weight:900;letter-spacing:-.02em;line-height:1.6;
+    padding:0 4px;border-radius:4px;white-space:nowrap}
+  .ov-tag.direct{background:var(--up-soft);color:var(--up)}
+  .ov-tag.indirect{background:var(--amber-soft);color:var(--amber)}
+  .ov-chg{margin-left:auto;flex:0 0 auto;font-size:10px;font-weight:900;letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ov-chg em{font-style:normal;font-size:8px;font-weight:750;color:var(--mute);margin-left:3px}
+  .ov-why{margin:2px 0 0;font-size:8.5px;font-weight:650;line-height:1.5;color:var(--mute)}
+  .ov-also{margin:6px 0 0;font-size:8.5px;font-weight:700;line-height:1.5;color:var(--mute)}
+  /* 계약 아님·미확정 — 숫자를 과신하지 않게 한 줄로 남긴다 */
+  .ov-cav{margin:8px 0 0;padding:5px 7px;border-radius:8px;background:var(--amber-soft);
+    border:1px solid var(--line-2);font-size:8.5px;font-weight:700;line-height:1.55;color:var(--amber)}
+  /* 출처 링크 */
+  .ov-src{margin:7px 0 0;font-size:8.5px;font-weight:750;line-height:1.7;color:var(--mute)}
+  .ov-src a{color:var(--violet);text-decoration:none;border-bottom:1px solid var(--line-3)}
+  .ov-src a:active{opacity:.7}
+  /* 잠금 — 미인증이면 국내 관련주 자리만 가리고 무료체험으로 잇는다 */
+  html[data-trial-lock="on"] .ov-dom{display:none !important}
+  .ov .tlock{margin-top:8px;padding:14px 12px}
+  @media (min-width:641px){
+    .ov-stk{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+    .ov-row:nth-child(2){border-top:0}
+    .ov-mt{font-size:12px}
+    .ov-sum{font-size:10.5px}
+  }
+
   /* ---- 구간 리포트 카드 ---- */
   .rblock + .rblock{margin-top:10px}
   .rblock-head{display:flex;align-items:center;gap:6px;margin:0 2px 5px}
@@ -4711,6 +4788,9 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
 
     <!-- 🇺🇸 전일 미장 강세 섹터 — data.json usMarket 이 있는 날짜에만 -->
     <div id="usHost"></div>
+
+    <!-- 🧭 간밤 테마 재료 → 국내 관련주 — data.json overnightThemes 가 있는 날짜에만 -->
+    <div id="ovHost"></div>
 
     <!-- 구간 이슈 리포트 (장전·정규장·애프터) -->
     <section class="issuebar" id="issueBar" aria-label="시장 핵심 이슈" aria-live="polite" hidden></section>
@@ -8198,6 +8278,111 @@ const REPORT_DATA = [
     host.innerHTML = usMarketHTML(u);
     const btn = $("#usShotBtn");
     if (btn) btn.addEventListener("click", () => openUsShot(report));
+  }
+
+  /* ============================================================
+     🧭 간밤 테마 재료 → 국내 관련주 — data.json overnightThemes
+     ------------------------------------------------------------
+     overnightThemes = {
+       asOf:"미국 11/30(월) 마감 · 국내 12/1 장초반(09:26~10:08)",
+       note:"종목 등락률은 장초반 스냅샷",
+       items:[{
+         kicker:"재료 1", title:"…", when:"블룸버그 11/30 16:48 ET · 12/1 06:48 KST",
+         summary:"…",
+         us:[{k:"블룸에너지(BE)", v:18.03, s:"$192.42 종가"}],   ← 미국 반응 칩
+         usNote:"UBS·모건스탠리 코멘트 한 줄",
+         theme:"연료전지(SOFC) · AI 데이터센터 현장발전",
+         stocks:[{name:"비나텍", code:"126340", tag:"직접 공급", chg:21.95,
+                  why:"…", t:"09:27"}],
+         also:"그 외 동반 강세 한 줄", caveat:"계약 아님·미확정 안내",
+         sources:[{t:"Bloomberg", u:"https://…"}]
+       }]
+     }
+     · 값은 사람이 원문·공시로 확인해 넣는다 — 스크립트가 계산해 만들지 않는다.
+     · 날짜 항목에 overnightThemes 가 없으면 섹션을 아예 그리지 않는다(과거 날짜).
+     · 미인증(웹 쿠폰 없음·앱 무료체험 전)에는 제목·핵심·미국 반응까지만 보이고
+       국내 관련주(.ov-dom)는 CSS 가 가린 뒤 .tlock 안내로 무료체험을 연결한다.
+     ============================================================ */
+  function ovStocksHTML(list) {
+    return (list || []).filter((x) => x && x.name).map((x) => {
+      const tag = String(x.tag || "");
+      const cls = /간접/.test(tag) ? "indirect" : "direct";
+      const chg = typeof x.chg === "number" ? x.chg : null;
+      return '<div class="ov-row">' +
+        '<div class="ov-rh">' +
+          '<b class="ov-nm">' + esc(x.name) + "</b>" +
+          (x.code ? '<span class="ov-code">' + esc(x.code) + "</span>" : "") +
+          (tag ? '<span class="ov-tag ' + cls + '">' + esc(tag) + "</span>" : "") +
+          (chg == null ? ""
+            : '<span class="ov-chg ' + dir(chg) + '">' + pct(chg) +
+              (x.t ? "<em>" + esc(x.t) + "</em>" : "") + "</span>") +
+        "</div>" +
+        (x.why ? '<p class="ov-why">' + rich(x.why) + "</p>" : "") +
+      "</div>";
+    }).join("");
+  }
+
+  function ovItemHTML(it, i) {
+    const us = (it.us || []).filter((c) => c && c.k).map((c) => {
+      const hot = typeof c.v === "number" && c.v >= 5 ? " hot" : (typeof c.v === "number" && c.v <= -3 ? " cool" : "");
+      return '<span class="ov-chip' + hot + '">' + esc(c.k) +
+        (typeof c.v === "number" ? " <i class=\"" + dir(c.v) + "\">" + pct(c.v) + "</i>" : "") +
+        (c.s ? " <em>" + esc(c.s) + "</em>" : "") + "</span>";
+    }).join("");
+    const src = (it.sources || []).filter((s) => s && s.u).map((s) =>
+      '<a href="' + esc(s.u) + '" target="_blank" rel="noopener noreferrer">' +
+        esc(s.t || s.u) + "</a>").join(" · ");
+    return '<div class="ov-mat">' +
+      '<div class="ov-kick"><span class="ov-num">' + esc(it.kicker || ("재료 " + (i + 1))) + "</span>" +
+        (it.when ? '<span class="ov-when">' + esc(it.when) + "</span>" : "") + "</div>" +
+      '<h3 class="ov-mt">' + esc(it.title || "") + "</h3>" +
+      (it.summary ? '<p class="ov-sum">' + rich(it.summary) + "</p>" : "") +
+      (us ? '<p class="ov-lab">미국 반응 <i>|</i></p><div class="ov-us">' + us + "</div>" : "") +
+      (it.usNote ? '<p class="ov-usnote">' + rich(it.usNote) + "</p>" : "") +
+      '<div class="ov-dom">' +
+        (it.theme ? '<p class="ov-theme">국내 연관 테마 · ' + esc(it.theme) + "</p>" : "") +
+        (it.stocks && it.stocks.length
+          ? '<p class="ov-lab">국내 관련주 <i>|</i></p><div class="ov-stk">' + ovStocksHTML(it.stocks) + "</div>"
+          : "") +
+        (it.also ? '<p class="ov-also">' + rich(it.also) + "</p>" : "") +
+      "</div>" +
+      '<p class="tlock ov-tlock">' +
+        "<b>🔒 국내 관련주 " + ((it.stocks || []).length || "") + "종목은 무료체험 후</b>" +
+        "<span>미장 재료가 국내 어느 종목으로 이어지는지 3일 동안 무료로</span>" +
+        '<button type="button" data-tgate="ov">🎁 3일 무료로 보기</button>' +
+      "</p>" +
+      (it.caveat ? '<p class="ov-cav">⚠ ' + rich(it.caveat) + "</p>" : "") +
+      (src ? '<p class="ov-src">출처 ' + src + "</p>" : "") +
+    "</div>";
+  }
+
+  function ovHTML(o) {
+    const items = (o.items || []).filter((x) => x && x.title);
+    return '<section class="ov" aria-labelledby="ovTitle">' +
+      '<div class="ov-head">' +
+        '<div class="ov-head-main">' +
+          '<h2 class="ov-title" id="ovTitle">🧭 간밤 테마 재료 → 국내 관련주</h2>' +
+          '<p class="ov-asof">' + esc(o.asOf || "") +
+            (o.note ? " · " + esc(o.note) : "") + "</p>" +
+        "</div>" +
+        '<span class="ov-ver">원문·공시 교차확인</span>' +
+      "</div>" +
+      items.map(ovItemHTML).join("") +
+    "</section>";
+  }
+
+  function renderOvernightThemes(report) {
+    const host = $("#ovHost");
+    if (!host) return;
+    const o = report && report.overnightThemes;
+    const items = (o && Array.isArray(o.items)) ? o.items.filter((x) => x && x.title) : [];
+    if (!items.length) {
+      host.hidden = true;
+      host.innerHTML = "";
+      return;
+    }
+    host.hidden = false;
+    host.innerHTML = ovHTML(o);
   }
 
   /* 캡쳐용 760px 테마판 — 화면 테마와 무관하게 항상 라이트(스레드 공유용) */
@@ -17375,6 +17560,7 @@ const REPORT_DATA = [
     renderChrome(report);
     renderSwitcher(report);
     renderUsMarket(report);
+    renderOvernightThemes(report);
     renderIssue(report);
     renderRole(report);
     renderSessBrief(report);
