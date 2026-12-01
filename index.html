@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
+<!-- 2026-12-02 — GitHub Pages 는 index.html 을 `cache-control: max-age=600` 으로 내려보낸다.
+     새 배포가 있어도 브라우저·앱(WebView)이 옛 문서에 갇히지 않도록 캐시 금지 메타를 함께 둔다.
+     실제 차단은 ↻ 새로고침의 ?_v= 캐시 버스터와, 복귀·새 배포 감지 시 자동 갈아끼우기가 맡는다. -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <script>
   /* 첫 페인트 전에 보기 모드와 테마를 확정한다 — 저장값이 깜빡이지 않게 */
   try {
@@ -384,7 +390,23 @@
   .refresh-btn .ic{display:block;line-height:1;transform-origin:50% 50%;flex:0 0 auto}
   .refresh-btn .lbl{line-height:1.2}
   .refresh-btn.is-spinning .ic{animation:spin .55s cubic-bezier(.4,0,.2,1)}
+  /* 누르는 즉시 — 색·라벨이 바뀌고 아이콘이 계속 돈다(문서를 새로 받는 동안) */
+  .refresh-btn.is-busy{color:var(--violet);border-color:var(--violet);background:var(--bg-soft);cursor:progress}
+  .refresh-btn.is-busy .ic{animation:spin .8s linear infinite}
+  .refresh-btn.is-done{color:#0f9d58;border-color:#9fd9b6;background:#f2fbf6}
+  html[data-theme="dark"] .refresh-btn.is-done{color:#5fd38c;border-color:#2f6b47;background:#132419}
   @keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  /* 새 화면으로 바뀌었다는 한 줄 안내 — 기본 2.6초 뒤 사라진다 */
+  .fresh-note{
+    position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);
+    transform:translate(-50%,10px);z-index:9998;max-width:calc(100vw - 32px);
+    padding:8px 14px;border-radius:999px;border:1px solid var(--line);
+    background:var(--bg-soft);color:var(--ink);font-size:12px;font-weight:700;
+    box-shadow:0 6px 22px rgba(0,0,0,.22);opacity:0;pointer-events:none;
+    transition:opacity .18s ease,transform .18s ease;white-space:nowrap;
+    text-overflow:ellipsis;overflow:hidden;
+  }
+  .fresh-note.on{opacity:1;transform:translate(-50%,0)}
 
   /* ============================================================
      날짜 선택 — 달력 피커(버튼 + 월간 달력)
@@ -12555,6 +12577,8 @@ const REPORT_DATA = [
     const ok = await loadLiveData({ light: !!(options && options.light) });
     if (ok) {
       render();
+      /* 새로고침으로 다시 뜬 화면 — 내장 데이터에 없던 그 날짜가 data.json 으로 들어왔으면 여기서 되돌린다 */
+      applyPendingRestore();
       /* data.json 이 새로 오면 조건식 암호문도 바뀐다 — 풀어 둔 탭은 그 날짜를 다시 푼다 */
       scanSyncStale();
       /* 앱(allow_scanner)이면 아직 잠겨 있을 때만 자동 통과를 다시 시도한다 */
@@ -12568,10 +12592,186 @@ const REPORT_DATA = [
     return ok;
   }
 
+  /* ======================================================================
+     상단 ↻ 새로고침 — 2026-12-02: data.json 만이 아니라 **문서(index.html) 자체**를 새로 받는다
+     ----------------------------------------------------------------------
+     · 예전에는 data.json 만 다시 받아 화면을 갈아끼웠다. 그래서 새 배포로 바뀐
+       UI·JS 코드(예: 간밤 테마 재료 분할 캡처)는 아무리 눌러도 그대로였다.
+     · GitHub Pages 는 index.html 을 `cache-control: max-age=600` 으로 내려보내고
+       앱(WebView)은 문서를 메모리에 들고 있으므로, 주소에 `?_v=시각` 을 붙여
+       캐시에 없는 새 주소로 이동한다(=언제나 원본에서 받는다).
+     · 그 전에 보던 탭·날짜·구간·스크롤은 sessionStorage 에 잠깐 적어 두었다가
+       새 문서가 뜨면 `takeRefreshState()` 로 되돌린다(쿠폰 인증·localStorage 는 그대로).
+     ====================================================================== */
+  const REFRESH_STATE_KEY = "kr_dash_refresh_state";   /* 새로고침 직전 화면 상태 — 한 번만 쓴다 */
+  const REFRESH_DONE_KEY = "kr_dash_refresh_done";     /* 새 문서로 바뀌었다는 표시(manual|auto) */
+  const REFRESH_RELOAD_KEY = "kr_dash_reload_at";      /* 자동 갈아끼우기 시각 — 반복 방지 */
+
+  function refreshSaveState() {
+    try {
+      sessionStorage.setItem(REFRESH_STATE_KEY, JSON.stringify({
+        date: activeDate || "",
+        session: activeSession || "",
+        touched: !!sessionTouched,
+        y: Math.round(window.scrollY || window.pageYOffset || 0),
+        at: Date.now()
+      }));
+    } catch (e) { /* 저장소를 못 쓰면 그냥 새로고침 — 탭·날짜만 초기화된다 */ }
+  }
+
+  /* 새 문서가 뜬 뒤 한 번만 꺼내 쓴다 — 10분이 지난 값은 버린다 */
+  function takeRefreshState() {
+    let raw = "";
+    try { raw = sessionStorage.getItem(REFRESH_STATE_KEY) || ""; } catch (e) { return null; }
+    if (!raw) return null;
+    try { sessionStorage.removeItem(REFRESH_STATE_KEY); } catch (e) { /* 무시 */ }
+    try {
+      const st = JSON.parse(raw);
+      if (!st || !st.at || Date.now() - Number(st.at) > 600000) return null;
+      return st;
+    } catch (e) { return null; }
+  }
+
+  /* data.json 이 도착한 뒤 되돌릴 화면 — 내장 데이터에 그 날짜가 없을 때만 쓴다 */
+  let pendingRestore = null;
+
+  function applyPendingRestore() {
+    const st = pendingRestore;
+    if (!st) return;
+    if (!st.date) { pendingRestore = null; return; }
+    const rep = REPORT_DATA.find((r) => r.date === st.date);
+    if (!rep) return;                         /* 그 날짜가 아직 안 왔으면 다음 갱신에 다시 */
+    pendingRestore = null;
+    activeDate = st.date;
+    if (st.session && hasSession(rep, st.session)) {
+      activeSession = st.session;
+      sessionTouched = !!st.touched;
+    } else if (!sessionTouched) {
+      activeSession = autoSessionOf(rep);
+    }
+    render();
+    if (Number(st.y) > 0) {
+      const y = Math.max(0, Number(st.y) || 0);
+      const back = () => { try { window.scrollTo(0, y); } catch (e) { /* 무시 */ } };
+      requestAnimationFrame(() => requestAnimationFrame(back));
+      setTimeout(back, 360);
+    }
+  }
+
+  /* 새 문서 주소 — 지금 주소에 ?_v=시각 (다른 파라미터는 보존) */
+  function refreshTargetUrl() {
+    try {
+      const u = new URL(location.href);
+      u.searchParams.set("_v", String(Date.now()));
+      return u.toString();
+    } catch (e) { return location.href; }
+  }
+
+  /* 화면 아래 한 줄 안내 — 생략하면 2.6초 뒤 사라진다 */
+  function freshNote(text, ms) {
+    let n = $("#freshNote");
+    if (!n) {
+      n = el("div", "fresh-note");
+      n.id = "freshNote";
+      n.setAttribute("role", "status");
+      n.setAttribute("aria-live", "polite");
+      document.body.appendChild(n);
+    }
+    n.textContent = text;
+    n.classList.add("on");
+    if (n._t) clearTimeout(n._t);
+    n._t = setTimeout(() => n.classList.remove("on"), ms || 2600);
+  }
+
+  /* 서버의 index.html 이 지금 화면보다 새것인가 — HEAD 헤더만 본다(본문 없음) */
+  async function documentIsStale() {
+    if (!location.protocol.startsWith("http")) return false;
+    if (!document.lastModified) return false;
+    try {
+      const c = new AbortController();
+      const to = setTimeout(() => c.abort(), 6000);
+      const res = await fetch(location.pathname + "?_h=" + Date.now(),
+        { method: "HEAD", cache: "no-store", signal: c.signal });
+      clearTimeout(to);
+      if (!res || !res.ok) return false;            /* 판단 보류 — 다음 기회에 */
+      const lm = res.headers.get("last-modified") || "";
+      if (!lm) return false;
+      /* 둘 다 같은 원천(GitHub Pages Last-Modified) — 로컬 표기/UTC 차이는 Date 가 흡수한다 */
+      const server = Date.parse(lm);
+      const mine = Date.parse(document.lastModified);
+      if (isNaN(server) || isNaN(mine)) return false;
+      return server - mine > 5000;
+    } catch (e) {
+      return false;                                  /* 오프라인·차단 — 조용히 넘어간다 */
+    }
+  }
+
+  /* 새 문서로 갈아끼운다 — 5분 안에 한 번만(배포 중 반복 방지) */
+  function autoReloadForNewDocument(why) {
+    let last = 0;
+    try { last = Number(sessionStorage.getItem(REFRESH_RELOAD_KEY) || 0) || 0; } catch (e) { last = 0; }
+    if (Date.now() - last < 300000) return false;
+    try { sessionStorage.setItem(REFRESH_RELOAD_KEY, String(Date.now())); } catch (e) { /* 무시 */ }
+    refreshSaveState();
+    try { sessionStorage.setItem(REFRESH_DONE_KEY, why === "manual" ? "manual" : "auto"); } catch (e) { /* 무시 */ }
+    location.replace(refreshTargetUrl());
+    return true;
+  }
+
+  /* 지금 화면을 갈아끼워도 되는 순간인가 — 입력·모달 중이면 건너뛴다 */
+  function canSwapNow() {
+    if (document.hidden) return false;
+    const ae = document.activeElement;
+    if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.isContentEditable)) return false;
+    if (document.querySelector("dialog[open]")) return false;
+    const md = document.querySelector('[aria-modal="true"]');      /* 무료체험·쿠폰 팝업 등 */
+    if (md && md.getClientRects().length) return false;
+    return true;
+  }
+
+  let freshChecking = false;
+  async function checkFreshDocument() {
+    if (freshChecking) return;
+    if (!canSwapNow()) return;
+    freshChecking = true;
+    try {
+      if (await documentIsStale()) {
+        if (autoReloadForNewDocument("auto")) return;   /* 화면이 새 문서로 바뀐다 */
+      }
+    } catch (e) { /* 판단 보류 */ }
+    freshChecking = false;
+  }
+
+  /* 백그라운드→복귀·화면 꺼짐 뒤 돌아옴을 잡아 새 배포가 있으면 스스로 갈아끼운다.
+     · visibilitychange: 탭/앱이 다시 보일 때
+     · 타이머 간격(gap): WebView 가 백그라운드에서 타이머를 멈춰도 복귀 직후 드러난다
+     · pageshow(persisted): 뒤로가기 캐시에서 되살아난 문서 */
+  function watchFreshness() {
+    if (!location.protocol.startsWith("http")) return;
+    let lastTick = Date.now();
+    let hiddenAt = 0;
+    setInterval(() => {
+      const now = Date.now();
+      const gap = now - lastTick;
+      lastTick = now;
+      if (gap > 45000) checkFreshDocument();          /* 타이머가 멈췄다 돌아왔다 = 복귀 */
+    }, 10000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { hiddenAt = Date.now(); return; }
+      if (!hiddenAt || Date.now() - hiddenAt > 10000) checkFreshDocument();
+      hiddenAt = 0;
+    });
+    window.addEventListener("pageshow", (ev) => { if (ev && ev.persisted) checkFreshDocument(); });
+    /* 첫 화면이 옛 문서로 떴을 때(앱을 껐다 켠 직후) — 그리기가 끝난 뒤 한 번 확인 */
+    setTimeout(checkFreshDocument, 1800);
+  }
+
   /* ---------------- 상단 새로고침 ---------------- */
   function wireRefresh() {
     const btn = $("#btn-refresh");
     if (!btn) return;
+    const lbl = btn.querySelector(".lbl");
+    const setLbl = (t) => { if (lbl) lbl.textContent = t; };
 
     /* 캐시 버스터(_v)는 주소창에 남기지 않는다 */
     try {
@@ -12582,60 +12782,64 @@ const REPORT_DATA = [
       }
     } catch (e) { /* file:// 등에서는 무시 */ }
 
+    /* 새 문서로 바뀌어 돌아왔다면 그 사실을 잠깐 보여 준다 */
+    try {
+      const done = sessionStorage.getItem(REFRESH_DONE_KEY) || "";
+      if (done) {
+        sessionStorage.removeItem(REFRESH_DONE_KEY);
+        setTimeout(() => {
+          freshNote(done === "auto"
+            ? "새 화면이 올라와 자동으로 새로고침했습니다"
+            : "최신 화면으로 새로고침했습니다");
+          btn.classList.add("is-done");
+          setLbl("최신");
+          setTimeout(() => { btn.classList.remove("is-done"); setLbl("새로고침"); }, 2400);
+        }, 240);
+      }
+    } catch (e) { /* 무시 */ }
+
     let busy = false;
     btn.addEventListener("click", async () => {
       if (busy) return;
+      /* file:// 처럼 HEAD 확인이 안 되는 곳은 예전처럼 그냥 새로고침 */
+      if (!location.protocol.startsWith("http")) { location.reload(); return; }
       busy = true;
-      btn.classList.add("is-spinning");
+      btn.classList.add("is-busy", "is-spinning");
       btn.setAttribute("aria-busy", "true");
-      /* data.json 만 다시 받아 화면을 갈아끼운다 (페이지 전체 재로딩 없음) */
-      let ok = false;
+      setLbl("불러오는 중…");
+      freshNote("최신 화면 불러오는 중…", 8000);   /* 폰에서는 라벨이 숨겨지므로 한 줄로 알린다 */
+      refreshSaveState();
+
+      /* 1) 새 문서를 받을 수 있는지 먼저 확인 — 오프라인이면 지금 문서에서 data.json 만 갱신 */
+      const target = refreshTargetUrl();
+      let online = false;
       try {
-        ok = await liveRefresh();
-      } catch (e) {
-        ok = false;
-      }
-      if (!ok) {
-        /* data.json 이 없거나(내장 데이터만 배포) 실패한 경우엔 기존 방식 */
-        reloadFresh();
+        const c = new AbortController();
+        const to = setTimeout(() => c.abort(), 5000);
+        const res = await fetch(target, { method: "HEAD", cache: "no-store", signal: c.signal });
+        clearTimeout(to);
+        online = !!(res && res.ok);
+      } catch (e) { online = false; }
+
+      if (online) {
+        try { sessionStorage.setItem(REFRESH_DONE_KEY, "manual"); } catch (e) { /* 무시 */ }
+        location.replace(target);          /* 문서·JS·UI 까지 통째로 최신 — 보던 화면은 복원된다 */
         return;
       }
+
+      /* 2) 오프라인·실패 — 지금 문서에서 받을 수 있는 것(시세·리포트)만 갱신하고 이유를 알린다 */
+      let ok = false;
+      try { ok = await liveRefresh(); } catch (e) { ok = false; }
       busy = false;
-      btn.classList.remove("is-spinning");
+      btn.classList.remove("is-busy", "is-spinning");
       btn.removeAttribute("aria-busy");
+      setLbl("새로고침");
+      freshNote(ok
+        ? "연결이 없어 화면 데이터만 새로 고쳤습니다"
+        : "새로고침하지 못했습니다 — 연결을 확인해 주세요");
     });
   }
 
-  async function reloadFresh() {
-    /* file:// · 기타 프로토콜: 일반 새로고침 */
-    if (!location.protocol.startsWith("http")) {
-      location.reload();
-      return;
-    }
-    try {
-      /* 이 페이지를 제어하는 서비스 워커가 있을 때만 그 캐시를 비운다 */
-      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
-        if (typeof caches !== "undefined" && caches.keys) {
-          const keys = await caches.keys();
-          await Promise.all(keys.map((k) => caches.delete(k)));
-        }
-        /* 등록은 유지한 채 업데이트만 요청 (오프라인 사용 보존) */
-        if (navigator.serviceWorker.getRegistrations) {
-          navigator.serviceWorker.getRegistrations()
-            .then((regs) => regs.forEach((r) => (r.update ? r.update().catch(() => {}) : null)))
-            .catch(() => {});
-        }
-      }
-    } catch (e) { /* 캐시 정리에 실패해도 아래 캐시 버스터로 최신 문서를 받는다 */ }
-
-    let target = location.href;
-    try {
-      const u = new URL(location.href);
-      u.searchParams.set("_v", String(Date.now()));
-      target = u.toString();
-    } catch (e) { /* URL 조합 실패 시 원래 주소로 */ }
-    location.replace(target);
-  }
 
   /* ---------------- 기사 · 파이프라인 · 푸터 ---------------- */
   function renderArticles(report) {
@@ -19866,6 +20070,21 @@ const REPORT_DATA = [
     /* 오늘 기록이면 지금 시각의 구간(장전/정규장/애프터)을 기본으로 연다 */
     const first = findReport(activeDate);
     if (first) activeSession = autoSessionOf(first);
+    /* ↻ 새로고침·자동 갈아끼우기로 새 문서가 뜬 경우 — 보던 날짜·구간·스크롤을 되돌린다
+       (탭은 sessionStorage 의 kr_dash_mode 라 reload 뒤에도 그대로 / 쿠폰·localStorage 도 그대로) */
+    const rState = takeRefreshState();
+    if (rState) {
+      if (rState.date && REPORT_DATA.some((r) => r.date === rState.date)) activeDate = rState.date;
+      if (rState.session) {
+        const rep = REPORT_DATA.find((r) => r.date === activeDate);
+        if (rep && hasSession(rep, rState.session)) {
+          activeSession = rState.session;
+          sessionTouched = !!rState.touched;
+        }
+      }
+      /* 내장 데이터에 그 날짜가 아직 없으면(최근 며칠만 싣는다) data.json 을 받은 뒤 다시 맞춘다 */
+      if (rState.date && !REPORT_DATA.some((r) => r.date === rState.date)) pendingRestore = rState;
+    }
     /* 저장된 보기(기본 심플)로 첫 화면을 그리고, http(s)면 data.json 최신본으로 이어서 교체
        · ?tab=scanner 같은 옛 주소로 들어와도 공개 전이면 normMode 가 심플(4탭)로 떨어뜨린다 */
     let boot = readMode();
@@ -19876,8 +20095,16 @@ const REPORT_DATA = [
     /* 앱이 미인증이면 상세·내 종목으로는 시작하지 않는다(저장값·?tab= 모두 리포트로) */
     if (trialLocked() && TRIAL_GATE_MODES.indexOf(boot) >= 0) boot = "report";
     applyMode(boot);
+    /* 새로고침으로 다시 뜬 화면이면 스크롤 위치까지 돌려놓는다(그리기가 끝난 뒤 두 번) */
+    if (rState && Number(rState.y) > 0) {
+      const y = Math.max(0, Number(rState.y) || 0);
+      const back = () => { try { window.scrollTo(0, y); } catch (e) { /* 무시 */ } };
+      requestAnimationFrame(() => requestAnimationFrame(back));
+      setTimeout(back, 360);
+    }
     logUsageVisit();                   /* 조용한 방문 기록 — 화면에는 아무 것도 없음 */
     startLivePoll();                    /* 장중엔 60초마다 data.json 재조회 */
+    watchFreshness();                   /* 복귀·새 배포 감지 — 캐시된 옛 문서에 갇히지 않게 */
     if (location.protocol.startsWith("http")) {
       liveRefresh({ quiet: true });
       /* 웹에서 이용권을 쓰는 중이면 서버에 한 번 더 물어 권한·기간을 맞춘다(관리자가 권한을 바꿨을 때) */
