@@ -4668,9 +4668,8 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   html[data-perm-watchlist="off"] #sWatchList,
   html[data-perm-watchlist="off"] #sCore,
   html[data-perm-watchlist="off"] #domCards,
-  html[data-perm-watchlist="off"] #pmCards,
-  html[data-perm-watchlist="off"] #sSectors{display:none !important}
-  html[data-perm-watchlist="off"] #sSectorLabel{display:none !important}
+  html[data-perm-watchlist="off"] #pmCards{display:none !important}
+  /* 2026-12-01 — 섹터별 종목 카드는 상세에만 남았다. 심플에서 그 카드를 안 보이는 건 CSS(#viewSimple) 몫이다 */
   /* 잠긴 자리에 남기는 안내 — 권한이 켜지면 사라진다 */
   .tlock{display:none}
   html[data-perm-watchlist="off"] .tlock,
@@ -4774,6 +4773,94 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   .tgate-planbuy:active{transform:translateY(1px)}
   .tgate-planbuy[hidden]{display:none !important}
   .tgate-plannote{margin:8px 0 0;font-size:9px;font-weight:650;line-height:1.5;color:var(--mute);text-align:center}
+
+  /* ============================================================
+     🧭 심플(결론) vs 상세(전수) 역할 분리 — 2026-12-01
+     · 심플: 주도 섹터 점유율은 **막대·범례·기준까지만** (종목 카드·정렬·잠금 안내는 상세 몫)
+     · 상세: 세션별 팩트 · 전수 데이터(랭킹·회전율·연속 수급·업종) · 전문가 분석 차트 입구
+     ============================================================ */
+  #viewSimple #domBox .dom-cards,#viewSimple #preBox .dom-cards,
+  #viewSimple #domBox .dom-sort,#viewSimple #preBox .dom-sort,
+  #viewSimple #domBox .dom-foot,#viewSimple #preBox .dom-foot,
+  #viewSimple #domBox .tlock,#viewSimple #preBox .tlock{display:none !important}
+
+  /* 심플 하단 — 상세로 넘기는 한 줄 */
+  .s-go-detail{
+    display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;margin:8px 0 2px;
+    padding:9px 12px;text-align:left;font-family:inherit;cursor:pointer;
+    background:var(--violet-soft);border:1px solid var(--line-3);border-radius:11px;color:var(--ink);
+  }
+  .s-go-detail span{flex:1 1 auto;min-width:0;font-size:10.5px;font-weight:700;line-height:1.45;color:var(--ink-2);word-break:keep-all}
+  .s-go-detail span b{display:block;font-size:12px;font-weight:850;letter-spacing:-.02em;color:var(--violet)}
+  .s-go-detail i{flex:0 0 auto;font-style:normal;font-size:10px;font-weight:800;color:var(--violet);white-space:nowrap}
+
+  /* 상세 — 세션별 팩트 카드 */
+  .factgrid{display:grid;gap:7px}
+  .factcard{
+    display:block;width:100%;box-sizing:border-box;text-align:left;font-family:inherit;color:var(--ink);
+    padding:9px 11px;background:var(--card);border:1px solid var(--line);border-radius:12px;
+    box-shadow:var(--shadow);cursor:pointer;
+  }
+  .factcard.on{border-color:var(--violet)}
+  .fc-top{display:flex;align-items:center;gap:6px;min-width:0}
+  .fc-name{font-size:12.5px;font-weight:850;letter-spacing:-.02em}
+  .fc-win{font-style:normal;font-size:9.5px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
+  .fc-now{margin-left:auto;flex:0 0 auto;font-size:9px;font-weight:850;color:#fff;background:var(--violet);border-radius:6px;padding:1px 6px}
+  .fc-strip{display:block;margin-top:4px;font-size:10.5px;font-weight:650;line-height:1.45;color:var(--ink-2);
+    font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
+  .fc-issue{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 6px;margin-top:5px;font-size:9.5px;font-weight:800;color:var(--violet)}
+  .fc-issue em{font-style:normal;font-weight:650;color:var(--mute)}
+
+  /* 상세 — 전수 데이터 탭 */
+  .lab-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:3px;margin:0 2px 8px;
+    background:var(--bg-soft);border:1px solid var(--line-2);border-radius:11px}
+  .lab-tabs button{appearance:none;border:1px solid transparent;background:transparent;border-radius:8px;padding:8px 2px;
+    font-family:inherit;font-size:10px;font-weight:800;letter-spacing:-.04em;line-height:1.2;color:var(--ink-2);
+    cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lab-tabs button[aria-selected="true"]{background:linear-gradient(135deg,#6d28d9,#8b5cf6);color:#fff}
+  .lab-meta{margin:0 2px 7px;font-size:9.5px;font-weight:650;line-height:1.5;color:var(--mute);word-break:keep-all}
+  .lab-meta b{font-weight:850;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .lab-body{display:block}
+  .lab-empty{margin:0 2px;padding:12px;font-size:11px;font-weight:650;color:var(--mute);text-align:center;
+    background:var(--card);border:1px dashed var(--line-3);border-radius:11px}
+  .lab-row{
+    display:grid;grid-template-columns:18px minmax(0,1fr) 58px 66px;align-items:center;gap:6px;
+    width:100%;box-sizing:border-box;text-align:left;font-family:inherit;color:var(--ink);
+    padding:6px 10px;margin-bottom:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;cursor:pointer;
+  }
+  .lab-row:active{transform:translateY(1px)}
+  .lr-no{font-size:10px;font-weight:850;color:var(--mute);text-align:center;font-variant-numeric:tabular-nums}
+  .lr-main{min-width:0;display:flex;flex-direction:row;align-items:baseline;gap:5px;overflow:hidden}
+  .lr-main b{flex:0 1 auto;min-width:0;font-size:11.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lr-main em{flex:0 1 auto;min-width:0;font-style:normal;font-size:9px;font-weight:650;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lr-main em i{font-style:normal}
+  .lab-row.st .lr-main{flex-direction:column;align-items:flex-start;gap:1px}
+  .lab-row.st .lr-main b{flex:0 0 auto}
+  .lr-chg{text-align:right;font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .lr-tv{text-align:right;font-size:10.5px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .lr-badges{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}
+  .lr-badges span{font-size:8.5px;font-weight:800;border-radius:5px;padding:0 4px;line-height:1.5}
+  .lr-badges .b-buy{color:#be123c;background:var(--up-soft)}
+  .lr-badges .b-sell{color:#2563eb;background:var(--down-soft)}
+  .lr-badges .b-dual{color:#6d28d9;background:var(--violet-soft)}
+  .lab-grid2{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .lab-sec{
+    display:flex;align-items:center;gap:5px;min-width:0;padding:6px 8px;background:var(--card);
+    border:1px solid var(--line);border-radius:9px;font-size:10.5px;font-weight:750;
+  }
+  .lab-sec b{flex:1 1 auto;min-width:0;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lab-sec i{font-style:normal;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .lab-sec em{font-style:normal;font-size:9px;font-weight:650;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .lab-note{margin:7px 2px 0;font-size:9px;font-weight:650;line-height:1.5;color:var(--mute);word-break:keep-all}
+
+  /* 상세 — 전문가 분석 차트 입구 */
+  .xchips{display:flex;flex-wrap:wrap;gap:5px}
+  .xchip{appearance:none;display:flex;align-items:baseline;gap:5px;font-family:inherit;cursor:pointer;
+    padding:6px 9px;background:var(--card);border:1px solid var(--line);border-radius:999px;color:var(--ink)}
+  .xchip b{font-size:11px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+  .xchip i{font-style:normal;font-size:10px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .xchip em{font-style:normal;font-size:9px;font-weight:700;color:var(--mute);white-space:nowrap}
+  .xchip:active{transform:translateY(1px)}
 
 </style>
 </head>
@@ -4907,10 +4994,43 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
 
   <div id="sessionBody"></div>
 
+  <!-- ======================= 02 · 세션별 팩트 카드 =======================
+       장전 · 정규장 · 애프터장 각 구간의 확정 숫자만 — data.json sessions[].strip · issue
+       · 카드를 누르면 그 구간으로 전환한다(위 세션 스위처와 같은 setSession)
+       · 2026-12-01 심플에서 옮겨 온 '전수' 쪽 블록 -->
+  <section class="sec" aria-labelledby="h-facts">
+    <div class="sechead">
+      <span class="no">02</span>
+      <h2 id="h-facts">세션별 팩트</h2>
+      <p>구간마다 확인된 숫자만 · 누르면 그 구간으로</p>
+    </div>
+    <div class="factgrid" id="factCards"></div>
+  </section>
+
+  <!-- ======================= 03 · 전수 데이터 (상세 전용) =======================
+       data.json allStocks(전 종목) · sectorDominance.turnover · investorStreak 실측값만 쓴다.
+       · 거래대금 300억↑ 전 종목(최대 50) · 시총 대비 회전율 TOP · 외인·기관 연속 수급 · 업종 전체
+       · 심플에서는 이 종목 나열을 모두 빼고 점유율 막대·범례까지만 본다 -->
+  <section class="sec" aria-labelledby="h-lab">
+    <div class="sechead">
+      <span class="no">03</span>
+      <h2 id="h-lab">전수 데이터</h2>
+      <p>data.json 실측 · 추정 없음 · 종목을 누르면 차트 분석</p>
+    </div>
+    <nav class="lab-tabs" id="labTabs" role="tablist" aria-label="전수 데이터 보기">
+      <button type="button" role="tab" data-lab="value" aria-selected="true">거래대금 300억↑</button>
+      <button type="button" role="tab" data-lab="turn" aria-selected="false">회전율 TOP</button>
+      <button type="button" role="tab" data-lab="streak" aria-selected="false">연속 수급</button>
+      <button type="button" role="tab" data-lab="sector" aria-selected="false">업종 전체</button>
+    </nav>
+    <p class="lab-meta" id="labMeta"></p>
+    <div class="lab-body" id="labList" aria-live="polite"></div>
+  </section>
+
   <!-- ======================= 시장 맥락 ======================= -->
   <section class="sec" aria-labelledby="h-ctx">
     <div class="sechead">
-      <span class="no">02</span>
+      <span class="no">04</span>
       <h2 id="h-ctx">시장 맥락</h2>
       <p>어제 vs 오늘 흐름 변화 &amp; 수급 순환</p>
     </div>
@@ -4926,7 +5046,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 관찰 5선 ======================= -->
   <section class="sec" aria-labelledby="h-watch">
     <div class="sechead">
-      <span class="no">03</span>
+      <span class="no">05</span>
       <h2 id="h-watch">관찰 5선</h2>
       <button type="button" class="shot-btn" data-shot aria-haspopup="dialog">📸 한화면 캡처</button>
       <p style="flex:1 1 100%">수급 집중 테마 × 거래대금 상위 · 카드를 누르면 차트 기술적 분석</p>
@@ -4935,13 +5055,25 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
     <div class="picks" id="watchList"></div>
   </section>
 
+  <!-- ======================= 06 · 전문가 분석 차트 =======================
+       카드를 누르면 기본 차트를 건너뛰고 🎯 전문가 분석 차트(추세·패턴·지지저항 4단계·VOL·RS)가 바로 열린다
+       · 재료는 관찰 5선 + 당일 거래대금 상위(300억↑) 종목 이름뿐 — 새 숫자를 만들지 않는다 -->
+  <section class="sec" aria-labelledby="h-expert">
+    <div class="sechead">
+      <span class="no">06</span>
+      <h2 id="h-expert">전문가 분석 차트</h2>
+      <p>관찰 5선 · 거래대금 상위 — 누르면 리포트가 바로 열립니다</p>
+    </div>
+    <div class="xchips" id="expertChips"></div>
+  </section>
+
   <!-- 조건식 × 수급 교집합 패널 자리 (상세 뷰) — JS가 #scanPanel 을 여기로 옮긴다 -->
   <div id="scanHostDetail"></div>
 
   <!-- ======================= 기사 ======================= -->
   <section class="sec" aria-labelledby="h-news">
     <div class="sechead">
-      <span class="no">04</span>
+      <span class="no">07</span>
       <h2 id="h-news">관련 기사 원문</h2>
       <p>실제 확인한 출처만 수록</p>
     </div>
@@ -5032,20 +5164,16 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
       </section>
       </div>
 
-      <div class="label" id="sSectorLabel"><h2 id="sSectorTitle">주도 섹터 TOP 2</h2><span id="sSectorHint">수급 집중</span></div>
-      <section class="sectors" id="sSectors" aria-label="주도 섹터"></section>
-      <p class="tlock" id="tlockSectors">
-        <b>🔒 섹터 상위 종목은 무료체험 후</b>
-        <span>3일 무료체험으로 주도 섹터 상위 3종목까지 확인해 보세요</span>
-        <button type="button" data-tgate="sectors">🎁 3일 무료로 보기</button>
-      </p>
+      <!-- 섹터별 상위 종목 카드·전 종목 랭킹은 상세 탭으로 옮겼다(2026-12-01 역할 분리) — 심플은 점유율 막대·범례까지만 -->
+      <button type="button" class="s-go-detail" data-goto-mode="detail">
+        <span><b>종목까지 보기</b>섹터별 종목 · 전수 랭킹 · 연속 수급</span>
+        <i aria-hidden="true">상세 탭 →</i>
+      </button>
 
       <section class="bottom" aria-label="관찰 종목·순위·기사">
-        <nav class="seg seg-5" id="sBottomTabs" role="tablist" aria-label="하단 보기 선택">
+        <nav class="seg seg-2" id="sBottomTabs" role="tablist" aria-label="하단 보기 선택">
           <button type="button" role="tab" data-panel="watch" aria-selected="true">관찰 5선</button>
           <button type="button" role="tab" data-panel="core" aria-selected="false">수급 시나리오</button>
-          <button type="button" role="tab" data-panel="rank" aria-selected="false">상승·거래대금</button>
-          <button type="button" role="tab" data-panel="news" aria-selected="false">관련 기사</button>
         </nav>
 
         <div class="panel" id="sPanel-watch" role="tabpanel">
@@ -5072,19 +5200,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
 
         <!-- 스레드 관점은 공개 화면에서 빠졌다 — 숨은 `스레드` 탭(#viewThreads)으로 옮김(2026-11-29) -->
 
-        <div class="panel" id="sPanel-rank" role="tabpanel" hidden>
-          <nav class="seg" id="sRankTabs" role="tablist" aria-label="순위 기준" style="margin-top:8px;max-width:230px">
-            <button type="button" role="tab" data-rank="up" aria-selected="true">상승률</button>
-            <button type="button" role="tab" data-rank="value" aria-selected="false">거래대금</button>
-          </nav>
-          <div class="panel-head"><span id="sRankCaption"></span><span class="r" id="sRankBasis"></span></div>
-          <ul class="list card" id="sRankList"></ul>
-        </div>
-
-        <div class="panel" id="sPanel-news" role="tabpanel" hidden>
-          <div class="panel-head"><span>오늘 나온 기사</span><span class="r">원문 링크</span></div>
-          <ul class="news card" id="sNewsList"></ul>
-        </div>
+        <!-- 상승·거래대금 랭킹 · 관련 기사는 상세 탭으로 옮겼다(2026-12-01) — 심플 하단은 관찰 5선·수급 시나리오 두 칸만 -->
       </section>
 
       <div id="qaHostSimple">
@@ -11982,6 +12098,18 @@ const REPORT_DATA = [
     ensureChartsFor(TA.report, () => { const d = txDialog(); if (d && d.open) txRender(); });
   }
 
+  /* 상세 `전문가 분석 차트` 입구 — 기본 차트 모달을 거치지 않고 리포트만 바로 연다 */
+  function openExpertChart(name) {
+    const rep = findReport(activeDate);
+    const w = stockTarget(name, rep);
+    if (!w || !w.name) return;
+    TA.w = w;
+    TA.report = rep;
+    TA.view = "text";
+    TA.preferScan = "";
+    openTaExpert();
+  }
+
   function txRender() {
     const card = $("#txCard");
     const dlg = txDialog();
@@ -12419,7 +12547,7 @@ const REPORT_DATA = [
      · 기술적 분석은 두 뷰가 같은 #taDialog 를 쓴다
      ====================================================================== */
   const MODE_KEY = "kr_dash_mode";
-  const SVIEW = { panel: "watch", rank: "up" };
+  const SVIEW = { panel: "watch" };
   let dashMode = "simple";
 
   const DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
@@ -12538,57 +12666,6 @@ const REPORT_DATA = [
       '<span class="s-chg ' + sDir(s.chg) + '">' + sPct(s.chg) + "</span>" +
       '<span class="s-tv">' + esc(s.turnover || "—") + "</span>" +
     "</li>";
-  }
-
-  function sSectorCard(card, i, report) {
-    const tone = card.accent || "slate";
-    let h = '<article class="card sector">' +
-      '<div class="sec-head">' +
-        '<span class="sec-rank ' + esc(tone) + '" aria-hidden="true">' + (i + 1) + "</span>" +
-        '<div style="min-width:0">' +
-          '<h3 class="sec-name">' + esc(card.name) + "</h3>" +
-          (card.csub ? '<p class="sec-sub">' + esc(card.csub) + "</p>" : "") +
-        "</div>" +
-        '<span class="sec-chg ' + sDir(chgOfText(card.cmain)) + '">' + esc(card.cmain || "") + "</span>" +
-      "</div>";
-    if (card.issue) h += '<p class="sec-issue sum" data-sum>' + sumInner(sRich(card.issue), esc(sumOf(card, "issue"))) + "</p>";
-    if (card.stocks && card.stocks.length) {
-      h += '<ul class="stk">' + card.stocks.slice(0, 3).map((st) => sStockRow(st, report)).join("") + "</ul>";
-    } else if (card.stats && card.stats.length) {
-      h += '<div class="sec-stats">' + card.stats.slice(0, 3).map((s) =>
-        '<div class="stat"><span class="k">' + esc(s.k) + '</span>' +
-        '<span class="v">' + esc(s.v) + "</span></div>").join("") + "</div>";
-    } else if (card.notes && card.notes.length) {
-      h += '<ul class="sec-notes">' + card.notes.slice(0, 3)
-        .map((n, ni) => '<li class="sum" data-sum>' + sumInner(esc(n), esc(sumOf(card, "notes", ni))) + "</li>").join("") + "</ul>";
-    }
-    if (card.foot) h += '<p class="sec-foot sum" data-sum>' + sumInner(esc(card.foot), esc(sumOf(card, "foot"))) + "</p>";
-    return h + "</article>";
-  }
-
-  function renderSimpleSectors(report) {
-    const box = $("#sSectors");
-    const label = $("#sSectorLabel");
-    if (!box) return;
-    const cur = sessionOf(report);
-    const key = cur ? cur.key : "krx";
-    const cards = (cur && cur.cards) || [];
-    /* 정규장에 점유율이 있으면 역할이 겹친다 — 카드의 재료는 점유율 카드에 1줄로 합치고 여기선 접는다 */
-    const hasDom = !!(report.sectorDominance && (report.sectorDominance.sectors || []).length);
-    const show = cards.length > 0 && !(key === "krx" && hasDom);
-    if (label) label.hidden = !show;
-    box.hidden = !show;
-    if (!show) { box.innerHTML = ""; return; }
-
-    const max = key === "krx" ? 2 : 3;
-    box.innerHTML = cards.slice(0, max).map((c, i) => sSectorCard(c, i, report)).join("");
-    const summary = !!(cur && cur.mode === "summary");
-    $("#sSectorTitle").textContent = key === "pre" ? "장전 점검 · 전일·해외·공시"
-      : key === "aft" ? "애프터장 흐름"
-      : summary ? "세션 요약" : "주도 섹터 TOP 2";
-    $("#sSectorHint").textContent = key === "pre" ? "야간선물·환율·시장조치"
-      : key === "aft" ? "NXT 마감 흐름"
-      : summary ? "확인된 정보만" : "수급 집중 · 상위 3종목";
   }
 
   /* ---------------- 주도 섹터 점유율 (data.json sectorDominance) ----------------
@@ -13901,41 +13978,202 @@ const REPORT_DATA = [
     }).join("");
   }
 
-  /* ---------------- 상승·거래대금 ---------------- */
-  function renderSimpleRank(report) {
-    const box = $("#sRankList");
-    if (!box) return;
-    const cur = sessionOf(report);
-    let src = cur && cur.up && cur.value ? cur : null;
-    if (!src) src = (report.sessions || []).find((s) => s.up && s.value) || cur;
-    const col = (src && (SVIEW.rank === "value" ? src.value : src.up)) || null;
-    const items = ((col && col.items) || []).slice(0, 10);
-    $("#sRankCaption").textContent = (col && (col.caption || col.title)) || "";
-    $("#sRankBasis").textContent = (col && col.sub) || "";
-    box.innerHTML = items.map((it, i) =>
-      '<li class="row" data-stock="' + esc(it.name) + '" role="button" tabindex="0" ' +
-        'aria-label="' + esc(it.name) + ' 차트 분석 보기">' +
-        '<span class="rk">' + (i + 1) + "</span>" +
-        '<span class="n-name">' + streakNameHTML("span", "nm", it.name, report, null, 1) +
-          (it.note ? '<span class="flag">' + esc(it.note) + "</span>" : "") + "</span>" +
-        '<span class="n-chg ' + sDir(it.chg) + '">' + sPct(it.chg) + "</span>" +
-        '<span class="n-tv">' + esc(it.tv || (sNull(it.eok) ? "—" : Number(it.eok).toLocaleString("ko-KR") + "억")) + "</span>" +
-      "</li>").join("");
+  /* ============================================================
+     🧭 상세 전용 — 세션별 팩트 · 전수 데이터 · 전문가 분석 차트 입구
+     ------------------------------------------------------------
+     · 2026-12-01 `심플 = 30초 결론` / `상세 = 전수 데이터` 로 역할을 나누면서
+       심플에 있던 종목 나열(섹터 카드·상승·거래대금 랭킹·기사 목록)을 상세로 옮겼다.
+     · 숫자는 data.json(allStocks 599종목·sectorDominance·investorStreak·sessions) 실측값만 쓴다.
+     ============================================================ */
+  const LAB = { tab: "value" };
+  const LAB_VALUE_MIN = 300;      /* 거래대금 300억↑ — 사용자가 정한 기준(100억은 너무 작다는 판단, 11-27) */
+  const LAB_VALUE_MAX = 50;       /* 랭킹은 최대 50종목 */
+  const LAB_TURN_MAX = 20;        /* 회전율 TOP 20 */
+
+  function labRows(report) {
+    return ((report && report.allStocks) || []).filter((a) => a && a[1]);
+  }
+  function labSectorOf(a) { return String(a[6] || "").trim() || "업종 미분류"; }
+  function labChg(a) { return sNull(a[4]) ? null : Number(a[4]); }
+  function labVal(a) { return sNull(a[5]) ? 0 : Number(a[5]); }
+
+  /* 종목 한 줄 — 번호 · 이름/업종 · 등락률 · 거래대금(또는 회전율) */
+  function labRowHTML(a, no, tail, extra) {
+    return '<button type="button" class="lab-row" data-stock="' + esc(a[1]) + '" ' +
+      'aria-label="' + esc(a[1]) + ' 차트 분석 보기">' +
+      '<span class="lr-no">' + no + "</span>" +
+      '<span class="lr-main"><b>' + esc(a[1]) + "</b><em>" + esc(labSectorOf(a)) + " · " + esc(a[2] || "") +
+        (extra || "") + "</em></span>" +
+      '<span class="lr-chg ' + sDir(labChg(a)) + '">' + sPct(labChg(a)) + "</span>" +
+      '<span class="lr-tv">' + tail + "</span>" +
+    "</button>";
   }
 
-  /* ---------------- 관련 기사 ---------------- */
-  function renderSimpleNews(report) {
-    const box = $("#sNewsList");
+  function labValueTab(report) {
+    const all = labRows(report);
+    const pool = all.filter((a) => labVal(a) >= LAB_VALUE_MIN).sort((x, y) => labVal(y) - labVal(x));
+    const rows = pool.slice(0, LAB_VALUE_MAX);
+    if (!rows.length) return { meta: "", html: '<p class="lab-empty">이 날짜에는 종목별 거래대금이 없습니다</p>' };
+    return {
+      meta: "<b>" + pool.length + "종목</b>이 거래대금 300억↑ · 위에서 " + rows.length + "종목 · 당일 누적 거래대금 순",
+      html: rows.map((a, i) => labRowHTML(a, i + 1, domEok(labVal(a)), "")).join("")
+    };
+  }
+
+  function labTurnTab(report) {
+    const all = labRows(report);
+    const pool = all.filter((a) => labVal(a) >= LAB_VALUE_MIN && !sNull(a[8]) && Number(a[8]) > 0)
+      .sort((x, y) => Number(y[8]) - Number(x[8]));
+    const rows = pool.slice(0, LAB_TURN_MAX);
+    if (!rows.length) return { meta: "", html: '<p class="lab-empty">이 날짜에는 시총 대비 회전율이 없습니다</p>' };
+    return {
+      meta: "회전율 = 거래대금 ÷ 시가총액 × 100 · 모수는 거래대금 300억↑ " + pool.length + "종목 · 상위 " + rows.length + "종목",
+      html: rows.map((a, i) => labRowHTML(a, i + 1, domTurnText(a[8]),
+        ' · <i class="lr-mc">' + domEok(labVal(a)) + "</i>")).join("")
+    };
+  }
+
+  function labStreakTab(report) {
+    const blk = streakBlock(report);
+    if (!blk) return { meta: "", html: '<p class="lab-empty">이 날짜에는 연속 수급 기록이 없습니다</p>' };
+    const nameOf = Object.create(null);
+    ((report.allStocks) || []).forEach((a) => { if (a && a[0] && a[1]) nameOf[String(a[0])] = a[1]; });
+    const chgOf = Object.create(null);
+    const valOf = Object.create(null);
+    ((report.allStocks) || []).forEach((a) => {
+      if (!a || !a[0]) return;
+      chgOf[String(a[0])] = a[4];
+      valOf[String(a[0])] = sNull(a[5]) ? 0 : Number(a[5]);
+    });
+    const rows = [];
+    Object.keys(blk.stocks || {}).forEach((code) => {
+      const it = blk.stocks[code] || {};
+      const dual = Number(it.dualStreak) || 0;
+      const frgn = Number(it.frgnStreak) || 0;
+      const inst = Number(it.instStreak) || 0;
+      if (Math.max(Math.abs(dual), Math.abs(frgn), Math.abs(inst)) < STREAK_MIN) return;
+      rows.push({ code: code, name: it.name || nameOf[code] || code, dual: dual, frgn: frgn, inst: inst,
+        chg: chgOf[code], val: valOf[code], score: Math.abs(dual) * 3 + Math.abs(frgn) + Math.abs(inst) });
+    });
+    rows.sort((x, y) => y.score - x.score || Math.abs(y.dual) - Math.abs(x.dual));
+    if (!rows.length) return { meta: "", html: '<p class="lab-empty">2일 이상 연속 순매수·순매도 종목이 없습니다</p>' };
+    const badge = (label, v) => {
+      if (Math.abs(v) < STREAK_MIN) return "";
+      return '<span class="' + (v > 0 ? "b-buy" : "b-sell") + '">' + esc(label) + " " +
+        (v > 0 ? "+" : "") + v + "일</span>";
+    };
+    return {
+      meta: "외인·기관 순매수(+)·순매도(−) 연속 일수 · 2일 이상만 · <b>" + esc(barDate(blk.asOf || "")) + "</b> 기준 · 오른쪽은 당일 거래대금",
+      html: rows.map((r, i) =>
+        '<button type="button" class="lab-row st" data-stock="' + esc(r.name) + '" aria-label="' + esc(r.name) + ' 차트 분석 보기">' +
+          '<span class="lr-no">' + (i + 1) + "</span>" +
+          '<span class="lr-main"><b>' + esc(r.name) + '</b><span class="lr-badges">' +
+            (Math.abs(r.dual) >= STREAK_MIN ? '<span class="b-dual">쌍끌이 ' + (r.dual > 0 ? "+" : "") + r.dual + "일</span>" : "") +
+            badge("외인", r.frgn) + badge("기관", r.inst) + "</span></span>" +
+          '<span class="lr-chg ' + sDir(r.chg) + '">' + sPct(r.chg) + "</span>" +
+          '<span class="lr-tv">' + (r.val ? domEok(r.val) : "—") + "</span>" +
+        "</button>").join("")
+    };
+  }
+
+  function labSectorTab(report) {
+    const all = labRows(report);
+    const map = Object.create(null);
+    all.forEach((a) => {
+      const key = labSectorOf(a);
+      const o = map[key] || (map[key] = { name: key, n: 0, up: 0, dn: 0, sum: 0, cnt: 0, val: 0 });
+      o.n += 1;
+      const ch = labChg(a);
+      if (ch !== null) { o.sum += ch; o.cnt += 1; if (ch > 0) o.up += 1; else if (ch < 0) o.dn += 1; }
+      o.val += labVal(a);
+    });
+    const list = Object.keys(map).map((k) => map[k])
+      .map((o) => Object.assign(o, { avg: o.cnt ? o.sum / o.cnt : null }))
+      .sort((x, y) => (y.avg === null ? -999 : y.avg) - (x.avg === null ? -999 : x.avg));
+    if (!list.length) return { meta: "", html: '<p class="lab-empty">이 날짜에는 업종 정보가 없습니다</p>' };
+    const upN = list.filter((o) => o.avg !== null && o.avg > 0).length;
+    const dnN = list.filter((o) => o.avg !== null && o.avg < 0).length;
+    return {
+      meta: "allStocks " + all.length + "종목을 업종으로 묶음 · <b>" + list.length + "개 업종</b>" +
+        " (상승 " + upN + " · 하락 " + dnN + ") · 평균은 종목 등락률 단순평균",
+      html: '<div class="lab-grid2">' + list.map((o) =>
+        '<div class="lab-sec"><b>' + esc(o.name) + "</b>" +
+          '<i class="' + sDir(o.avg) + '">' + (o.avg === null ? "—" : sPct(Math.round(o.avg * 100) / 100)) + "</i>" +
+          '<em>' + o.n + "종 ↑" + o.up + " ↓" + o.dn + "</em></div>").join("") + "</div>"
+    };
+  }
+
+  /* 표 머리 — 탭마다 기준을 한 줄로 적는다 */
+  function renderLab(report) {
+    const box = $("#labList");
+    const meta = $("#labMeta");
+    const tabs = $("#labTabs");
     if (!box) return;
-    box.innerHTML = (report.articles || []).map((a) => {
-      let host = "";
-      try { host = new URL(a.url).hostname.replace(/^www\./, ""); } catch (e) { host = a.url || ""; }
-      return "<li><a class='nl' href='" + esc(a.url) + "' target='_blank' rel='noopener noreferrer'>" +
-        '<span class="nb">' + esc(a.mark || a.source || "기사") + "</span>" +
-        '<span class="nt"><b>' + esc(a.title) + "</b><span>" + esc(a.source || "") +
-          (host ? " · " + esc(host) : "") + "</span></span>" +
-      "</a></li>";
+    if (tabs) Array.prototype.forEach.call(tabs.children, (b) => {
+      b.setAttribute("aria-selected", String(b.getAttribute("data-lab") === LAB.tab));
+    });
+    let res;
+    if (LAB.tab === "turn") res = labTurnTab(report);
+    else if (LAB.tab === "streak") res = labStreakTab(report);
+    else if (LAB.tab === "sector") res = labSectorTab(report);
+    else res = labValueTab(report);
+    if (meta) meta.innerHTML = res.meta || "";
+    box.innerHTML = res.html;
+  }
+
+  /* ---------------- 세션별 팩트 카드 ---------------- */
+  function renderFacts(report) {
+    const box = $("#factCards");
+    if (!box) return;
+    const list = ((report && report.sessions) || []).filter((s) => s && s.key);
+    const curKey = ((sessionOf(report) || {}).key) || "";
+    if (!list.length) {
+      box.innerHTML = '<p class="lab-empty">이 날짜에는 구간 기록이 없습니다</p>';
+      return;
+    }
+    box.innerHTML = list.map((s) => {
+      const strip = Array.isArray(s.strip) ? s.strip.join(" · ") : String(s.strip || "");
+      const iss = s.issue || null;
+      const live = s.key === curKey;
+      return '<button type="button" class="factcard' + (live ? " on" : "") + '" data-goto-session="' + esc(s.key) + '" ' +
+        'aria-label="' + esc(s.name || s.key) + ' 구간으로 이동">' +
+        '<span class="fc-top"><b class="fc-name">' + esc(s.name || s.key) + "</b>" +
+          '<em class="fc-win">' + esc(s.window || "") + "</em>" +
+          (live ? '<span class="fc-now">지금 구간</span>' : "") + "</span>" +
+        (strip ? '<span class="fc-strip">' + esc(strip) + "</span>" : "") +
+        (iss && (iss.badge || iss.time) ? '<span class="fc-issue">' +
+          (iss.badge ? "<b>" + esc(qaStripTags(iss.badge)) + "</b>" : "") +
+          (iss.time ? "<em>" + esc(qaStripTags(iss.time)) + "</em>" : "") + "</span>" : "") +
+      "</button>";
     }).join("");
+  }
+
+  /* ---------------- 전문가 분석 차트 입구 (관찰 5선 + 거래대금 상위) ---------------- */
+  function renderExpertChips(report) {
+    const box = $("#expertChips");
+    if (!box) return;
+    const seen = Object.create(null);
+    const items = [];
+    ((report && report.watchlist) || []).forEach((w) => {
+      if (!w || !w.name || seen[w.name]) return;
+      seen[w.name] = 1;
+      items.push({ name: w.name, chg: w.chg, tag: "관찰" });
+    });
+    labRows(report).filter((a) => labVal(a) >= LAB_VALUE_MIN)
+      .sort((x, y) => labVal(y) - labVal(x)).slice(0, 8).forEach((a) => {
+        if (seen[a[1]]) return;
+        seen[a[1]] = 1;
+        items.push({ name: a[1], chg: a[4], tag: "거래대금" });
+      });
+    if (!items.length) {
+      box.innerHTML = '<p class="lab-empty">오늘 분석할 종목이 없습니다</p>';
+      return;
+    }
+    box.innerHTML = items.slice(0, 12).map((it) =>
+      '<button type="button" class="xchip" data-expert-stock="' + esc(it.name) + '" ' +
+        'aria-label="' + esc(it.name) + ' 전문가 분석 차트 열기"><b>' + esc(it.name) + "</b>" +
+        '<i class="' + sDir(it.chg) + '">' + sPct(it.chg) + "</i><em>🎯 " + esc(it.tag) + "</em></button>").join("") +
+      '<p class="lab-note">추세·패턴·지지저항 4단계·VOL·RS 리포트가 바로 열립니다 · 일봉은 charts.json 실측값</p>';
   }
 
   /* ---------------- 하단 안내 ---------------- */
@@ -13950,10 +14188,10 @@ const REPORT_DATA = [
       (bits.length ? "<br>" + bits.join(" · ") : "");
   }
 
-  /* ---------------- 패널 전환 ---------------- */
+  /* ---------------- 패널 전환 (심플 하단 2칸: 관찰 5선 · 수급 시나리오) ---------------- */
   function syncSimplePanels() {
-    const map = [["watch", "#sPanel-watch"], ["core", "#sPanel-core"],
-                 ["rank", "#sPanel-rank"], ["news", "#sPanel-news"]];
+    const map = [["watch", "#sPanel-watch"], ["core", "#sPanel-core"]];
+    if (map.every(([k]) => k !== SVIEW.panel)) SVIEW.panel = "watch";
     map.forEach(([k, sel]) => {
       const p = $(sel);
       if (p) p.hidden = k !== SVIEW.panel;
@@ -13962,10 +14200,6 @@ const REPORT_DATA = [
     if (tabs) Array.prototype.forEach.call(tabs.children, (b) => {
       b.setAttribute("aria-selected", String(b.getAttribute("data-panel") === SVIEW.panel));
     });
-    const ranks = $("#sRankTabs");
-    if (ranks) Array.prototype.forEach.call(ranks.children, (b) => {
-      b.setAttribute("aria-selected", String(b.getAttribute("data-rank") === SVIEW.rank));
-    });
     syncSums(document);
   }
 
@@ -13973,15 +14207,14 @@ const REPORT_DATA = [
     if (!$("#viewSimple")) return;
     renderSimpleStrip(report);
     renderSimpleSessions(report);
-    renderSimpleSectors(report);
     renderSimpleCore(report);
     renderSimpleWatch(report);
-    renderSimpleThreads(report);
-    renderSimpleRank(report);
-    renderSimpleNews(report);
     renderSimpleFine(report);
     syncSimplePanels();
   }
+
+  /* 심플이 아닌 숨은 스레드 목록만 따로 그리는 자리(스레드는 숨은 탭) */
+  function renderSimpleThreadsOnce(report) { renderSimpleThreads(report); }
 
   /* ---------------- 보기 전환 (리포트 ↔ 심플 ↔ 상세 ↔ 내 종목 / 숨은: 조건식·스레드) ----------------
      2026-11-28 숨은 탭 — `조건식`·`스레드 관점`은 상단 좌측 로고를 2초 안에 5번 두드려 이 탭 세션에서 연다.
@@ -14320,19 +14553,29 @@ const REPORT_DATA = [
       SVIEW.panel = panel;
       syncSimplePanels();
       logUsage("tab_view", USAGE_PANEL[panel] || panel);
-      /* 5탭이 화면 폭을 넘길 때 — 고른 탭이 보이도록 탭 줄만 가로로 움직인다 */
+      /* 탭 줄이 화면 폭을 넘길 때 — 고른 탭이 보이도록 탭 줄만 가로로 움직인다 */
       if (tabs.scrollWidth > tabs.clientWidth + 1) {
         const left = b.offsetLeft - (tabs.clientWidth - b.offsetWidth) / 2;
         tabs.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
       }
     });
-    const ranks = $("#sRankTabs");
-    if (ranks) ranks.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-rank]");
+    /* 심플의 `상세 탭 →` 한 줄 — 같은 setMode 를 쓴다(권한·잠금 규칙도 그대로) */
+    document.addEventListener("click", (e) => {
+      const go = e.target.closest && e.target.closest("[data-goto-mode]");
+      if (!go) return;
+      e.preventDefault();
+      setMode(go.getAttribute("data-goto-mode"));
+    });
+    /* 상세 전수 데이터 탭 */
+    const lab = $("#labTabs");
+    if (lab) lab.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-lab]");
       if (!b) return;
-      SVIEW.rank = b.getAttribute("data-rank");
-      renderSimpleRank(findReport(activeDate));
-      syncSimplePanels();
+      const tab = b.getAttribute("data-lab");
+      if (tab === LAB.tab) return;
+      LAB.tab = ["value", "turn", "streak", "sector"].indexOf(tab) >= 0 ? tab : "value";
+      renderLab(findReport(activeDate));
+      logUsage("tab_view", "lab:" + LAB.tab);
     });
     const wl = $("#sWatchList");
     if (wl) wl.addEventListener("click", (e) => {
@@ -15491,21 +15734,22 @@ const REPORT_DATA = [
      --------------------------------------------------------------------------------------------- */
   /* ---------------- 🔐 기능별 유료 권한 6종 (v1.11, 2026-12-01) --------------
      allow_overnight  🧭 간밤 관련주    리포트 · 간밤 테마 재료 → 국내 관련주
-     allow_watchlist  📌 관찰5선·시나리오  심플 · 관찰 5선 / 수급 시나리오 / 섹터별 종목 카드
-     allow_detail     📊 상세           상세 탭 전체
+     allow_watchlist  📌 관찰5선·시나리오  심플 · 관찰 5선 / 수급 시나리오 · 상세·프리장 섹터별 종목 카드
+     allow_detail     📊 상세           상세 탭 전체(세션별 팩트·전수 랭킹·연속 수급·업종 전체·전문가 분석 차트)
      allow_portfolio  📒 내 종목         매매일지 탭 전체
      allow_scanner    🔍 조건식         숨은 탭(조건식)
      allow_threads    🧵 스레드         숨은 탭(스레드 관점)
      · 판정 기준은 <html data-perm-*> 하나다 — 머리 스크립트가 첫 페인트 전에 세우고,
        applyPerms() 가 앱 콜백·웹 쿠폰 검증 뒤에 다시 맞춘다.
-     · 기본 무료(리포트 상단 미장 테마판·시황 요약, 심플 상단 지수·수급·주도 섹터 점유율)는
+     · 기본 무료(리포트 상단 미장 테마판·시황 요약, 심플 상단 지수·수급·주도 섹터 점유율 막대·범례)는
        어느 권한에도 묶이지 않는다.
+     · 2026-12-01 역할 분리 — 종목 나열(섹터 카드·전수 랭킹)은 상세로만 남기고 심플은 결론·체크에 쓴다.
      -------------------------------------------------------------------------- */
   const PERM_FEATS = ["overnight", "watchlist", "detail", "portfolio", "scanner", "threads"];
   const PERM_INFO = {
     overnight: { name: "🧭 간밤 관련주", area: "리포트 · 간밤 테마 재료 → 국내 관련주" },
-    watchlist: { name: "📌 관찰5선·시나리오", area: "심플 · 관찰 5선 & 수급 순환 시나리오" },
-    detail: { name: "📊 상세", area: "상세 시황 탭" },
+    watchlist: { name: "📌 관찰5선·시나리오", area: "심플 · 관찰 5선 & 수급 순환 시나리오 · 섹터별 종목 카드" },
+    detail: { name: "📊 상세", area: "상세 탭 전체(세션별 팩트 · 전수 랭킹 · 연속 수급 · 업종 전체)" },
     portfolio: { name: "📒 내 종목", area: "내 종목(매매일지) 탭" },
     scanner: { name: "🔍 조건식", area: "조건식 탭" },
     threads: { name: "🧵 스레드", area: "스레드 관점 탭" }
@@ -15515,7 +15759,7 @@ const REPORT_DATA = [
   let APP_EXT = null;
   /* 잠긴 자리(data-tgate 값) → 6종 권한 이름 */
   const SPOT_PERM = {
-    ov: "overnight", dom: "watchlist", pm: "watchlist", sectors: "watchlist",
+    ov: "overnight", dom: "watchlist", pm: "watchlist",
     watch: "watchlist", core: "watchlist", detail: "detail", portfolio: "portfolio",
     scanner: "scanner", threads: "threads"
   };
@@ -15563,8 +15807,7 @@ const REPORT_DATA = [
       ["tlockWatch", "watchlist", "watch", "관찰 5선", "오늘 볼 종목·탭하면 차트 분석"],
       ["tlockCore", "watchlist", "core", "수급 시나리오", "지금 자리는 어디인지·어떻게 대응할지"],
       ["tlockDom", "watchlist", "dom", "섹터별 종목", "주도 섹터 종목"],
-      ["tlockPm", "watchlist", "pm", "프리장 종목", "프리장 수급 종목"],
-      ["tlockSectors", "watchlist", "sectors", "섹터 상위 종목", "주도 섹터 상위 3종목"]
+      ["tlockPm", "watchlist", "pm", "프리장 종목", "프리장 수급 종목"]
     ];
     notes.forEach((n) => {
       const el = document.getElementById(n[0]);
@@ -17914,12 +18157,16 @@ const REPORT_DATA = [
     renderDominance(report);
     renderPreMarket(report);
     renderSessionBody(report);
+    renderFacts(report);
+    renderLab(report);
     renderContext(report);
     renderWatchlist(report);
+    renderExpertChips(report);
     renderArticles(report);
     renderPipe(report);
     renderFooter(report);
     renderSimple(report);
+    renderSimpleThreads(report);   /* 숨은 스레드 탭 — 심플과 무관하게 늘 그려 둔다 */
     renderScan(report);
     renderScanner(report);
     qaRender(report);
@@ -17933,6 +18180,14 @@ const REPORT_DATA = [
   }
 
   /* 어느 뷰에서든 [data-stock] 을 누르면 같은 종목 분석 모달 */  function wireStockClicks() {
+    /* 전문가 분석 차트 입구 — 기본 차트를 거치지 않고 리포트가 바로 열린다 */
+    document.addEventListener("click", (e) => {
+      const node = e.target.closest && e.target.closest("[data-expert-stock]");
+      if (!node) return;
+      e.preventDefault();
+      if (trialLocked()) { trialOpen({ kind: "stock", name: node.getAttribute("data-expert-stock") }); return; }
+      openExpertChart(node.getAttribute("data-expert-stock"));
+    });
     document.addEventListener("click", (e) => {
       const node = e.target.closest("[data-stock]");
       if (!node) return;
