@@ -1997,6 +1997,12 @@
   .ovs-h{margin:0;font-size:21px;font-weight:880;letter-spacing:-.045em;color:#0f172a;line-height:1.25}
   .ovs-date{margin-left:auto;font-size:12px;font-weight:850;color:#4a5670;
     font-variant-numeric:tabular-nums;white-space:nowrap}
+  /* 재료 분할 캡처 — 한 장이 오늘 하루 중 몇 번째 재료인지 상단에서 바로 보이게 */
+  .ovs-midx{flex:0 0 auto;margin-left:auto;font-size:10px;font-weight:850;letter-spacing:-.02em;
+    color:#6d28d9;background:#f4efff;border:1px solid #e6dcff;border-radius:999px;padding:2px 8px;
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ovs-midx b{font-weight:900;color:#b45309}
+  .ovs-midx + .ovs-date{margin-left:7px}
   .ovs-asof{margin:5px 0 0;font-size:10.5px;font-weight:750;color:#63718b;line-height:1.45}
   .ovs-note{margin:2px 0 0;font-size:9.5px;font-weight:700;color:#8a94a8;line-height:1.45}
   .ovs-mat{margin-top:12px;padding:11px 12px 10px 14px;border:1px solid #e8edf6;border-radius:14px;
@@ -4546,6 +4552,18 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   .pf-shotbody img{display:block;width:100%;height:auto;border-radius:12px;box-shadow:var(--shadow)}
   .pf-shotfoot{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--line);flex-wrap:wrap}
   .pf-shotfoot span{font-size:9.5px;font-weight:650;color:var(--mute);line-height:1.4}
+  /* 간밤 재료 분할 미리보기 — 이미지마다 저장 버튼, 위·아래 전체 저장 */
+  .ovdlg .pf-shotbody{max-height:calc(94vh - 196px)}
+  .ovdlg-bar{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);
+    background:var(--bg-soft);flex-wrap:wrap}
+  .ovdlg-bar[hidden]{display:none}
+  .ovdlg-bar span{font-size:9.5px;font-weight:650;color:var(--mute);line-height:1.4}
+  .ovdlg-card{padding:8px 0 10px}
+  .ovdlg-card + .ovdlg-card{margin-top:2px;border-top:1px dashed var(--line)}
+  .ovdlg-row{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .ovdlg .ovdlg-save{font-size:10.5px;padding:5px 10px}
+  .ovdlg-name{font-size:9px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums;
+    overflow-wrap:anywhere}
 
   @media (max-width:640px){
     /* 내 종목 탭이 하나 늘어도 상단 줄이 넘치지 않게 */
@@ -4859,16 +4877,20 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
     </div>
   </dialog>
 
-  <!-- ======================= 🧭 간밤 테마 재료 한화면 캡처 미리보기 ======================= -->
-  <dialog class="pf-shotdlg" id="ovShotDlg" aria-label="간밤 테마 재료 한화면 캡처">
+  <!-- ======================= 🧭 간밤 테마 재료 분할 캡처 미리보기 ======================= -->
+  <dialog class="pf-shotdlg ovdlg" id="ovShotDlg" aria-label="간밤 테마 재료 분할 캡처">
     <div class="pf-shotbar">
       <b>📸 간밤 테마 재료 → 국내 관련주</b>
       <button type="button" class="pf-shotx" id="ovShotClose" aria-label="간밤 캡처 닫기">✕</button>
     </div>
-    <div class="pf-shotbody"><img id="ovShotImg" alt="간밤 테마 재료 → 국내 관련주 캡처 이미지"></div>
+    <div class="ovdlg-bar" id="ovShotTop" hidden>
+      <button type="button" class="pf-primary" id="ovShotAllTop" data-ovall="1">💾 전체 저장 (2장)</button>
+      <span>재료별 1장씩 · 순서대로 스레드에 올리세요</span>
+    </div>
+    <div class="pf-shotbody" id="ovShotBody"></div>
     <div class="pf-shotfoot">
-      <button type="button" class="pf-primary" id="ovShotSave">💾 저장하기</button>
-      <span id="ovShotMsg">재료 전체를 한 장으로 · 스레드에 바로 올릴 수 있어요</span>
+      <button type="button" class="pf-primary" id="ovShotAll" data-ovall="1" hidden>💾 전체 저장 (2장)</button>
+      <span id="ovShotMsg">재료별 1장씩 저장해 스레드에 바로 올릴 수 있어요</span>
     </div>
   </dialog>
 
@@ -8512,64 +8534,76 @@ const REPORT_DATA = [
   }
 
   /* ============================================================
-     📸 간밤 테마 재료 한화면 캡처 — 760px 라이트 카드 한 장
+     📸 간밤 테마 재료 분할 캡처 — 재료 1건당 760px 라이트 카드 1장
      ------------------------------------------------------------
-     · 오늘 overnightThemes 전체(날짜·재료 제목·핵심 요약·미국 반응·국내 관련주
-       직접/간접 배지·근거·주의·출처)을 말줄임 없이 한 장에 담는다.
+     · overnightThemes.items 의 재료마다 PNG 1장(재료 2개 → 2장)을 만든다.
+       한 장만 봐도 완결되게 제목·요약·미국 반응·국내 연관 테마·국내 관련주
+       직접/간접 배지·근거(why)·also·주의·출처·워터마크를 그 장에 모두 담는다.
+     · 상단에 `재료 N / M` 배지를 넣어 스레드에 순서대로 올리기 쉽게 한다.
      · 화면 테마와 무관하게 고정색(#…)으로 끈다 — 다크·라이트에서 같은 결과.
      · 링크는 PNG에서 누를 수 없으니 출처는 이름만 남긴다.
      ============================================================ */
   const OV_SHOT_W = 760;
-  const OV_SNAPSHOT = { url: "", name: "" };
+  const OV_SHOTS = [];          /* [{ url, name }] — 재료 순서대로 */
 
-  function ovShotCardHTML(o, report) {
+  /* 재료 1건 = 카드 1장 본문 */
+  function ovShotMatHTML(it, i, n) {
+    const us = (it.us || []).filter((c) => c && c.k).map((c) => {
+      const hot = typeof c.v === "number" && c.v >= 5 ? " hot"
+        : (typeof c.v === "number" && c.v <= -3 ? " cool" : "");
+      return '<span class="ovs-chip' + hot + '">' + esc(c.k) +
+        (typeof c.v === "number" ? ' <i class="' + dir(c.v) + '">' + pct(c.v) + "</i>" : "") +
+        (c.s ? " <em>" + esc(c.s) + "</em>" : "") + "</span>";
+    }).join("");
+    const stk = (it.stocks || []).filter((x) => x && x.name).map((x) => {
+      const tag = String(x.tag || "");
+      const cls = /간접/.test(tag) ? "indirect" : "direct";
+      const chg = typeof x.chg === "number" ? x.chg : null;
+      return '<div class="ovs-row">' +
+        '<div class="ovs-rh">' +
+          '<b class="ovs-nm">' + esc(x.name) + "</b>" +
+          (x.code ? '<span class="ovs-code">' + esc(x.code) + "</span>" : "") +
+          (tag ? '<span class="ovs-tag ' + cls + '">' + esc(tag) + "</span>" : "") +
+          (chg == null ? ""
+            : '<span class="ovs-chg ' + dir(chg) + '">' + pct(chg) +
+              (x.t ? "<em>" + esc(x.t) + "</em>" : "") + "</span>") +
+        "</div>" +
+        (x.why ? '<p class="ovs-why">' + rich(x.why) + "</p>" : "") +
+      "</div>";
+    }).join("");
+    const src = (it.sources || []).filter((s) => s && (s.t || s.u))
+      .map((s) => esc(s.t || s.u)).join(" · ");
+    return '<section class="ovs-mat">' +
+      '<div class="ovs-kick"><span class="ovs-num">' + esc(it.kicker || ("재료 " + (i + 1))) + "</span>" +
+        (it.when ? '<span class="ovs-when">' + esc(it.when) + "</span>" : "") + "</div>" +
+      '<h3 class="ovs-mt">' + esc(it.title || "") + "</h3>" +
+      (it.summary ? '<p class="ovs-sum">' + rich(it.summary) + "</p>" : "") +
+      (us ? '<p class="ovs-lab">미국 반응</p><div class="ovs-us">' + us + "</div>" : "") +
+      (it.usNote ? '<p class="ovs-usnote">' + rich(it.usNote) + "</p>" : "") +
+      (it.theme ? '<p class="ovs-theme">국내 연관 테마 · ' + esc(it.theme) + "</p>" : "") +
+      (stk ? '<p class="ovs-lab">국내 관련주</p><div class="ovs-stk">' + stk + "</div>" : "") +
+      (it.also ? '<p class="ovs-also">' + rich(it.also) + "</p>" : "") +
+      (it.caveat ? '<p class="ovs-cav">⚠ ' + rich(it.caveat) + "</p>" : "") +
+      (src ? '<p class="ovs-src">출처 ' + src + "</p>" : "") +
+    "</section>";
+  }
+
+  /* only 를 주면 그 재료 1건만 — 없으면 전체(옛 호출 호환) */
+  function ovShotCardHTML(o, report, only) {
     const date = String((report && report.date) || o.date || "").replace(/-/g, ".");
     const dow = dowOfDate((report && report.date) || o.date);
     const items = (o.items || []).filter((x) => x && x.title);
-    const mat = items.map((it, i) => {
-      const us = (it.us || []).filter((c) => c && c.k).map((c) => {
-        const hot = typeof c.v === "number" && c.v >= 5 ? " hot"
-          : (typeof c.v === "number" && c.v <= -3 ? " cool" : "");
-        return '<span class="ovs-chip' + hot + '">' + esc(c.k) +
-          (typeof c.v === "number" ? ' <i class="' + dir(c.v) + '">' + pct(c.v) + "</i>" : "") +
-          (c.s ? " <em>" + esc(c.s) + "</em>" : "") + "</span>";
-      }).join("");
-      const stk = (it.stocks || []).filter((x) => x && x.name).map((x) => {
-        const tag = String(x.tag || "");
-        const cls = /간접/.test(tag) ? "indirect" : "direct";
-        const chg = typeof x.chg === "number" ? x.chg : null;
-        return '<div class="ovs-row">' +
-          '<div class="ovs-rh">' +
-            '<b class="ovs-nm">' + esc(x.name) + "</b>" +
-            (x.code ? '<span class="ovs-code">' + esc(x.code) + "</span>" : "") +
-            (tag ? '<span class="ovs-tag ' + cls + '">' + esc(tag) + "</span>" : "") +
-            (chg == null ? ""
-              : '<span class="ovs-chg ' + dir(chg) + '">' + pct(chg) +
-                (x.t ? "<em>" + esc(x.t) + "</em>" : "") + "</span>") +
-          "</div>" +
-          (x.why ? '<p class="ovs-why">' + rich(x.why) + "</p>" : "") +
-        "</div>";
-      }).join("");
-      const src = (it.sources || []).filter((s) => s && (s.t || s.u))
-        .map((s) => esc(s.t || s.u)).join(" · ");
-      return '<section class="ovs-mat">' +
-        '<div class="ovs-kick"><span class="ovs-num">' + esc(it.kicker || ("재료 " + (i + 1))) + "</span>" +
-          (it.when ? '<span class="ovs-when">' + esc(it.when) + "</span>" : "") + "</div>" +
-        '<h3 class="ovs-mt">' + esc(it.title || "") + "</h3>" +
-        (it.summary ? '<p class="ovs-sum">' + rich(it.summary) + "</p>" : "") +
-        (us ? '<p class="ovs-lab">미국 반응</p><div class="ovs-us">' + us + "</div>" : "") +
-        (it.usNote ? '<p class="ovs-usnote">' + rich(it.usNote) + "</p>" : "") +
-        (it.theme ? '<p class="ovs-theme">국내 연관 테마 · ' + esc(it.theme) + "</p>" : "") +
-        (stk ? '<p class="ovs-lab">국내 관련주</p><div class="ovs-stk">' + stk + "</div>" : "") +
-        (it.also ? '<p class="ovs-also">' + rich(it.also) + "</p>" : "") +
-        (it.caveat ? '<p class="ovs-cav">⚠ ' + rich(it.caveat) + "</p>" : "") +
-        (src ? '<p class="ovs-src">출처 ' + src + "</p>" : "") +
-      "</section>";
-    }).join("");
+    const n = items.length;
+    const rows = (typeof only === "number" ? [only] : items.map((_, i) => i)).filter((i) => items[i]);
+    const mat = rows.map((i) => ovShotMatHTML(items[i], i, n)).join("");
+    const idx = (typeof only === "number" && n > 1)
+      ? '<span class="ovs-midx">재료 <b>' + (only + 1) + "</b> / " + n + "</span>"
+      : "";
     return '<article class="ovshot">' +
       '<div class="ovs-top">' +
         '<span class="ovs-tag">간밤</span>' +
         '<h2 class="ovs-h">테마 재료 → 국내 관련주</h2>' +
+        idx +
         '<span class="ovs-date">' + esc(date) + (dow ? " (" + esc(dow) + ")" : "") + "</span>" +
       "</div>" +
       (o.asOf ? '<p class="ovs-asof">' + esc(o.asOf) + "</p>" : "") +
@@ -8581,25 +8615,85 @@ const REPORT_DATA = [
   }
 
   function openOvShot(report) {
-    const stage = $("#ovShotStage"), dlg = $("#ovShotDlg"), img = $("#ovShotImg"), msg = $("#ovShotMsg");
+    const stage = $("#ovShotStage"), dlg = $("#ovShotDlg"), body = $("#ovShotBody"),
+          msg = $("#ovShotMsg"), top = $("#ovShotTop"),
+          allTop = $("#ovShotAllTop"), allBot = $("#ovShotAll");
     const o = report && report.overnightThemes;
-    if (!stage || !dlg || !img || !o) return;
-    stage.innerHTML = ovShotCardHTML(o, report);
-    const card = stage.firstElementChild;
-    OV_SNAPSHOT.url = "";
-    OV_SNAPSHOT.name = "today-overnight-" +
-      String((report && report.date) || "").replace(/-/g, "") + ".png";
-    img.removeAttribute("src");
+    const items = (o && Array.isArray(o.items)) ? o.items.filter((x) => x && x.title) : [];
+    if (!stage || !dlg || !body || !items.length) return;
+    const day = String((report && report.date) || "").replace(/-/g, "");
+    const n = items.length;
+    OV_SHOTS.length = 0;
+
+    /* 미리보기 틀 — 이미지 자리와 재료별 저장 버튼을 먼저 깔고 PNG 순서대로 채운다 */
+    body.innerHTML = items.map((it, i) => {
+      const name = n > 1
+        ? "today-overnight-" + day + "-" + (i + 1) + ".png"
+        : "today-overnight-" + day + ".png";
+      return '<div class="ovdlg-card" data-ovcard="' + i + '">' +
+        '<img alt="간밤 테마 재료 ' + (i + 1) + " / " + n + ' 캡처">' +
+        '<div class="ovdlg-row">' +
+          '<button type="button" class="pf-primary ovdlg-save" data-ovsave="' + i + '">💾 ' +
+            (n > 1 ? "재료 " + (i + 1) + " 저장" : "저장") + "</button>" +
+          '<span class="ovdlg-name">' + esc(name) + "</span>" +
+        "</div></div>";
+    }).join("");
+    /* 재료가 1개면 전체 저장 없이 단일 저장 버튼만 */
+    if (top) top.hidden = n < 2;
+    if (allTop) allTop.hidden = n < 2;
+    if (allBot) allBot.hidden = n < 2;
+    if (allTop) allTop.textContent = "💾 전체 저장 (" + n + "장)";
+    if (allBot) allBot.textContent = "💾 전체 저장 (" + n + "장)";
+
     if (typeof dlg.showModal === "function") { if (!dlg.open) dlg.showModal(); }
     else dlg.setAttribute("open", "");
-    if (msg) msg.textContent = "카드를 만드는 중…";
-    pngFromNode(card, { width: OV_SHOT_W, scale: 2, bg: "#ffffff" }).then((url) => {
-      OV_SNAPSHOT.url = url;
-      img.src = url;
-      if (msg) msg.textContent = "PNG로 저장해 스레드에 바로 올릴 수 있어요";
-    }).catch(() => {
-      if (msg) msg.textContent = "이미지를 만들지 못했습니다 · 화면을 캡쳐해 주세요";
+    if (msg) msg.textContent = n > 1 ? "재료 " + n + "장을 만드는 중…" : "카드를 만드는 중…";
+
+    let done = 0;
+    const one = (it, i) => {
+      stage.innerHTML = ovShotCardHTML(o, report, i);
+      const card = stage.firstElementChild;
+      const name = n > 1
+        ? "today-overnight-" + day + "-" + (i + 1) + ".png"
+        : "today-overnight-" + day + ".png";
+      return pngFromNode(card, { width: OV_SHOT_W, scale: 2, bg: "#ffffff" }).then((url) => {
+        OV_SHOTS[i] = { url: url, name: name };
+        const im = body.querySelector('[data-ovcard="' + i + '"] img');
+        if (im) im.src = url;
+        done += 1;
+        if (msg) msg.textContent = n > 1
+          ? "재료 " + done + " / " + n + "장 완성" + (done === n ? " · 저장해 스레드에 올리세요" : "…")
+          : "PNG로 저장해 스레드에 바로 올릴 수 있어요";
+      });
+    };
+    /* 한 재료가 실패해도 다음 재료는 계속 만든다 */
+    const seq = items.reduce((p, it, i) => p.then(() => one(it, i).catch(() => {})), Promise.resolve());
+    seq.then(() => {
+      stage.innerHTML = "";
+      if (msg && done === 0) msg.textContent = "이미지를 만들지 못했습니다 · 화면을 캡쳐해 주세요";
     });
+  }
+
+  function ovShotSaveMsg(t) {
+    const msg = $("#ovShotMsg");
+    if (msg) msg.textContent = t;
+  }
+
+  function ovShotSaveOne(i) {
+    const s = OV_SHOTS[i];
+    if (!s || !s.url) { ovShotSaveMsg("이미지를 만드는 중입니다 · 잠시 후 다시 눌러 주세요"); return; }
+    if (pngDownload(s.url, s.name)) ovShotSaveMsg("저장 완료 · " + s.name);
+  }
+
+  function ovShotSaveAll() {
+    const list = OV_SHOTS.filter((s) => s && s.url);
+    const total = $("#ovShotBody").querySelectorAll("[data-ovcard]").length;
+    if (!list.length) { ovShotSaveMsg("이미지를 만드는 중입니다 · 잠시 후 다시 눌러 주세요"); return; }
+    if (list.length < total) { ovShotSaveMsg("아직 " + total + "장 중 " + list.length + "장만 완성 · 조금 뒤 다시 눌러 주세요"); return; }
+    /* 여러 장 내려받기는 브라우저가 한 번 막을 수 있어 조금씩 띄워 보낸다 */
+    list.forEach((s, k) => setTimeout(() => pngDownload(s.url, s.name), k * 180));
+    ovShotSaveMsg("저장 시작 · " + list.length + "장" +
+      (list.length > 1 ? " · 브라우저가 여러 파일 저장을 물으면 허용해 주세요" : ""));
   }
 
   function closeOvShot() {
@@ -9620,21 +9714,16 @@ const REPORT_DATA = [
         msg.textContent = "저장 완료 · " + US_SNAPSHOT.name;
       }
     });
-    /* 간밤 테마 재료 캡처 — 미장 캡처와 같은 미리보기·저장 결선 방식 */
+    /* 간밤 테마 재료 캡처 — 재료별 1장 저장 + 위·아래 전체 저장(재료 2개 이상) */
     const ox = $("#ovShotClose");
     if (ox) ox.addEventListener("click", closeOvShot);
     const od = $("#ovShotDlg");
-    if (od) od.addEventListener("click", (e) => { if (e.target === od) closeOvShot(); });
-    const osave = $("#ovShotSave");
-    if (osave) osave.addEventListener("click", () => {
-      const msg = $("#ovShotMsg");
-      if (!OV_SNAPSHOT.url) {
-        if (msg) msg.textContent = "이미지를 만드는 중입니다 · 잠시 후 다시 눌러 주세요";
-        return;
-      }
-      if (pngDownload(OV_SNAPSHOT.url, OV_SNAPSHOT.name) && msg) {
-        msg.textContent = "저장 완료 · " + OV_SNAPSHOT.name;
-      }
+    if (od) od.addEventListener("click", (e) => {
+      if (e.target === od) { closeOvShot(); return; }
+      const t = e.target;
+      const one = t.closest && t.closest("[data-ovsave]");
+      if (one) { ovShotSaveOne(parseInt(one.getAttribute("data-ovsave"), 10)); return; }
+      if (t.closest && t.closest("[data-ovall]")) ovShotSaveAll();
     });
   }
 
