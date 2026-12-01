@@ -2832,7 +2832,7 @@
 /* ============================================================
    상단 공통 종목 검색 — 모든 탭 위 1줄 (2026-12-01)
    · data.json 색인(관찰 5선 → 수급 순환 → 세션 카드 → 전 종목 allStocks)으로 자동완성
-   · 이름·종목코드·섹터로 찾고, 행을 누르면 전문가 분석 차트가 바로 열린다
+   · 이름·종목코드·섹터로 찾고, 행을 누르면 다른 종목 클릭과 같은 종목 정보 팝업이 먼저 열린다
    · 숫자는 data.json 실측값만 — 없는 값은 비워 둔다
    ============================================================ */
 .topsearch{position:relative;max-width:980px;margin:0 auto;padding:0 0 9px}
@@ -4724,7 +4724,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
       </button>
     </div>
     <!-- 🔍 공통 종목 검색 — 리포트·심플·상세·조건식·스레드·내 종목 모든 탭 위 1줄
-         · 입력하면 data.json 색인에서 자동완성(최대 10개), 행을 누르면 전문가 분석 차트가 바로 열린다 -->
+         · 입력하면 data.json 색인에서 자동완성(최대 10개), 행을 누르면 종목 정보 팝업이 먼저 열린다 -->
     <div class="topsearch" id="topSearch">
       <form class="ts-form" id="tsForm" role="search" autocomplete="off">
         <span class="ts-ic" aria-hidden="true">🔍</span>
@@ -14574,8 +14574,8 @@ const REPORT_DATA = [
      ----------------------------------------------------------------------
      · 이름·종목코드·섹터로 찾는다(위 종목 색인 그대로 — 숫자를 만들지 않는다)
      · 최대 10개, 넘으면 안에서 스크롤 · 바깥 클릭·Esc·✕로 닫힌다
-     · 행을 누르면 그 종목의 전문가 분석 차트가 바로 열린다
-       (일봉 기록이 없으면 차트 대신 시세 안내만 — 기존 openExpertChart 흐름 그대로)
+     · 행을 누르면 그 종목의 종목 정보 팝업(openAnalysis)이 먼저 열린다 — 다른 종목 클릭과 같다
+       전문가 분석 차트는 그 팝업 `차트` 탭의 🎯 버튼으로 이어진다
      ====================================================================== */
   const TS = { report: null, list: null, rows: [], act: -1, open: false };
   const TS_MAX = 10;
@@ -14691,7 +14691,9 @@ const REPORT_DATA = [
     TS.open = false;
   }
 
-  /* 행을 고르면 전문가 분석 차트가 바로 열린다 — 앱 미인증이면 다른 종목 클릭과 같은 안내 팝업 */
+  /* 행을 고르면 다른 종목 클릭과 같은 종목 정보 팝업(openAnalysis)이 먼저 열린다 —
+     전문가 분석 차트는 그 팝업의 `차트` 탭 → 🎯 전문가 분석 차트 버튼으로 이어진다.
+     앱 미인증이면 마찬가지로 안내 팝업. */
   function tsOpenStock(name) {
     const n = String(name || "").trim();
     if (!n) return;
@@ -14700,7 +14702,8 @@ const REPORT_DATA = [
     if (clear) clear.hidden = true;
     tsClose();
     if (trialLocked()) { trialOpen({ kind: "stock", name: n }); return; }
-    openExpertChart(n);
+    /* 검색 드롭다운은 닫히며 비워지므로 opener 는 넘기지 않는다(포커스 복귀용 노드 없음) */
+    openAnalysis(n, null, findReport(activeDate));
   }
 
   function tsInit() {
