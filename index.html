@@ -38,7 +38,7 @@
     } else {
       var scOn = false;
       try { scOn = sessionStorage.getItem("kr_scan_revealed_v1") === "1"; } catch (e2) { scOn = false; }
-      allowSc = allowTh = scOn;   /* 브라우저 5연타는 두 탭을 함께 연다 */
+      allowSc = allowTh = scOn;   /* 브라우저 5연타는 두 탭을 함께 연다 — 이용권이 있으면 아래 권한이 우선 */
     }
     /* 「2026-11-30 v1.7」 앱 첫 진입 게이트 — 쿠폰·3일 무료체험 전에는
        핵심 영역(상세 · 내 종목 · 관찰 5선 · 수급 시나리오)을 잠근다.
@@ -93,6 +93,34 @@
       }
     }
     var de = document.documentElement;
+    /* 「2026-12-01 v1.11」 기능별 유료 권한 6종 — 첫 페인트 전에 <html data-perm-*="on|off"> 를 확정한다.
+       · 간밤 관련주(allow_overnight) · 관찰5선·시나리오(allow_watchlist) · 상세(allow_detail)
+       · 내 종목(allow_portfolio) · 조건식(allow_scanner) · 스레드(allow_threads)
+       · 앱: TodayApp.getAccessState() 가 실어 준 allow_*(구버전 APK 는 없음 → true 로 본다)
+       · 웹: verify_coupon 응답을 today_web_perms 에 저장해 둔 값
+       · 미인증·만료(쿠폰 없음)면 6종 모두 off — 단, 잠금 안내 자체는 그대로 보인다 */
+    var FEATS = ["overnight", "watchlist", "detail", "portfolio", "scanner", "threads"];
+    var authed = isAppAcc ? !!(acc && acc.authed) : !!wcode;
+    var pmSrc = null;
+    if (authed) {
+      if (isAppAcc) pmSrc = acc;
+      else {
+        try { pmSrc = JSON.parse(localStorage.getItem("today_web_perms") || "null"); } catch (eP) { pmSrc = null; }
+      }
+    }
+    var permOn = {};
+    for (var fi = 0; fi < FEATS.length; fi++) {
+      var fk = FEATS[fi];
+      var pv = pmSrc ? pmSrc["allow_" + fk] : undefined;
+      if (typeof pv !== "boolean" && pmSrc && typeof pmSrc[fk] === "boolean") pv = pmSrc[fk];   /* {scanner:true} 형태 */
+      permOn[fk] = authed && (typeof pv === "boolean" ? pv : true);   /* 필드가 없는 구버전 응답은 true */
+      de.setAttribute("data-perm-" + fk, permOn[fk] ? "on" : "off");
+    }
+    /* 숨은 탭(조건식·스레드)은 이용권이 있으면 그 쿠폰 권한만이 연다 — 브라우저 5연타도 덮지 않는다 */
+    if (authed) {
+      allowSc = !!permOn.scanner; allowTh = !!permOn.threads;
+      if (!isAppAcc) { try { sessionStorage.removeItem("kr_scan_revealed_v1"); } catch (e6) { /* 무시 */ } }
+    }
     if (allowSc) de.setAttribute("data-allow-scanner", "on");
     if (allowTh) de.setAttribute("data-allow-threads", "on");
     if (allowSc || allowTh) de.setAttribute("data-scan", "on");
@@ -1858,8 +1886,8 @@
   .ov-src{margin:7px 0 0;font-size:8.5px;font-weight:750;line-height:1.7;color:var(--mute)}
   .ov-src a{color:var(--violet);text-decoration:none;border-bottom:1px solid var(--line-3)}
   .ov-src a:active{opacity:.7}
-  /* 잠금 — 미인증이면 국내 관련주 자리만 가리고 무료체험으로 잇는다 */
-  html[data-trial-lock="on"] .ov-dom{display:none !important}
+  /* 잠금 — 간밤 관련주 권한(allow_overnight)이 없으면 국내 관련주 자리만 가리고 안내로 잇는다 */
+  html[data-perm-overnight="off"] .ov-dom{display:none !important}
   .ov .tlock{margin-top:8px;padding:14px 12px}
   @media (min-width:641px){
     .ov-stk{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
@@ -4631,25 +4659,45 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   }
 
   /* ============================================================
-     🔑 첫 진입 — 3일 무료체험 / 이용권 팝업 게이트 (2026-11-30 v1.8)
-     · 앱(APK) 미인증 · 웹 브라우저(쿠폰 없음) 모두 <html data-trial-lock="on">
-     · 리포트와 심플 상단 시황은 그대로, 핵심(상세·내 종목·관찰 5선·수급 시나리오)만 잠근다
+     🔑 기능별 유료 권한 6종 잠금 (2026-12-01 v1.11)
+     · 기본 무료: 리포트 상단(미장 테마판·시황 요약) · 심플 상단(지수·수급·주도 섹터 점유율)
+     · 유료 6종: 간밤 관련주 · 관찰5선·시나리오 · 상세 · 내 종목 · 조건식 · 스레드
+       → 각 영역은 <html data-perm-*="off"> 일 때만 가린다(권한이 있으면 그대로 보인다)
+     · 미인증(쿠폰 없음·앱 무료체험 전)은 머리 스크립트가 6종을 모두 off 로 세운다
      ============================================================ */
-  html[data-trial-lock="on"] #sWatchList,
-  html[data-trial-lock="on"] #sCore,
-  html[data-trial-lock="on"] #domCards,
-  html[data-trial-lock="on"] #pmCards,
-  html[data-trial-lock="on"] #sSectors{display:none !important}
-  html[data-trial-lock="on"] #sSectorLabel{display:none !important}
-  /* 잠긴 자리에 남기는 안내 — 잠금이 풀리면 사라진다 */
+  html[data-perm-watchlist="off"] #sWatchList,
+  html[data-perm-watchlist="off"] #sCore,
+  html[data-perm-watchlist="off"] #domCards,
+  html[data-perm-watchlist="off"] #pmCards,
+  html[data-perm-watchlist="off"] #sSectors{display:none !important}
+  html[data-perm-watchlist="off"] #sSectorLabel{display:none !important}
+  /* 잠긴 자리에 남기는 안내 — 권한이 켜지면 사라진다 */
   .tlock{display:none}
-  html[data-trial-lock="on"] .tlock{display:block;margin:0;padding:18px 14px;text-align:center;
+  html[data-perm-watchlist="off"] .tlock,
+  html[data-perm-overnight="off"] .ov-tlock{display:block;margin:0;padding:18px 14px;text-align:center;
     background:var(--bg-soft);border:1px dashed var(--line-3);border-radius:13px}
   .tlock b{display:block;font-size:12.5px;font-weight:850;letter-spacing:-.02em;color:var(--ink)}
   .tlock span{display:block;margin-top:4px;font-size:10.5px;font-weight:650;line-height:1.5;color:var(--mute)}
   .tlock button{appearance:none;margin-top:9px;font-family:inherit;font-size:11.5px;font-weight:850;letter-spacing:-.01em;
     color:#fff;background:linear-gradient(135deg,#7c3aed,#a855f7);border:0;border-radius:999px;
     padding:7px 15px;cursor:pointer}
+
+  /* 탭 통째로 잠기는 자리(상세·내 종목) — 화면 안에 안내 카드를 하나 남긴다 */
+  .flock{display:none}
+  html[data-perm-detail="off"] #viewDetail > :not(.flock){display:none !important}
+  html[data-perm-detail="off"] #flockDetail{display:block}
+  html[data-perm-portfolio="off"] #viewPortfolio > :not(.flock){display:none !important}
+  html[data-perm-portfolio="off"] #flockPortfolio{display:block}
+  .flock{margin:16px 0 0;padding:26px 16px 24px;text-align:center;background:var(--bg-soft);
+    border:1px dashed var(--line-3);border-radius:16px}
+  .flock-ico{font-size:26px;line-height:1}
+  .flock-h{display:block;margin:8px 0 0;font-size:14px;font-weight:900;letter-spacing:-.03em;color:var(--ink)}
+  .flock-p{margin:6px 0 0;font-size:11.5px;font-weight:650;line-height:1.65;color:var(--mute);word-break:keep-all}
+  .flock-p b{font-weight:850;color:var(--ink-2)}
+  .flock-go{appearance:none;margin-top:12px;font-family:inherit;font-size:12px;font-weight:850;letter-spacing:-.01em;
+    color:#fff;background:linear-gradient(135deg,#7c3aed,#a855f7);border:0;border-radius:999px;
+    padding:9px 18px;cursor:pointer}
+  .flock-note{margin:9px 0 0;font-size:10px;font-weight:650;line-height:1.5;color:var(--mute)}
 
   /* 팝업 — 뒤 화면을 흐리게(blur 6px) 가리고 가운데 카드 */
   .tgate{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;
@@ -4680,6 +4728,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   .tgate-cp{appearance:none;display:block;width:100%;margin-top:7px;padding:10px 10px;
     font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.01em;color:var(--violet);
     background:var(--violet-soft);border:1px solid var(--line-3);border-radius:12px;cursor:pointer}
+  .tgate-cp[hidden]{display:none !important}
   .tgate-cp:disabled{opacity:.62;cursor:default}
   .tgate-form{margin-top:9px}
   .tgate-form[hidden]{display:none}
@@ -4814,6 +4863,15 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   </dialog>
 
   <div id="viewDetail">
+
+  <!-- 🔑 상세 권한(allow_detail)이 없는 이용권 — 탭은 열리지만 화면 대신 이 카드만 보인다 -->
+  <section class="flock" id="flockDetail" aria-label="상세 이용권 안내">
+    <div class="flock-ico" aria-hidden="true">🔒</div>
+    <b class="flock-h">상세 시황은 현재 이용권에 포함되지 않은 기능입니다</b>
+    <p class="flock-p" id="flockDetailP">이용권을 바꾸면 <b>상세</b> 탭이 바로 열립니다.</p>
+    <button type="button" class="flock-go" data-perm-gate="detail">🔑 이용권 변경</button>
+    <p class="flock-note" id="flockDetailNote">무료체험이 남아 있다면 3일 동안 열 수 있어요</p>
+  </section>
 
   <!-- ======================= 시장 상태 ======================= -->
   <div class="statusbar" id="statusbar"></div>
@@ -5162,6 +5220,14 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
        · `금액 가림`을 켜면 수량·금액(원)을 지우고 수익률·단가·날짜·근거만 남긴다
        =================================================================================== -->
   <main id="viewPortfolio" aria-label="내 종목 관리" hidden>
+    <!-- 🔑 내 종목 권한(allow_portfolio)이 없는 이용권 — 화면 대신 이 카드만 보인다 -->
+    <section class="flock" id="flockPortfolio" aria-label="내 종목 이용권 안내">
+      <div class="flock-ico" aria-hidden="true">🔒</div>
+      <b class="flock-h">내 종목(매매일지)은 현재 이용권에 포함되지 않은 기능입니다</b>
+      <p class="flock-p" id="flockPortfolioP">이용권을 바꾸면 <b>내 종목</b> 탭이 바로 열립니다.</p>
+      <button type="button" class="flock-go" data-perm-gate="portfolio">🔑 이용권 변경</button>
+      <p class="flock-note" id="flockPortfolioNote">내 매매 기록은 이 브라우저에만 저장됩니다</p>
+    </section>
     <div class="pf-head">
       <div class="pf-head-main">
         <span class="pf-eyebrow">내 종목</span>
@@ -8333,6 +8399,13 @@ const REPORT_DATA = [
     const src = (it.sources || []).filter((s) => s && s.u).map((s) =>
       '<a href="' + esc(s.u) + '" target="_blank" rel="noopener noreferrer">' +
         esc(s.t || s.u) + "</a>").join(" · ");
+    /* 국내 관련주 잠금 안내 — 이용권이 있으면 `이용권 변경`, 없으면 `3일 무료로 보기` */
+    const ovAuthed = !trialLocked();
+    const ovN = (it.stocks || []).length;
+    const ovLock = lockNoteHTML("overnight", "ov",
+      "🔒 국내 관련주 " + (ovN || "") + "종목은 " + (ovAuthed ? "지금 이용권에 없습니다" : "무료체험 후"),
+      ovAuthed ? "이용권을 바꾸면 재료가 이어지는 종목까지 열립니다" : "미장 재료가 국내 어느 종목으로 이어지는지 3일 동안 무료로",
+      "ov-tlock");
     return '<div class="ov-mat">' +
       '<div class="ov-kick"><span class="ov-num">' + esc(it.kicker || ("재료 " + (i + 1))) + "</span>" +
         (it.when ? '<span class="ov-when">' + esc(it.when) + "</span>" : "") + "</div>" +
@@ -8347,11 +8420,7 @@ const REPORT_DATA = [
           : "") +
         (it.also ? '<p class="ov-also">' + rich(it.also) + "</p>" : "") +
       "</div>" +
-      '<p class="tlock ov-tlock">' +
-        "<b>🔒 국내 관련주 " + ((it.stocks || []).length || "") + "종목은 무료체험 후</b>" +
-        "<span>미장 재료가 국내 어느 종목으로 이어지는지 3일 동안 무료로</span>" +
-        '<button type="button" data-tgate="ov">🎁 3일 무료로 보기</button>' +
-      "</p>" +
+      ovLock +
       (it.caveat ? '<p class="ov-cav">⚠ ' + rich(it.caveat) + "</p>" : "") +
       (src ? '<p class="ov-src">출처 ' + src + "</p>" : "") +
     "</div>";
@@ -13933,6 +14002,12 @@ const REPORT_DATA = [
 
   function isAppSession() { return !!appPerms(); }
 
+  /* 웹 브라우저에서 유효한 이용권을 쓰는 중인가 — 이때는 쿠폰의 6종 권한만이 잠금을 정한다 */
+  function couponHeld() {
+    const a = trialAccess();
+    return !!(a && a.authed && !a.isApp);
+  }
+
   /* 탭별 공개 여부 — 실제 기준은 <html> 의 data-allow-scanner / data-allow-threads 다.
      머리 스크립트(브라우저 5연타 · 앱 쿠폰 권한)가 첫 페인트 전에 세우고, 아래에서 갱신한다 */
   function allowFor(mode) {
@@ -13946,8 +14021,8 @@ const REPORT_DATA = [
   function scanRevealed() { return allowFor("scanner") || allowFor("threads"); }
 
   function scanRevealSet(on) {
-    /* 앱에서는 쿠폰 권한만이 숨은 탭을 연다 — 5연타·다시 잠그기가 공개 상태를 바꾸지 않는다 */
-    if (isAppSession()) return;
+    /* 앱·이용권 사용 중에는 쿠폰 권한만이 숨은 탭을 연다 — 5연타·다시 잠그기가 공개 상태를 바꾸지 않는다 */
+    if (isAppSession() || couponHeld()) return;
     try {
       if (on) sessionStorage.setItem(SCAN_REVEAL_KEY, "1");
       else sessionStorage.removeItem(SCAN_REVEAL_KEY);
@@ -13971,11 +14046,15 @@ const REPORT_DATA = [
     if (as) h.setAttribute("data-allow-scanner", "on"); else h.removeAttribute("data-allow-scanner");
     if (at) h.setAttribute("data-allow-threads", "on"); else h.removeAttribute("data-allow-threads");
     if (as || at) h.setAttribute("data-scan", "on"); else h.removeAttribute("data-scan");
+    /* 6종 모델에도 같이 반영 — 나머지 4종은 접근 상태(onTodayAccessChanged)가 맞춘다 */
+    h.setAttribute("data-perm-scanner", as ? "on" : "off");
+    h.setAttribute("data-perm-threads", at ? "on" : "off");
     try { sessionStorage.removeItem(SCAN_REVEAL_KEY); } catch (e) { /* 무시 */ }
     /* 권한이 빠진 탭에 머물러 있으면 심플로 내린다 */
     if (dashMode === "scanner" && !as) setMode("simple");
     else if (dashMode === "threads" && !at) setMode("simple");
     if (SCAN_LOCK.open && !scanRevealed()) scanForget();
+    paintPerms();
   };
 
   /* 지금 쓸 수 있는 탭 — 탭별 권한이 있는 숨은 탭만 목록에 넣는다(키보드 ←→ 이동용) */
@@ -14032,7 +14111,7 @@ const REPORT_DATA = [
       if (BRAND_TAP.times.length < BRAND_TAP.need) return;
       BRAND_TAP.times = [];
       /* 앱에서는 로고 5연타로 숨은 탭을 열지 않는다 — 쿠폰의 allow_scanner / allow_threads 만이 연다 */
-      if (isAppSession()) return;
+      if (isAppSession() || couponHeld()) return;
       /* 이미 열려 있으면: 아직 잠긴 상태(복호화 전)에서만 다시 감춘다 —
          푼 세션은 `🔒 다시 잠그기`로만 닫는다 */
       if (scanRevealed()) {
@@ -15410,11 +15489,111 @@ const REPORT_DATA = [
      · 앱이 결과를 돌려주는 자리: window.onTodayAccessChanged(state) · onTodayTrialError(msg) · onTodayCouponError(msg)
      · 웹은 아래 webStartTrial() · webVerifyCoupon() 이 Supabase RPC 를 직접 부른다.
      --------------------------------------------------------------------------------------------- */
+  /* ---------------- 🔐 기능별 유료 권한 6종 (v1.11, 2026-12-01) --------------
+     allow_overnight  🧭 간밤 관련주    리포트 · 간밤 테마 재료 → 국내 관련주
+     allow_watchlist  📌 관찰5선·시나리오  심플 · 관찰 5선 / 수급 시나리오 / 섹터별 종목 카드
+     allow_detail     📊 상세           상세 탭 전체
+     allow_portfolio  📒 내 종목         매매일지 탭 전체
+     allow_scanner    🔍 조건식         숨은 탭(조건식)
+     allow_threads    🧵 스레드         숨은 탭(스레드 관점)
+     · 판정 기준은 <html data-perm-*> 하나다 — 머리 스크립트가 첫 페인트 전에 세우고,
+       applyPerms() 가 앱 콜백·웹 쿠폰 검증 뒤에 다시 맞춘다.
+     · 기본 무료(리포트 상단 미장 테마판·시황 요약, 심플 상단 지수·수급·주도 섹터 점유율)는
+       어느 권한에도 묶이지 않는다.
+     -------------------------------------------------------------------------- */
+  const PERM_FEATS = ["overnight", "watchlist", "detail", "portfolio", "scanner", "threads"];
+  const PERM_INFO = {
+    overnight: { name: "🧭 간밤 관련주", area: "리포트 · 간밤 테마 재료 → 국내 관련주" },
+    watchlist: { name: "📌 관찰5선·시나리오", area: "심플 · 관찰 5선 & 수급 순환 시나리오" },
+    detail: { name: "📊 상세", area: "상세 시황 탭" },
+    portfolio: { name: "📒 내 종목", area: "내 종목(매매일지) 탭" },
+    scanner: { name: "🔍 조건식", area: "조건식 탭" },
+    threads: { name: "🧵 스레드", area: "스레드 관점 탭" }
+  };
+  const WEB_PERMS_KEY = "today_web_perms";
+  /* 잠긴 자리(data-tgate 값) → 6종 권한 이름 */
+  const SPOT_PERM = {
+    ov: "overnight", dom: "watchlist", pm: "watchlist", sectors: "watchlist",
+    watch: "watchlist", core: "watchlist", detail: "detail", portfolio: "portfolio",
+    scanner: "scanner", threads: "threads"
+  };
+
+  /* 지금 이 화면에서 그 기능이 열려 있는가 */
+  function permAllowed(feat) {
+    return document.documentElement.getAttribute("data-perm-" + feat) === "on";
+  }
+
+  /* 이용권 상태(a)의 6종 플래그를 <html> 에 반영 — 없는 필드(구버전 응답·APK)는 true 로 본다 */
+  function applyPerms(a) {
+    const h = document.documentElement;
+    const authed = !!(a && a.authed);
+    PERM_FEATS.forEach((f) => {
+      let v = a ? a["allow_" + f] : undefined;
+      if (typeof v !== "boolean" && a && typeof a[f] === "boolean") v = a[f];   /* {scanner:true} 형태 */
+      const on = authed && (typeof v === "boolean" ? v : true);
+      h.setAttribute("data-perm-" + f, on ? "on" : "off");
+    });
+    /* 숨은 탭 — 이용권이 있으면 그 쿠폰 권한만이 연다. 미인증 브라우저의 로고 5연타 상태는 건드리지 않는다 */
+    if (authed) {
+      const sc = permAllowed("scanner"), th = permAllowed("threads");
+      if (sc) h.setAttribute("data-allow-scanner", "on"); else h.removeAttribute("data-allow-scanner");
+      if (th) h.setAttribute("data-allow-threads", "on"); else h.removeAttribute("data-allow-threads");
+      if (sc || th) h.setAttribute("data-scan", "on"); else h.removeAttribute("data-scan");
+    }
+    paintPerms();
+  }
+
+  /* 잠긴 자리의 안내 문구 — 이용권이 있으면 `이용권 변경`, 없으면 `3일 무료로 보기` */
+  function lockNoteHTML(feat, spot, bText, spanText, extraCls) {
+    const authed = !trialLocked();
+    return '<p class="tlock' + (extraCls ? " " + extraCls : "") + '">' +
+      "<b>" + bText + "</b><span>" + spanText + "</span>" +
+      (authed
+        ? '<button type="button" data-perm-gate="' + feat + '">🔑 이용권 변경</button>'
+        : '<button type="button" data-tgate="' + spot + '">🎁 3일 무료로 보기</button>') +
+      "</p>";
+  }
+
+  /* 잠금 안내·잠긴 탭 카드의 문구를 지금 권한 상태에 맞춘다 */
+  function paintPerms() {
+    const authed = !trialLocked();
+    const notes = [
+      ["tlockWatch", "watchlist", "watch", "관찰 5선", "오늘 볼 종목·탭하면 차트 분석"],
+      ["tlockCore", "watchlist", "core", "수급 시나리오", "지금 자리는 어디인지·어떻게 대응할지"],
+      ["tlockDom", "watchlist", "dom", "섹터별 종목", "주도 섹터 종목"],
+      ["tlockPm", "watchlist", "pm", "프리장 종목", "프리장 수급 종목"],
+      ["tlockSectors", "watchlist", "sectors", "섹터 상위 종목", "주도 섹터 상위 3종목"]
+    ];
+    notes.forEach((n) => {
+      const el = document.getElementById(n[0]);
+      if (!el) return;
+      el.innerHTML = authed
+        ? "<b>🔒 " + n[3] + "은 지금 이용권에 없습니다</b><span>" + n[4] + "까지 보려면 이용권을 바꿔 주세요</span>" +
+          '<button type="button" data-perm-gate="' + n[1] + '">🔑 이용권 변경</button>'
+        : "<b>🔒 " + n[3] + "은 무료체험 후</b><span>3일 무료체험으로 " + n[4] + "까지 확인해 보세요</span>" +
+          '<button type="button" data-tgate="' + n[2] + '">🎁 3일 무료로 보기</button>';
+    });
+    /* 상세·내 종목 — 탭 전체가 잠긴 자리 */
+    const fdP = $("#flockDetailP"), fdB = $("#flockDetail .flock-go");
+    const fpP = $("#flockPortfolioP"), fpB = $("#flockPortfolio .flock-go");
+    const a = trialAccess();
+    const codeTxt = a && a.code ? " · " + a.code : "";
+    if (fdP) fdP.innerHTML = authed
+      ? "지금 이용권<b>(" + esc(codeTxt.replace(/^ · /, "")) + ")</b>에는 <b>상세</b> 권한이 없어요.<br>이용권을 바꾸면 바로 열립니다."
+      : "지금은 <b>리포트 · 심플 상단</b>만 무료로 볼 수 있어요.<br><b>3일 무료체험</b>으로 상세 시황을 열어 보세요.";
+    if (fpP) fpP.innerHTML = authed
+      ? "지금 이용권<b>(" + esc(codeTxt.replace(/^ · /, "")) + ")</b>에는 <b>내 종목</b> 권한이 없어요.<br>이용권을 바꾸면 바로 열립니다."
+      : "지금은 <b>리포트 · 심플 상단</b>만 무료로 볼 수 있어요.<br><b>3일 무료체험</b>으로 매매일지를 써 보세요.";
+    const goLabel = authed ? "🔑 이용권 변경" : "🎁 3일 무료로 보기";
+    if (fdB) fdB.textContent = goLabel;
+    if (fpB) fpB.textContent = goLabel;
+  }
+
   const TRIAL_GATE_MODES = ["detail", "portfolio"];
   const TRIAL_GATE_PANELS = ["watch", "core"];
   const TRIAL_SUB_DEFAULT = "지금은 <b>리포트·오늘 시황</b>만 무료로 볼 수 있어요.<br><b>3일 동안</b> 핵심 화면을 모두 열어 드릴게요.";
   const TRIAL_SUB_USED = "이 기기에서는 <b>3일 무료체험</b>을 이미 사용했어요.<br><b>이용권(쿠폰)</b>을 입력하면 바로 열립니다.";
-  const TRIAL = { open: false, busy: false, pending: null, couponOpen: false, timer: 0 };
+  const TRIAL = { open: false, busy: false, pending: null, couponOpen: false, timer: 0, perm: null, texts: null };
 
   /* 💳 이용권 구매 문의 링크 — 오픈채팅 / 카카오페이 송금링크 URL 을 받으면 이 한 줄만 채운다.
      비어 있으면 팝업에는 기간 구성·안내만 보이고, 채우면 `💳 구매 문의` 버튼이 외부 브라우저로 연다. */
@@ -15464,12 +15643,14 @@ const REPORT_DATA = [
     return d + "일 남음";
   }
 
-  /* 웹에 저장된 이용권 — 없으면 null */
+  /* 웹에 저장된 이용권 — 없으면 null. 6종 권한은 today_web_perms 에 함께 둔다 */
   function webAccess() {
     const code = storeGet(WEB_CODE_KEY).trim();
     if (!code) return null;
     const exp = storeGet(WEB_EXP_KEY);
-    return {
+    let perms = null;
+    try { perms = JSON.parse(storeGet(WEB_PERMS_KEY) || "null"); } catch (eP) { perms = null; }
+    const out = {
       isApp: false,
       authed: true,
       isTrial: /^TRIAL-/i.test(code),
@@ -15478,6 +15659,22 @@ const REPORT_DATA = [
       expires_at: exp,
       left: leftLabel(exp),
     };
+    if (perms && typeof perms === "object") {
+      PERM_FEATS.forEach((f) => {
+        if (typeof perms["allow_" + f] === "boolean") out["allow_" + f] = perms["allow_" + f];
+      });
+    }   /* 저장된 권한이 없으면(이번 업데이트 이전) applyPerms 가 기본 true 로 본다 */
+    return out;
+  }
+
+  /* verify_coupon / start_free_trial 응답의 6종 권한을 웹에 저장 */
+  function saveWebPerms(r) {
+    if (!r) return;
+    const out = {};
+    PERM_FEATS.forEach((f) => {
+      out["allow_" + f] = typeof r["allow_" + f] === "boolean" ? r["allow_" + f] : true;
+    });
+    storeSet(WEB_PERMS_KEY, JSON.stringify(out));
   }
 
   function isWebSession() {
@@ -15545,6 +15742,9 @@ const REPORT_DATA = [
     TRIAL.couponOpen = !!open;
     const f = $("#tgateForm");
     if (f) f.hidden = !open;
+    /* 이미 입력칸이 열렸으면 `이용권(쿠폰) 입력` 버튼은 겹치지 않게 숨긴다 */
+    const tg = $("#tgateCpToggle");
+    if (tg) tg.hidden = !!open;
     if (open) {
       const inp = $("#tgateCode");
       if (inp) { try { inp.focus(); } catch (e) { /* 키보드가 안 뜨는 환경 */ } }
@@ -15565,10 +15765,12 @@ const REPORT_DATA = [
     }
   }
 
-  /* pending = 팝업을 닫힌 뒤 열어 줄 화면 — {kind:"mode",mode} | {kind:"panel",panel} | {kind:"stock",name} */
+  /* pending = 팝업을 닫힌 뒤 열어 줄 화면 — {kind:"mode",mode} | {kind:"panel",panel} | {kind:"stock",name} | {kind:"perm",feat} */
   function trialOpen(pending) {
     if (!trialLocked()) return false;
+    trialTextsRestore();
     TRIAL.pending = pending || null;
+    TRIAL.perm = null;
     TRIAL.open = true;
     trialBusy(false);
     trialMsg("");
@@ -15585,6 +15787,55 @@ const REPORT_DATA = [
     return true;
   }
 
+  /* 팝업 기본 문구 — `이용권 변경` 모드로 바꾼 뒤 되돌린다 */
+  function trialTextsRestore() {
+    if (!TRIAL.texts) return;
+    const t = $("#tgateTitle"), s = $("#tgateSub"), f = $("#tgateFoot"), l = $("#tgateList"), ico = $("#trialGate .tgate-ico");
+    if (t) t.textContent = TRIAL.texts.title;
+    if (s) s.innerHTML = TRIAL.texts.sub;
+    if (f) f.textContent = TRIAL.texts.foot;
+    if (l) l.innerHTML = TRIAL.texts.list;
+    if (ico) ico.textContent = TRIAL.texts.ico;
+  }
+
+  /* 이미 유효한 이용권을 쓰는데 그 기능 권한만 OFF — "현재 이용권에 포함되지 않은 기능입니다" + 이용권 변경 */
+  function permGateOpen(feat) {
+    const el = $("#trialGate");
+    if (!el) return false;
+    const info = PERM_INFO[feat] || { name: "이 기능", area: "" };
+    if (!TRIAL.texts) {
+      const t = $("#tgateTitle"), s = $("#tgateSub"), f = $("#tgateFoot"), l = $("#tgateList"), ico = $("#trialGate .tgate-ico");
+      TRIAL.texts = {
+        title: t ? t.textContent : "3일 무료로 전체 보기",
+        sub: s ? s.innerHTML : "",
+        foot: f ? f.textContent : "",
+        list: l ? l.innerHTML : "",
+        ico: ico ? ico.textContent : "🎁"
+      };
+    }
+    const a = trialAccess();
+    const t = $("#tgateTitle"), s = $("#tgateSub"), f = $("#tgateFoot"), l = $("#tgateList"), ico = $("#trialGate .tgate-ico");
+    TRIAL.perm = feat;
+    TRIAL.pending = { kind: "perm", feat: feat };
+    TRIAL.open = true;
+    trialBusy(false);
+    trialMsg("");
+    if (ico) ico.textContent = "🔐";
+    if (t) t.textContent = "현재 이용권에 포함되지 않은 기능입니다";
+    if (s) s.innerHTML = "지금 이용권에는 <b>" + info.name + "</b> 권한이 없습니다.<br>이용권을 바꾸면 바로 열립니다.";
+    if (l) l.innerHTML =
+      "<li>지금 이용권: <b>" + esc((a && a.code) || "없음") + "</b>" + (a && a.left ? " · " + esc(a.left) : "") + "</li>" +
+      "<li>이 기능만 켜진 이용권 코드를 아래에 넣어 주세요</li>";
+    if (f) f.textContent = "이용권을 바꿔도 지금 쓰는 기간은 그대로 남습니다";
+    trialStartVisible(false);     /* 무료체험 버튼은 숨기고 이용권 칸만 */
+    trialCouponOpen(true);
+    el.hidden = false;
+    document.body.classList.add("tgate-lock");
+    const inp = $("#tgateCode");
+    if (inp) { try { inp.focus(); } catch (e) { /* 무시 */ } }
+    return true;
+  }
+
   /** toReport = true 면 닫으면서 `리포트`로 — 핵심 화면은 절대 열지 않는다 */
   function trialClose(toReport) {
     const el = $("#trialGate");
@@ -15592,13 +15843,30 @@ const REPORT_DATA = [
     document.body.classList.remove("tgate-lock");
     TRIAL.open = false;
     TRIAL.pending = null;
+    TRIAL.perm = null;
     clearTimeout(TRIAL.timer);
     TRIAL.busy = false;
     trialMsg("");
     trialCouponOpen(false);
+    trialTextsRestore();
     trialSub(TRIAL_SUB_DEFAULT);
     trialStartVisible(true);
     if (toReport) setMode("report");
+  }
+
+  /* 권한을 얻은 뒤 열어 줄 기능 화면 */
+  function openFeature(feat) {
+    if (feat === "detail" || feat === "portfolio" || feat === "scanner" || feat === "threads") {
+      setMode(feat);
+      return;
+    }
+    if (feat === "watchlist") {
+      setMode("simple");
+      SVIEW.panel = "watch";
+      syncSimplePanels();
+      return;
+    }
+    setMode("report");
   }
 
   /* 인증이 풀렸다 — 흐림을 걷고, 팝업을 열게 만든 화면으로 바로 이동한다 */
@@ -15606,10 +15874,13 @@ const REPORT_DATA = [
     const pending = TRIAL.pending;
     document.documentElement.removeAttribute("data-trial-lock");
     trialClose(false);
+    applyPerms(trialAccess());      /* 6종 권한을 다시 세운 뒤 그린다 */
     paintCoupon();
     render();
     if (!pending) return;
-    if (pending.kind === "mode") {
+    if (pending.kind === "perm") {
+      openFeature(pending.feat);
+    } else if (pending.kind === "mode") {
       setMode(pending.mode);
     } else if (pending.kind === "panel") {
       setMode("simple");
@@ -15629,12 +15900,14 @@ const REPORT_DATA = [
     window.__TODAY_ACCESS__ = s || null;
     if (s && s.auth /* 방어 */) s.authed = s.authed || s.auth;
     if (s && s.isApp && s.authed) {
-      /* 쿠폰 권한(조건식·스레드)도 이때 같이 반영된다 */
+      /* 쿠폰 권한(6종)도 이때 같이 반영된다 */
       try { if (window.applyAppPerms) window.applyAppPerms(s); } catch (e) { /* 무시 */ }
+      applyPerms(s);
       trialUnlocked();
       return;
     }
     /* 인증이 풀렸다 — 지금 핵심 화면을 보고 있으면 잠그고 리포트로 내린다 */
+    applyPerms(s || null);
     document.documentElement.setAttribute("data-trial-lock", "on");
     if (TRIAL_GATE_MODES.indexOf(dashMode) >= 0) setMode("report");
     paintCoupon();
@@ -15668,6 +15941,7 @@ const REPORT_DATA = [
   async function webAfterAuth() {
     trialBusy(false);
     try { await liveRefresh({ quiet: true }); } catch (e) { /* data.json 폴백 몫 */ }
+    applyPerms(webAccess());
     trialUnlocked();
   }
 
@@ -15682,6 +15956,7 @@ const REPORT_DATA = [
       storeSet(WEB_CODE_KEY, String(r.code).toUpperCase());
       storeSet(WEB_EXP_KEY, r.expires_at || "");
       storeSet(WEB_TRIAL_KEY, "1");
+      saveWebPerms(r);            /* 무료체험 = 4종 ON · 조건식·스레드 OFF */
       await webAfterAuth();
       return;
     }
@@ -15709,12 +15984,41 @@ const REPORT_DATA = [
       storeSet(WEB_CODE_KEY, saved);
       storeSet(WEB_EXP_KEY, r.expires_at || "");
       if (/^TRIAL-/i.test(saved)) storeSet(WEB_TRIAL_KEY, "1");
+      saveWebPerms(r);            /* 이 이용권의 6종 권한을 저장 — 새 코드로 바꾸면 덮어쓴다 */
       await webAfterAuth();
       return;
     }
     trialBusy(false);
     trialMsg(r.message || "이용권을 확인하지 못했습니다.");
     trialCouponOpen(true);
+  }
+
+  /* 화면을 열 때 저장된 이용권을 서버에 한 번 더 물어 권한·기간을 맞춘다
+     · 응답이 없으면(오프라인) 저장된 값 그대로 쓴다
+     · 코드가 없어졌거나·중지·만료면 저장된 이용권을 지우고 6종을 모두 잠근다 */
+  async function webRecheck() {
+    const code = storeGet(WEB_CODE_KEY).trim();
+    if (!code) return;
+    const r = await sbRpc("verify_coupon", { p_code: code, p_device_id: webDeviceId() });
+    if (!r) return;
+    if (r.ok) {
+      storeSet(WEB_EXP_KEY, r.expires_at || "");
+      saveWebPerms(r);
+      applyPerms(webAccess());
+      paintCoupon();
+      render();
+      return;
+    }
+    if (["not_found", "disabled", "expired", "invalid_input"].indexOf(r.reason) >= 0) {
+      storeSet(WEB_CODE_KEY, null);
+      storeSet(WEB_EXP_KEY, null);
+      storeSet(WEB_PERMS_KEY, null);
+      applyPerms(null);
+      document.documentElement.setAttribute("data-trial-lock", "on");
+      if (TRIAL_GATE_MODES.indexOf(dashMode) >= 0) setMode("report");
+      paintCoupon();
+      render();
+    }
   }
 
   /* 💳 이용권 안내의 구매 문의 버튼 — PURCHASE_URL 이 채워졌을 때만 보인다 */
@@ -15796,12 +16100,22 @@ const REPORT_DATA = [
     });
     const inp = $("#tgateCode");
     if (inp) inp.addEventListener("input", () => trialMsg(""));   /* Enter 는 form submit 이 받는다 */
-    /* 잠긴 자리의 `🎁 3일 무료로 보기` · 팝업 바깥 누르기 · Esc */
+    /* 잠긴 자리의 `🎁 3일 무료로 보기` · `🔑 이용권 변경` · 팝업 바깥 누르기 · Esc */
     document.addEventListener("click", (e) => {
+      const pg = e.target.closest ? e.target.closest("[data-perm-gate]") : null;
+      if (pg) {
+        e.preventDefault();
+        const feat = pg.getAttribute("data-perm-gate");
+        if (!trialLocked()) permGateOpen(feat);
+        else trialOpen({ kind: "perm", feat: feat });
+        return;
+      }
       const b = e.target.closest ? e.target.closest("[data-tgate]") : null;
       if (b) {
         e.preventDefault();
         const spot = b.getAttribute("data-tgate");
+        /* 이미 이용권을 쓰는 중이면 무료체험 대신 그 기능 이용권 변경 안내 */
+        if (!trialLocked()) { permGateOpen(SPOT_PERM[spot] || "watchlist"); return; }
         if (TRIAL_GATE_PANELS.indexOf(spot) >= 0) trialOpen({ kind: "panel", panel: spot });
         else trialOpen({ kind: "spot", spot: spot });
         return;
@@ -19236,6 +19550,7 @@ const REPORT_DATA = [
     wireTrialGate();              /* 앱 미인증 — 3일 무료체험 / 이용권 팝업 */
     /* 머리 스크립트가 못 세운 경우(구버전 캐시 등)를 대비해 잠금 상태를 한 번 더 맞춘다 */
     if (trialLocked()) document.documentElement.setAttribute("data-trial-lock", "on");
+    applyPerms(trialAccess());    /* 6종 유료 권한 — 저장된 쿠폰 권한으로 잠금 자리를 맞춘다 */
     wireDomViews();
     wireSimpleUI();
     wireSessionJumps();
@@ -19272,6 +19587,8 @@ const REPORT_DATA = [
     startLivePoll();                    /* 장중엔 60초마다 data.json 재조회 */
     if (location.protocol.startsWith("http")) {
       liveRefresh({ quiet: true });
+      /* 웹에서 이용권을 쓰는 중이면 서버에 한 번 더 물어 권한·기간을 맞춘다(관리자가 권한을 바꿨을 때) */
+      if (!isAppSession() && storeGet(WEB_CODE_KEY)) webRecheck();
       /* charts.json 은 첫 화면을 그린 뒤 한 번만 받아 둔다 — 카드 막대·차트 탭이 바로 뜨게 */
       const warmCharts = () => ensureCharts().then((ok) => { if (ok) chartsArrived(); });
       if (window.requestIdleCallback) window.requestIdleCallback(warmCharts, { timeout: 3000 });
