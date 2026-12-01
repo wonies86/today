@@ -2623,6 +2623,136 @@
         }
       ]
     },
+    "overnightThemes": {
+      "asOf": "미국 11/30(월) 마감 · 국내 12/1 장초반(09:26~10:08)",
+      "note": "종목 등락률은 장초반 스냅샷 · 원문·공시로 확인된 것만",
+      "items": [
+        {
+          "kicker": "재료 1",
+          "title": "스페이스X, 텍사스 스타베이스 AI 데이터센터에 블룸에너지 연료전지 4.3GW",
+          "when": "블룸버그 11/30(월) 16:48 ET · 12/1 06:48 KST 보도",
+          "summary": "스페이스X가 텍사스 환경품질위원회(TCEQ)에 낸 <b>11/13 대기질 허가 신청서</b>에 스타베이스 240억달러 슈퍼컴퓨팅 시설 전력용으로 블룸에너지 연료전지 <b>약 4.3GW</b>(원전 4기 이상)를 설치하겠다고 적었습니다. 블룸버그가 공개정보 요청으로 입수해 보도했고, 시설은 스타마인드 위성망의 AI 모델 훈련에 쓰입니다. 같은 날 UBS·모건스탠리는 'AI 전력주 낙폭이 과도하다'며 매수 의견을 유지했습니다.",
+          "us": [
+            {
+              "k": "블룸에너지(BE)",
+              "v": 18.03,
+              "s": "$192.42 종가"
+            },
+            {
+              "k": "시간외",
+              "v": 8.62,
+              "s": "$209.00"
+            },
+            {
+              "k": "수소 ETF(HYDR)",
+              "v": 3.62,
+              "s": "$32.60"
+            },
+            {
+              "k": "연료전지 경쟁사(FCEL)",
+              "v": 4.5,
+              "s": "종가"
+            }
+          ],
+          "usNote": "UBS 매수·목표가 <b>$350</b>(11/30) · 모건스탠리 비중확대·<b>$335</b>(11/24, 2030년 출하 6GW 전망) · BE는 +18.03%로 S&amp;P500 상승을 주도(지수 +0.65%)",
+          "theme": "연료전지(SOFC) · AI 데이터센터 현장발전",
+          "stocks": [
+            {
+              "name": "비나텍",
+              "code": "126340",
+              "tag": "직접 공급",
+              "chg": 21.95,
+              "t": "09:27",
+              "why": "블룸에너지에 AI 데이터센터용 슈퍼커패시터 직접 공급 — 6/30 <b>412억원</b> 시스템 공급계약 공시(2025년 매출 822억의 50.1%)"
+            },
+            {
+              "name": "산일전기",
+              "code": "062040",
+              "tag": "직접 공급",
+              "chg": 8.81,
+              "t": "09:26",
+              "why": "4/30 공시 — 블룸에너지와 미국 데이터센터용 변압기 <b>503억원</b> 공급계약(매출 대비 10.0%, 2027년 3월까지)"
+            },
+            {
+              "name": "티앤이코리아",
+              "code": "0053F0",
+              "tag": "직접 공급",
+              "chg": 27.07,
+              "t": "09:47",
+              "why": "블룸 SOFC용 에어블로워 양산 공급 — IR엔 '미국 B사'로 표기, 증권가·업계는 블룸으로 지목(2025년 4분기부터 양산)"
+            },
+            {
+              "name": "SK이터닉스",
+              "code": "475150",
+              "tag": "간접 수혜",
+              "chg": 3.18,
+              "t": "09:27",
+              "why": "블룸에너지 연료전지 국내 공급권 보유 — 연료전지 발전사업 <b>200MW</b> 운영(9월 파주 31MW 준공, 블룸 330kW 94기)"
+            },
+            {
+              "name": "두산퓨얼셀",
+              "code": "336260",
+              "tag": "간접 수혜",
+              "chg": 13.92,
+              "t": "09:27",
+              "why": "블룸과 다른 PAFC 방식 — 9월 미국 데이터센터향 수주 2건으로 수주잔고 약 <b>250MW</b>, 연료전지 시장 확대 기대"
+            }
+          ],
+          "also": "그 외 동반 강세 — 아모센스 +23.26%(SOFC 전해질 지지체 국산화 협약) · 코세스 +16.16%(연료전지 생산장비) · 한선엔지니어링 +10.38%(부품)",
+          "caveat": "4.3GW는 허가 신청서에 적힌 설비 용량 — 계약 금액·시점은 확정되지 않았고 스페이스X·블룸·당국 모두 즉시 코멘트하지 않았습니다. 신청서만으로 국내 기업의 납품 물량은 알 수 없습니다.",
+          "sources": [
+            {
+              "t": "Bloomberg",
+              "u": "https://news.bloomberglaw.com/texas-brief/spacex-to-use-bloom-energy-systems-at-huge-texas-data-center-1"
+            },
+            {
+              "t": "Investing.com",
+              "u": "https://www.investing.com/news/stock-market-news/bloom-energy-soars-18-as-spacex-emerges-as-potential-major-customer-5056732"
+            },
+            {
+              "t": "BE 시세·등급",
+              "u": "https://stockanalysis.com/stocks/be/ratings/"
+            },
+            {
+              "t": "HYDR 시세",
+              "u": "https://judal.co.kr/usStock/ticker/HYDR"
+            },
+            {
+              "t": "연합뉴스",
+              "u": "https://www.yna.co.kr/view/AKR20261201041400008"
+            },
+            {
+              "t": "한국경제",
+              "u": "https://www.hankyung.com/article/2026120109566"
+            },
+            {
+              "t": "아이뉴스24",
+              "u": "https://www.inews24.com/view/2032238"
+            },
+            {
+              "t": "아주경제",
+              "u": "https://www.ajunews.com/view/20261201093143105"
+            },
+            {
+              "t": "비나텍 공시",
+              "u": "https://stock.mk.co.kr/news/disclosure/template/1071718"
+            },
+            {
+              "t": "산일전기 공시",
+              "u": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=661770"
+            },
+            {
+              "t": "티앤이코리아",
+              "u": "https://www.market-ink.co.kr/news/articleView.html?idxno=14655"
+            },
+            {
+              "t": "SK이터닉스",
+              "u": "https://www.sketernix.com/business/fuelcell.do"
+            }
+          ]
+        }
+      ]
+    },
     "scannersEncrypted": {
       "v": 1,
       "alg": "AES-256-GCM",
