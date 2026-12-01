@@ -3690,6 +3690,18 @@ html[data-theme="dark"] .dom-sort button[aria-pressed="true"]{color:#c4b5fd;back
 .dom-leg-i b{font-weight:800;color:var(--ink)}
 .dom-leg-i em{font-style:normal;font-size:9px;font-weight:700;color:var(--mute);letter-spacing:-.02em}
 .dom-basis{margin:5px 2px 0;font-size:9.5px;color:var(--mute);line-height:1.45}
+/* 주도 테마 최근 20거래일 누적 배지 (2026-12-02) — 심플은 한 줄 띠, 상세는 카드 안 칩 */
+.dom-cum{display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;margin:5px 2px 0;font-size:9px;line-height:1.4;color:var(--mute)}
+.dom-cum[hidden]{display:none !important}
+#viewDetail #domCum{display:none !important}
+.dc-cap{flex:0 0 auto;font-size:8.5px;font-weight:800;letter-spacing:-.02em;color:var(--mute);white-space:nowrap}
+.dc-i{display:inline-flex;align-items:center;gap:3px;min-width:0;white-space:nowrap}
+.dc-n{font-size:9px;font-weight:850;letter-spacing:-.03em;color:var(--ink-2);white-space:nowrap}
+.dc-b{font-size:8px;font-weight:800;line-height:1.5;letter-spacing:-.03em;color:#5b21b6;background:#f3edff;border:1px solid #ddd2ff;border-radius:4px;padding:0 3px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dc-b b{font-weight:850}
+.dc-b.dc-fire{color:#b45309;background:#fff7e6;border-color:#ffe0a8}
+html[data-theme="dark"] .dc-b{color:#cbb8ff;background:#241a3d;border-color:#4b3a86}
+html[data-theme="dark"] .dc-b.dc-fire{color:#fbbf24;background:#332819;border-color:#7c5820}
 /* 수급 이동 1줄 — 상위 2개 점유율 집중도 + 급부상 테마 (sectorDominance 실측값만) */
 .dom-shift{display:flex;align-items:baseline;gap:4px;margin:4px 2px 0;font-size:9.5px;font-weight:700;line-height:1.5;color:#4b3a86;background:var(--violet-soft);border-radius:6px;padding:3px 7px}
 .dom-shift[hidden]{display:none !important}
@@ -3713,6 +3725,8 @@ html[data-theme="dark"] .dom-sort button[aria-pressed="true"]{color:#c4b5fd;back
 .dsec-c{font-size:10.5px;font-weight:820;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dsec-rv span{font-size:8.5px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .dsec-m{margin:2px 0 5px;font-size:9px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+/* 카드 안 누적 배지 — 20거래일 TOP3·1위·연속 (상세 전용, 심플은 카드 자체가 숨는다) */
+.dsec-s{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;margin:-2px 0 5px}
 /* 자금(거래대금 비중) + 확산(상승 종목 수·비중) 병기 */
 .dsec-m b{font-weight:820;color:var(--ink-2)}
 .dsec-m .dm-k{color:var(--mute);font-weight:700;margin-right:1px}
@@ -5161,6 +5175,8 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
         </div>
         <div class="dom-bar" id="domBar" role="img" aria-label="주도 섹터 점유율"></div>
         <div class="dom-legend" id="domLegend"></div>
+        <!-- 최근 최대 20거래일 누적 배지 — 심플 한 줄 띠(상세는 카드 안 .dsec-s 로 보여 준다) -->
+        <div class="dom-cum" id="domCum" hidden></div>
         <p class="dom-basis" id="domBasis"></p>
         <p class="dom-shift" id="domShift" hidden></p>
         <div class="dom-sort" id="domSort" hidden><span>종목</span>
@@ -13493,6 +13509,61 @@ const REPORT_DATA = [
     "</li>";
   }
 
+  /* ---------------- 주도 테마 최근 20거래일 누적 (2026-12-02) ----------------
+     · 지금 보고 있는 날짜(activeDate)를 포함해 과거 최대 20거래일(REPORT_DATA 날짜) 중
+       sectorDominance 점유율 기록이 있는 날만 표본으로 센다 → 표본 일수 N
+     · 그날 TOP3 = 점유율(share) 내림차순 3섹터 — '개별이슈' 묶음은 순위에서 뺐다
+     · X = TOP3 진입 일수, Y = 1위 일수, K = 표본의 최신 거래일부터 거꾸로 이어진 연속 TOP3 일수
+     · 기록이 없는 날(장전만 있는 날·이력 없는 날)은 표본에서 빠져 N이 줄어든다 — 없는 값을 만들지 않는다
+     · 회전율순으로 볼 때도 순위 기준은 점유율 그대로다(누적 배지는 '그날 자금이 몰린 테마'의 기록)
+     -------------------------------------------------------------------------- */
+  const DOM_CUM_MAX = 20;
+
+  function domCumOf(report) {
+    const date = (report && report.date) || "";
+    const seq = [];
+    (REPORT_DATA || [])
+      .filter((r) => r && r.date && r.date <= date)
+      .sort((a, b) => (a.date < b.date ? 1 : -1))
+      .slice(0, DOM_CUM_MAX)
+      .forEach((r) => {
+        const sd = r.sectorDominance;
+        const list = (sd && Array.isArray(sd.sectors)) ? sd.sectors.filter((s) => s && s.name) : [];
+        if (!list.length) return;
+        seq.push(list.slice()
+          .sort((a, b) => (Number(b.share) || 0) - (Number(a.share) || 0))
+          .slice(0, 3)
+          .map((s) => s.name));
+      });
+    const map = {};
+    seq.forEach((top) => top.forEach((n) => {
+      const m = map[n] || (map[n] = { top3: 0, first: 0, streak: 0 });
+      m.top3 += 1;
+      if (top[0] === n) m.first += 1;
+    }));
+    /* 연속 — 최신 표본(seq[0])부터 거꾸로, 직전까지 이어진 것만 +1 */
+    seq.forEach((top, i) => top.forEach((n) => {
+      if (map[n].streak === i) map[n].streak = i + 1;
+    }));
+    return { n: seq.length, map: map };
+  }
+
+  /* 누적 배지 칩 — 심플 띠(#domCum)와 상세 카드(.dsec-s)가 같은 마크업을 쓴다 */
+  function domCumChips(name, cum) {
+    const m = cum && cum.map ? cum.map[name] : null;
+    if (!m || !m.top3) return "";
+    let tip = "최근 " + cum.n + "거래일 중 TOP3 " + m.top3 + "일";
+    if (m.first) tip += " · 1위 " + m.first + "일";
+    if (m.streak >= 2) tip += " · 최근 " + m.streak + "거래일 연속 TOP3";
+    const label = ' title="' + esc(tip) + '" aria-label="' + esc(tip) + '"';
+    let out = '<span class="dc-b"' + label + ">TOP3 <b>" + m.top3 + "</b>일" +
+      (m.first ? " · 1위 <b>" + m.first + "</b>일" : "") + "</span>";
+    if (m.streak >= 2) {
+      out += '<span class="dc-b dc-fire"' + label + ">🔥 연속 <b>" + m.streak + "</b>일</span>";
+    }
+    return out;
+  }
+
   function domCard(item, idx, tone, report, dim, note, marks, opts) {
     opts = opts || {};
     /* 자금(거래대금 비중) + 확산(상승 종목 수·비중) — 같은 카드에서 나란히 본다
@@ -13506,6 +13577,7 @@ const REPORT_DATA = [
         '<span class="dm-k">확산</span> <b>' + esc(sp.text) + "</b>";
     const rows = domRowsOf(item, opts.sort);
     const rowOpts = Object.assign({}, opts, { withDash: !!opts.canSort });
+    const cumChips = (dim || !opts.cum) ? "" : domCumChips(item.name, opts.cum);
     return '<article class="dsec">' +
       '<div class="dsec-h">' +
         (dim ? "" : '<span class="dsec-r" style="background:' + tone + '" aria-hidden="true">' +
@@ -13518,6 +13590,7 @@ const REPORT_DATA = [
         "</span>" +
       "</div>" +
       '<p class="dsec-m">' + meta + "</p>" +
+      (cumChips ? '<p class="dsec-s">' + cumChips + "</p>" : "") +
       (note ? '<p class="dsec-x">' + esc(note) + "</p>" : "") +
       '<ul class="dsec-l">' +
         rows.map((st) =>
@@ -13650,6 +13723,22 @@ const REPORT_DATA = [
 
     const basis = $("#domBasis");
     if (basis) basis.textContent = useTurn ? (turnBlk.basis || "") : (dom.basis || "");
+
+    /* 최근 최대 20거래일 누적 배지 — 심플은 한 줄 띠, 상세는 섹터 카드 안 칩 */
+    const cum = domCumOf(report);
+    const cumBox = $("#domCum");
+    if (cumBox) {
+      const cumRows = items.filter(({ dim }) => !dim).map(({ item }) => {
+        const chips = domCumChips(item.name, cum);
+        return chips
+          ? '<span class="dc-i"><b class="dc-n">' + esc(item.name) + "</b>" + chips + "</span>"
+          : "";
+      }).filter(Boolean);
+      cumBox.hidden = !cumRows.length;
+      cumBox.innerHTML = cumRows.length
+        ? '<span class="dc-cap" title="' + esc("점유율(자금) 순위 기준 · 최근 " + cum.n + "거래일 TOP3 기록") + '">최근 ' + cum.n + '거래일 누적</span>' + cumRows.join("")
+        : "";
+    }
     if (useTurn) { const sh = $("#domShift"); if (sh) sh.hidden = true; }
     else renderDomShift(report);
     const cards = $("#domCards");
@@ -13661,7 +13750,7 @@ const REPORT_DATA = [
       if (marks && marks.rot) nRot += 1;
       if (marks && marks.flow) nFlow += 1;
       return domCard(item, i, tone, report, dim, (dim || useTurn) ? "" : domNoteFor(report, item), marks,
-        { uni: uni, mode: mode, useTurn: useTurn, sort: view.sort, canSort: canSort });
+        { uni: uni, mode: mode, useTurn: useTurn, sort: view.sort, canSort: canSort, cum: cum });
     }).join("");
     const foot = $("#domFoot");
     if (foot) {
