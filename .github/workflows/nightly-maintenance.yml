@@ -1,0 +1,107 @@
+name: 야간 유지보수 (Actions 정리 · 페이지 백업)
+
+# 매일 23:50 KST — 사람 판단이 필요 없는 야간 작업이라 피클 사용량과 무관하게 돈다.
+#   1) Actions 실행 기록 정리: 완료된 오래된 실행을 최신 1건만 남기고 삭제
+#   2) 공개 페이지 백업: today·mosaeng·hellparty·luck·stress 를 shallow clone 해 zip 아티팩트로 보관(30일)
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "50 14 * * *"      # 23:50 KST
+
+permissions:
+  actions: write               # 실행 기록 삭제
+  contents: read               # 백업용 저장소 읽기
+
+concurrency:
+  group: nightly-maintenance
+  cancel-in-progress: false
+
+jobs:
+  # ---------------------------------------------------------------- 1) 실행 기록 정리
+  cleanup-runs:
+    name: Actions 실행 기록 정리
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 완료된 오래된 실행 기록 삭제 (최신 1건만 유지)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -uo pipefail
+          # 실행 중/대기 중인 건은 건드리지 않는다 — 완료된 것만, 최신 1건은 남긴다.
+          if ! ids=$(gh run list -R "$REPO" --limit 200 \
+                  --json databaseId,status,createdAt \
+                  --jq '[.[] | select(.status == "completed")]
+                        | sort_by(.createdAt) | reverse | .[1:][].databaseId'); then
+            echo "::warning::실행 기록 목록을 읽지 못했습니다(권한·네트워크). 이번 정리는 건너뜁니다."
+            exit 0
+          fi
+          if [ -z "$ids" ]; then
+            echo "정리할 실행 기록이 없습니다(완료된 기록 1건 이하)."
+            exit 0
+          fi
+          total=$(printf '%s\n' "$ids" | grep -c . || true)
+          echo "삭제 대상 ${total}건 (최신 1건 유지)"
+          ok=0; fail=0
+          while read -r id; do
+            [ -z "$id" ] && continue
+            if gh run delete "$id" -R "$REPO" >/dev/null 2>&1; then
+              ok=$((ok + 1))
+            else
+              fail=$((fail + 1))
+              echo "  · 삭제 실패: run $id"
+            fi
+            sleep 0.2
+          done <<< "$ids"
+          echo "삭제 완료 ${ok}건 · 실패 ${fail}건"
+          if [ "$fail" -gt 0 ]; then
+            echo "::warning::실행 기록 ${fail}건을 삭제하지 못했습니다(권한 또는 실행 중 상태)."
+          fi
+          exit 0
+
+  # ---------------------------------------------------------------- 2) 공개 페이지 백업
+  backup-pages:
+    name: 공개 페이지 일일 백업
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: Asia/Seoul
+    steps:
+      - name: 오늘 날짜(KST)
+        run: echo "TODAY=$(date +%Y-%m-%d)" >> "$GITHUB_ENV"
+
+      - name: 공개 저장소 shallow clone
+        run: |
+          set -uo pipefail
+          mkdir -p "backup"
+          missing=0
+          for repo in today mosaeng hellparty luck stress; do
+            if git clone --depth 1 --quiet "https://github.com/wonies86/${repo}.git" "backup/${repo}"; then
+              echo "  ✓ ${repo} ($(du -sh "backup/${repo}" | cut -f1))"
+            else
+              missing=$((missing + 1))
+              echo "::warning::${repo} 저장소를 받지 못했습니다(비공개·삭제·접근 불가) — 이번 백업에서 제외합니다."
+            fi
+          done
+          rm -rf backup/*/.git
+          if [ ! -d "backup/today" ]; then
+            echo "::error::today 저장소를 받지 못해 백업을 만들 수 없습니다."
+            exit 1
+          fi
+          echo "백업 대상 항목 $(find backup -mindepth 1 | wc -l)개 · 누락 저장소 ${missing}개"
+
+      - name: zip 으로 묶기
+        run: |
+          set -euo pipefail
+          zip -qr "pages-backup-${TODAY}.zip" backup -x '*/.git/*'
+          ls -lh "pages-backup-${TODAY}.zip"
+          echo "ZIP=pages-backup-${TODAY}.zip" >> "$GITHUB_ENV"
+
+      - name: 아티팩트 업로드 (30일 보관)
+        uses: actions/upload-artifact@v4
+        with:
+          name: pages-backup-${{ env.TODAY }}
+          path: ${{ env.ZIP }}
+          retention-days: 30
+          if-no-files-found: error
