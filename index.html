@@ -15511,6 +15511,8 @@ const REPORT_DATA = [
     threads: { name: "🧵 스레드", area: "스레드 관점 탭" }
   };
   const WEB_PERMS_KEY = "today_web_perms";
+  /* 앱(APK)이 넘기지 않는 4종 권한 — 페이지가 verify_coupon 으로 직접 받아 둔다 */
+  let APP_EXT = null;
   /* 잠긴 자리(data-tgate 값) → 6종 권한 이름 */
   const SPOT_PERM = {
     ov: "overnight", dom: "watchlist", pm: "watchlist", sectors: "watchlist",
@@ -15703,6 +15705,13 @@ const REPORT_DATA = [
         const o = typeof raw === "string" ? JSON.parse(raw) : raw;
         if (o && o.isApp) {
           o.authed = !!(o.authed || o.auth);
+          /* 지금 APK 는 allow_scanner·allow_threads 만 넘긴다 — 나머지 4종은
+             appPermSync() 가 서버(verify_coupon)에서 받아 APP_EXT 에 둔 값을 채운다 */
+          if (APP_EXT) {
+            ["overnight", "watchlist", "detail", "portfolio"].forEach((f) => {
+              if (typeof APP_EXT["allow_" + f] === "boolean") o["allow_" + f] = APP_EXT["allow_" + f];
+            });
+          }
           return o;
         }
       }
@@ -15899,11 +15908,13 @@ const REPORT_DATA = [
     }
     window.__TODAY_ACCESS__ = s || null;
     if (s && s.auth /* 방어 */) s.authed = s.authed || s.auth;
+    APP_EXT = null;                 /* 새 쿠폰이면 앞서 받은 4종 권한은 버린다 */
     if (s && s.isApp && s.authed) {
       /* 쿠폰 권한(6종)도 이때 같이 반영된다 */
       try { if (window.applyAppPerms) window.applyAppPerms(s); } catch (e) { /* 무시 */ }
       applyPerms(s);
       trialUnlocked();
+      appPermSync();                /* 나머지 4종은 서버에서 한 번 더 확인 */
       return;
     }
     /* 인증이 풀렸다 — 지금 핵심 화면을 보고 있으면 잠그고 리포트로 내린다 */
@@ -15991,6 +16002,27 @@ const REPORT_DATA = [
     trialBusy(false);
     trialMsg(r.message || "이용권을 확인하지 못했습니다.");
     trialCouponOpen(true);
+  }
+
+  /* 앱 — 지금 APK(v1.0.6)는 6종 중 조건식·스레드만 넘겨 준다.
+     나머지 4종(간밤·관찰5선·상세·내 종목)은 이 페이지가 같은 기기로 verify_coupon 을 한 번 더 불러 채운다.
+     · 실패(오프라인·기기 미등록·구버전)면 아무 것도 바꾸지 않는다 — 앱이 판정한 상태 그대로 */
+  async function appPermSync() {
+    const a = trialAccess();
+    if (!a || !a.isApp || !a.authed || !a.code) return;
+    let dev = "";
+    try {
+      if (window.TodayApp && typeof TodayApp.getDeviceId === "function") dev = String(TodayApp.getDeviceId() || "").trim();
+    } catch (e) { dev = ""; }
+    if (!dev) return;
+    const r = await sbRpc("verify_coupon", { p_code: a.code, p_device_id: dev });
+    if (!r || !r.ok) return;
+    APP_EXT = {};
+    ["overnight", "watchlist", "detail", "portfolio"].forEach((f) => {
+      APP_EXT["allow_" + f] = typeof r["allow_" + f] === "boolean" ? r["allow_" + f] : true;
+    });
+    applyPerms(trialAccess());
+    render();
   }
 
   /* 화면을 열 때 저장된 이용권을 서버에 한 번 더 물어 권한·기간을 맞춘다
@@ -19551,6 +19583,7 @@ const REPORT_DATA = [
     /* 머리 스크립트가 못 세운 경우(구버전 캐시 등)를 대비해 잠금 상태를 한 번 더 맞춘다 */
     if (trialLocked()) document.documentElement.setAttribute("data-trial-lock", "on");
     applyPerms(trialAccess());    /* 6종 유료 권한 — 저장된 쿠폰 권한으로 잠금 자리를 맞춘다 */
+    if (isAppSession() && !trialLocked()) appPermSync();   /* APK 가 못 넘긴 4종은 서버에서 확인 */
     wireDomViews();
     wireSimpleUI();
     wireSessionJumps();
