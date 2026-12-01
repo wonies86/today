@@ -1,9 +1,9 @@
 {
-  "versionCode": 7,
-  "versionName": "1.0.7",
-  "latestCode": 7,
-  "latestName": "1.0.7",
-  "notes": "1탭 인앱 업데이트(다운로드 즉시 설치창 실행)",
+  "versionCode": 9,
+  "versionName": "1.0.8",
+  "latestCode": 9,
+  "latestName": "1.0.8",
+  "notes": "매매일지 캡처 등록 — 사진첩에서 사진 골라 올리기",
   "url": "https://wonies86.github.io/today/",
-  "apkUrl": "https://github.com/wonies86/today/releases/download/v1.0.7/today-dashboard.apk"
+  "apkUrl": "https://github.com/wonies86/today/releases/download/v1.0.8/today-dashboard.apk"
 }
