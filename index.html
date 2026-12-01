@@ -4395,6 +4395,17 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   .pf-jdel{appearance:none;flex:0 0 auto;background:transparent;border:0;color:var(--mute);
     font-size:11px;padding:2px 4px;cursor:pointer;line-height:1}
   .pf-jdel:hover{color:var(--rose)}
+  /* 매도 완료 카드 수정 — 삭제(✕) 옆에 붙는 작은 글자 버튼 */
+  .pf-jedit{appearance:none;flex:0 0 auto;background:transparent;border:0;color:var(--mute);
+    font-family:inherit;font-size:9.5px;font-weight:850;letter-spacing:-.02em;padding:2px 5px;
+    cursor:pointer;line-height:1.4;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+  .pf-jedit:hover,.pf-jedit:focus-visible{color:var(--violet)}
+  /* ✏️ 매매 일지 수정 팝업 — 카드가 아니라 창에서 고친다 */
+  .pf-jeform{display:grid;gap:8px}
+  .pf-jeform .pf-preview{margin:0;padding:8px 9px;border:1px solid var(--line);border-radius:10px;
+    background:var(--card)}
+  .pf-jeform .pf-actions{margin-top:2px}
+  #pfJrEditDlg{width:min(430px,calc(100vw - 20px))}
   /* 매매 일지 월별 조회 — 가로 스크롤 알약 버튼 */
   .pf-jfilter{display:flex;align-items:center;gap:4px;overflow-x:auto;margin:0 2px 8px;padding:0 0 2px;
     scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -5360,6 +5371,39 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   </div>
   <div class="pf-shotfoot">
     <span>클립보드를 쓰지 못했습니다 · 길게 눌러 전체 선택한 뒤 복사하세요</span>
+  </div>
+</dialog>
+
+<!-- ======================= ✏️ 매매 일지 수정 (매도 완료 카드) ======================= -->
+<dialog class="pf-shotdlg" id="pfJrEditDlg" aria-label="매매 일지 수정">
+  <div class="pf-shotbar">
+    <b id="pfJrEditTitle">✏️ 매매 일지 수정</b>
+    <button type="button" class="pf-shotx" id="pfJrEditClose" aria-label="수정 창 닫기">✕</button>
+  </div>
+  <div class="pf-shotbody">
+    <div class="pf-jeform">
+      <div class="pf-grid2">
+        <label class="pf-field"><span>매수가</span>
+          <input class="pf-inp" id="pfJeBuy" type="text" inputmode="decimal" autocomplete="off"></label>
+        <label class="pf-field"><span>매도가</span>
+          <input class="pf-inp" id="pfJeSell" type="text" inputmode="decimal" autocomplete="off"></label>
+        <label class="pf-field"><span>수량</span>
+          <input class="pf-inp" id="pfJeQty" type="text" inputmode="numeric" autocomplete="off"></label>
+        <label class="pf-field"><span>매수일</span>
+          <input class="pf-inp" id="pfJeBuyDate" type="date"></label>
+        <label class="pf-field pf-field-wide"><span>매도일</span>
+          <input class="pf-inp" id="pfJeSellDate" type="date"></label>
+      </div>
+      <label class="pf-field"><span>메모 <em>선택 · 카드에 그대로 보입니다</em></span>
+        <input class="pf-inp" id="pfJeReason" type="text" maxlength="90" placeholder="예: 세력꿈틀이 · 거래대금 급증"></label>
+      <p class="pf-preview" id="pfJePreview"></p>
+      <p class="pf-err" id="pfJeErr" role="alert" hidden></p>
+      <div class="pf-actions">
+        <button type="button" class="pf-primary" id="pfJeSave">수정 저장</button>
+        <button type="button" class="pf-ghost" id="pfJeCancel">취소</button>
+      </div>
+      <p class="pf-hint" id="pfJeHint"></p>
+    </div>
   </div>
 </dialog>
 
@@ -17722,13 +17766,15 @@ const REPORT_DATA = [
        (키움 실현손익 안랩 20주 160,800→165,600 = 총 96,000 − 세금 6,624 − 수수료 ~950 = 88,427 과 맞춘 값)
      · 금액 가림: 수량·금액을 숨기고 수익률·단가·날짜·근거만 남긴다(스레드 인증용)
      · 매매 일지: 매도일(YYYY-MM) 기준 월별 조회 · 지금 보이는 목록을 글로 복사(금액 가림 연동)
+     · 매도 완료 일지 카드의 ✏️ 수정 → 매수가·매도가·수량·매수일·매도일·메모를 고치면
+       세후 실현손익을 설정값으로 다시 계산해 카드·상단 누적·승률·백업 코드에 바로 반영한다
      ========================================================================== */
   const PF = {
     K_POS: "siru_today_portfolio_v1",
     K_JR: "siru_today_journal_v1",
     K_CFG: "siru_today_pf_cfg_v1",
     cfg: null, pos: [], jr: [], open: null, pick: null, sug: [], loaded: false, url: "",
-    jrMonth: "", jrFrom: "", jrTo: ""
+    jrMonth: "", jrFrom: "", jrTo: "", jrEdit: null
   };
   const PF_DEF = { auto: true, buyFee: 0.015, sellFee: 0.015, taxKospi: 0.2, taxKosdaq: 0.2, mask: false };
   const PF_FONT = "'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic','Segoe UI',sans-serif";
@@ -18314,6 +18360,8 @@ const REPORT_DATA = [
           "</div>" +
           '<span class="pf-jpct ' + dir(t.net) + '">' + pct(t.netPct) +
             (mask ? "" : "<small>" + pfSigned(t.net) + "원</small>") + "</span>" +
+          '<button type="button" class="pf-jedit" data-jedit="' + esc(t.id) + '" aria-label="' + esc(t.name) +
+            ' 매매 일지 수정" title="매수가·매도가·수량·매수일·매도일·메모 수정">✏️ 수정</button>' +
           '<button type="button" class="pf-jdel" data-jdel="' + esc(t.id) + '" aria-label="일지에서 지우기">✕</button>' +
         "</article>";
     }).join("");
@@ -18634,6 +18682,12 @@ const REPORT_DATA = [
     }
   }
   function pfJournalClick(e) {
+    const ed = e.target.closest("[data-jedit]");
+    if (ed) {
+      e.preventDefault();
+      pfOpenJrEdit(ed.getAttribute("data-jedit"));
+      return;
+    }
     const b = e.target.closest("[data-jdel]");
     if (!b) return;
     const id = b.getAttribute("data-jdel");
@@ -18644,6 +18698,133 @@ const REPORT_DATA = [
     pfSaveJr();
     renderPortfolio(true);
     pfToast("일지 1건을 지웠습니다");
+  }
+
+  /* ---------------- 매매 일지 수정 (매도 완료 카드) ----------------
+     · 매수가·매도가·수량·매수일·매도일·메모만 고친다(종목명·코드·시장은 그대로)
+     · 세후 실현손익은 매도 기록 때와 같은 계산식(pfTradeCalc)으로 다시 낸다
+     · PF.jr 한 곳만 고치므로 카드·상단 누적 요약·승률과 백업 코드(pfPackCore)가 함께 따라온다 */
+  function pfJeCalcOf(buy, sell, qty, market) {
+    return pfTradeCalc({ buyPrice: buy, sellPrice: sell, qty: qty, market: market, auto: PF.cfg.auto });
+  }
+  /* 금액 세 칸이 그대로면 저장된 손익을 그대로 둔다(메모·날짜만 고칠 때 숫자가 흔들리지 않게) */
+  function pfJeCalcFor(t, v) {
+    const same = Math.abs(v.buy - t.buyPrice) < 1e-9 && Math.abs(v.sell - t.sellPrice) < 1e-9 &&
+                 Math.abs(v.qty - t.qty) < 1e-9;
+    if (same) {
+      return { basis: v.buy * v.qty, proceeds: v.sell * v.qty,
+               feeTax: Math.max(0, Number(t.feeTax) || 0),
+               net: Number(t.net) || 0, netPct: Number(t.netPct) || 0, kept: true };
+    }
+    return pfJeCalcOf(v.buy, v.sell, v.qty, t.market);
+  }
+  function pfJeEl(id) { return $(id); }
+  function pfJeInputs() {
+    const val = (id) => { const e = pfJeEl(id); return e ? e.value : ""; };
+    return {
+      buy: pfNum(val("#pfJeBuy")),
+      sell: pfNum(val("#pfJeSell")),
+      qty: pfNum(val("#pfJeQty")),
+      buyDate: String(val("#pfJeBuyDate") || "").trim(),
+      sellDate: String(val("#pfJeSellDate") || "").trim(),
+      reason: String(val("#pfJeReason") || "").trim().slice(0, 90)
+    };
+  }
+  /* 미리보기 — 고친 값으로 낸 순수익과, 저장하면 바뀔 누적 실현손익·승률 */
+  function pfJePreview() {
+    const box = pfJeEl("#pfJePreview");
+    const t = PF.jr.find((x) => x.id === PF.jrEdit);
+    if (!box || !t) return;
+    const v = pfJeInputs();
+    if (!(v.buy > 0 && v.sell > 0 && v.qty > 0)) {
+      box.innerHTML = "매수가·매도가·수량을 넣으면 순수익을 다시 계산합니다";
+      return;
+    }
+    const c = pfJeCalcFor(t, v);
+    const edited = Object.assign({}, t, { buyPrice: v.buy, sellPrice: v.sell, qty: v.qty,
+                                         net: c.net, netPct: c.netPct });
+    const before = pfJrStats(PF.jr);
+    const after = pfJrStats(PF.jr.map((x) => (x.id === t.id ? edited : x)));
+    const d = after.realized - before.realized;
+    box.innerHTML =
+      "순수익 <b class=\"" + dir(c.net) + "\">" + pfSigned(c.net) + "원</b> (" + pct(c.netPct) + ")" +
+        " · 비용 <b>" + pfMoney(c.feeTax) + "원</b> · 매입 <b>" + pfMoney(c.basis) + "원</b>" +
+      "<br>누적 실현 <b class=\"" + dir(after.realized) + "\">" + pfSigned(after.realized) + "원</b>" +
+        " (" + (!d ? "변동 없음" : "지금보다 " + pfSigned(d) + "원") + ")" +
+        " · 승률 <b>" + Math.round(before.winRate) + "% → " + Math.round(after.winRate) + "%</b>";
+  }
+  function pfJeErr(msg) {
+    const e = pfJeEl("#pfJeErr");
+    if (!e) return;
+    e.textContent = msg || "";
+    e.hidden = !msg;
+  }
+  function pfJeClose() {
+    const dlg = pfJeEl("#pfJrEditDlg");
+    if (dlg) {
+      if (typeof dlg.close === "function" && dlg.open) dlg.close();
+      else dlg.removeAttribute("open");
+    }
+    PF.jrEdit = null;
+  }
+  function pfOpenJrEdit(id) {
+    const t = PF.jr.find((x) => x.id === id);
+    const dlg = pfJeEl("#pfJrEditDlg");
+    if (!t || !dlg) return;
+    PF.jrEdit = id;
+    const set = (sel, val) => { const e = pfJeEl(sel); if (e) e.value = val; };
+    set("#pfJeBuy", String(Math.round(t.buyPrice)));
+    set("#pfJeSell", String(Math.round(t.sellPrice)));
+    set("#pfJeQty", String(Math.round(t.qty)));
+    set("#pfJeBuyDate", /^\d{4}-\d{2}-\d{2}$/.test(String(t.buyDate || "")) ? t.buyDate : "");
+    set("#pfJeSellDate", pfJrDateOf(t));
+    set("#pfJeReason", t.reason || "");
+    const title = pfJeEl("#pfJrEditTitle");
+    if (title) title.textContent = "✏️ 매매 일지 수정 · " + t.name;
+    pfJeErr("");
+    const hint = pfJeEl("#pfJeHint");
+    if (hint) {
+      hint.textContent = PF.cfg.auto
+        ? "매수가·매도가·수량을 고치면 수수료·거래세를 설정값(매수 " + PF.cfg.buyFee + "% · 매도 " + PF.cfg.sellFee +
+          "% · 거래세 " + pfTaxRate(t.market) + "%)으로 다시 계산합니다 · 메모·날짜만 고칠 때는 금액이 그대로입니다 · 저장하면 카드·누적 실현손익·승률·백업 코드에 바로 반영됩니다"
+        : "수수료·세금 자동 반영이 꺼져 있어 단가 차이만 계산합니다 · 저장하면 카드·누적 실현손익·승률·백업 코드에 바로 반영됩니다";
+    }
+    pfJePreview();
+    if (typeof dlg.showModal === "function") { if (!dlg.open) dlg.showModal(); }
+    else dlg.setAttribute("open", "");
+    const first = pfJeEl("#pfJeBuy");
+    if (first) setTimeout(() => { try { first.focus(); first.select(); } catch (e) {} }, 30);
+  }
+  function pfJrEditSave() {
+    const t = PF.jr.find((x) => x.id === PF.jrEdit);
+    if (!t) { pfJeClose(); return; }
+    const v = pfJeInputs();
+    const isDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || ""));
+    if (!(v.buy > 0)) { pfJeErr("매수가를 숫자로 넣어 주세요"); return; }
+    if (!(v.sell > 0)) { pfJeErr("매도가를 숫자로 넣어 주세요"); return; }
+    if (!(v.qty > 0)) { pfJeErr("수량을 1주 이상 넣어 주세요"); return; }
+    if (!isDate(v.buyDate)) { pfJeErr("매수일을 골라 주세요"); return; }
+    if (!isDate(v.sellDate)) { pfJeErr("매도일을 골라 주세요"); return; }
+    if (v.buyDate > v.sellDate) { pfJeErr("매수일이 매도일보다 뒤입니다 · 날짜를 확인해 주세요"); return; }
+    const c = pfJeCalcFor(t, v);
+    t.buyPrice = v.buy;
+    t.sellPrice = v.sell;
+    t.qty = v.qty;
+    t.buyDate = v.buyDate;
+    t.sellDate = v.sellDate;
+    if (t.date) t.date = "";   /* 예전 기록의 청산일 복사본은 지운다(매도일이 기준) */
+    t.reason = v.reason;
+    t.feeTax = c.feeTax;
+    t.net = c.net;
+    t.netPct = c.netPct;
+    pfSaveJr();
+    /* 고친 매도일이 지금 고른 기간 밖이면 카드가 사라져 고장처럼 보이므로 전체로 되돌린다 */
+    const out = !pfJrList().some((x) => x.id === t.id);
+    if (out) { PF.jrMonth = ""; PF.jrFrom = ""; PF.jrTo = ""; }
+    pfJeClose();
+    renderPortfolio(true);
+    pfToast("매매 일지 수정 · " + t.name + " 실현 " + pfSigned(c.net) + "원 (" + pct(c.netPct) + ")" +
+      (out ? " · 기간 밖이라 전체로 보여줍니다" : ""));
   }
 
   /* ---------------- 예시 · 비우기 · 백업 ---------------- */
@@ -19249,6 +19430,28 @@ const REPORT_DATA = [
     }
     const jr = $("#pfJournal");
     if (jr) jr.addEventListener("click", pfJournalClick);
+
+    /* ✏️ 매매 일지 수정 팝업 */
+    const jeDlg = $("#pfJrEditDlg");
+    if (jeDlg) {
+      ["#pfJeBuy", "#pfJeSell", "#pfJeQty", "#pfJeReason"].forEach((id) => {
+        const e = $(id);
+        if (e) e.addEventListener("input", pfJePreview);
+      });
+      ["#pfJeBuyDate", "#pfJeSellDate"].forEach((id) => {
+        const e = $(id);
+        if (e) e.addEventListener("change", pfJePreview);
+      });
+      const jeSave = $("#pfJeSave"), jeCancel = $("#pfJeCancel"), jeX = $("#pfJrEditClose");
+      if (jeSave) jeSave.addEventListener("click", pfJrEditSave);
+      if (jeCancel) jeCancel.addEventListener("click", pfJeClose);
+      if (jeX) jeX.addEventListener("click", pfJeClose);
+      jeDlg.addEventListener("close", () => { PF.jrEdit = null; });
+      jeDlg.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && e.target && e.target.tagName === "INPUT") { e.preventDefault(); pfJrEditSave(); }
+      });
+      jeDlg.addEventListener("click", (e) => { if (e.target === jeDlg) pfJeClose(); });
+    }
 
     /* 매매 일지 월별 조회 · 복사 */
     const jrFilter = $("#pfJrFilter");
