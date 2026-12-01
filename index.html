@@ -1820,6 +1820,8 @@
   .ov-title{margin:0;font-size:12.5px;font-weight:850;letter-spacing:-.03em;color:var(--ink);line-height:1.35}
   .ov-ver{flex:0 0 auto;font-size:8.5px;font-weight:900;letter-spacing:-.01em;color:var(--teal);
     background:var(--teal-soft);border:1px solid var(--line-2);border-radius:999px;padding:2px 6px;white-space:nowrap}
+  .ov-head .shot-btn{flex:0 0 auto;font-size:9px;padding:2px 7px}
+  .ov-side{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
   .ov-asof{margin:3px 0 0;font-size:9.5px;font-weight:700;color:var(--mute);line-height:1.45}
   /* 재료 한 칸 */
   .ov-mat{padding:10px 12px 11px 15px}
@@ -1979,6 +1981,77 @@
   .ush-tile.lead.h3{background:linear-gradient(180deg,#ffe9ee,#fafbfe 70%)}
   .ush-note{margin:10px 0 0;font-size:10px;line-height:1.5;font-weight:700;color:#63718b}
   .ush-disc{display:flex;justify-content:space-between;gap:8px;margin:12px 0 0;padding-top:9px;
+    border-top:1px dashed #e6eaf2;font-size:9px;font-weight:750;color:#9aa5ba}
+
+  /* ---- 📸 간밤 테마 재료 한화면 캡처 카드 (2026-12-02) ----
+     · 화면 테마와 무관하게 항상 라이트 고정색으로 굽는다(스레드 공유용 · 다크/라이트 모두 같은 결과)
+     · 760px 한 장에 재료 전체를 담는다 — 글자를 말줄임·잘림 없이 다 보여 주는 쪽을 택한다
+     · 국내 관련주는 2열로 놓아 세로를 아끼고 근거(why)는 이름 줄 아래에 붙인다 */
+  #ovShotStage{position:fixed;left:-10000px;top:0;width:760px;pointer-events:none;z-index:-1}
+  .ovshot{width:760px;box-sizing:border-box;background:#fff;color:#0f172a;padding:18px 18px 14px;
+    border-radius:20px;font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo",
+    "Malgun Gothic","Noto Sans KR",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .ovs-top{display:flex;align-items:center;gap:8px}
+  .ovs-tag{flex:0 0 auto;font-size:11px;font-weight:900;letter-spacing:.02em;color:#fff;
+    background:linear-gradient(135deg,#b45309,#6d28d9);border-radius:999px;padding:3px 9px}
+  .ovs-h{margin:0;font-size:21px;font-weight:880;letter-spacing:-.045em;color:#0f172a;line-height:1.25}
+  .ovs-date{margin-left:auto;font-size:12px;font-weight:850;color:#4a5670;
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ovs-asof{margin:5px 0 0;font-size:10.5px;font-weight:750;color:#63718b;line-height:1.45}
+  .ovs-note{margin:2px 0 0;font-size:9.5px;font-weight:700;color:#8a94a8;line-height:1.45}
+  .ovs-mat{margin-top:12px;padding:11px 12px 10px 14px;border:1px solid #e8edf6;border-radius:14px;
+    background:#fafbfe;position:relative}
+  .ovs-mat::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:999px;
+    background:linear-gradient(180deg,#d97706,#7c3aed)}
+  .ovs-kick{display:flex;align-items:center;gap:6px}
+  .ovs-num{flex:0 0 auto;font-size:9px;font-weight:900;letter-spacing:-.01em;color:#fff;
+    background:linear-gradient(135deg,#b45309,#d97706);border-radius:5px;padding:1px 6px}
+  .ovs-when{flex:1 1 auto;min-width:0;font-size:9.5px;font-weight:750;color:#8a94a8;
+    font-variant-numeric:tabular-nums;line-height:1.4}
+  .ovs-mt{margin:5px 0 0;font-size:15.5px;font-weight:880;letter-spacing:-.035em;color:#0f172a;line-height:1.35}
+  .ovs-sum{margin:5px 0 0;font-size:11.5px;font-weight:650;line-height:1.6;color:#44506a}
+  .ovs-sum b{font-weight:880;color:#0f172a}
+  .ovs-lab{display:inline-flex;align-items:center;margin:9px 0 0;font-size:9px;font-weight:900;
+    letter-spacing:.02em;color:#8a94a8}
+  .ovs-lab::after{content:"";display:inline-block;width:1px;height:9px;margin-left:5px;
+    background:#dfe4ef}
+  .ovs-us{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  .ovs-chip{display:inline-flex;align-items:baseline;gap:3px;padding:2px 7px;border-radius:999px;
+    background:#f4f6fb;border:1px solid #e6eaf3;font-size:10px;font-weight:800;letter-spacing:-.02em;
+    color:#44506a;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ovs-chip em{font-style:normal;font-weight:750;color:#8a94a8;font-size:9px}
+  .ovs-chip i{font-style:normal;font-weight:900}
+  .ovs-chip.hot{background:#fff1f4;border-color:#fbdbe2}
+  .ovs-chip.cool{background:#eef3ff;border-color:#dbe6fb}
+  .ovs-chip i.up{color:#e11d48}
+  .ovs-chip i.down{color:#2563eb}
+  .ovs-chip i.flat{color:#63718b}
+  .ovs-usnote{margin:5px 0 0;font-size:10px;font-weight:700;line-height:1.5;color:#7b879d}
+  .ovs-theme{margin:9px 0 0;padding:4px 8px;border-radius:8px;background:#f4efff;border:1px solid #e6dcff;
+    font-size:10px;font-weight:850;letter-spacing:-.02em;color:#6d28d9;line-height:1.45}
+  .ovs-stk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;margin-top:7px}
+  .ovs-row{min-width:0;padding:5px 0;border-top:1px dashed #e3e8f2}
+  .ovs-row:nth-child(1),.ovs-row:nth-child(2){border-top:0;padding-top:2px}
+  .ovs-rh{display:flex;align-items:center;gap:4px;min-width:0;flex-wrap:wrap}
+  .ovs-nm{flex:0 1 auto;min-width:0;font-size:12px;font-weight:880;letter-spacing:-.02em;color:#0f172a;
+    white-space:nowrap}
+  .ovs-code{flex:0 0 auto;font-size:8.5px;font-weight:750;color:#9aa5ba;font-variant-numeric:tabular-nums}
+  .ovs-tag{flex:0 0 auto;font-size:8px;font-weight:900;letter-spacing:-.02em;line-height:1.6;
+    padding:0 4px;border-radius:4px;white-space:nowrap}
+  .ovs-tag.direct{background:#fff1f4;color:#e11d48}
+  .ovs-tag.indirect{background:#fff6e8;color:#b45309}
+  .ovs-chg{flex:0 0 auto;margin-left:auto;font-size:11.5px;font-weight:900;letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ovs-chg em{font-style:normal;font-size:8px;font-weight:750;color:#9aa5ba;margin-left:3px}
+  .ovs-chg.up{color:#e11d48}
+  .ovs-chg.down{color:#2563eb}
+  .ovs-chg.flat{color:#63718b}
+  .ovs-why{margin:2px 0 0;font-size:9.5px;font-weight:650;line-height:1.5;color:#7b879d}
+  .ovs-also{margin:7px 0 0;font-size:9.5px;font-weight:750;line-height:1.5;color:#5c6a83}
+  .ovs-cav{margin:8px 0 0;padding:5px 8px;border-radius:8px;background:#fff6e8;border:1px solid #f6e3c4;
+    font-size:9.5px;font-weight:700;line-height:1.55;color:#b45309}
+  .ovs-src{margin:6px 0 0;font-size:9px;font-weight:750;line-height:1.6;color:#8a94a8}
+  .ovs-disc{display:flex;justify-content:space-between;gap:8px;margin:12px 0 0;padding-top:9px;
     border-top:1px dashed #e6eaf2;font-size:9px;font-weight:750;color:#9aa5ba}
   @media (max-width:430px){
     /* 좁은 화면에서도 지수 4개는 한 줄 — 세로를 아끼고 바로 눈에 들어오게 */
@@ -4770,6 +4843,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
 
   <!-- 📸 미장 섹터 캡쳐 — 화면 밖 390px 카드를 PNG로 굽는다 -->
   <div id="usShotStage" aria-hidden="true"></div>
+  <div id="ovShotStage" aria-hidden="true"></div>
   <div id="pngStage" aria-hidden="true"></div>
 
   <!-- ======================= 🇺🇸 미장 강세 섹터 캡쳐 미리보기 ======================= -->
@@ -4782,6 +4856,19 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
     <div class="pf-shotfoot">
       <button type="button" class="pf-primary" id="usShotSave">💾 저장하기</button>
       <span id="usShotMsg">PNG로 저장해 스레드에 바로 올릴 수 있어요</span>
+    </div>
+  </dialog>
+
+  <!-- ======================= 🧭 간밤 테마 재료 한화면 캡처 미리보기 ======================= -->
+  <dialog class="pf-shotdlg" id="ovShotDlg" aria-label="간밤 테마 재료 한화면 캡처">
+    <div class="pf-shotbar">
+      <b>📸 간밤 테마 재료 → 국내 관련주</b>
+      <button type="button" class="pf-shotx" id="ovShotClose" aria-label="간밤 캡처 닫기">✕</button>
+    </div>
+    <div class="pf-shotbody"><img id="ovShotImg" alt="간밤 테마 재료 → 국내 관련주 캡처 이미지"></div>
+    <div class="pf-shotfoot">
+      <button type="button" class="pf-primary" id="ovShotSave">💾 저장하기</button>
+      <span id="ovShotMsg">재료 전체를 한 장으로 · 스레드에 바로 올릴 수 있어요</span>
     </div>
   </dialog>
 
@@ -8385,6 +8472,10 @@ const REPORT_DATA = [
 
   function ovHTML(o) {
     const items = (o.items || []).filter((x) => x && x.title);
+    /* 캡처 버튼은 잠금이 풀린 이용권(allow_overnight)에서만 — 잠긴 화면에는 아예 그리지 않는다 */
+    const shotBtn = permAllowed("overnight")
+      ? '<button type="button" class="shot-btn" id="ovShotBtn" aria-haspopup="dialog">📸 캡처</button>'
+      : "";
     return '<section class="ov" aria-labelledby="ovTitle">' +
       '<div class="ov-head">' +
         '<div class="ov-head-main">' +
@@ -8392,7 +8483,10 @@ const REPORT_DATA = [
           '<p class="ov-asof">' + esc(o.asOf || "") +
             (o.note ? " · " + esc(o.note) : "") + "</p>" +
         "</div>" +
-        '<span class="ov-ver">원문·공시 교차확인</span>' +
+        '<div class="ov-side">' +
+          '<span class="ov-ver">원문·공시 교차확인</span>' +
+          shotBtn +
+        "</div>" +
       "</div>" +
       items.map(ovItemHTML).join("") +
     "</section>";
@@ -8410,6 +8504,109 @@ const REPORT_DATA = [
     }
     host.hidden = false;
     host.innerHTML = ovHTML(o);
+    const btn = $("#ovShotBtn");
+    if (btn) btn.addEventListener("click", () => {
+      if (!permAllowed("overnight")) return;   /* 권한이 꺼지면 열지 않는다 */
+      openOvShot(report);
+    });
+  }
+
+  /* ============================================================
+     📸 간밤 테마 재료 한화면 캡처 — 760px 라이트 카드 한 장
+     ------------------------------------------------------------
+     · 오늘 overnightThemes 전체(날짜·재료 제목·핵심 요약·미국 반응·국내 관련주
+       직접/간접 배지·근거·주의·출처)을 말줄임 없이 한 장에 담는다.
+     · 화면 테마와 무관하게 고정색(#…)으로 끈다 — 다크·라이트에서 같은 결과.
+     · 링크는 PNG에서 누를 수 없으니 출처는 이름만 남긴다.
+     ============================================================ */
+  const OV_SHOT_W = 760;
+  const OV_SNAPSHOT = { url: "", name: "" };
+
+  function ovShotCardHTML(o, report) {
+    const date = String((report && report.date) || o.date || "").replace(/-/g, ".");
+    const dow = dowOfDate((report && report.date) || o.date);
+    const items = (o.items || []).filter((x) => x && x.title);
+    const mat = items.map((it, i) => {
+      const us = (it.us || []).filter((c) => c && c.k).map((c) => {
+        const hot = typeof c.v === "number" && c.v >= 5 ? " hot"
+          : (typeof c.v === "number" && c.v <= -3 ? " cool" : "");
+        return '<span class="ovs-chip' + hot + '">' + esc(c.k) +
+          (typeof c.v === "number" ? ' <i class="' + dir(c.v) + '">' + pct(c.v) + "</i>" : "") +
+          (c.s ? " <em>" + esc(c.s) + "</em>" : "") + "</span>";
+      }).join("");
+      const stk = (it.stocks || []).filter((x) => x && x.name).map((x) => {
+        const tag = String(x.tag || "");
+        const cls = /간접/.test(tag) ? "indirect" : "direct";
+        const chg = typeof x.chg === "number" ? x.chg : null;
+        return '<div class="ovs-row">' +
+          '<div class="ovs-rh">' +
+            '<b class="ovs-nm">' + esc(x.name) + "</b>" +
+            (x.code ? '<span class="ovs-code">' + esc(x.code) + "</span>" : "") +
+            (tag ? '<span class="ovs-tag ' + cls + '">' + esc(tag) + "</span>" : "") +
+            (chg == null ? ""
+              : '<span class="ovs-chg ' + dir(chg) + '">' + pct(chg) +
+                (x.t ? "<em>" + esc(x.t) + "</em>" : "") + "</span>") +
+          "</div>" +
+          (x.why ? '<p class="ovs-why">' + rich(x.why) + "</p>" : "") +
+        "</div>";
+      }).join("");
+      const src = (it.sources || []).filter((s) => s && (s.t || s.u))
+        .map((s) => esc(s.t || s.u)).join(" · ");
+      return '<section class="ovs-mat">' +
+        '<div class="ovs-kick"><span class="ovs-num">' + esc(it.kicker || ("재료 " + (i + 1))) + "</span>" +
+          (it.when ? '<span class="ovs-when">' + esc(it.when) + "</span>" : "") + "</div>" +
+        '<h3 class="ovs-mt">' + esc(it.title || "") + "</h3>" +
+        (it.summary ? '<p class="ovs-sum">' + rich(it.summary) + "</p>" : "") +
+        (us ? '<p class="ovs-lab">미국 반응</p><div class="ovs-us">' + us + "</div>" : "") +
+        (it.usNote ? '<p class="ovs-usnote">' + rich(it.usNote) + "</p>" : "") +
+        (it.theme ? '<p class="ovs-theme">국내 연관 테마 · ' + esc(it.theme) + "</p>" : "") +
+        (stk ? '<p class="ovs-lab">국내 관련주</p><div class="ovs-stk">' + stk + "</div>" : "") +
+        (it.also ? '<p class="ovs-also">' + rich(it.also) + "</p>" : "") +
+        (it.caveat ? '<p class="ovs-cav">⚠ ' + rich(it.caveat) + "</p>" : "") +
+        (src ? '<p class="ovs-src">출처 ' + src + "</p>" : "") +
+      "</section>";
+    }).join("");
+    return '<article class="ovshot">' +
+      '<div class="ovs-top">' +
+        '<span class="ovs-tag">간밤</span>' +
+        '<h2 class="ovs-h">테마 재료 → 국내 관련주</h2>' +
+        '<span class="ovs-date">' + esc(date) + (dow ? " (" + esc(dow) + ")" : "") + "</span>" +
+      "</div>" +
+      (o.asOf ? '<p class="ovs-asof">' + esc(o.asOf) + "</p>" : "") +
+      (o.note ? '<p class="ovs-note">' + esc(String(o.note).replace(/<[^>]*>/g, "")) + "</p>" : "") +
+      mat +
+      '<p class="ovs-disc"><span>국내 증시 수급 대시보드 · 간밤 테마 재료</span>' +
+        "<span>원문·공시 교차확인 · 투자 권유 아님</span></p>" +
+    "</article>";
+  }
+
+  function openOvShot(report) {
+    const stage = $("#ovShotStage"), dlg = $("#ovShotDlg"), img = $("#ovShotImg"), msg = $("#ovShotMsg");
+    const o = report && report.overnightThemes;
+    if (!stage || !dlg || !img || !o) return;
+    stage.innerHTML = ovShotCardHTML(o, report);
+    const card = stage.firstElementChild;
+    OV_SNAPSHOT.url = "";
+    OV_SNAPSHOT.name = "today-overnight-" +
+      String((report && report.date) || "").replace(/-/g, "") + ".png";
+    img.removeAttribute("src");
+    if (typeof dlg.showModal === "function") { if (!dlg.open) dlg.showModal(); }
+    else dlg.setAttribute("open", "");
+    if (msg) msg.textContent = "카드를 만드는 중…";
+    pngFromNode(card, { width: OV_SHOT_W, scale: 2, bg: "#ffffff" }).then((url) => {
+      OV_SNAPSHOT.url = url;
+      img.src = url;
+      if (msg) msg.textContent = "PNG로 저장해 스레드에 바로 올릴 수 있어요";
+    }).catch(() => {
+      if (msg) msg.textContent = "이미지를 만들지 못했습니다 · 화면을 캡쳐해 주세요";
+    });
+  }
+
+  function closeOvShot() {
+    const dlg = $("#ovShotDlg");
+    if (!dlg) return;
+    if (typeof dlg.close === "function" && dlg.open) dlg.close();
+    else dlg.removeAttribute("open");
   }
 
   /* 캡쳐용 760px 테마판 — 화면 테마와 무관하게 항상 라이트(스레드 공유용) */
@@ -9421,6 +9618,22 @@ const REPORT_DATA = [
       }
       if (pngDownload(US_SNAPSHOT.url, US_SNAPSHOT.name) && msg) {
         msg.textContent = "저장 완료 · " + US_SNAPSHOT.name;
+      }
+    });
+    /* 간밤 테마 재료 캡처 — 미장 캡처와 같은 미리보기·저장 결선 방식 */
+    const ox = $("#ovShotClose");
+    if (ox) ox.addEventListener("click", closeOvShot);
+    const od = $("#ovShotDlg");
+    if (od) od.addEventListener("click", (e) => { if (e.target === od) closeOvShot(); });
+    const osave = $("#ovShotSave");
+    if (osave) osave.addEventListener("click", () => {
+      const msg = $("#ovShotMsg");
+      if (!OV_SNAPSHOT.url) {
+        if (msg) msg.textContent = "이미지를 만드는 중입니다 · 잠시 후 다시 눌러 주세요";
+        return;
+      }
+      if (pngDownload(OV_SNAPSHOT.url, OV_SNAPSHOT.name) && msg) {
+        msg.textContent = "저장 완료 · " + OV_SNAPSHOT.name;
       }
     });
   }
