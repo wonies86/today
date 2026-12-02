@@ -2513,11 +2513,53 @@
 #viewThreads .th-body.wait{
   margin:7px 0 1px;font-size:11px;color:var(--mute)
 }
+/* 🔥 훅·댓글 질문 — `1. 장전` 카드 안 조립 박스 (v1.17, 2026-12-03) */
+#viewThreads .th-hk{
+  margin:9px 0 0;padding:8px 9px;border:1px solid #e7dbff;border-radius:11px;background:#faf7ff
+}
+#viewThreads .th-hkhead{display:flex;align-items:center;gap:5px}
+#viewThreads .th-hktitle{font-size:11px;font-weight:820;letter-spacing:-.01em;color:#5b21b6}
+#viewThreads .th-hkcount{
+  margin-left:auto;font-size:8.5px;font-weight:780;color:#7c3aed;background:#fff;
+  border:1px solid #e7dbff;border-radius:999px;padding:1px 6px;white-space:nowrap
+}
+#viewThreads .th-hkrow{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 6px;align-items:center;
+  margin-top:5px;padding-top:6px;border-top:1px dashed #e8dcff
+}
+#viewThreads .th-hkrow.first{margin-top:4px;padding-top:0;border-top:0}
+#viewThreads .th-hkpick{display:inline-flex;align-items:center;gap:5px;min-width:0;cursor:pointer}
+#viewThreads .th-hkpick input{
+  -webkit-appearance:none;appearance:none;flex:0 0 auto;width:13px;height:13px;margin:0;
+  border:1.5px solid #c4b5fd;border-radius:50%;background:#fff;cursor:pointer;
+  -webkit-tap-highlight-color:transparent
+}
+#viewThreads .th-hkpick input:checked{
+  border-color:#7c3aed;background:#7c3aed;box-shadow:inset 0 0 0 2.5px #fff
+}
+#viewThreads .th-hklab{font-size:9.5px;font-weight:820;letter-spacing:-.01em;color:#6d28d9;white-space:nowrap}
+#viewThreads .th-hklab.q{color:#0f766e}
+#viewThreads .th-hktext{
+  grid-column:1 / -1;margin:0;font-size:12px;line-height:1.55;color:#232b3d;
+  word-break:keep-all;overflow-wrap:anywhere;cursor:pointer
+}
+#viewThreads .th-hkcopy{font-size:9.5px;padding:2px 7px;background:#fff;border-color:#ddd0fb}
+#viewThreads .th-hkfoot{
+  display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:7px;border-top:1px solid #e8dcff
+}
+#viewThreads .th-hknote{flex:1 1 auto;min-width:0;font-size:9.5px;line-height:1.35;color:#6f6191}
+#viewThreads .th-hkall{
+  flex:0 0 auto;font-size:10px;font-weight:820;padding:4px 10px;
+  color:#fff;background:#6d28d9;border:1px solid #6d28d9
+}
+#viewThreads .th-hkall:hover{color:#fff;background:#5b21b6;border-color:#5b21b6}
+#viewThreads .th-hkall.ok,#viewThreads .th-hkall.ok:hover{color:#fff;background:#15803d;border-color:#15803d}
 #viewThreads .th-toast{
   position:fixed;left:50%;bottom:22px;z-index:80;transform:translate(-50%,8px);
   background:rgba(16,24,40,.93);color:#fff;font-size:11.5px;font-weight:650;
   padding:7px 13px;border-radius:999px;box-shadow:0 8px 22px rgba(16,24,40,.28);
-  opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;white-space:nowrap
+  opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;
+  max-width:calc(100vw - 32px);white-space:normal;text-align:center;line-height:1.35
 }
 #viewThreads .th-toast.on{
   opacity:1;transform:translate(-50%,0)
@@ -4140,6 +4182,21 @@ html[data-theme="dark"] #viewThreads .th-copy[disabled]{color:#b2bbc9;background
 html[data-theme="dark"] #viewThreads .th-body{color:#dde5f2}
 html[data-theme="dark"] #viewThreads .th-eyebrow{color:#c4b5fd;border:1px solid #47327b}
 html[data-theme="dark"] #viewThreads .th-lockbtn{background:#161c28}
+html[data-theme="dark"] #viewThreads .th-hk{background:#181226;border-color:#3a2a5c}
+html[data-theme="dark"] #viewThreads .th-hktitle,
+html[data-theme="dark"] #viewThreads .th-hklab{color:#c4b5fd}
+html[data-theme="dark"] #viewThreads .th-hklab.q{color:#5eead4}
+html[data-theme="dark"] #viewThreads .th-hkcount{background:#101623;border-color:#3a2a5c;color:#c4b5fd}
+html[data-theme="dark"] #viewThreads .th-hkrow{border-top-color:#33264f}
+html[data-theme="dark"] #viewThreads .th-hktext{color:#dde5f2}
+html[data-theme="dark"] #viewThreads .th-hkcopy{background:#141924;border-color:#3a2a5c;color:#c4b5fd}
+html[data-theme="dark"] #viewThreads .th-hkpick input{background:#141924;border-color:#5b4a86}
+html[data-theme="dark"] #viewThreads .th-hkpick input:checked{background:#a78bfa;border-color:#a78bfa;box-shadow:inset 0 0 0 2.5px #141924}
+html[data-theme="dark"] #viewThreads .th-hkfoot{border-top-color:#33264f}
+html[data-theme="dark"] #viewThreads .th-hknote{color:#9c8fc4}
+html[data-theme="dark"] #viewThreads .th-hkall{background:#7c3aed;border-color:#7c3aed;color:#fff}
+html[data-theme="dark"] #viewThreads .th-hkall:hover{background:#8b5cf6;border-color:#8b5cf6}
+html[data-theme="dark"] #viewThreads .th-hkall.ok,html[data-theme="dark"] #viewThreads .th-hkall.ok:hover{background:#15803d;border-color:#15803d}
 html[data-theme="dark"] #viewSimple .rot-badge.a{color:#fb8fa6}
 html[data-theme="dark"] #viewSimple .rot-badge.b{background:#191f33;color:#9d99e1}
 html[data-theme="dark"] #viewSimple .rot-badge.c{background:#193327;color:#5eead4}
@@ -5642,7 +5699,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.16 · 2026.12.02<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.17 · 2026.12.03<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -14638,6 +14695,86 @@ const REPORT_DATA = [
     return "";
   }
 
+  /* 🔥 훅·댓글 질문 — `1. 장전` 카드 안 조립 박스 (v1.17, 2026-12-03)
+     · data.json `threads.preHooks`(배열 2~3개 첫 줄 훅) · `threads.preQuestion`(끝에 붙는 질문 1줄)
+     · 대체 구조 `threads.preHookBox{hooks:[], question}` 도 그대로 읽는다
+     · 둘 다 없으면 박스를 그리지 않는다 — 빈 상자보다 카드 본문만 남는 게 자연스럽다 */
+  const TH_HOOK_MAX = 4;
+  let thHookSel = 0;   /* 고른 훅 — data.json 갱신으로 다시 그려도 선택이 유지된다 */
+
+  function threadHookData(th) {
+    const t = th || {};
+    const alt = (t.preHookBox && typeof t.preHookBox === "object") ? t.preHookBox : {};
+    let raw = t.preHooks != null ? t.preHooks : alt.hooks;
+    if (typeof raw === "string") raw = raw.split(/\r?\n/);
+    if (!Array.isArray(raw)) raw = [];
+    const pick = (v) => String(v && typeof v === "object" ? (v.text || v.hook || v.line || "") : (v == null ? "" : v))
+      .replace(/\s+/g, " ").trim();
+    const hooks = raw.map(pick).filter(Boolean).slice(0, TH_HOOK_MAX);
+    let q = t.preQuestion != null ? t.preQuestion : alt.question;
+    if (Array.isArray(q)) q = q[0];
+    const question = q == null ? "" : String(q).replace(/\s+/g, " ").trim();
+    return { hooks: hooks, question: question };
+  }
+
+  /* 합쳐서 복사에 실제로 들어가는 것만 — 없는 조각은 이름도 붙이지 않는다 */
+  function threadHookCombo(hk, sel, hasBody) {
+    const parts = [];
+    if (hk.hooks.length) parts.push("훅 " + (Math.min(Math.max(0, sel), hk.hooks.length - 1) + 1));
+    if (hasBody) parts.push("장전 본문");
+    if (hk.question) parts.push("댓글 질문");
+    return parts;
+  }
+
+  function threadHookNote(hk, sel, hasBody) {
+    const p = threadHookCombo(hk, sel, hasBody);
+    if (!p.length) return "복사할 내용 없음";
+    return p.length > 1 ? p.join(" + ") + "을 한 번에" : p[0] + "만";
+  }
+
+  function threadHookHTML(th, hasBody) {
+    const hk = threadHookData(th);
+    if (!hk.hooks.length && !hk.question) return "";
+    const sel = Math.min(Math.max(0, thHookSel), Math.max(0, hk.hooks.length - 1));
+    let h = '<div class="th-hk">' +
+      '<div class="th-hkhead"><span class="th-hktitle">🔥 오늘의 훅 &amp; 댓글 질문</span>' +
+      (hk.hooks.length > 1 ? '<span class="th-hkcount">훅 ' + hk.hooks.length + "개 · 택 1</span>" : "") +
+      "</div>";
+    hk.hooks.forEach((line, i) => {
+      h += '<div class="th-hkrow' + (i === 0 ? " first" : "") + '">' +
+        '<label class="th-hkpick" for="thHookSel' + i + '">' +
+          '<input type="radio" id="thHookSel' + i + '" name="thHookSel" value="' + i + '"' +
+            (i === sel ? " checked" : "") + ">" +
+          '<span class="th-hklab">훅 ' + (i + 1) + "</span>" +
+        "</label>" +
+        '<button type="button" class="th-copy th-hkcopy" data-copy-hook="' + i + '" aria-label="훅 ' + (i + 1) + ' 복사">📋 복사</button>' +
+        '<label class="th-hktext" for="thHookSel' + i + '">' + esc(line) + "</label>" +
+      "</div>";
+    });
+    if (hk.question) {
+      h += '<div class="th-hkrow' + (hk.hooks.length ? "" : " first") + '">' +
+        '<span class="th-hkpick"><span class="th-hklab q">댓글 질문</span></span>' +
+        '<button type="button" class="th-copy th-hkcopy" data-copy-question="1" aria-label="댓글 질문 복사">📋 복사</button>' +
+        '<p class="th-hktext">' + esc(hk.question) + "</p>" +
+      "</div>";
+    }
+    h += '<div class="th-hkfoot">' +
+      '<span class="th-hknote" data-th-hooknote>' + esc(threadHookNote(hk, sel, hasBody)) + "</span>" +
+      '<button type="button" class="th-copy th-hkall" data-copy-hookall="1">📋 합쳐서 복사</button>' +
+    "</div></div>";
+    return h;
+  }
+
+  /* 선택한 훅 + 장전 본문 + 댓글 질문 — 사이는 빈 줄 하나(스레드 문단 간격 그대로) */
+  function threadHookAllText(th, sel, bodyText) {
+    const hk = threadHookData(th);
+    const parts = [];
+    if (hk.hooks.length) parts.push(hk.hooks[Math.min(Math.max(0, sel), hk.hooks.length - 1)]);
+    if (bodyText) parts.push(bodyText);
+    if (hk.question) parts.push(hk.question);
+    return parts.join("\n\n");
+  }
+
   function renderSimpleThreads(report) {
     const box = $("#sThreadList");
     if (!box) return;
@@ -14652,6 +14789,7 @@ const REPORT_DATA = [
           '<button type="button" class="th-copy" data-copy-thread="' + p.key + '"' +
             (ready ? "" : " disabled") + ' aria-label="' + esc(p.label) + ' 글 복사">복사</button>' +
         "</div>" +
+        (p.key === "pre" ? threadHookHTML(th, ready) : "") +
         (ready
           ? '<p class="th-body">' + rich(text) + "</p>"
           : '<p class="th-body wait">업데이트 대기 중</p>') +
@@ -14685,7 +14823,7 @@ const REPORT_DATA = [
     return Promise.resolve(legacy());
   }
 
-  function threadCopyFeedback(btn, part, ok) {
+  function threadCopyFeedback(btn, part, ok, okMsg) {
     const label = btn.getAttribute("data-label") || btn.textContent;
     btn.setAttribute("data-label", label);
     btn.textContent = ok ? "복사됨 ✓" : "복사 실패";
@@ -14693,7 +14831,8 @@ const REPORT_DATA = [
     const toast = $("#sThreadToast");
     if (toast) {
       toast.textContent = ok
-        ? (part ? part.label + " 글을 복사했어요 — 스레드에 붙여넣기" : "복사했어요")
+        ? (okMsg ? okMsg + " — 스레드에 붙여넣기"
+          : (part ? part.label + " 글을 복사했어요 — 스레드에 붙여넣기" : "복사했어요"))
         : "복사하지 못했어요 — 글을 길게 눌러 선택해 주세요";
       toast.classList.add("on");
     }
@@ -15359,15 +15498,58 @@ const REPORT_DATA = [
     });
     const thList = $("#sThreadList");
     if (thList) thList.addEventListener("click", (e) => {
+      const report = findReport(activeDate);
+      const th = (report && report.threads) || {};
+      /* ① 합쳐서 복사 — 고른 훅 + `1. 장전` 본문 + 댓글 질문 */
+      const allBtn = e.target.closest("[data-copy-hookall]");
+      if (allBtn) {
+        const body = threadPartText(th, THREAD_PARTS[0]);
+        const box = allBtn.closest(".th-hk");
+        const r = box && box.querySelector('input[name="thHookSel"]:checked');
+        const sel = r ? Number(r.getAttribute("value")) || 0 : 0;
+        const text = threadHookAllText(th, sel, body);
+        if (!text) return;
+        const parts = threadHookCombo(threadHookData(th), sel, !!body);
+        copyPlainText(text).then((ok) => threadCopyFeedback(allBtn, null, ok, parts.join(" + ") + "을 복사했어요"));
+        return;
+      }
+      /* ② 훅 하나만 */
+      const hookBtn = e.target.closest("[data-copy-hook]");
+      if (hookBtn) {
+        const i = Number(hookBtn.getAttribute("data-copy-hook")) || 0;
+        const hook = threadHookData(th).hooks[i];
+        if (!hook) return;
+        copyPlainText(hook).then((ok) => threadCopyFeedback(hookBtn, null, ok, "훅 " + (i + 1) + "을 복사했어요"));
+        return;
+      }
+      /* ③ 댓글 질문만 */
+      const qBtn = e.target.closest("[data-copy-question]");
+      if (qBtn) {
+        const q = threadHookData(th).question;
+        if (!q) return;
+        copyPlainText(q).then((ok) => threadCopyFeedback(qBtn, null, ok, "댓글 질문을 복사했어요"));
+        return;
+      }
+      /* ④ 구간 글 전체 */
       const btn = e.target.closest("[data-copy-thread]");
       if (!btn || btn.disabled) return;
       const key = btn.getAttribute("data-copy-thread");
-      const report = findReport(activeDate);
       const part = THREAD_PARTS.filter((p) => p.key === key)[0];
       if (!part) return;
-      const text = threadPartText((report && report.threads) || {}, part);
+      const text = threadPartText(th, part);
       if (!text) return;
       copyPlainText(text).then((ok) => threadCopyFeedback(btn, part, ok));
+    });
+    /* 훅 라디오 — 고른 훅을 기억하고 합쳐서 복사 안내를 바로 바꿔 준다 */
+    if (thList) thList.addEventListener("change", (e) => {
+      const r = e.target.closest && e.target.closest('input[name="thHookSel"]');
+      if (!r) return;
+      thHookSel = Number(r.getAttribute("value")) || 0;
+      const box = r.closest(".th-hk");
+      const note = box && box.querySelector("[data-th-hooknote]");
+      const report = findReport(activeDate);
+      const th = (report && report.threads) || {};
+      if (note) note.textContent = threadHookNote(threadHookData(th), thHookSel, !!threadPartText(th, THREAD_PARTS[0]));
     });
   }
 
