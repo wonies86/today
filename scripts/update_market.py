@@ -3323,7 +3323,7 @@ def scanner_meta(definition: dict) -> dict:
 
 
 def build_scanner_scan(definition, series, info, extra_codes, now, *, deep_series=None,
-                       deep_map=None, ctx_base=None, plan=None):
+                       deep_map=None, ctx_base=None, plan=None, captured_at=None):
     """조건식 하나 — 통과 + 거래대금 기준 이상 종목과 모달용 차트 반응.
 
     · plan: 리스트를 주면 '후보 선별 단계' — 차트·백테스트를 계산하지 않고
@@ -3409,6 +3409,12 @@ def build_scanner_scan(definition, series, info, extra_codes, now, *, deep_serie
         pat_rows = rows[-CHARTS_DAYS:]          # 차트 구조·과거 반응은 늘 최근 120거래일 기준
         tags, text = chart_pattern(pat_rows)
         back = reaction_backtest(pat_rows)
+        # 최초 포착 시각 — 같은 날 먼저 잡힌 종목은 그 시각을 그대로 쓴다(capturedAt)
+        cap = None
+        if passed:
+            cap = (captured_at or {}).get((definition.get("name") or "", str(code)))
+            if not cap:
+                cap = now.strftime("%H:%M")
         item = {
             "code": code,
             "name": (row[1] if len(row) > 1 and row[1] else code),
@@ -3424,6 +3430,8 @@ def build_scanner_scan(definition, series, info, extra_codes, now, *, deep_serie
             "patternText": text,
             "backtest": back,
         }
+        if cap:
+            item["capturedAt"] = cap
         if scan.get("pending"):
             item["pending"] = True
         if dmap.get("w52"):
@@ -3490,7 +3498,7 @@ def build_scanner_scan(definition, series, info, extra_codes, now, *, deep_serie
 
 
 def build_condition_scan(series, all_stocks, extra_codes, now, *, deep_series=None,
-                         index_chg=None, investor=None, dominance=None):
+                         index_chg=None, investor=None, dominance=None, captured_at=None):
     """등록된 조건식 전부(SCANNER_DEFS)를 계산해 스캔 결과를 만든다.
 
     반환값은 메모리에서만 쓰는 모양이다 — 저장은 apply_scan 이 암호화해
@@ -3499,6 +3507,8 @@ def build_condition_scan(series, all_stocks, extra_codes, now, *, deep_series=No
     · index_chg  : {'KOSPI': 3.7, 'KOSDAQ': 2.75} — 지수 대비 강세 판정
     · investor   : 직전 실행의 investorStreak.stocks — 외인·기관 연속 순매수 판정
     · dominance  : 당일 주도 섹터 점유율(sectorDominance) — 주도돌파 100점의 '주도 섹터' 점수
+    · captured_at: {(조건식명, 종목코드): "HH:MM"} — 같은 날 이미 잡힌 종목의 최초 포착 시각
+                   (없는 종목은 이번 실행 시각으로 새로 적는다)
     """
     if not series:
         return None
@@ -3581,7 +3591,7 @@ def build_condition_scan(series, all_stocks, extra_codes, now, *, deep_series=No
 
     scanners = [build_scanner_scan(defn, series, info, extra_codes, now,
                                   deep_series=deep_series, deep_map=deep_map,
-                                  ctx_base=ctx_base)
+                                  ctx_base=ctx_base, captured_at=captured_at)
                 for defn in SCANNER_DEFS]
     if plan:
         # 후보가 분봉 한도를 넘으면 판정 없이 빠진다 — 조용히 사라지지 않게 남긴다
@@ -3682,6 +3692,38 @@ def legacy_scan_payload(src):
         "conditionScan": src.get("conditionScan"),
         "chartReactions": src.get("chartReactions"),
     }
+
+
+CAPTURE_HM_RE = re.compile(r"^\d{2}:\d{2}$")
+
+
+def carried_capture_times(entry):
+    """직전 갱신분(scannersEncrypted)의 (조건식명, 종목코드) → 최초 포착 시각(HH:MM).
+
+    · 같은 날 다시 스캔해도 처음 잡힌 시각을 유지하려고 old_entry 에서 꺼낸다
+      (5분 크론이 돌 때마다 포착 시각이 갱신되면 '언제 처음 잡혔나'를 잃는다)
+    · 잠금 키가 없거나 복호화에 실패하면 빈 dict — 이번 실행 시각부터 새로 센다
+      (추정해서 채우지 않는다)
+    """
+    if not isinstance(entry, dict):
+        return {}
+    pw = scanner_key()
+    blob = entry.get(SCAN_ENC_KEY)
+    if not pw or not isinstance(blob, dict) or not blob.get("ct"):
+        return {}
+    try:
+        payload = decrypt_scan_payload(blob, pw)
+    except Exception:               # noqa: BLE001 - 키 회전·손상된 암호문은 새로 시작
+        return {}
+    out = {}
+    for sc in (payload or {}).get("scanners") or []:
+        name = str(sc.get("name") or "")
+        for h in sc.get("hits") or []:
+            code = str(h.get("code") or "")
+            hm = str(h.get("capturedAt") or "")
+            if name and code and CAPTURE_HM_RE.match(hm):
+                out[(name, code)] = hm
+    return out
 
 
 def apply_scan(entry, result, password: str | None = None):
@@ -4457,10 +4499,16 @@ def build_watch_item(rank, info, quote, ind, why):
 #   · 비교 기준은 같은 날 data.json 에 저장된 직전 갱신값(등락률)과 전일 종가다.
 WATCH_DROP_MIN_PP = 4.0        # 직전 갱신 대비 -4%p 이상 밀리면 급락
 WATCH_FALL_MIN_PCT = -4.0      # 전일 종가 대비 -4% 아래면 급락
+WATCH_HIGH_DROP_PCT = -4.0     # 당일 고점 대비 -4% 아래로 밀리면 윗꼬리 급락
 
 
 def watch_alerts(watchlist, prev_watchlist=None):
-    """관찰 5선 급변 줄 목록 — 종목명 기준으로 직전 갱신·전일 종가와 비교한다."""
+    """관찰 5선 급변 줄 목록 — 직전 갱신·전일 종가·당일 고점과 비교한다.
+
+    · 2026-12-03: 당일 고점 대비 -4% 이상 밀린 경우(윗꼬리 급락)를 추가했다.
+      등락률이 아직 플러스여도 고점에서 4% 넘게 빠지면 장중 매물이 나온 자리라 같이 알린다.
+      시세(w.day)·현재가가 둘 다 있을 때만 계산하며, 없는 날(장전)은 이 줄을 만들지 않는다.
+    """
     prev_chg = {}
     for w in prev_watchlist or []:
         if isinstance(w, dict) and w.get("name"):
@@ -4485,6 +4533,16 @@ def watch_alerts(watchlist, prev_watchlist=None):
                 continue
         if chg <= WATCH_FALL_MIN_PCT:
             lines.append(f"{name} {chg:+.2f}% (전일 종가 대비)")
+            continue
+        # 윗꼬리 급락 — 당일 고점에서 -4% 이상 밀림 (등락률과 별개로 한 번 더 본다)
+        day = w.get("day") or {}
+        high = to_float(day.get("high"))
+        price = to_float(w.get("price"))
+        if high and price and high > 0:
+            draw = (price / high - 1) * 100
+            if draw <= WATCH_HIGH_DROP_PCT:
+                lines.append(f"{name} {int(round(price)):,}원 — 당일 고점 {int(round(high)):,}원 "
+                             f"대비 {draw:+.1f}% (윗꼬리 급락)")
     return lines
 
 
@@ -5151,7 +5209,8 @@ def scan_only(argv):
     result = build_condition_scan(series, rows, extra, now, deep_series=deep_series,
                                  index_chg=index_change_map(entry),
                                  investor=(entry.get("investorStreak") or {}).get("stocks"),
-                                 dominance=entry.get("sectorDominance"))
+                                 dominance=entry.get("sectorDominance"),
+                                 captured_at=carried_capture_times(entry))
     if not result or not result["meta"].get("asOf"):
         log("  · 일봉을 받지 못해 스캔을 만들지 않았습니다 — data.json 그대로 둡니다.")
         return 1
@@ -5599,7 +5658,8 @@ def main(argv):
                                     deep_series=deep_series,
                                     index_chg=index_change_map(old_entry, kospi, kosdaq),
                                     investor=((old_entry or {}).get("investorStreak") or {}).get("stocks"),
-                                    dominance=entry.get("sectorDominance"))
+                                    dominance=entry.get("sectorDominance"),
+                                    captured_at=carried_capture_times(old_entry))
         if scan and apply_scan(entry, scan):
             log(f"    조건식×수급: {scan['meta']['scanned']}종목 계산 → {len(scan['hits'])}종목 포착 (암호화 저장)")
             for sc in scan["scanners"]:

@@ -5030,6 +5030,168 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
     box-shadow:0 0 0 1.5px #121825
   }
 
+  /* ============================================================
+     🛡️ 진입 · 리스크 진단 (v1.19, 2026-12-03)
+     · 관찰 5선 카드 하단 1줄 바 — ⚠️ 추격주의 · 지지/이탈
+     · 종목 팝업(글 요약) 최상단 compact 박스
+     ============================================================ */
+  .wr-risk{display:flex;align-items:center;gap:6px;min-width:0;margin:0 12px 7px 39px;
+    font-size:9.5px;font-weight:700;color:var(--mute);white-space:nowrap;overflow:hidden}
+  .wr-risk .wr-sup{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;
+    font-variant-numeric:tabular-nums}
+  .wr-risk .wr-sup b{color:var(--ink-2);font-weight:850}
+  .wr-chase{flex:0 0 auto;color:var(--rose);background:var(--rose-soft);border:1px solid #f3c9d2;
+    border-radius:4px;padding:0 4px;font-size:9px;font-weight:850;letter-spacing:-.03em;line-height:1.5}
+  html[data-theme="dark"] .wr-chase{border-color:#6b2436}
+  .pick-risk{display:flex;align-items:center;gap:5px;margin-top:3px;font-size:9.5px;font-weight:700;
+    color:var(--mute);white-space:nowrap;overflow:hidden}
+  .pick-risk b{color:var(--ink-2);font-weight:850;font-variant-numeric:tabular-nums}
+  .irbox{margin:0 0 10px;padding:9px 10px 8px;border-radius:12px;border:1px solid var(--line-3);
+    background:var(--bg-soft)}
+  .irbox.warn{border-color:#f0c7cf;background:var(--rose-soft)}
+  html[data-theme="dark"] .irbox.warn{border-color:#6b2436}
+  .irb-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px}
+  .irb-head b{font-size:11.5px;font-weight:850;letter-spacing:-.02em}
+  .irb-verdict{flex:0 0 auto;font-size:9px;font-weight:850;padding:2px 6px;border-radius:999px;
+    background:var(--card);border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
+  .irbox.warn .irb-verdict{color:var(--rose);border-color:currentColor;background:var(--card)}
+  .irb-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  .irb-cell{min-width:0}
+  .irb-cell span{display:block;font-size:8.5px;font-weight:750;color:var(--mute);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .irb-cell b{display:block;margin-top:1px;font-size:11px;font-weight:850;letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .irb-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-top:7px;
+    font-size:10.5px;font-weight:750;color:var(--mute)}
+  .irb-line b{color:var(--ink);font-weight:850;font-variant-numeric:tabular-nums}
+  .irb-line .irb-st{color:var(--rose)}
+  .irb-line .irb-st b{color:var(--rose)}
+  .irb-note{margin:5px 0 0;font-size:9px;font-weight:600;color:var(--mute);line-height:1.45}
+
+  /* ⏱ 포착 시각 배지 — 📊 성적표 카드 · 📋 검증 픽 행 (v1.19) */
+  #viewScanner .scx-time{flex:0 0 auto;font-size:8.5px;font-weight:850;color:var(--violet);
+    background:var(--violet-soft);border-radius:4px;padding:0 4px;letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  #viewScanner .scx-cap{margin-top:5px;font-size:9px;font-weight:750;color:var(--mute);
+    font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #viewScanner .scx-cap.dim{color:var(--line-3)}
+  html[data-theme="dark"] #viewScanner .scx-time{color:#c4b5fd;background:#1d1932}
+
+  /* ============================================================
+     📅 복기 — 주도테마 캘린더 · 🏃 테마 바통터치 (상세 최상단)
+     · 390px에서 7칸 달력이 넘치지 않게 칸 안 글자는 8~9px로 줄인다
+     ============================================================ */
+  .rec-tabs{display:flex;gap:6px;margin:0 2px 8px}
+  .rec-tab{flex:1 1 0;appearance:none;border:1px solid var(--line);background:var(--card);
+    color:var(--ink-2);font-size:11px;font-weight:800;letter-spacing:-.02em;padding:6px 4px;
+    border-radius:10px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+  .rec-tab[aria-selected="true"]{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}
+  .rec-tab:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
+  .rec-bar{display:flex;align-items:center;gap:5px;margin:0 2px 7px}
+  .rec-nav{flex:0 0 auto;width:24px;height:24px;display:grid;place-items:center;appearance:none;
+    border:1px solid var(--line);background:var(--card);border-radius:7px;color:var(--ink-2);
+    font-size:14px;line-height:1;cursor:pointer;padding:0}
+  .rec-nav:disabled{opacity:.35;cursor:default}
+  .rec-title{flex:1 1 auto;min-width:0;font-size:12px;font-weight:850;letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rec-unit{flex:0 0 auto;display:inline-flex;border:1px solid var(--line);border-radius:999px;
+    overflow:hidden;background:var(--card)}
+  .rec-unit button{appearance:none;border:0;background:transparent;color:var(--mute);font-size:9.5px;
+    font-weight:850;padding:4px 8px;cursor:pointer;white-space:nowrap}
+  .rec-unit button[aria-pressed="true"]{background:var(--violet-soft);color:var(--violet)}
+  .rec-dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:0 2px 3px}
+  .rec-dow span{text-align:center;font-size:9px;font-weight:800;color:var(--mute)}
+  .rec-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:0 2px}
+  .rec-grid.week{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+  .rec-cell{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;
+    width:100%;min-width:0;min-height:44px;padding:3px 1px 2px;border-radius:7px;
+    border:1px solid var(--line-2);background:var(--card);font-family:inherit;text-align:center;
+    cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
+  .rec-grid.week .rec-cell{min-height:66px;padding:5px 2px 4px}
+  .rec-cell.off{border-color:transparent;background:transparent;cursor:default;min-height:26px}
+  .rec-grid.week .rec-cell.off{min-height:34px}
+  .rec-cell.on-day{border-color:var(--violet);background:var(--violet-soft);box-shadow:inset 0 0 0 1px var(--violet)}
+  .rec-cell.today .rec-cd{color:var(--violet)}
+  .rec-cell.today .rec-cd::after{content:"·오늘";font-size:6.5px;font-weight:850;margin-left:1px}
+  .rec-grid.week .rec-cell.today .rec-cd::after{content:""}
+  .rec-cell:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
+  .rec-cd{font-size:9px;font-weight:850;color:var(--ink-2);line-height:1.1;font-variant-numeric:tabular-nums}
+  .rec-cs{display:block;max-width:100%;font-size:8.5px;font-weight:850;line-height:1.15;
+    letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rec-cl{display:block;max-width:100%;font-size:7.5px;font-weight:650;color:var(--mute);
+    line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rec-cd1{display:block;max-width:100%;font-size:7.5px;font-weight:800;line-height:1.15;
+    font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rec-cell .hold{color:var(--mute);font-weight:750}
+  /* 주도 섹터 색 — 이름 해시로 고정(같은 섹터는 언제나 같은 색) */
+  .rc0{color:#2563eb}.rc1{color:#b45309}.rc2{color:#0f766e}.rc3{color:#7c3aed}.rc4{color:#be123c}.rc5{color:#0369a1}
+  html[data-theme="dark"] .rc0{color:#7da8ff}html[data-theme="dark"] .rc1{color:#fbbf24}
+  html[data-theme="dark"] .rc2{color:#2dd4bf}html[data-theme="dark"] .rc3{color:#c4b5fd}
+  html[data-theme="dark"] .rc4{color:#fb7185}html[data-theme="dark"] .rc5{color:#7dd3fc}
+  .rec-day{margin:9px 2px 0;padding:9px 10px;border-radius:12px;border:1px solid var(--line-3);
+    background:var(--bg-soft)}
+  .rec-day[hidden]{display:none}
+  .rec-day-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .rec-day-h b{font-size:11.5px;font-weight:850;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .rec-day-h em{font-style:normal;font-size:11px;font-weight:850;font-variant-numeric:tabular-nums}
+  .rec-secb{font-size:9.5px;font-weight:850;padding:2px 6px;border-radius:999px;background:var(--card);
+    border:1px solid currentColor;letter-spacing:-.02em}
+  .rec-lead{margin:5px 0 0;font-size:9.5px;font-weight:650;color:var(--ink-2);line-height:1.45}
+  .rec-lead b{font-weight:850;color:var(--ink)}
+  .rec-d1head{margin:8px 0 4px;font-size:10px;font-weight:800;color:var(--mute)}
+  .rec-d1head b{font-variant-numeric:tabular-nums;font-weight:850}
+  .rec-d1{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
+  .rec-d1i{display:flex;align-items:baseline;justify-content:space-between;gap:5px;min-width:0;
+    font-size:9.5px;font-weight:650;color:var(--ink-2)}
+  .rec-d1i span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rec-d1i b{flex:0 0 auto;font-weight:850;font-variant-numeric:tabular-nums}
+  .rec-mut{margin:6px 0 0;font-size:9.5px;font-weight:650;color:var(--mute);line-height:1.45}
+  .rec-note{margin:7px 2px 0;font-size:9px;font-weight:600;color:var(--mute);line-height:1.5}
+  .rec-fl{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin:0 2px 9px}
+  .rec-flc{font-size:9px;font-weight:850;padding:2px 6px;border-radius:999px;background:var(--card);
+    border:1px solid var(--line);letter-spacing:-.03em;white-space:nowrap}
+  .rec-fla{font-size:9px;color:var(--mute);font-weight:800}
+  .rec-tl{list-style:none;margin:0 2px;padding:0 0 0 11px;border-left:2px solid var(--line-3)}
+  .rec-tli{position:relative;padding:0 0 10px 8px}
+  .rec-tli:last-child{padding-bottom:0}
+  .rec-tli::before{content:"";position:absolute;left:-16px;top:4px;width:8px;height:8px;border-radius:50%;
+    background:var(--violet);box-shadow:0 0 0 2px var(--card)}
+  .rec-tlh{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+  .rec-tld{font-size:10px;font-weight:850;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+  .rec-tls{font-size:11px;font-weight:850;letter-spacing:-.02em}
+  .rec-tlc{font-size:9.5px;font-weight:800;font-variant-numeric:tabular-nums}
+  .rec-tag{font-size:8px;font-weight:850;padding:1px 4px;border-radius:4px;background:var(--violet-soft);
+    color:var(--violet);letter-spacing:-.02em}
+  .rec-tag.same{background:var(--slate-soft);color:var(--mute)}
+  .rec-tlp{margin:2px 0 0;font-size:9px;font-weight:650;color:var(--mute);line-height:1.45}
+  .rec-tlp b{font-weight:800;color:var(--ink-2);font-variant-numeric:tabular-nums}
+
+  /* ============================================================
+     📊 내 매매 × 주도섹터 대조 복기 (내 종목 탭)
+     ============================================================ */
+  .pf-rev-sum{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .pf-rev-c{min-width:0;padding:8px 9px;border-radius:11px;border:1px solid var(--line-2);background:var(--bg-soft)}
+  .pf-rev-c.hot{border-color:var(--violet);background:var(--violet-soft)}
+  .pf-rev-k{display:flex;align-items:center;gap:4px;font-size:9.5px;font-weight:850;color:var(--mute);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pf-rev-c.hot .pf-rev-k{color:var(--violet)}
+  .pf-rev-v{display:block;margin-top:3px;font-size:15px;font-weight:900;letter-spacing:-.03em;
+    font-variant-numeric:tabular-nums;line-height:1.15}
+  .pf-rev-s{display:block;margin-top:1px;font-size:9.5px;font-weight:700;color:var(--ink-2);
+    font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pf-rev-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+  .pf-rev-li{display:flex;align-items:center;gap:6px;min-width:0;padding:4px 0;
+    border-top:1px dashed var(--line-2);font-size:10px;font-weight:650;color:var(--ink-2)}
+  .pf-rev-li:first-child{border-top:0}
+  .pf-rev-nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-weight:800;color:var(--ink)}
+  .pf-rev-dt{flex:0 0 auto;font-size:8.5px;font-weight:750;color:var(--mute);font-variant-numeric:tabular-nums}
+  .pf-rev-tg{flex:0 0 auto;font-size:8px;font-weight:850;padding:1px 4px;border-radius:4px;
+    background:var(--slate-soft);color:var(--mute);letter-spacing:-.02em}
+  .pf-rev-tg.hot{background:var(--violet-soft);color:var(--violet)}
+  .pf-rev-rt{flex:0 0 52px;text-align:right;font-weight:850;font-variant-numeric:tabular-nums}
+  .pf-rev-note{margin:8px 0 0;font-size:9px;font-weight:600;color:var(--mute);line-height:1.5}
+
 </style>
 </head>
 <body>
@@ -5156,6 +5318,39 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
     <p class="flock-p" id="flockDetailP">이용권을 바꾸면 <b>상세</b> 탭이 바로 열립니다.</p>
     <button type="button" class="flock-go" data-perm-gate="detail">🔑 이용권 변경</button>
     <p class="flock-note" id="flockDetailNote">무료체험이 남아 있다면 3일 동안 열 수 있어요</p>
+  </section>
+
+  <!-- ======================= 01 · 복기 — 주도테마 캘린더 · 테마 바통터치 =======================
+       · 2026-12-03: 상세 탭 최상단. data.json 기록이 있는 날짜만 칸을 채운다(없는 날은 비운다)
+       · 칸을 누르면 그날 주도 섹터와 관찰 5선 D+1 결과를 아래 패널에 보여준다
+       · D+1 = charts.json 정규장 종가 → 다음 거래일 종가. 다음 봉이 없으면 '대기'
+       ======================================================================================== -->
+  <section class="sec" id="recSec" aria-labelledby="h-rec">
+    <div class="sechead">
+      <span class="no">01</span>
+      <h2 id="h-rec">복기</h2>
+      <p>주도테마 캘린더 · 테마 바통터치 · 칸을 누르면 그날 결산</p>
+    </div>
+    <div class="rec-tabs" role="tablist" aria-label="복기 보기">
+      <button type="button" class="rec-tab" role="tab" data-recview="cal" aria-selected="true">📅 주도테마 캘린더</button>
+      <button type="button" class="rec-tab" role="tab" data-recview="relay" aria-selected="false">🏃 테마 바통터치</button>
+    </div>
+    <div id="recCal">
+      <div class="rec-bar">
+        <button type="button" class="rec-nav" data-recnav="-1" aria-label="이전 기간">‹</button>
+        <b class="rec-title" id="recTitle">—</b>
+        <button type="button" class="rec-nav" data-recnav="1" aria-label="다음 기간">›</button>
+        <span class="rec-unit" role="group" aria-label="기간 단위">
+          <button type="button" data-recunit="m" aria-pressed="true">월간</button>
+          <button type="button" data-recunit="w" aria-pressed="false">주간</button>
+        </span>
+      </div>
+      <div class="rec-dow" id="recDow" aria-hidden="true"></div>
+      <div class="rec-grid" id="recGrid"></div>
+      <div class="rec-day" id="recDay" hidden></div>
+      <p class="rec-note" id="recNote"></p>
+    </div>
+    <div id="recRelay" hidden></div>
   </section>
 
   <!-- ======================= 시장 상태 ======================= -->
@@ -5654,6 +5849,15 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
       <div class="pf-jlist" id="pfJournal"></div>
     </section>
 
+    <!-- 📊 내 매매 × 주도섹터 대조 복기 — 매수일의 주도 섹터와 자동 대조 (2026-12-03) -->
+    <section class="pf-sec" aria-labelledby="pfRevTitle">
+      <div class="pf-sechead">
+        <h2 id="pfRevTitle">📊 내 매매 × 주도섹터 대조 복기</h2>
+        <span class="n" id="pfRevCount">0</span>
+      </div>
+      <div class="pf-card" id="pfRev"></div>
+    </section>
+
     <p class="pf-fine">기록·설정은 이 브라우저(localStorage)에만 남습니다 · 다른 기기와 동기화되지 않습니다<br>
       매도 시 수수료·거래세는 설정값으로 계산한 예상치입니다 (실제 체결 내역이 아닙니다)</p>
   </main>
@@ -5710,7 +5914,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.18 · 2026.12.03<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.19 · 2026.12.03<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -9792,6 +9996,8 @@ const REPORT_DATA = [
       if (w.why) h += '<span class="pick-why sum" data-sum>' + sumInner(esc(w.why), esc(sumOf(w, "why"))) + "</span>";
       /* 미니 위치 바 — 120봉·당일을 두 줄로 (charts.json 고저가 있는 종목만) */
       h += miniBarsHTML(report, w.ticker, w.price, { col: true });
+      /* 🛡️ 진입 안전장치 — ⚠️ 추격주의 · 지지/이탈(-3%) (2026-12-03) */
+      h += irBarHTML(report, w, { tag: "span", cls: "pick-risk" });
       h += '<span class="pick-foot">' +
           '<span class="pick-sector">' + esc(w.sector || "") + "</span>" +
           '<span class="pick-hint">차트 분석 보기 <span aria-hidden="true">↗</span></span>' +
@@ -10564,7 +10770,8 @@ const REPORT_DATA = [
       '<div class="ta-sig"><div class="k">' + esc(s.k) + '</div><div class="v">' + esc(s.v) + "</div></div>").join("");
     const pat = patOf(w);
 
-    return '<div class="ta-price"><b>' + esc(w.price || "—") + "원</b>" +
+    return irBoxHTML(w, report) +
+      '<div class="ta-price"><b>' + esc(w.price || "—") + "원</b>" +
         (w.chg == null ? "" : '<span class="chg ' + dir(w.chg) + '">' + pct(w.chg) + "</span>") + "</div>" +
       '<div class="ta-basis">' + esc(priceBasis) +
         (w.prevClose
@@ -11128,7 +11335,8 @@ const REPORT_DATA = [
     if (w.sector) chips.push('<span class="ta-chip">업종 <b>' + esc(taSectorLabel(w.sector)) + "</b></span>");
     if (st) chips.push('<span class="ta-chip">일봉 <b>' + st.n + "거래일</b></span>");
 
-    let h = '<div class="ta-price"><b>' + esc(price) + "</b>" +
+    let h = irBoxHTML(w, report) +
+      '<div class="ta-price"><b>' + esc(price) + "</b>" +
         (w.chg == null || isNaN(w.chg) ? "" : '<span class="chg ' + dir(w.chg) + '">' + pct(w.chg) + "</span>") + "</div>" +
       '<div class="ta-basis">' + esc(report.priceBasis || "") + " · data.json 기록값</div>" +
       (chips.length ? '<div class="ta-chips">' + chips.join("") + "</div>" : "");
@@ -14922,8 +15130,511 @@ const REPORT_DATA = [
           sumInner(esc(w.why), esc(sumOf(w, "why"))) + "</div>" : "") +
         /* 미니 위치 바 — 120봉·당일 (charts.json 고저가 있는 종목만) */
         miniBarsHTML(report, w.ticker, w.price, { cls: "mbar-simple" }) +
+        /* 🛡️ 1줄 안전장치 — ⚠️ 추격주의 · 지지/이탈(-3%) (2026-12-03) */
+        irBarHTML(report, w, { cls: "wr-risk" }) +
       "</li>";
     }).join("");
+  }
+
+  /* ======================================================================
+     🛡️ 진입 · 리스크 진단 (v1.19, 2026-12-03)
+     ----------------------------------------------------------------------
+     · 관찰 5선 배지(⚠️ 추격주의) · 카드 하단 지지/이탈 1줄 · 종목 팝업 상단 박스가
+       모두 이 계산 하나를 쓴다 — 화면마다 숫자가 달라지지 않는다
+     · 자료는 charts.json 120거래일 일봉(시·고·저·종)과 data.json 당일 시세(w.day)뿐이다
+     · 없는 값은 만들지 않는다 — 오늘 봉이 차트에 없고 시세도 없으면 전일까지로 계산하고
+       기준일을 그대로 적는다(추정 금지)
+     ====================================================================== */
+  const IR_DAY = 7;          /* 당일 등락률 +7% 이상 = 추격주의 */
+  const IR_3D = 15;          /* 최근 3거래일 누적 +15% 이상 = 추격주의 */
+  const IR_STOP = 3;         /* 이탈선 = 지지 기준가 × (1 − 3%) */
+
+  function irYmd(s) { return String(s || "").replace(/[^0-9]/g, "").slice(0, 8); }
+  function irWon(v) {
+    const n = Number(v);
+    return isFinite(n) && n > 0 ? Math.round(n).toLocaleString("ko-KR") : "—";
+  }
+  function irPct(v, d) {
+    if (v == null || !isFinite(v)) return "—";
+    return (v > 0 ? "+" : "") + Number(v).toFixed(d == null ? 1 : d) + "%";
+  }
+
+  /* 종목 하나의 진입·리스크 숫자 — 없으면 null(차트도 당일 시세도 없음) */
+  function irRisk(report, w) {
+    if (!w) return null;
+    const code = w.ticker || w.code || "";
+    const pack = code ? barsOf(report, code) : null;
+    const bars = (pack && pack.bars) || [];
+    const rd = irYmd(report && report.date);
+    const lastDate = pack && pack.dates && pack.dates.length
+      ? String(pack.dates[pack.dates.length - 1]) : "";
+    const lastBar = bars.length ? bars[bars.length - 1] : null;
+    const day = (w.day && typeof w.day === "object" && (taNum(w.day.high) || taNum(w.day.open))) ? w.day : null;
+    const dOpen = day ? taNum(day.open) : null;
+    const dHigh = day ? taNum(day.high) : null;
+    const dLow = day ? taNum(day.low) : null;
+    const dClose = day ? taNum(day.close) : null;
+    let price = taNum(w.price);
+    if (!(price > 0)) price = null;
+    if (!bars.length && !(day && price)) return null;
+
+    const inChart = !!(lastDate && rd && lastDate === rd);        /* 오늘 봉이 차트에 이미 있다 */
+    const fresh = !!(day && rd && lastDate && lastDate < rd);      /* 차트엔 아직 오늘 봉이 없다 */
+    const closes = bars.map((b) => Number(b[3])).filter((v) => v > 0);
+    const cur = price || dClose || (closes.length ? closes[closes.length - 1] : null);
+
+    /* 3거래일 누적 — 오늘 가격이 있고 차트에 오늘 봉이 없으면 마지막에 붙여 3일을 센다 */
+    const seq = closes.slice();
+    if (fresh && cur != null) seq.push(cur);
+    const sn = seq.length;
+    const cum3 = sn >= 4 ? (seq[sn - 1] / seq[sn - 4] - 1) * 100 : null;
+
+    /* 120봉 위치 — 최근 120거래일 고가·저가 범위 안 현재가 */
+    const highs = bars.map((b) => Number(b[1])).filter((v) => v > 0);
+    const lows = bars.map((b) => Number(b[2])).filter((v) => v > 0);
+    if (fresh && dHigh) highs.push(dHigh);
+    if (fresh && dLow) lows.push(dLow);
+    const hi = highs.length ? Math.max.apply(null, highs) : null;
+    const lo = lows.length ? Math.min.apply(null, lows) : null;
+    const pos120 = (hi != null && lo != null && hi > lo && cur != null)
+      ? Math.max(0, Math.min(100, ((cur - lo) / (hi - lo)) * 100)) : null;
+
+    /* 시가 갭 — 오늘 시가 ÷ 전일 종가
+       · 오늘 시세가 없으면(장전) 마지막 봉(전일 정규장)의 시가·전전일 종가로 대신 계산한다
+         — 박스 각주에 기준 봉 날짜를 그대로 적는다 */
+    const lastClose = closes.length ? closes[closes.length - 1] : null;
+    const prevOfLast = closes.length > 1 ? closes[closes.length - 2] : null;
+    const wPrev = taNum(w.prevClose);   /* data.json 전일 정규장 종가 — 차트 봉보다 이 날짜의 기준에 가깝다 */
+    const gapOpen = day ? dOpen : (lastBar ? Number(lastBar[0]) : null);
+    const gapPrev = day ? (wPrev || (inChart ? prevOfLast : lastClose)) : prevOfLast;
+    const gap = (gapOpen && gapPrev) ? (gapOpen / gapPrev - 1) * 100 : null;
+
+    /* 장중 고점 대비 밀림(윗꼬리) — 오늘(없으면 마지막 봉) 고가에서 지금까지 얼마나 왔나 */
+    const tHigh = day && dHigh
+      ? Math.max(dHigh, inChart && lastBar ? Number(lastBar[1]) : 0)
+      : (lastBar ? Number(lastBar[1]) : null);
+    const draw = (tHigh && cur != null) ? (cur / tHigh - 1) * 100 : null;
+
+    /* 지지 기준가 — 당일 시가·전일 종가 중 현재가 아래에서 가장 가까운 값
+       · 시가가 현재가에서 8% 넘게 떨어져 있으면(갭 상승) 시가는 지지가 아니라 출발점이다
+         — 그때는 전일 종가(현재가 수준)를 지지 기준으로 쓴다 */
+    const cands = day
+      ? [dOpen, (wPrev || (inChart ? prevOfLast : lastClose))].filter((v) => v != null && v > 0)
+      : [lastClose].filter((v) => v != null && v > 0);
+    const below = cands.filter((v) => cur != null && v <= cur);
+    let support = below.length ? Math.max.apply(null, below)
+      : (cands.length ? Math.min.apply(null, cands) : null);
+    if (support != null && cur != null && support < cur * 0.92 && lastClose) support = lastClose;
+    const stop = support != null ? Math.round(support * (1 - IR_STOP / 100)) : null;
+    const supportAbove = !!(support != null && cur != null && support > cur);
+
+    const chg = (w.chg == null || w.chg === "" || isNaN(Number(w.chg))) ? null : Number(w.chg);
+    const chase = (chg != null && chg >= IR_DAY) || (cum3 != null && cum3 >= IR_3D);
+    const hot = chase || (pos120 != null && pos120 >= 90) ||
+      (draw != null && draw <= -4 && (cum3 == null || cum3 >= 8));
+    return {
+      cur: cur, cum3: cum3, pos120: pos120, gap: gap, draw: draw,
+      support: support, stop: stop, supportAbove: supportAbove,
+      chase: chase, verdict: hot ? "추격 주의 · 눌림 대기" : "눌림/돌파 관찰",
+      hi: hi, lo: lo, n: bars.length,
+      basis: lastDate ? barDate(lastDate) : "",
+      fresh: !!(fresh && day), chg: chg
+    };
+  }
+
+  /* 카드 하단 1줄 — ⚠️ 추격주의 · 지지 X · 이탈 Y(-3%) */
+  function irBarHTML(report, w, opt) {
+    const o = opt || {};
+    const r = irRisk(report, w);
+    if (!r || r.support == null) return "";
+    const tag = o.tag || "div";
+    return "<" + tag + ' class="' + (o.cls || "wr-risk") + '">' +
+      (r.chase ? '<span class="wr-chase">⚠️ 추격주의</span>' : "") +
+      '<span class="wr-sup">지지 <b>' + irWon(r.support) + "</b> · 이탈 <b>" + irWon(r.stop) +
+      "</b>(-" + IR_STOP + "%)</span></" + tag + ">";
+  }
+
+  /* 종목 팝업(글 요약) 최상단 — compact 진단 박스 */
+  function irBoxHTML(w, report) {
+    const r = irRisk(report, w);
+    if (!r) return "";
+    const sgn = (v) => (v == null || !isFinite(v)) ? "flat" : (v > 0 ? "up" : v < 0 ? "down" : "flat");
+    const cell = (k, v, cls) => '<div class="irb-cell"><span>' + esc(k) + "</span><b" +
+      (cls ? ' class="' + cls + '"' : "") + ">" + esc(v) + "</b></div>";
+    const when = r.fresh ? "당일 시세 반영" : (r.basis ? r.basis + " 봉 기준" : "일봉 기준");
+    return '<div class="irbox' + (r.chase ? " warn" : "") + '">' +
+      '<div class="irb-head"><b>🛡️ 진입 · 리스크 진단</b>' +
+        '<span class="irb-verdict">' + esc(r.verdict) + "</span></div>" +
+      '<div class="irb-grid">' +
+        cell("3일 누적", irPct(r.cum3), sgn(r.cum3)) +
+        cell("120봉 위치", r.pos120 == null ? "—" : Math.round(r.pos120) + "%", "") +
+        cell("시가 갭", irPct(r.gap), sgn(r.gap)) +
+        cell("고점 대비", irPct(r.draw), sgn(r.draw)) +
+      "</div>" +
+      '<div class="irb-line">' +
+        "<span>지지 기준가 <b>" + irWon(r.support) + "원</b></span>" +
+        '<span class="irb-st">이탈 <b>' + irWon(r.stop) + "원</b>(-" + IR_STOP + "%)</span>" +
+      "</div>" +
+      '<p class="irb-note">' + esc("일봉 " + (r.n || 0) + "거래일 · " + when) +
+        " · 지지 = 당일 시가·전일 종가 중 현재가 아래 가장 가까운 값(시가가 8% 넘게 아래면 전일 종가)" +
+        (r.supportAbove ? "(지금은 둘 다 현재가 위)" : "") +
+        " · 매수·매도 추천이 아닙니다</p>" +
+    "</div>";
+  }
+
+  /* ======================================================================
+     📅 주도테마 캘린더 · 🏃 테마 바통터치 (상세 탭 최상단, v1.19)
+     ----------------------------------------------------------------------
+     · 그날 주도 섹터 = data.json sectorDominance.sectors[0] (점유율 1위)
+       그 블록이 없는 날짜(장전만 기록된 날)는 정규장 카드 1번, 그것도 없으면 '장전'
+     · 관찰 5선 D+1 = charts.json 정규장 종가 → 다음 거래일 종가
+       (scoreIdx 가 여러 날짜의 일봉 블록을 하나의 날짜 축으로 합친다)
+     ====================================================================== */
+  const REC = { view: "cal", unit: "m", month: "", week: "", day: "", auto: true, key: "kr_rec_view_v1" };
+  /* D+1 계산은 charts.json 의 날짜 축을 합치는 무거운 작업(scoreIdx)을 쓴다 —
+     상세 탭이 보일 때만 계산해 다른 탭·첫 화면을 느리게 하지 않는다 */
+  let REC_FULL = false;
+  const REC_FALLBACK = { view: "cal", unit: "m", month: "", week: "", day: "" };
+
+  function recReports() { return (REPORT_DATA || []).filter((r) => r && r.date); }
+  function recByDate(date) { return recReports().find((r) => r.date === date) || null; }
+  function recLatest() {
+    const list = recReports().map((r) => r.date).sort();
+    return list.length ? list[list.length - 1] : "";
+  }
+
+  /* 그날 주도 섹터 — 이름·등락·대장주(최대 3) */
+  function recSector(report) {
+    if (!report) return null;
+    const dom = (report.sectorDominance && report.sectorDominance.sectors) || [];
+    const top = dom[0];
+    if (top && top.name) {
+      return {
+        name: String(top.name),
+        chg: (top.chg == null || isNaN(Number(top.chg))) ? null : Number(top.chg),
+        value: top.valueEok, share: top.share,
+        stocks: (top.stocks || []).filter((s) => s && s.name).slice(0, 3)
+          .map((s) => ({ name: s.name, chg: s.chg == null ? null : Number(s.chg) })),
+        source: "점유율 1위"
+      };
+    }
+    const krx = (report.sessions || []).find((s) => s && s.key === "krx" && (s.cards || []).length);
+    if (!krx) return null;
+    const pctCard = krx.cards.find((c) => c && /%/.test(String(c.cmain || ""))) || krx.cards[0];
+    if (!pctCard) return null;
+    const raw = String(pctCard.name || "").split("—")[0].split("(")[0].trim();
+    const chg = parseFloat(String(pctCard.cmain || "").replace(/[^0-9.\-]/g, ""));
+    /* 카드 1번이 하락 카드(예: ‘AI 하드웨어 붕괴 -10.5%’)면 주도 섹터가 아니다 — 약세로 표시 */
+    if (!(isFinite(chg) && chg > 0)) {
+      return { name: raw || "", chg: isFinite(chg) ? chg : null, value: null, share: null,
+        stocks: [], source: "정규장 카드 1번", weak: true };
+    }
+    return {
+      name: raw || "주도 섹터",
+      chg: isFinite(chg) ? chg : null,
+      value: null, share: null,
+      stocks: (pctCard.stocks || []).filter((s) => s && s.name).slice(0, 3)
+        .map((s) => ({ name: s.name, chg: s.chg == null ? null : Number(s.chg) })),
+      source: "정규장 카드 1번"
+    };
+  }
+
+  /* 관찰 5선 D+1 — 그날 정규장 종가 → 다음 거래일 종가 */
+  function recD1(report) {
+    const list = ((report && report.watchlist) || []).filter((w) => w && w.ticker && w.name);
+    if (!list.length) return null;
+    const idx = scoreIdx();
+    if (!idx) return { items: [], avg: null, win: 0, n: 0, wait: list.length, noidx: true };
+    const ymd = irYmd(report.date);
+    const di = idx.pos[ymd];
+    /* 그날 일봉이 아직 없다 — 차트의 마지막 날보다 뒤면 '대기', 그 사이면 '무데이터' */
+    if (di == null) {
+      const last = idx.dates.length ? idx.dates[idx.dates.length - 1] : "";
+      return { items: [], avg: null, win: 0, n: 0, wait: list.length,
+        nodata: !(last && ymd > last), pending: !!(last && ymd > last) };
+    }
+    const hasNext = di + 1 < idx.dates.length;
+    const items = list.map((w) => {
+      const s = idx.serial[String(w.ticker)];
+      const c0 = s ? sC(s, di) : null;
+      const c1 = s ? sC(s, di + 1) : null;
+      const pct = (c0 && c1) ? (c1 / c0 - 1) * 100 : null;
+      return { name: w.name, pct: pct, wait: pct == null };
+    });
+    const vals = items.filter((x) => x.pct != null).map((x) => x.pct);
+    return {
+      items: items,
+      avg: vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null,
+      win: vals.filter((v) => v > 0).length,
+      n: vals.length,
+      wait: items.filter((x) => x.pct == null).length,
+      hasNext: hasNext,
+      noidx: false
+    };
+  }
+
+  function recSectorClass(name) {
+    let h = 0;
+    const s = String(name || "");
+    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return "rc" + (h % 6);
+  }
+
+  function recShiftDay(date, n) {
+    const d = new Date(String(date) + "T00:00:00Z");
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
+  function recMonday(date) {
+    const d = new Date(String(date) + "T00:00:00Z");
+    const w = d.getUTCDay();
+    const back = w === 0 ? 6 : w - 1;
+    d.setUTCDate(d.getUTCDate() - back);
+    return d.toISOString().slice(0, 10);
+  }
+  function recShiftMonth(ym, dir) {
+    const y = Number(String(ym).slice(0, 4));
+    const m = Number(String(ym).slice(5, 7)) - 1 + dir;
+    const d = new Date(Date.UTC(y, m, 1));
+    return d.toISOString().slice(0, 7);
+  }
+  function recYmLabel(ym) { return String(ym).slice(0, 4) + "년 " + Number(String(ym).slice(5, 7)) + "월"; }
+  function recRangeLabel(a, b) {
+    return barDate(String(a).replace(/-/g, "")) + " ~ " + barDate(String(b).replace(/-/g, ""));
+  }
+
+  function recCellHTML(date, week) {
+    const rep = recByDate(date);
+    const dayNo = Number(String(date).slice(8, 10));
+    const dow = dowOfDate(date);
+    if (!rep) {
+      return '<span class="rec-cell off" aria-hidden="true"><span class="rec-cd">' + dayNo +
+        (week ? '<i style="font-style:normal;font-size:7px;color:var(--mute)"> ' + esc(dow) + "</i>" : "") +
+        "</span></span>";
+    }
+    const sec = recSector(rep);
+    const d1 = (week && REC_FULL) ? recD1(rep) : null;
+    const weak = !!(sec && sec.weak);
+    const cls = ["rec-cell"];
+    if (REC.day === date) cls.push("on-day");
+    if (recLatest() === date) cls.push("today");
+    const inner = '<span class="rec-cd">' + dayNo +
+        (week ? '<i style="font-style:normal;font-size:7px;color:var(--mute)"> ' + esc(dow) + "</i>" : "") +
+        "</span>" +
+      (sec && !weak
+        ? '<span class="rec-cs ' + recSectorClass(sec.name) + '">' + esc(sec.name) + "</span>" +
+          (sec.stocks.length
+            ? '<span class="rec-cl">' + esc(sec.stocks[0].name) + "</span>" : "")
+        : '<span class="rec-cs hold">' + (weak ? "약세"
+          : (String(rep.stamp || "").indexOf("장전") >= 0 ? "장전" : "집계 전")) + "</span>") +
+      (d1 && d1.avg != null
+        ? '<span class="rec-cd1 ' + sDir(d1.avg) + '">D+1 ' + irPct(d1.avg, 1) + "</span>"
+        : (week && rep ? '<span class="rec-cd1 flat">D+1 대기</span>' : ""));
+    return '<button type="button" class="' + cls.join(" ") + '" data-recday="' + esc(date) + '" ' +
+      'aria-label="' + esc(barDate(String(date).replace(/-/g, ""))) + " " + esc(dow) + " 복기" +
+      (sec ? " · " + esc(sec.name) : "") + '">' + inner + "</button>";
+  }
+
+  function recDayHTML(date) {
+    const rep = recByDate(date);
+    if (!rep) return "";
+    const sec = recSector(rep);
+    const d1 = REC_FULL ? recD1(rep) : null;
+    const wd = dowOfDate(date);
+    const head = '<div class="rec-day-h"><b>' + esc(barDate(String(date).replace(/-/g, ""))) +
+      (wd ? " (" + esc(wd) + ")" : "") + "</b>" +
+      (sec && sec.weak
+        ? '<span class="rec-secb hold" style="color:var(--mute)">약세 — 주도 섹터 없음</span>' +
+          (sec.chg != null ? '<em class="' + sDir(sec.chg) + '">' + sPct(sec.chg) + "</em>" : "")
+        : (sec
+          ? '<span class="rec-secb ' + recSectorClass(sec.name) + '">' + esc(sec.name) + "</span>" +
+            (sec.chg != null ? '<em class="' + sDir(sec.chg) + '">' + sPct(sec.chg) + "</em>" : "")
+          : '<span class="rec-mut" style="margin:0">' + (String(rep.stamp || "").indexOf("장전") >= 0
+              ? "장전 기록 — 정규장 주도 섹터 집계 전" : "주도 섹터 기록 없음") + "</span>")) +
+      "</div>";
+    const lead = sec && !sec.weak && sec.stocks.length
+      ? '<p class="rec-lead">대장주 ' + sec.stocks.map((s) =>
+          "<b>" + esc(s.name) + "</b>" + (s.chg == null ? "" : ' <i class="' + sDir(s.chg) + '" style="font-style:normal">' + sPct(s.chg) + "</i>")).join(" · ") + "</p>"
+      : "";
+    let d1h = "";
+    if (d1 && d1.items.length) {
+      d1h = '<div class="rec-d1head">관찰 5선 D+1' +
+        (d1.avg != null ? ' <b class="' + sDir(d1.avg) + '">평균 ' + irPct(d1.avg, 2) + "</b>" : "") +
+        (d1.n ? " · 승 " + d1.win + "/" + d1.n : "") + "</div>" +
+        '<div class="rec-d1">' + d1.items.map((it) =>
+          '<div class="rec-d1i"><span>' + esc(it.name) + "</span>" +
+            (it.pct == null ? '<b class="flat">대기</b>'
+              : '<b class="' + sDir(it.pct) + '">' + irPct(it.pct, 2) + "</b>") + "</div>").join("") + "</div>";
+    } else if (d1 === null) {
+      d1h = "";              /* 상세 탭이 아니면 계산하지 않는다(탭을 열 때 채워진다) */
+    } else if (d1.noidx || d1.nodata || d1.pending) {
+      d1h = '<p class="rec-mut">' + (d1.noidx ? "일봉(charts.json)을 불러오면 D+1을 채웁니다"
+        : d1.pending ? "D+1 대기 — 다음 거래일 종가가 나오면 자동으로 채워집니다"
+          : "차트에 이 날짜 일봉이 없어 D+1을 계산하지 못했습니다") + "</p>";
+    } else {
+      d1h = '<p class="rec-mut">이 날짜에는 관찰 5선 기록이 없습니다</p>';
+    }
+    return head + lead + d1h;
+  }
+
+  function recRelayHTML() {
+    const list = recReports().slice().sort((a, b) => (a.date < b.date ? 1 : -1));
+    if (!list.length) return '<p class="rec-mut">기록된 날짜가 없습니다</p>';
+    const flow = list.slice(0, 8).reverse().map((r) => {
+      const s = recSector(r);
+      return s ? { d: r.date, name: s.name, cls: recSectorClass(s.name) } : null;
+    }).filter(Boolean);
+    const fl = '<div class="rec-fl">' + flow.map((f, i) =>
+      (i ? '<span class="rec-fla" aria-hidden="true">›</span>' : "") +
+      '<span class="rec-flc ' + f.cls + '">' + esc(f.name) + "</span>").join("") + "</div>";
+    const rows = list.map((r, i) => {
+      const sec = recSector(r);
+      const d1 = REC_FULL ? recD1(r) : null;
+      const prevSec = i + 1 < list.length ? recSector(list[i + 1]) : null;
+      const weak = !!(sec && sec.weak);
+      const same = !!(sec && prevSec && !weak && !prevSec.weak && sec.name === prevSec.name);
+      const tag = weak ? '<span class="rec-tag same">약세</span>'
+        : (!sec ? '<span class="rec-tag same">집계 전</span>'
+          : (same ? '<span class="rec-tag same">= 유지</span>' : (prevSec ? '<span class="rec-tag">↔ 교체</span>' : "")));
+      const lead = sec && !weak && sec.stocks.length
+        ? '<p class="rec-tlp">대장주 ' + sec.stocks.map((s) =>
+            esc(s.name) + (s.chg == null ? "" : ' <b class="' + sDir(s.chg) + '">' + sPct(s.chg) + "</b>")).join(" · ") +
+          (d1 && d1.avg != null ? ' · 관찰 5선 D+1 <b class="' + sDir(d1.avg) + '">' + irPct(d1.avg, 2) + "</b>" : "") + "</p>"
+        : '<p class="rec-tlp">' + (weak ? "하락장 — 그날 주도 섹터 없음"
+          : (String(r.stamp || "").indexOf("장전") >= 0 ? "장전 기록 — 정규장 집계 전" : "주도 섹터 기록 없음")) + "</p>";
+      return '<li class="rec-tli"><div class="rec-tlh">' +
+        '<span class="rec-tld">' + esc(barDate(String(r.date).replace(/-/g, ""))) + "</span>" +
+        (weak ? '<span class="rec-tls hold">—</span>' +
+            (sec.chg != null ? '<span class="rec-tlc ' + sDir(sec.chg) + '">카드1 ' + sPct(sec.chg) + "</span>" : "")
+          : (sec ? '<span class="rec-tls ' + recSectorClass(sec.name) + '">' + esc(sec.name) + "</span>" +
+            (sec.chg != null ? '<span class="rec-tlc ' + sDir(sec.chg) + '">' + sPct(sec.chg) + "</span>" : "")
+            : '<span class="rec-tls hold">—</span>')) + tag + "</div>" + lead + "</li>";
+    }).join("");
+    return fl + '<ol class="rec-tl">' + rows + "</ol>" +
+      '<p class="rec-note">주도 섹터 = data.json 점유율 1위(그 블록이 없는 날은 정규장 카드 1번) · ' +
+      "교체/유지는 직전 기록일과 비교 · D+1은 다음 거래일 종가가 나오면 자동으로 채워집니다</p>";
+  }
+
+  function renderRec() {
+    const grid = $("#recGrid");
+    if (!grid || !$("#recSec")) return;
+    REC_FULL = dashMode === "detail";
+    const latest = recLatest();
+    /* 처음 그릴 땐 내장 데이터(며칠 전)로 시작한다 — data.json 이 도착하면 최신 날짜로 다시 맞춘다
+       (사용자가 직접 넘긴 뒤에는 auto=false 라 보던 달을 그대로 둔다) */
+    if (!REC.month || REC.auto) REC.month = latest ? String(latest).slice(0, 7) : "";
+    if (!REC.week || REC.auto) REC.week = latest ? recMonday(latest) : "";
+    if (REC.auto) {
+      const withSec = recReports().filter((r) => { const s = recSector(r); return s && !s.weak; })
+        .map((r) => r.date).sort();
+      const pick = withSec.length ? withSec[withSec.length - 1] : latest;
+      if (pick && (!REC.day || REC.day !== pick)) REC.day = pick;
+    }
+    const cal = $("#recCal"), relay = $("#recRelay");
+    const sec = $("#recSec");
+    Array.prototype.forEach.call(sec.querySelectorAll("[data-recview]"), (b) => {
+      b.setAttribute("aria-selected", String(b.getAttribute("data-recview") === REC.view));
+    });
+    if (cal) cal.hidden = REC.view !== "cal";
+    if (relay) relay.hidden = REC.view !== "relay";
+    if (REC.view === "relay") { relay.innerHTML = recRelayHTML(); return; }
+
+    Array.prototype.forEach.call(sec.querySelectorAll("[data-recunit]"), (b) => {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-recunit") === REC.unit));
+    });
+    const dow = $("#recDow");
+    const title = $("#recTitle");
+    const note = $("#recNote");
+    const week = REC.unit === "w";
+    if (week) {
+      const end = recShiftDay(REC.week, 4);
+      if (title) title.textContent = recRangeLabel(REC.week, end);
+      if (dow) dow.innerHTML = '<span>월</span><span>화</span><span>수</span><span>목</span><span>금</span>';
+      grid.className = "rec-grid week";
+      let html = "";
+      for (let i = 0; i < 5; i++) html += recCellHTML(recShiftDay(REC.week, i), true);
+      grid.innerHTML = html;
+      if (note) note.textContent = "주간 = 월~금 5칸 · 칸 아래 D+1은 그날 관찰 5선의 다음 거래일 평균 · 기록 없는 날은 비어 있습니다";
+    } else {
+      if (title) title.textContent = recYmLabel(REC.month);
+      if (dow) dow.innerHTML = '<span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>';
+      grid.className = "rec-grid";
+      const y = Number(String(REC.month).slice(0, 4));
+      const m = Number(String(REC.month).slice(5, 7));
+      const first = new Date(Date.UTC(y, m - 1, 1));
+      const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      const pad = first.getUTCDay();
+      let html = "";
+      for (let i = 0; i < pad; i++) html += '<span class="rec-cell off" aria-hidden="true"></span>';
+      for (let d = 1; d <= days; d++) {
+        html += recCellHTML(String(REC.month) + "-" + String(d).padStart(2, "0"), false);
+      }
+      grid.innerHTML = html;
+      if (note) note.textContent = "칸 = 그날 주도 섹터와 대장주 · 기록이 있는 날만 눌립니다 · D+1은 주간에서 표시";
+    }
+    const panel = $("#recDay");
+    if (panel) {
+      const day = REC.day && recByDate(REC.day) ? REC.day : "";
+      panel.innerHTML = day ? recDayHTML(day) : "";
+      panel.hidden = !day;
+    }
+  }
+
+  function recSaveView() {
+    try { sessionStorage.setItem(REC.key, JSON.stringify({ view: REC.view, unit: REC.unit })); } catch (e) { /* 무시 */ }
+  }
+  function recLoadView() {
+    try {
+      const v = JSON.parse(sessionStorage.getItem(REC.key) || "null");
+      if (!v) return;
+      if (v.view === "cal" || v.view === "relay") REC.view = v.view;
+      if (v.unit === "m" || v.unit === "w") REC.unit = v.unit;
+    } catch (e) { REC.view = REC_FALLBACK.view; REC.unit = REC_FALLBACK.unit; }
+  }
+
+  function wireRec() {
+    const sec = $("#recSec");
+    if (!sec) return;
+    recLoadView();
+    sec.addEventListener("click", (e) => {
+      const t = e.target.closest ? e.target.closest("[data-recview],[data-recunit],[data-recnav],[data-recday]") : null;
+      if (!t || !sec.contains(t)) return;
+      if (t.hasAttribute("data-recview")) {
+        REC.view = t.getAttribute("data-recview") === "relay" ? "relay" : "cal";
+        recSaveView();
+        renderRec();
+        return;
+      }
+      if (t.hasAttribute("data-recunit")) {
+        REC.unit = t.getAttribute("data-recunit") === "w" ? "w" : "m";
+        /* 주간으로 바꾸면 지금 고른 날(없으면 최신 기록)이 속한 주를 연다 */
+        if (REC.unit === "w") REC.week = recMonday(REC.day || recLatest() || REC.week);
+        recSaveView();
+        renderRec();
+        return;
+      }
+      if (t.hasAttribute("data-recnav")) {
+        const dir = Number(t.getAttribute("data-recnav")) < 0 ? -1 : 1;
+        REC.auto = false;
+        if (REC.unit === "w") {
+          REC.week = recShiftDay(REC.week || recMonday(recLatest()), dir * 7);
+          /* 고른 날이 이번 주 밖으로 나가면 아랫 패널을 닫는다(다른 주 값만 남는 것 방지) */
+          if (REC.day && (REC.day < REC.week || REC.day > recShiftDay(REC.week, 4))) REC.day = "";
+        } else {
+          REC.month = recShiftMonth(REC.month || String(recLatest()).slice(0, 7), dir);
+          if (REC.day && String(REC.day).slice(0, 7) !== REC.month) REC.day = "";
+        }
+        renderRec();
+        return;
+      }
+      if (t.hasAttribute("data-recday")) {
+        REC.day = t.getAttribute("data-recday");
+        REC.auto = false;
+        renderRec();
+        const panel = $("#recDay");
+        if (panel && !panel.hidden) panel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
+    });
   }
 
   /* ============================================================
@@ -18133,8 +18844,11 @@ const REPORT_DATA = [
         }
         days[r.date] = (days[r.date] || 0) + hits.length;
         hits.forEach((h) => {
+          /* capturedAt = update_market.py 가 저장한 그날 최초 포착 시각(HH:MM).
+             예전 기록에는 없다 — 화면이 그날 기록 시각(stamp/updatedAt)으로 대신 보여준다 */
           const row = { date: r.date, scanner: name, code: String(h.code), name: h.name,
-            hitPrice: Number(h.price) };
+            hitPrice: Number(h.price), capturedAt: String(h.capturedAt || ""),
+            stamp: String(r.stamp || ""), updatedAt: String(r.updatedAt || "") };
           rows.push(row);
           builtin.push(row);
         });
@@ -18153,6 +18867,7 @@ const REPORT_DATA = [
       list.forEach((w) => {
         rows.push({ date: r.date, scanner: WATCH_NAME, code: String(w.ticker), name: w.name,
           hitPrice: Number(String(w.price == null ? "" : w.price).replace(/[^0-9.\-]/g, "")),
+          capturedAt: "", stamp: String(r.stamp || ""), updatedAt: String(r.updatedAt || ""),
           watch: true });
       });
     });
@@ -18207,6 +18922,18 @@ const REPORT_DATA = [
       else if (r.state === "wait") { s.wait++; return; }
       else { s.nodata++; return; }
       s.rets.push(r.ret);
+    });
+    /* 포착 시각 — 조건식별로 가장 최근 날짜의 최초 포착 시각만 카드에 적는다 */
+    const capMap = {};
+    rows.forEach((r) => {
+      if (!r.capturedAt) return;
+      const o = capMap[r.scanner] || (capMap[r.scanner] = { date: "", times: [] });
+      if (r.date > o.date) { o.date = r.date; o.times = []; }
+      if (r.date === o.date && o.times.indexOf(r.capturedAt) < 0) o.times.push(r.capturedAt);
+    });
+    stats.forEach((s) => {
+      const o = capMap[s.name];
+      if (o && o.times.length) { o.times.sort(); s.caps = o.times.slice(0, 3); s.capDate = o.date; }
     });
     stats.forEach((s) => {
       s.verified = s.rets.length;
@@ -18285,6 +19012,10 @@ const REPORT_DATA = [
       '<div class="scx-kv"><span>최저</span><b class="down">' + sbPct(s.worst, 1) + '</b></div>' +
       '<div class="scx-fine">검증 ' + s.verified + ' · 대기 ' + s.wait + (s.nodata ? " · 무데이터 " + s.nodata : "") +
         (s.zero > 0 ? ' · <span class="scx-wd">관망 ' + s.zero + '일</span>' : "") + '</div>' +
+      (s.caps && s.caps.length
+        ? '<div class="scx-cap" title="포착 시각은 update_market.py 가 그날 처음 잡은 때를 남깁니다">⏱ ' +
+          esc(sbDay(s.capDate)) + " " + esc(s.caps.join(" · ")) + "</div>"
+        : '<div class="scx-cap dim">⏱ 포착 시각 —</div>') +
       (s.custom
         ? '<div class="scx-cfoot"><span class="scx-tag">내 조건</span>' +
           '<span class="scx-rb" title="' + esc(s.ruleShort) + '">' + esc(customRuleText(s.custom)) + '</span>' +
@@ -18302,6 +19033,21 @@ const REPORT_DATA = [
     return '<div class="scx-card custom' + (on ? " on" : "") + '" data-sbscanner="' + esc(s.name) +
       '" role="button" tabindex="0" aria-pressed="' + (on ? "true" : "false") +
       '" title="' + esc(s.name) + ' 픽 보기 — 📋 검증 픽으로 이동">' + inner + "</div>";
+  }
+
+  /* 포착 시각 배지 — capturedAt(최초 포착) → 없으면 그날 기록 시각(stamp/updatedAt) → — */
+  function sbCaptureTime(r) {
+    const cap = String((r && r.capturedAt) || "").match(/^(\d{1,2}):(\d{2})$/);
+    if (cap) return String(cap[1]).padStart(2, "0") + ":" + cap[2];
+    const src = String((r && (r.stamp || r.updatedAt)) || "");
+    const hm = src.match(/(\d{1,2}):(\d{2})/);
+    if (hm) return String(hm[1]).padStart(2, "0") + ":" + hm[2];
+    return "—";
+  }
+  function sbCaptureTitle(r) {
+    return (r && r.capturedAt)
+      ? "그날 최초 포착 시각(capturedAt)"
+      : "최초 포착 시각 미기록 — 그날 기록 시각(stamp)으로 표시";
   }
 
   function scoreRowHTML(r) {
@@ -18322,6 +19068,7 @@ const REPORT_DATA = [
         '<div class="scx-l1">' + badge + '<b class="scx-nm">' + esc(r.name) + '</b>' +
           '<span class="scx-pct ' + (r.state === "win" ? "up" : r.state === "loss" ? "down" : "") + '">' + pct + '</span></div>' +
         '<div class="scx-l2"><span class="scx-sc">' + esc(r.scanner) + '</span>' +
+          '<span class="scx-time" title="' + esc(sbCaptureTitle(r)) + '">⏱ ' + esc(sbCaptureTime(r)) + '</span>' +
           '<span class="scx-px">' + px + '</span></div>' +
       '</div></div>';
   }
@@ -18959,6 +19706,7 @@ const REPORT_DATA = [
     renderOvernightThemes(report);
     renderIssue(report);
     renderRole(report);
+    renderRec();                    /* 📅 복기 — 주도테마 캘린더 · 테마 바통터치 */
     renderSessBrief(report);
     renderDominance(report);
     renderPreMarket(report);
@@ -19692,6 +20440,116 @@ const REPORT_DATA = [
     else ng();
   }
 
+  /* ======================================================================
+     📊 내 매매 × 주도섹터 대조 복기 (v1.19, 2026-12-03)
+     ----------------------------------------------------------------------
+     · 매수일 그날 data.json 의 주도 섹터(sectorDominance 점유율 1위)와 종목을 대조한다
+       ① 그 섹터 카드(sectorDominance 1위)에 실린 종목
+       ② 그날 업종(allStocks[6])이 섹터명과 같거나 포함
+       ③ 업종↔테마 대응표(예: 전력기기 ↔ 전기장비)에 걸리는 종목  → 주도 섹터 매매
+     · data.json 에 그 날짜가 없는 매매는 판정하지 않고 따로 센다(추정 금지)
+     ====================================================================== */
+  const PF_SEC_ALIAS = {
+    "전력기기": ["전기장비", "전기제품", "전선"],
+    "전자장비": ["전자장비", "전자부품", "디스플레이"],
+    "반도체": ["반도체", "반도체 장비", "반도체와반도체장비"],
+    "로봇": ["기계", "로봇"],
+    "AI로봇": ["기계", "로봇"],
+    "바이오": ["제약", "바이오", "의료", "건강관리"],
+    "중국·소비": ["화장품", "유통", "음식료", "호텔", "엔터", "의류", "소비"],
+    "원전": ["전기장비", "기계"],
+    "2차전지": ["전기제품", "화학"],
+    "보안": ["소프트웨어", "IT서비스", "통신"],
+    "양자암호": ["소프트웨어", "IT서비스"]
+  };
+
+  function pfRevRow(t) {
+    const date = t.buyDate || t.date || t.sellDate || "";
+    const rep = date ? recByDate(date) : null;
+    if (!rep) return { t: t, date: date, lead: null, hit: null };
+    const lead = recSector(rep);
+    if (!lead) return { t: t, date: date, lead: lead, hit: null };
+    let hit = (lead.stocks || []).some((s) => s && s.name === t.name);
+    if (!hit) {
+      const rows = rep.allStocks || [];
+      const row = rows.find((a) => a && ((t.code && String(a[0]) === String(t.code)) || a[1] === t.name));
+      const ind = row ? String(row[6] || "") : "";
+      if (ind) {
+        const norm = (s) => String(s || "").replace(/[\s·()]/g, "");
+        const secName = norm(lead.name), indName = norm(ind);
+        hit = !!(indName && secName && (indName.indexOf(secName) >= 0 || secName.indexOf(indName) >= 0));
+        if (!hit) {
+          const alias = PF_SEC_ALIAS[lead.name] || [];
+          hit = alias.some((a) => ind.indexOf(a) >= 0);
+        }
+      }
+    }
+    return { t: t, date: date, lead: lead, hit: hit };
+  }
+
+  function pfRenderSectorReview() {
+    const box = $("#pfRev");
+    const cnt = $("#pfRevCount");
+    if (!box) return;
+    const rows = (PF.jr || []).map(pfRevRow);
+    const judged = rows.filter((r) => r.hit === true || r.hit === false);
+    const unknown = rows.length - judged.length;
+    const hot = judged.filter((r) => r.hit);
+    const cold = judged.filter((r) => !r.hit);
+    if (cnt) cnt.textContent = judged.length ? judged.length + (unknown ? " + 미판정 " + unknown : "") : String(unknown);
+    if (!PF.jr.length) {
+      box.innerHTML = '<div class="pf-empty">매매 일지에 기록이 쌓이면 <b>그날 주도 섹터와 자동 대조</b>합니다<br>' +
+        "매수일 기준 · data.json 에 기록된 날짜만 판정합니다</div>";
+      return;
+    }
+    if (!judged.length) {
+      box.innerHTML = '<div class="pf-empty">대조할 날짜가 data.json 에 없습니다<br>' +
+        "data.json 에 기록된 날짜(최근 영업일)의 매매부터 자동으로 매칭됩니다</div>";
+      return;
+    }
+    const agg = (list) => {
+      const n = list.length;
+      const win = list.filter((r) => Number(r.t.netPct) > 0).length;
+      const avg = n ? list.reduce((a, r) => a + Number(r.t.netPct || 0), 0) / n : 0;
+      return { n: n, win: win, rate: n ? (win / n) * 100 : null, avg: avg };
+    };
+    const a = agg(hot), b = agg(cold);
+    const card = (cls, label, s) =>
+      '<div class="pf-rev-c' + (cls ? " " + cls : "") + '">' +
+        '<span class="pf-rev-k">' + esc(label) + "</span>" +
+        '<span class="pf-rev-v" style="color:var(--ink)">' + s.n + "건</span>" +
+        '<span class="pf-rev-s">승률 <b>' + (s.rate == null ? "—" : s.rate.toFixed(0) + "%") +
+          '</b> · 평균 <b class="' + dir(s.avg) + '">' + pct(s.avg) + "</b></span></div>";
+    const listRows = rows.slice().sort((x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : 0)).slice(0, 8);
+    const li = listRows.map((r) =>
+      '<li class="pf-rev-li">' +
+        '<span class="pf-rev-nm">' + esc(r.t.name) + "</span>" +
+        '<span class="pf-rev-dt">' + esc(pfDateShort(r.date)) + "</span>" +
+        '<span class="pf-rev-tg' + (r.hit ? " hot" : "") + '">' +
+          (r.hit === true ? "주도" : r.hit === false ? "비주도" : "미판정") + "</span>" +
+        '<span class="pf-rev-rt ' + dir(r.t.netPct) + '">' + pct(Number(r.t.netPct) || 0) + "</span>" +
+      "</li>").join("");
+    const diff = (a.avg - b.avg);
+    box.innerHTML =
+      '<div class="pf-rev-sum">' +
+        card("hot", "🔥 주도 섹터 매매", a) +
+        card("", "그 밖(비주도)", b) +
+      "</div>" +
+      '<p class="pf-rev-note" style="margin-top:7px;color:var(--ink-2)">' +
+        (a.n && b.n
+          ? (diff > 0 ? "주도 섹터 매매가 평균 <b>+" + diff.toFixed(2) + "%p</b> 앞섰습니다"
+            : diff < 0 ? "비주도 매매가 평균 <b>+" + Math.abs(diff).toFixed(2) + "%p</b> 앞섰습니다"
+              : "두 쪽 평균이 같았습니다")
+          : "한쪽 기록이 적어 비교는 기록이 더 쌓인 뒤에 의미가 있습니다") +
+        (unknown ? " · 미판정 " + unknown + "건(그날 data.json 기록 없음)" : "") + "</p>" +
+      '<ul class="pf-rev-list">' + li + "</ul>" +
+      (rows.length > listRows.length
+        ? '<p class="pf-rev-note">최근 ' + listRows.length + "건만 표시 · 전체 " + rows.length + "건</p>" : "") +
+      '<p class="pf-rev-note">기준 = <b>매수일</b> 그날 data.json 주도 섹터(점유율 1위) · ' +
+        "섹터 종목·업종명·업종↔테마 대응표로 판정 · 수익률은 세후(수수료·거래세 반영)" +
+        (PF.cfg.mask ? " · 금액 가림" : "") + "</p>";
+  }
+
   function renderPortfolio(force) {
     const root = $("#viewPortfolio");
     if (!root) return;
@@ -19709,6 +20567,7 @@ const REPORT_DATA = [
     pfRenderSummary(idx);
     pfRenderList(idx, force !== false);
     pfRenderJournal();
+    pfRenderSectorReview();
   }
 
   /* ---------------- 매수 기록 폼 ---------------- */
@@ -22238,6 +23097,7 @@ const REPORT_DATA = [
     applyPerms(trialAccess());    /* 6종 유료 권한 — 저장된 쿠폰 권한으로 잠금 자리를 맞춘다 */
     if (isAppSession() && !trialLocked()) appPermSync();   /* APK 가 못 넘긴 4종은 서버에서 확인 */
     wireDomViews();
+    wireRec();                    /* 📅 복기 — 월간/주간 · 캘린더/바통터치 */
     wireSimpleUI();
     wireSessionJumps();
     wireDateNav();
