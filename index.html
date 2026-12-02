@@ -5585,7 +5585,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.13 · 2026.12.02<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.14 · 2026.12.02<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -19974,18 +19974,35 @@ const REPORT_DATA = [
     return m ? pfNum(m[1]) : 0;
   }
 
-  /* 두 장 합치기 — 줄 수와 날짜가 같으면 순서대로, 어긋나면 날짜별로 차례로 맞춘다 */
+  /* 두 장 합치기 — 줄 수와 날짜가 같으면 순서대로, 어긋나면 손익으로 짝을 찾는다.
+     같은 날짜가 여러 줄이면 날짜만으로 맞추면 한 칸씩 밀리므로(첫 줄을 놓치면 코세스 행이 비나텍 행으로) */
+  function pfOcrAlignNet(r) {
+    if (!(r && r.qty > 0 && r.buy > 0 && r.sell > 0)) return null;
+    const c = pfTradeCalc({ buyPrice: r.buy, sellPrice: r.sell, qty: r.qty, market: r.market || "", auto: PF.cfg.auto });
+    return isFinite(c.net) ? c.net : null;
+  }
   function pfOcrAlign(L, R) {
     let same = L.length === R.length;
     if (same) for (let i = 0; i < L.length; i++) if (L[i].date !== R[i].date) { same = false; break; }
     if (same) {
       return L.map((l, i) => Object.assign({}, l, { qty: R[i].qty, buy: R[i].buy, sell: R[i].sell }));
     }
-    const pool = {};
-    R.forEach((r) => { (pool[r.date] = pool[r.date] || []).push(r); });
+    const used = {};
     return L.map((l) => {
-      const arr = pool[l.date] || [];
-      const r = arr.length ? arr.shift() : null;
+      const cands = R.map((r, i) => ({ r: r, i: i })).filter((x) => !used[x.i] && x.r.date === l.date);
+      let pick = null;
+      if (l.pnl != null && cands.length > 1) {
+        /* 키움 실현손익과 계산 손익이 가장 가까운 줄 — 세금·수수료 오차만큼만 띄워 둔다 */
+        const tol = Math.max(400, Math.abs(l.pnl) * 0.03 + 200);
+        const scored = cands.map((x) => {
+          const n = pfOcrAlignNet(x.r);
+          return { x: x, d: n == null ? Infinity : Math.abs(n - l.pnl) };
+        }).sort((a, b) => a.d - b.d);
+        if (scored[0].d <= tol && (scored.length < 2 || scored[1].d - scored[0].d > 200)) pick = scored[0].x;
+      }
+      if (!pick) pick = cands[0] || null;
+      if (pick) used[pick.i] = 1;
+      const r = pick ? pick.r : null;
       return Object.assign({}, l, { qty: r ? r.qty : 0, buy: r ? r.buy : 0, sell: r ? r.sell : 0, unmatched: !r });
     });
   }
@@ -20183,6 +20200,11 @@ const REPORT_DATA = [
     row.dup = !!jk[pfOcrKey(row.name, row.date, row.qty, row.buy, row.sell)] || g.every((r) => r.dup);
     return row;
   }
+  /* 분할 체결은 한 매매라 매입가·매도체결가가 거의 같다 — 크게 다르면 이름이 잘못 붙은 줄로 보고 따로 둔다 */
+  function pfOcrSameFill(a, b) {
+    const near = (x, y) => !(x > 0 && y > 0) || (x <= y * 1.5 && y <= x * 1.5);
+    return near(a.buy, b.buy) && near(a.sell, b.sell);
+  }
   function pfOcrBuildView() {
     PF_OCR.jrKeys = pfOcrJrKeys();
     const src = PF_OCR.srcRows || [];
@@ -20193,7 +20215,22 @@ const REPORT_DATA = [
       if (!groups[k]) { groups[k] = []; order.push(k); }
       groups[k].push(r);
     });
-    PF_OCR.rows = order.map((k) => (groups[k].length > 1 ? pfOcrFoldRows(k, groups[k]) : groups[k][0]));
+    const out = [];
+    order.forEach((k) => {
+      const g = groups[k];
+      if (g.length < 2) { out.push(g[0]); return; }
+      /* 이름이 같더라도 가격대가 크게 다른 줄은 다른 종목이 잘못 묶인 것 → 합산하지 않고 각각 둔다 */
+      const parts = [];
+      g.forEach((r) => {
+        const cur = parts[parts.length - 1];
+        if (cur && pfOcrSameFill(cur[0], r)) cur.push(r);
+        else parts.push([r]);
+      });
+      parts.forEach((p, i) => {
+        out.push(p.length > 1 ? pfOcrFoldRows(k + (parts.length > 1 ? "#" + i : ""), p) : p[0]);
+      });
+    });
+    PF_OCR.rows = out;
   }
   function pfOcrMergeSet(on) {
     PF_OCR.merge = !!on;
@@ -20389,6 +20426,8 @@ const REPORT_DATA = [
   function pfOcrSign(v) { return v > 0 ? 1 : v < 0 ? -1 : 0; }
   function pfOcrMergeRows(kind, A, B, map) {
     const pairs = pfOcrPairRows(A || [], B || []);
+    const nA = (A || []).length, nB = (B || []).length;
+    const nameFromA = nA >= nB;
     const out = [];
     pairs.forEach((p) => {
       const a = p.a, b = p.b, one = a || b;
@@ -20406,7 +20445,11 @@ const REPORT_DATA = [
         return;
       }
       const na = a ? a.name : "", nb = b ? b.name : "";
-      const name = pfOcrNameScore(nb, map) >= pfOcrNameScore(na, map) ? nb : na;
+      /* 두 번째 읽기가 줄을 하나 놓치면 순서가 밀려 남의 이름이 들어온다(코세스 → 비나텍)
+         → 줄 수가 다르면 줄이 많은 쪽 이름만 믿고, 그쪽이 빈 경우에만 다른 쪽을 쓴다 */
+      const name = nA === nB
+        ? (pfOcrNameScore(nb, map) >= pfOcrNameScore(na, map) ? nb : na)
+        : (nameFromA ? (na || nb) : (nb || na));
       if (kind === "left") {
         const cand = [a, b].filter(Boolean);
         let pick = null;
@@ -20455,6 +20498,54 @@ const REPORT_DATA = [
     });
     return out.sort((a, b) => a.y0 - b.y0);
   }
+  /* 줄마다 이름을 읽을 세로 띠 — **i번째 줄은 i번째 띠에서만** 읽는다.
+     표 전체를 한 번에 읽으면 머리글과 첫 줄이 붙어 첫 줄의 `일자` box 가 사라지거나, 한 줄이 두 줄로
+     갈라져 box 수가 줄 수와 달라진다. 그때 box 를 그냥 순서대로 짝지으면 둘째 줄 띠에서 읽은 `비나텍`이
+     첫 줄(`코세스`) 이름으로 들어가고, 같은 날 같은 종목으로 묶여 46주가 61주가 된다(#19385).
+     → 줄 간격(피치)으로 빠진 띠를 되살려 개수를 줄 수와 똑같이 맞춘 뒤에만 이름을 다시 읽는다. */
+  function pfOcrTableBands(lines, n, H) {
+    if (!n || !lines || !lines.length) return [];
+    let head = null;
+    for (let i = 0; i < lines.length; i++) {
+      const t = String(lines[i].text || "").replace(/\s+/g, "");
+      if (!t) continue;
+      if (H && lines[i].y0 < H * 0.12) continue;
+      if (/종목명/.test(t) || (/일자/.test(t) && /실현손익|수익률/.test(t))) { head = lines[i]; break; }
+    }
+    const boxes = pfOcrRowBoxes(lines).filter((b) => !head || b.y0 > head.y0 - 2);
+    if (!boxes.length) return [];
+    /* ① 한 줄이 두 조각으로 갈라진 box 는 합친다 */
+    const mid = [];
+    boxes.forEach((b) => {
+      const last = mid[mid.length - 1];
+      const h = Math.max(8, b.y1 - b.y0);
+      if (last && b.y0 - last.y1 < h * 0.6) { last.y1 = Math.max(last.y1, b.y1); return; }
+      mid.push({ x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1 });
+    });
+    /* ② 줄 간격 — 같은 표라면 일정하다 */
+    const hh = Math.max(8, mid[0].y1 - mid[0].y0);
+    const gaps = [];
+    for (let i = 1; i < mid.length; i++) { const d = mid[i].y0 - mid[i - 1].y0; if (d > 6) gaps.push(d); }
+    gaps.sort((a, b) => a - b);
+    const pitch = gaps.length ? gaps[Math.floor(gaps.length / 2)] : hh * 1.6;
+    /* ③ 모자라면 가장 크게 벌어진 자리에 빠진 줄 띠를 되살린다(보통 머리글에 붙은 첫 줄) */
+    let guard = 0;
+    while (mid.length < n && guard++ < 40) {
+      let at = 0, room = -1;
+      for (let i = 0; i <= mid.length; i++) {
+        const top = i === 0 ? mid[0].y0 - pitch : mid[i - 1].y1;
+        const bot = i === mid.length ? mid[mid.length - 1].y1 + pitch * 0.5 : mid[i].y0;
+        const d = bot - top;
+        if (d > room) { room = d; at = i; }
+      }
+      const y = at === 0 ? Math.max(0, mid[0].y0 - pitch)
+        : (at === mid.length ? mid[mid.length - 1].y0 + pitch : Math.max(mid[at - 1].y0 + hh * 0.6, mid[at].y0 - pitch));
+      mid.splice(at, 0, { x0: 0, y0: Math.round(y), x1: 0, y1: Math.round(y + hh) });
+    }
+    /* ④ 남는 box 는 표 위쪽(필터·기간 줄)일 가능성이 커서 위에서부터 버린다 */
+    if (mid.length > n) mid.splice(0, mid.length - n);
+    return mid;
+  }
   /* 한 칸에서 읽힌 글자를 종목명 모양으로 — 잡글자·줄바꿈을 걷어내고 가장 긴 토막을 쓴다 */
   function pfOcrCellName(s) {
     const out = String(s || "").split(/\n/).map((l) => l.replace(PF_OCR_JUNK, " ")
@@ -20470,9 +20561,11 @@ const REPORT_DATA = [
     if (!img || !rows || !rows.length) return 0;
     const band = o.band || PF_OCR_NAME_BAND;
     const W = img.naturalWidth || img.width;
-    const boxes = o.boxes || pfOcrRowBoxes(lines);
+    const boxes = o.boxes || pfOcrTableBands(lines, rows.length, rd.H);
+    /* 띠 수가 줄 수와 다르면 다른 줄 띠에서 읽어 엉뚱한 종목명을 넣게 된다 → 이름은 손대지 않고 둔다 */
+    if (boxes.length !== rows.length) return 0;
     const todo = [];
-    rows.forEach((r, i) => { if (i < boxes.length && pfOcrNameBad(r.name, map)) todo.push(i); });
+    rows.forEach((r, i) => { if (pfOcrNameBad(r.name, map)) todo.push(i); });
     if (!todo.length) return 0;
     const cap = Math.min(todo.length, 12);
     let fixed = 0;
