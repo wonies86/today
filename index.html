@@ -5585,7 +5585,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.14 · 2026.12.02<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.15 · 2026.12.02<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -16859,6 +16859,56 @@ const REPORT_DATA = [
      · scanners 가 없는 옛 기록은 conditionHits/conditionScan 을 1개짜리 조건식으로 폴백
      · 행을 누르면 심플·상세와 같은 종목 분석 모달(차트 + 조건식 & 과거 반응)
      ====================================================================== */
+  /* ---------------- 관리자 노출 설정 (Supabase get_app_settings) --------------
+     · admin.html `🎛️ 조건식 노출 관리` 스위치가 저장한 hidden_scanners(조건식 id 배열)를
+       처음 한 번 읽어, 조건식 탭의 `포착 종목`·`📊 성적표`·`📋 검증 픽`에서 그 조건식만 뺀다.
+     · 스캔·채점 자체는 그대로 돈다 — 가리는 곳은 사용자 화면뿐이다(되돌리면 바로 다시 보인다).
+     · 경고 배지·노출/숨김 스위치는 admin.html 전용이라 여기에는 아무 표시도 두지 않는다.
+     · 서버가 응답하지 않으면 숨김 없이 그린다(사용자 화면이 비지 않게).
+     · 응답은 60초마다 data.json 을 새로 받는 흐름과 별개라 페이지를 열 때 한 번만 부른다
+     ========================================================================== */
+  const SCAN_SET = { hidden: [], loaded: false, busy: false };
+
+  function scanSetRpc() {
+    return fetch(SB_BASE + "/rest/v1/rpc/get_app_settings", {
+      method: "POST",
+      cache: "no-store",
+      headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json" },
+      body: "{}"
+    }).then((r) => (r && r.ok ? r.json() : null));
+  }
+
+  /* 숨김 목록은 조건식 id 배열 — 중복·빈 값을 걸러 두고, 바뀐 경우에만 다시 그린다 */
+  function scanSetApply(list) {
+    const out = [];
+    (Array.isArray(list) ? list : []).forEach((x) => {
+      const id = String(x == null ? "" : x).trim();
+      if (id && out.indexOf(id) < 0) out.push(id);
+    });
+    const changed = out.join("|") !== SCAN_SET.hidden.join("|");
+    SCAN_SET.hidden = out;
+    SCAN_SET.loaded = true;
+    return changed;
+  }
+
+  function scanSetLoad() {
+    if (SCAN_SET.busy) return;
+    SCAN_SET.busy = true;
+    scanSetRpc()
+      .then((j) => {
+        if (!j || j.ok === false) return;
+        if (!scanSetApply(j.hidden_scanners)) return;
+        /* 이미 그려 둔 조건식 탭(포착 종목·성적표·검증 픽)이 있으면 숨김을 반영해 다시 그린다 */
+        try { renderScanner(findReport(activeDate)); } catch (e) { /* 무시 */ }
+      })
+      .catch(() => { /* 네트워크 실패 — 숨김 없이 그대로 둔다 */ })
+      .then(() => { SCAN_SET.busy = false; });
+  }
+
+  function scanHidden(id) {
+    return !!id && SCAN_SET.hidden.indexOf(String(id)) >= 0;
+  }
+
   const SCANNER = { id: null, saved: null, loaded: false, K: "kr_scan_pick_v1" };
 
   /* 선택한 조건식을 이 탭에 기억한다 — 탭을 오가거나 data.json 이 새로 와도 같은 조건식으로
@@ -16874,7 +16924,7 @@ const REPORT_DATA = [
     try { return sessionStorage.getItem(SCANNER.K) || ""; } catch (e) { return ""; }
   }
 
-  function scannerList(report) {
+  function scannerListRaw(report) {
     if (!report) return [];
     if (Array.isArray(report.scanners) && report.scanners.length) return report.scanners;
     if (report.conditionScan || report.conditionHits) {
@@ -16897,6 +16947,12 @@ const REPORT_DATA = [
       }];
     }
     return [];
+  }
+
+  /* 사용자 화면에 그릴 조건식 목록 — 관리자가 숨긴 조건식은 빠진다.
+     칩·포착 종목 목록·raw 팝업이 모두 이 목록 하나에서 나온다. */
+  function scannerList(report) {
+    return scannerListRaw(report).filter((s) => !scanHidden(s && s.id));
   }
 
   function scannerCurrent(report) {
@@ -17213,14 +17269,24 @@ const REPORT_DATA = [
   /* 기본 조건식 정의 — 이 목록 하나가 카드 순서(SB_ORDER)와 `ℹ️ 조건식 · 채점 기준표`의
      ① 표를 함께 만든다. 조건식을 더하거나 빼면 두 곳이 같이 따라간다(따로 적지 않는다). */
   const SB_DEFS = [
-    { name: "세력꿈틀이", min: "당일 거래대금 100억↑", body: "20<60<115 이평 배열(A) · 5일 평균 거래량·거래대금 중 하나(B/C) · 종가 > 20이평(D) · 20·60이평 2% 이내(E)" },
-    { name: "추세지속주", min: "당일 거래대금 300억↑", body: "최근 5거래일 중 3일 이상 상승 · 20/60일선 정배열 · 20일 고점 근접" },
-    { name: "종가베팅 핵심", min: "당일 거래대금 300억↑", body: "52주 신고가 −10% 이내 · 60일 최대 거래량 매물대 소화 · 13:00 이후 오후장 수급(13:00 전엔 대기)" },
-    { name: "주도돌파 100점", min: "당일 거래대금 300억↑", body: "정배열(종가>20>60) · 지수 초과 상승 → 100점 채점(주도 40 · 정배열 25 · 과거 승률 25 · 수급 10), 51점 초과만 표시" },
-    { name: "급등후 눌림목", min: "당일 거래대금 100억↑", body: "오늘을 뺀 2~7거래일 전 +10%↑ 양봉 · 당일 거래량 감소 · 10일 고점 대비 −4~−11% · 20일선 지지(97%) · 5>10>20 정배열" },
-    { name: "주도섹터 대장주", icon: "👑", min: "당일 거래대금 300억↑", body: "주도 섹터(점유율 상위)·시총 대비 회전율 상위 2종목↑ 섹터 안 거래대금 1~3위 · 당일 +3%↑ · 네이버 실시간 검색 상위 표시" }
+    { id: "power-wiggle", name: "세력꿈틀이", min: "당일 거래대금 100억↑", body: "20<60<115 이평 배열(A) · 5일 평균 거래량·거래대금 중 하나(B/C) · 종가 > 20이평(D) · 20·60이평 2% 이내(E)" },
+    { id: "trend-follow", name: "추세지속주", min: "당일 거래대금 300억↑", body: "최근 5거래일 중 3일 이상 상승 · 20/60일선 정배열 · 20일 고점 근접" },
+    { id: "closing-edge", name: "종가베팅 핵심", min: "당일 거래대금 300억↑", body: "52주 신고가 −10% 이내 · 60일 최대 거래량 매물대 소화 · 13:00 이후 오후장 수급(13:00 전엔 대기)" },
+    { id: "breakout-100", name: "주도돌파 100점", min: "당일 거래대금 300억↑", body: "정배열(종가>20>60) · 지수 초과 상승 → 100점 채점(주도 40 · 정배열 25 · 과거 승률 25 · 수급 10), 51점 초과만 표시" },
+    { id: "pullback", name: "급등후 눌림목", min: "당일 거래대금 100억↑", body: "오늘을 뺀 2~7거래일 전 +10%↑ 양봉 · 당일 거래량 감소 · 10일 고점 대비 −4~−11% · 20일선 지지(97%) · 5>10>20 정배열" },
+    { id: "sector-leader", name: "주도섹터 대장주", icon: "👑", min: "당일 거래대금 300억↑", body: "주도 섹터(점유율 상위)·시총 대비 회전율 상위 2종목↑ 섹터 안 거래대금 1~3위 · 당일 +3%↑ · 네이버 실시간 검색 상위 표시" }
   ];
   const SB_ORDER = SB_DEFS.map((d) => d.name);
+  /* 숨긴 조건식의 이름 — 성적표는 조건식을 id 가 아니라 이름으로 세므로 둘을 이어 둔다
+     (id→이름은 SB_DEFS 와 이 날짜의 복호화된 scanners[] 둘 다에서 모은다) */
+  function scanHiddenNames() {
+    const out = {};
+    if (!SCAN_SET.hidden.length) return out;
+    const add = (id, name) => { if (name && scanHidden(id)) out[String(name)] = 1; };
+    SB_DEFS.forEach((d) => add(d.id, d.name));
+    REPORT_DATA.forEach((r) => ((r && r.scanners) || []).forEach((s) => add(s && s.id, s && s.name)));
+    return out;
+  }
   const SB_PAGE = 20;
   /* 관찰 5선 — 조건식이 아니라 리포트가 그날 올린 관찰 종목. 성적표에서는
      기본 조건식과 같은 기준가·같은 채점 규칙으로 채점한 `비교` 카드 하나로만 보여 준다
@@ -17606,6 +17672,7 @@ const REPORT_DATA = [
     const idx = scoreIdx();
     if (!idx) return null;
     const rule = scoreRuleGet();
+    const hidName = scanHiddenNames();   /* 관리자가 숨긴 조건식 — 카드·픽·전체 승률에서 함께 뺀다 */
     const rows = [];      /* 채점 대상 전부 — 기본 조건식 + 내 조건 */
     const builtin = [];   /* 위 전체 요약(전체 승률)은 기본 조건식만 센다 */
     const scan = {};      /* {조건식: {days: 기록된 스캔일수, zero: 그중 0종목(관망)일수, custom}} */
@@ -17614,6 +17681,7 @@ const REPORT_DATA = [
       if (!r || !r.date || !Array.isArray(r.scanners)) return;
       r.scanners.forEach((s) => {
         const name = s.name || "";
+        if (hidName[name]) return;
         const hits = (s.hits || []).filter((h) => h && h.code && h.name);
         if (name) {
           const d = scan[name] || (scan[name] = { days: 0, zero: 0, custom: null });
@@ -18288,8 +18356,10 @@ const REPORT_DATA = [
       $("#scList").innerHTML = "";
       if (empty) {
         empty.hidden = false;
-        empty.textContent = "조건식 스캔은 data.json 최신 거래일 항목에만 있습니다. " +
-          "상단 날짜를 최근 거래일로 바꾸면 보입니다.";
+        empty.textContent = scannerListRaw(report).length
+          ? "지금은 관리자가 숨긴 조건식뿐이라 여기에 보여 줄 조건식이 없습니다."
+          : "조건식 스캔은 data.json 최신 거래일 항목에만 있습니다. " +
+            "상단 날짜를 최근 거래일로 바꾸면 보입니다.";
       }
       $("#scNote").textContent = "";
       return;
@@ -21778,6 +21848,7 @@ const REPORT_DATA = [
       requestAnimationFrame(() => requestAnimationFrame(back));
       setTimeout(back, 360);
     }
+    scanSetLoad();                     /* 관리자 노출 설정 — 숨긴 조건식은 조건식 탭에서 빼고 그린다 */
     logUsageVisit();                   /* 조용한 방문 기록 — 화면에는 아무 것도 없음 */
     startLivePoll();                    /* 장중엔 60초마다 data.json 재조회 */
     watchFreshness();                   /* 복귀·새 배포 감지 — 캐시된 옛 문서에 갇히지 않게 */

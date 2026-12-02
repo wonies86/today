@@ -569,6 +569,48 @@
     .cp-brandtxt{font-size:12.5px}
   }
 
+  /* ---------- 🎛️ 조건식 노출 관리 (app_settings.hidden_scanners) ---------- */
+  #cpApp .cp-gov .cp-card-h em{font-style:normal;margin-left:4px;font-size:9px;font-weight:750;color:var(--mute)}
+  #cpApp .cp-gov-lead{margin:0 0 8px;font-size:9.5px;font-weight:650;line-height:1.5;color:var(--ink-2)}
+  #cpApp .cp-gov-stat{margin:0 0 8px;padding:8px 9px;border:1px solid var(--line-3);border-radius:9px;
+    background:var(--bg-soft);font-size:9.5px;font-weight:750;line-height:1.5;color:var(--ink-2);
+    font-variant-numeric:tabular-nums}
+  #cpApp .cp-gov-stat b{color:var(--ink)}
+  #cpApp .cp-gov-stat span{display:block;margin-top:2px;font-size:8.5px;font-weight:650;color:var(--mute)}
+  #cpApp .cp-gov-list{display:flex;flex-direction:column;gap:5px}
+  #cpApp .cp-gov-row{padding:7px 8px 8px;border:1px solid var(--line-3);border-radius:9px;background:var(--bg-soft);
+    transition:border-color .15s ease,opacity .15s ease}
+  #cpApp .cp-gov-row.off{border-style:dashed;border-color:var(--line);opacity:.7}
+  #cpApp .cp-gov-l1{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  #cpApp .cp-gov-nm{min-width:0;font-size:10.5px;font-weight:850;letter-spacing:-.02em;color:var(--ink);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #cpApp .cp-gov-sw{flex:0 0 auto;padding:0;background:none;border:0;gap:5px}
+  #cpApp .cp-gov-sw .cp-perm-txt{font-size:9.5px}
+  #cpApp .cp-gov-l2{margin-top:3px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;
+    font-size:9px;font-weight:700;line-height:1.45;color:var(--mute);font-variant-numeric:tabular-nums}
+  #cpApp .cp-gov-l2 b{color:var(--ink-2);font-weight:850}
+  #cpApp .cp-gov-l2 b.low{color:var(--amber)}
+  #cpApp .cp-gov-bd{flex:0 0 auto;padding:1px 5px;border-radius:999px;white-space:nowrap;
+    font-size:8px;font-weight:850;letter-spacing:-.02em;border:1px solid var(--line-3);
+    background:var(--card);color:var(--mute)}
+  #cpApp .cp-gov-bd.warn{color:var(--amber);background:var(--amber-soft);border-color:var(--amber)}
+  #cpApp .cp-gov-bd.ok{color:var(--teal);background:var(--teal-soft);border-color:var(--teal)}
+  #cpApp .cp-gov-key{margin:9px 0 0;padding:8px 9px 9px;border:1px dashed var(--line-3);border-radius:9px}
+  #cpApp .cp-gov-keyh{margin:0 0 6px;display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;
+    font-size:10px;font-weight:850;letter-spacing:-.01em;color:var(--ink-2)}
+  #cpApp .cp-gov-keyh em{font-style:normal;font-size:8.5px;font-weight:700;color:var(--mute)}
+  #cpApp .cp-gov-keyrow{display:flex;gap:6px}
+  #cpApp .cp-gov-pw{flex:1 1 auto;min-width:0;width:auto;height:34px;font-size:13px}
+  #cpApp .cp-gov-btn{flex:0 0 auto;height:34px;padding:0 12px;border:1px solid var(--violet);border-radius:9px;
+    background:var(--violet-soft);color:var(--violet);font-family:inherit;font-size:10.5px;font-weight:850;
+    cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #cpApp .cp-gov-btn:active{transform:translateY(1px)}
+  #cpApp .cp-gov-btn[disabled]{opacity:.55;cursor:default}
+  #cpApp .cp-gov-msg{margin:6px 0 0;font-size:9px;font-weight:700;line-height:1.5;color:var(--mute)}
+  #cpApp .cp-gov-msg.err{color:var(--rose)}
+  #cpApp .cp-gov-foot{margin:8px 0 0;font-size:8.5px;font-weight:650;line-height:1.55;color:var(--mute)}
+  #cpApp .cp-gov-foot code{font-family:inherit;font-size:8px;font-weight:800;color:var(--violet)}
+
   /* ---------- 라이트에서만 덮는 색 (다크 전용 rgba·흰 글자) ---------- */
   html[data-theme="light"] .cp-top{border-bottom-color:var(--line)}
   html[data-theme="light"] #cpApp .cp-gatego,
@@ -656,6 +698,29 @@
         </div>
         <p class="cp-scope-foot">발급 기본값은 <b>간밤 관련주 · 관찰5선 · 상세 · 내 종목</b> 4종 ON, <b>조건식 · 스레드</b> 2종 OFF 입니다.<br>
           발급한 뒤에도 아래 목록 카드의 권한 버튼으로 언제든 켜고 끌 수 있습니다.</p>
+      </section>
+
+      <!-- ============================ 🎛️ 조건식 노출 관리 ============================
+           유료 화면(포착 종목 · 📊 성적표 · 📋 검증 픽)에 보일 조건식 6종을 스위치로 정한다.
+           · 저장 = Supabase app_settings.hidden_scanners 한 줄 (admin_set_app_setting RPC)
+           · 성적표는 이 브라우저에서 계산 — data.json 스캔 기록을 `조건식 비밀번호`로 풀고
+             charts.json 일봉으로 D+1 종가 채점(포착일 종가 → 다음 거래일 종가)
+           · 3개월(90일) 표본이 모자라면 `집계 중 (N일)`, 차면 승률 55% 미만에 `숨김 권장` -->
+      <section class="cp-card cp-gov" id="cpGov" aria-labelledby="cpGovTitle">
+        <h2 class="cp-card-h" id="cpGovTitle">🎛️ 조건식 노출 관리 <em>유료 화면 · 포착 · 성적표 · 검증 픽</em></h2>
+        <p class="cp-gov-lead">숨긴 조건식은 스캔·채점을 그대로 돌되 <b>유료 화면에서만</b> 가립니다 — 언제든 다시 켤 수 있습니다.</p>
+        <div class="cp-gov-stat" id="cpGovStat">설정 불러오는 중…</div>
+        <div class="cp-gov-list" id="cpGovList" aria-live="polite"></div>
+        <div class="cp-gov-key" id="cpGovKey">
+          <p class="cp-gov-keyh">📊 3개월 성적표 <em>스캔 기록이 암호문이라 집계에만 비밀번호를 씁니다</em></p>
+          <div class="cp-gov-keyrow">
+            <input class="cp-inp cp-gov-pw" id="cpGovPw" type="password" inputmode="numeric"
+                   placeholder="조건식 비밀번호" aria-label="조건식 잠금 비밀번호" autocomplete="off">
+            <button type="button" class="cp-gov-btn" id="cpGovCalc">📊 집계</button>
+          </div>
+          <p class="cp-gov-msg" id="cpGovMsg" role="status"></p>
+        </div>
+        <p class="cp-gov-foot">배지·스위치는 이 관리자 화면에만 있고 사용자 화면에는 아무 표시도 나가지 않습니다 · 저장 <code>app_settings.hidden_scanners</code></p>
       </section>
 
       <section class="cp-card" aria-labelledby="cpNewTitle">
@@ -1221,6 +1286,7 @@
     mgmt.hidden = !open;
     if (lock) lock.hidden = !open;
     if (open && !CPU.tried && !CPU.busy) cpUsageLoad(CPU.days);
+    if (open && !GOV.loaded && !GOV.busy) govLoad();
   }
 
   function cpGateErr(text) {
@@ -1529,6 +1595,8 @@
     CP.q = "";        /* 잠그면 검색·필터도 처음 상태로 */
     CP.f = "all";
     CPU.data = null; CPU.tried = false; CPU.busy = false; CPU.hash = ""; CPU.hashFor = null;
+    GOV.hidden = []; GOV.loaded = false; GOV.stats = null; GOV.busy = false;
+    try { sessionStorage.removeItem(GOV.PWKEY); } catch (e) { /* 무시 */ }
     cpUsageMsg("확인 중…");
     try { sessionStorage.removeItem(CP.SKEY); } catch (e) { /* 무시 */ }
     var box = $("#cpList");
@@ -2276,8 +2344,355 @@
     else dlg.removeAttribute("open");
   }
 
+  /* ---------------- 🎛️ 조건식 노출 관리 (app_settings.hidden_scanners) ----------------
+     · 스위치 = 유료 화면(`포착 종목`·`📊 성적표`·`📋 검증 픽`)에서 그 조건식을 그릴지 여부.
+       저장은 admin_set_app_setting(p_secret, 'hidden_scanners', [숨긴 id…]) 한 줄 — 즉시 반영된다.
+     · 성적표는 서버에 묻지 않고 이 브라우저에서 계산한다:
+       data.json 스캔 기록(scannersEncrypted)을 `조건식 비밀번호`로 풀고 → charts.json 일봉의
+       포착일 정규장 종가 → 다음 거래일 종가(D+1)로 승·패·수익률을 낸다(index.html 성적표와 같은 규칙)
+     · 스캔 기록이 암호문이라 비밀번호 없이는 집계할 수 없다 — 스위치는 비밀번호와 무관하게 동작한다.
+     · 3개월(90일) 표본이 안 차면 `집계 중 (N일)`, 차면 승률 55% 미만에 `⚠️ 55% 미만 · 숨김 권장`
+     ==================================================================================== */
+  var GOV = {
+    GET: "https://ngvvnsmtfjllqqbmuwyl.supabase.co/rest/v1/rpc/get_app_settings",
+    SET: "https://ngvvnsmtfjllqqbmuwyl.supabase.co/rest/v1/rpc/admin_set_app_setting",
+    PWKEY: "kr_gov_scan_pw_v1",
+    DAYS: 90,          /* 3개월 기준 */
+    WARN: 55,          /* 승률 기준(%) */
+    hidden: [],        /* 숨긴 조건식 id — 서버 app_settings 값 */
+    loaded: false,
+    busy: false,       /* 성적표 집계 중 */
+    saving: false,     /* 스위치 저장 중(연속 클릭 방지) */
+    stats: null        /* {byId, days, hits, verified} — 집계 결과 */
+  };
+  var GOV_DEFS = [
+    { id: "power-wiggle", name: "세력꿈틀이" },
+    { id: "trend-follow", name: "추세지속주" },
+    { id: "closing-edge", name: "종가베팅 핵심" },
+    { id: "breakout-100", name: "주도돌파 100점" },
+    { id: "pullback", name: "급등후 눌림목" },
+    { id: "sector-leader", name: "👑 주도섹터 대장주" }
+  ];
+
+  function govPost(url, body) {
+    return fetch(url, {
+      method: "POST",
+      cache: "no-store",
+      headers: { apikey: CP.KEY, Authorization: "Bearer " + CP.KEY, "Content-Type": "application/json" },
+      body: JSON.stringify(body || {})
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null;
+        try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; }
+        if (j && typeof j === "object") return j;
+        throw new Error("empty");
+      });
+    });
+  }
+
+  function govMsg(text, err) {
+    var el = $("#cpGovMsg");
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = "cp-gov-msg" + (err ? " err" : "");
+  }
+
+  function govFmt(v) {
+    if (v == null || !isFinite(v)) return "—";
+    return (v > 0 ? "+" : "") + Number(v).toFixed(2);
+  }
+
+  /* 서버가 가진 숨김 목록 — 로그인할 때마다(또는 새로고침할 때) 한 번 읽는다 */
+  function govLoad(force) {
+    if (!CP.secret) return Promise.resolve(false);
+    if (GOV.loaded && !force) return Promise.resolve(true);
+    return govPost(GOV.GET, {}).then(function (j) {
+      var list = (j && Array.isArray(j.hidden_scanners)) ? j.hidden_scanners : [];
+      GOV.hidden = list.map(function (x) { return String(x == null ? "" : x).trim(); })
+        .filter(function (x, i, a) { return !!x && a.indexOf(x) === i; });
+      GOV.loaded = true;
+      govRender();
+      /* 같은 탭에서 이미 비밀번호를 넣었으면 조용히 한 번 집계해 둔다 */
+      if (GOV.autoRun && !GOV.stats && !GOV.busy) { GOV.autoRun = false; govRun(); }
+      return true;
+    }).catch(function () {
+      var st = $("#cpGovStat");
+      if (st) st.textContent = "설정을 불러오지 못했습니다 — 잠시 뒤 다시 시도해 주세요.";
+      return false;
+    });
+  }
+
+  function govBadge(s, days) {
+    if (!GOV.stats) return '<span class="cp-gov-bd">집계 전</span>';
+    if (days < GOV.DAYS) return '<span class="cp-gov-bd">집계 중 (' + days + '일)</span>';
+    if (!s || s.rate == null) return '<span class="cp-gov-bd">검증 0건</span>';
+    if (s.rate < GOV.WARN) return '<span class="cp-gov-bd warn">⚠️ 55% 미만 · 숨김 권장</span>';
+    return '<span class="cp-gov-bd ok">✅ 55% 이상</span>';
+  }
+
+  function govStatText(s) {
+    if (!GOV.stats) return "집계하면 최근 90일 포착·승률·평균이 여기에 뜹니다";
+    if (!s || !s.n) return "최근 90일 포착 없음(관망)";
+    /* 기준 미달이면 배지가 아니라 숫자 색으로만 먼저 눈에 띄게(집계 중에도 판단할 수 있게) */
+    var low = s.rate != null && s.rate < GOV.WARN;
+    return "포착 <b>" + s.n + "건</b> · 승률 <b" + (low ? ' class="low"' : "") + ">" +
+      (s.rate == null ? "—" : s.rate.toFixed(1) + "%") + "</b> · 평균 <b" + (s.avg != null && s.avg < 0 ? ' class="low"' : "") +
+      ">" + govFmt(s.avg) + "%</b>" +
+      (s.n > s.verified ? " · 대기 " + s.wait + (s.nodata ? " · 무데이터 " + s.nodata : "") : "");
+  }
+
+  function govRender() {
+    var host = $("#cpGovList");
+    if (!host) return;
+    var days = GOV.stats ? GOV.stats.days : 0;
+    host.innerHTML = GOV_DEFS.map(function (d) {
+      var hid = GOV.hidden.indexOf(d.id) >= 0;
+      var s = GOV.stats ? GOV.stats.byId[d.id] : null;
+      return '<div class="cp-gov-row' + (hid ? " off" : "") + '" data-gov="' + esc(d.id) + '">' +
+        '<div class="cp-gov-l1">' +
+          '<span class="cp-gov-nm">' + esc(d.name) + '</span>' +
+          '<label class="cp-perm cp-gov-sw" title="' +
+            (hid ? "숨김 — 유료 화면에서 가렵니다" : "노출 — 유료 화면에 보입니다") + '">' +
+            '<input type="checkbox" data-gov-sw="' + esc(d.id) + '"' + (hid ? "" : " checked") +
+              ' aria-label="' + esc(d.name) + ' 유료 화면 노출">' +
+            '<span class="cp-perm-box" aria-hidden="true"></span>' +
+            '<span class="cp-perm-txt">' + (hid ? "숨김" : "노출") + '</span>' +
+          '</label>' +
+        '</div>' +
+        '<div class="cp-gov-l2">' + govBadge(s, days) + '<span>' + govStatText(s) + '</span></div>' +
+      '</div>';
+    }).join("");
+    var st = $("#cpGovStat");
+    if (!st) return;
+    var open = GOV_DEFS.length - GOV.hidden.length;
+    if (!GOV.stats) {
+      st.innerHTML = "노출 <b>" + open + "개</b> · 숨김 <b>" + GOV.hidden.length + "개</b>" +
+        (GOV.hidden.length ? " — 지금 유료 화면에서 가려진 상태입니다." : " — 유료 화면에 모두 보입니다.") +
+        "<span>3개월 성적표를 보려면 아래 비밀번호를 넣고 📊 집계를 눌러 주세요.</span>";
+      return;
+    }
+    st.innerHTML = "최근 " + GOV.DAYS + "일 스캔 <b>" + GOV.stats.days + "일</b> · 포착 <b>" + GOV.stats.hits + "건</b> · " +
+      "노출 <b>" + open + "개</b> · 숨김 <b>" + GOV.hidden.length + "개</b>" +
+      "<span>" +
+      (GOV.stats.days < GOV.DAYS
+        ? "표본이 " + GOV.DAYS + "일을 채우기 전이라 <b>집계 중</b>입니다 — 스위치는 지금도 쓸 수 있습니다."
+        : "검증 " + GOV.stats.verified + "건 기준입니다.") +
+      " · 승률·평균은 D+1 종가 채점</span>";
+  }
+
+  /* 스위치 저장 — 관리자 암호(CP.secret)로 admin_set_app_setting 을 부른다 */
+  function govSave(id, show) {
+    if (GOV.saving) { govRender(); return; }
+    var next = GOV.hidden.filter(function (x) { return x !== id; });
+    if (!show) next.push(id);
+    GOV.saving = true;
+    govPost(GOV.SET, { p_secret: CP.secret || "", p_key: "hidden_scanners", p_value: next })
+      .then(function (j) {
+        if (!j || j.ok !== true) throw new Error((j && j.message) || "저장하지 못했습니다.");
+        GOV.hidden = next;
+        govRender();
+        cpToast((show ? "노출로" : "숨김으로") + " 저장 — 사용자 화면에 바로 반영됩니다");
+      })
+      .catch(function (e) {
+        govRender();   /* 스위치를 서버 상태로 되돌린다 */
+        cpToast((e && e.message) || "저장하지 못했습니다.");
+      })
+      .then(function () { GOV.saving = false; });
+  }
+
+  /* -- 성적표 계산: data.json(암호문) → charts.json 일봉 → D+1 종가 채점 -- */
+  function govB64(b64) {
+    var s = atob(b64), u = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+    return u;
+  }
+
+  function govDecrypt(pw, meta) {
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey("raw", enc.encode(pw), { name: "PBKDF2" }, false, ["deriveKey"])
+      .then(function (k) {
+        return crypto.subtle.deriveKey(
+          { name: "PBKDF2", salt: govB64(meta.salt), iterations: meta.iter || 300000, hash: "SHA-256" },
+          k, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+      })
+      .then(function (key) {
+        return crypto.subtle.decrypt({ name: "AES-GCM", iv: govB64(meta.iv), tagLength: 128 }, key, govB64(meta.ct));
+      })
+      .then(function (buf) { return JSON.parse(new TextDecoder().decode(buf)); });
+  }
+
+  /* charts.json 블록(최신 생성분 먼저)을 날짜 정렬 배열로 병합 — D+1 채점에는 종가만 쓴다.
+     값이 없는 날은 비워 두고(추정·보정 없음), 먼저 들어온 블록값이 이긴다(index.html 과 같은 규칙). */
+  function govIdx(charts) {
+    var seen = {}, blocks = [];
+    Object.keys(charts || {}).forEach(function (k) {
+      var b = charts[k];
+      if (!b || !b.dates || !b.stocks) return;
+      blocks.push(b);
+      for (var i = 0; i < b.dates.length; i++) seen[b.dates[i]] = 1;
+    });
+    var dates = Object.keys(seen).sort();
+    var pos = {};
+    for (var d = 0; d < dates.length; d++) pos[dates[d]] = d;
+    var serial = {};
+    blocks.forEach(function (b) {
+      var ds = b.dates;
+      Object.keys(b.stocks).forEach(function (code) {
+        var arr = b.stocks[code];
+        if (!Array.isArray(arr)) return;
+        var s = serial[code] || (serial[code] = []);
+        var n = Math.min(ds.length, arr.length);
+        for (var i = 0; i < n; i++) {
+          var p = pos[ds[i]];
+          if (p == null) continue;
+          var bar = arr[i];
+          if (!bar || bar.length < 4) continue;
+          var c = Number(bar[3]);
+          if (c > 0 && s[p] == null) s[p] = c;
+        }
+      });
+    });
+    return { dates: dates, pos: pos, serial: serial };
+  }
+
+  function govCompute(pw) {
+    var data = null;
+    return fetch("./data.json", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        data = Array.isArray(j) ? j : [];
+        govMsg("일봉(charts.json)을 불러오는 중…");
+        return fetch("./charts.json", { cache: "no-store" });
+      })
+      .then(function (r) { return r.json(); })
+      .then(function (charts) {
+        var idx = govIdx(charts || {});
+        var from = Date.now() - GOV.DAYS * 86400000;
+        var reps = data.filter(function (r) {
+          if (!r || !r.date || !r.scannersEncrypted || !r.scannersEncrypted.ct) return false;
+          var t = Date.parse(String(r.date) + "T09:00:00+09:00");
+          return isFinite(t) && t >= from;
+        }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+        var got = [], done = 0;
+        govMsg("조건식 잠금 푸는 중… 0/" + reps.length);
+        var chain = Promise.resolve();
+        reps.forEach(function (r) {
+          chain = chain.then(function () {
+            return govDecrypt(pw, r.scannersEncrypted).then(function (pl) {
+              got.push({ date: r.date, pl: pl });
+            }, function () { /* 못 푼 날짜는 건너뛴다 */ });
+          }).then(function () {
+            done++;
+            govMsg("조건식 잠금 푸는 중… " + done + "/" + reps.length);
+          });
+        });
+        return chain.then(function () { return govAggregate(got, idx); });
+      });
+  }
+
+  function govAggregate(rows, idx) {
+    var byId = {}, scanDays = {}, hits = 0, verified = 0;
+    GOV_DEFS.forEach(function (d) {
+      byId[d.id] = { n: 0, verified: 0, win: 0, wait: 0, nodata: 0, rate: null, avg: null, rets: [] };
+    });
+    rows.forEach(function (o) {
+      var ymd = String(o.date).replace(/-/g, "");
+      var list = (o.pl && o.pl.scanners) || [];
+      list.forEach(function (sc) {
+        var st = byId[sc && sc.id];
+        if (!st) return;
+        scanDays[o.date] = 1;
+        var hs = (sc.hits || []);
+        hs.forEach(function (h) {
+          if (!h || !h.code) return;
+          st.n++;
+          hits++;
+          var di = idx.pos[ymd];
+          var s = di == null ? null : idx.serial[String(h.code)];
+          var c0 = (s && di != null && s[di] > 0) ? s[di] : null;
+          var hitPrice = Number(String(h.price == null ? "" : h.price).replace(/[^0-9.\-]/g, ""));
+          var entry = c0 != null ? c0 : hitPrice;
+          if (di == null) {
+            if (idx.dates.length && ymd > idx.dates[idx.dates.length - 1]) st.wait++;
+            else st.nodata++;
+            return;
+          }
+          if (!(entry > 0)) { st.nodata++; return; }
+          var j = di + 1;
+          if (j >= idx.dates.length) { st.wait++; return; }   /* 다음 거래일 봉이 아직 없다 */
+          var c = s ? s[j] : null;
+          if (!(c > 0)) { st.nodata++; return; }
+          var ret = Math.round((c / entry - 1) * 10000) / 100;
+          st.verified++;
+          verified++;
+          if (ret > 0) st.win++;
+          st.rets.push(ret);
+        });
+      });
+    });
+    GOV_DEFS.forEach(function (d) {
+      var s = byId[d.id];
+      s.rate = s.verified ? (s.win / s.verified) * 100 : null;
+      s.avg = s.rets.length ? s.rets.reduce(function (a, b) { return a + b; }, 0) / s.rets.length : null;
+    });
+    return { byId: byId, days: Object.keys(scanDays).length, hits: hits, verified: verified };
+  }
+
+  function govRun() {
+    if (GOV.busy) return;
+    var inp = $("#cpGovPw");
+    var pw = ((inp && inp.value) || "").trim();
+    if (!pw) { govMsg("조건식 비밀번호를 넣어 주세요.", true); if (inp) inp.focus(); return; }
+    GOV.busy = true;
+    var btn = $("#cpGovCalc");
+    if (btn) btn.disabled = true;
+    govMsg("data.json 스캔 기록을 불러오는 중…");
+    govCompute(pw).then(function (res) {
+      GOV.busy = false;
+      if (btn) btn.disabled = false;
+      if (!res || !res.days) {
+        GOV.stats = null;
+        govRender();
+        govMsg("조건식 비밀번호가 맞지 않거나 최근 90일 스캔 기록이 없습니다.", true);
+        return;
+      }
+      GOV.stats = res;
+      try { sessionStorage.setItem(GOV.PWKEY, pw); } catch (e) { /* 무시 */ }
+      govRender();
+      govMsg("집계 완료 — 최근 " + GOV.DAYS + "일 스캔 " + res.days + "일 · 포착 " + res.hits + "건", false);
+    }).catch(function () {
+      GOV.busy = false;
+      if (btn) btn.disabled = false;
+      govMsg("집계하지 못했습니다 — 잠시 뒤 다시 시도해 주세요.", true);
+    });
+  }
+
+  function govWire() {
+    var host = $("#cpGov");
+    if (host) {
+      host.addEventListener("change", function (e) {
+        var cb = e.target && e.target.closest ? e.target.closest("input[data-gov-sw]") : null;
+        if (!cb) return;
+        govSave(cb.getAttribute("data-gov-sw"), cb.checked);
+      });
+    }
+    var btn = $("#cpGovCalc");
+    if (btn) btn.addEventListener("click", govRun);
+    var pw = $("#cpGovPw");
+    if (pw) {
+      pw.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); govRun(); }
+      });
+      /* 같은 탭에서 이미 넣은 비밀번호는 되살려 둔다(다시 치지 않게) — 집계는 로그인 뒤 자동 1회 */
+      var saved = "";
+      try { saved = sessionStorage.getItem(GOV.PWKEY) || ""; } catch (e) { saved = ""; }
+      if (saved) { pw.value = saved; GOV.autoRun = true; }
+    }
+  }
+
   function wire() {
     wireTheme();
+    govWire();
 
     var gateForm = $("#cpGateForm");
     if (gateForm) gateForm.addEventListener("submit", function (e) {
