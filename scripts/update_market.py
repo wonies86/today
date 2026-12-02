@@ -116,7 +116,8 @@ DOM_IND_STOCKS = 6       # 개별이슈 카드에 담는 종목 수
 # 왜곡하지 않도록 집계 모수에 **거래대금 TURNOVER_MIN_VALUE억 이상**을 둔다.
 TURNOVER_MIN_VALUE = 300     # 회전율 집계 최소 거래대금(억) — 이 미만 종목은 분자·분모 모두 제외
                              #   100 → 300 (2026-11-27 사용자 확정 — 초소형 품절주 잡음 제거)
-                             #   ※ 실행 시각에 따라 낮아진다 — 아래 TIME-OF-DAY 하한(VALUE_FLOOR)
+                             #   ※ 회전율 카드는 실행 시각과 무관하게 항상 300억 고정
+                             #     (2026-12-02 복원 — 시간대별 하한은 조건식·52주 후보에만)
 TURNOVER_STOCKS = 5          # 회전율순 종목 목록 크기(섹터 카드 한 칸)
 TURNOVER_SECTOR_MAX = 4      # 회전율순으로 보여줄 섹터 수(막대·카드는 4개까지)
 TURNOVER_SECTOR_MIN_COUNT = 2  # 회전율순 섹터 최소 종목 수 — 1종목짜리 섹터는 순위에서 뺀다
@@ -124,9 +125,10 @@ TURNOVER_SECTOR_MIN_COUNT = 2  # 회전율순 섹터 최소 종목 수 — 1종�
 # ── 시간대별 거래대금 하한 (2026-12-02 사용자 확정) ─────────────────────────────
 # 300억 고정 하한은 09~10시대에 아직 거래대금이 쌓이지 않은 그날의 주도주를 놓친다.
 #   09:00~09:59 → 100억 · 10:00~12:59 → 200억 · 13:00 이후(정규장 마감·애프터) → 300억 유지
-# 회전율 집계(TURNOVER_MIN_VALUE)·조건식 4종(추세지속주·종가베팅 핵심·주도돌파 100점·
-# 주도섹터 대장주)·52주 일봉 후보(edge_candidate_codes)가 이 값을 쓰고, 13:00 이후와
-# 마감 뒤에는 기존 300억 그대로다 — 하루의 결론은 같은 기준으로 본다.
+# 조건식 4종(추세지속주·종가베팅 핵심·주도돌파 100점·주도섹터 대장주)과 52주 일봉
+# 후보(edge_candidate_codes)가 이 값을 쓰고, 13:00 이후와 마감 뒤에는 기존 300억 그대로다.
+# 회전율 집계(TURNOVER_MIN_VALUE)는 이 하한을 쓰지 않는다 — 회전율 카드는 300억 고정
+# (2026-12-02: 회전율 카드만 300억 고정으로 복원, 조건식·52주 후보는 시간대별 유지).
 VALUE_FLOOR_MORNING = 100     # 09:59까지 (장 시작 직후)
 VALUE_FLOOR_MIDDAY = 200      # 10:00~12:59
 VALUE_FLOOR_DAY = 300         # 13:00~ (2026-11-27 정한 기준 유지)
@@ -956,14 +958,13 @@ def _sector_turnover(stocks):
     }
 
 
-def _turnover_stocks(stocks, cap=TURNOVER_STOCKS, min_value=None):
+def _turnover_stocks(stocks, cap=TURNOVER_STOCKS, min_value=TURNOVER_MIN_VALUE):
     """섹터 안에서 회전율 높은 순 종목 목록 — 화면의 「회전율순」 종목 줄.
 
     섹터 회전율 집계와 **같은 모수**(거래대금 min_value억 이상)만 쓴는다 —
     집계에서 뺀 초소형주를 종목 목록에서만 다시 올리지 않는다.
-    min_value 를 주지 않으면 실행 시각의 하한(VALUE_FLOOR — 오전 100·200억)을 쓴다.
+    회전율 카드의 모수는 실행 시각과 무관하게 300억 고정(TURNOVER_MIN_VALUE)이다.
     """
-    min_value = VALUE_FLOOR if min_value is None else min_value
     pool = [s for s in stocks if _row_turn(s) is not None and (s[5] or 0) >= min_value]
     return [_dom_stock(s) for s in sorted(pool, key=lambda s: -(_row_turn(s) or 0))[:cap]]
 
@@ -1015,7 +1016,7 @@ def _pre_rise_label() -> str:
 
 def build_turnover_block(rows, rise_min, asof, rise_label="", stock_fn=None,
                          stock_cap=DOM_STOCKS, ind_cap=DOM_IND_STOCKS,
-                         min_value=None):
+                         min_value=TURNOVER_MIN_VALUE):
     """시총 대비 회전율 기준의 섹터 순위 — 「자금순」과 **같은 모양**의 블록.
 
     · 모수: 업종이 있는 종목 중 ① 거래대금 min_value(TURNOVER_MIN_VALUE=300억) 이상
@@ -1027,10 +1028,9 @@ def build_turnover_block(rows, rise_min, asof, rise_label="", stock_fn=None,
       한 종목의 하루 회전을 섹터 회전율처럼 보여 주지 않는다. 뺀 종목은 「개별이슈」로
       내려보내 점유 합계는 그대로 둔다
     · stocks(거래대금순)와 topTurnover(회전율순)를 함께 담아 화면이 정렬만 전환한다
-    · min_value 를 주지 않으면 실행 시각의 하한(VALUE_FLOOR — 오전 100·200억 · 13:00 이후 300억)
+    · min_value 기본값은 TURNOVER_MIN_VALUE(300억) — 실행 시각에 따라 낮아지지 않는다
     """
     stock_fn = stock_fn or _dom_stock
-    min_value = VALUE_FLOOR if min_value is None else min_value
     pool = [r for r in (rows or [])
             if isinstance(r, list) and len(r) > 7 and r[6] and r[7]
             and (r[5] or 0) >= min_value and _is_rising_at(r, rise_min)]
@@ -1372,7 +1372,7 @@ def build_pre_market(now, old_entry):
             rows, PRE_RISE_MIN_PCT, now.strftime("%H:%M"), rise_label=_pre_rise_label(),
             stock_fn=lambda s: _pre_stock(s, reasons),
             stock_cap=PRE_SECTOR_STOCKS, ind_cap=PRE_SECTOR_STOCKS,
-            min_value=VALUE_FLOOR_DAY),      # 프리장은 하루의 결론과 같은 300억 기준
+            min_value=TURNOVER_MIN_VALUE),   # 프리장 회전율도 300억 고정(하루의 결론과 같은 기준)
     }
     return block
 
