@@ -15510,7 +15510,8 @@ const REPORT_DATA = [
         const text = threadHookAllText(th, sel, body);
         if (!text) return;
         const parts = threadHookCombo(threadHookData(th), sel, !!body);
-        copyPlainText(text).then((ok) => threadCopyFeedback(allBtn, null, ok, parts.join(" + ") + "을 복사했어요"));
+        const tail = (parts.length === 1 && /^훅 /.test(parts[0])) ? "를" : "을";
+        copyPlainText(text).then((ok) => threadCopyFeedback(allBtn, null, ok, parts.join(" + ") + tail + " 복사했어요"));
         return;
       }
       /* ② 훅 하나만 */
@@ -15519,7 +15520,7 @@ const REPORT_DATA = [
         const i = Number(hookBtn.getAttribute("data-copy-hook")) || 0;
         const hook = threadHookData(th).hooks[i];
         if (!hook) return;
-        copyPlainText(hook).then((ok) => threadCopyFeedback(hookBtn, null, ok, "훅 " + (i + 1) + "을 복사했어요"));
+        copyPlainText(hook).then((ok) => threadCopyFeedback(hookBtn, null, ok, "훅 " + (i + 1) + "를 복사했어요"));
         return;
       }
       /* ③ 댓글 질문만 */
