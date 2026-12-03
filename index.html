@@ -5699,7 +5699,8 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
 
       <!-- ✨ 오늘의 특징주 — v1.20 (2026-12-03)
            data.json `featuredStocks`(name·code·chgPct·valueEok·reason·badge)를 기본 5종목만 보이고
-           `더보기`로 전체를 편다. 없으면 관찰 5선(watchlist)으로 폴백하고, 사유가 없으면 섹션을 숨긴다 -->
+           `더보기`로 전체를 편다. `featuredStocks`는 무료 노출 — 관찰 5선(watchlist, 유료 권한)과 섞지 않는다.
+           `featuredStocks`가 없는 날짜(12-02 이전)에는 이 섹션을 숨긴다(2026-12-03 폴백 제거) -->
       <section class="feat" id="sFeat" aria-labelledby="sFeatTitle" hidden>
         <div class="feat-head">
           <h2 class="feat-title" id="sFeatTitle"><span aria-hidden="true">✨</span> 오늘의 특징주</h2>
@@ -16182,13 +16183,6 @@ const REPORT_DATA = [
   }
 
   /* ---- ✨ 오늘의 특징주 ---- */
-  function featOneLine(t) {
-    const s = String(t || "").trim();
-    /* 첫 문장만 — "4.0조" 같은 소수점에서 끊기지 않게 마침표 뒤 공백/끝을 기준으로 찾는다 */
-    const m = s.search(/[.!?](\s|$)/);
-    const cut = m >= 0 ? s.slice(0, m + 1) : s;
-    return cut.length > 92 ? cut.slice(0, 90) + "…" : cut;
-  }
   function featItems(report) {
     const fs = report && Array.isArray(report.featuredStocks) ? report.featuredStocks : [];
     const items = fs.filter((s) => s && s.name).map((s) => ({
@@ -16197,28 +16191,16 @@ const REPORT_DATA = [
       valueEok: s.valueEok == null || isNaN(Number(s.valueEok)) ? null : Number(s.valueEok),
       reason: s.reason || "", badge: s.badge || "", price: s.price,
     }));
-    if (items.length) return { items, src: "featured" };
-    /* 폴백 — 사유(why/whySummary)가 있는 관찰 5선. 사유가 전혀 없으면 빈 카드를 띄우지 않는다 */
-    const wl = ((report && report.watchlist) || []).filter((w) => w && w.name && (w.why || w.whySummary));
-    if (!wl.length) return { items: [], src: "" };
-    return {
-      items: wl.map((w) => ({
-        name: String(w.name), code: w.ticker || "", market: w.market || "", sector: w.sector || "",
-        chgPct: w.chg == null || isNaN(Number(w.chg)) ? null : Number(w.chg),
-        valueEok: liqEokOf(w.turnover),
-        reason: String(w.whySummary || featOneLine(w.why)), badge: "관찰", price: w.price,
-      })),
-      src: "watch",
-    };
+    /* 2026-12-03 — 과거 날짜 `watchlist`(관찰 5선, 유료 권한) 폴백 제거.
+       `featuredStocks`(무료 노출)가 실제로 있는 날에만 카드가 뜬다 */
+    return { items, src: items.length ? "featured" : "" };
   }
   function featPrice(report, code) {
     if (!code) return null;
     const rows = report && Array.isArray(report.allStocks) ? report.allStocks : [];
     const r = rows.find((s) => s[0] === code);
     if (r) return Number(r[3]) || null;
-    const w = ((report && report.watchlist) || []).find((x) => x.ticker === code);
-    const p = w ? liqEokOf(w.price) : null;
-    return p || null;
+    return null;
   }
   function featTarget(it, report) {
     const price = it.price != null ? Number(it.price) : featPrice(report, it.code);
@@ -16251,9 +16233,8 @@ const REPORT_DATA = [
     const md = d ? Number(d.slice(5, 7)) + "/" + Number(d.slice(8, 10)) : "";
     const meta = $("#sFeatMeta");
     if (meta) {
-      meta.textContent = pack.src === "watch" ? md + " 관찰 5선 폴백"
-        : (report.defaultSession === "aft" ? md + " 정규장 종가 기준"
-          : md + " " + (report.stamp || "장중") + " 실측");
+      meta.textContent = report.defaultSession === "aft" ? md + " 정규장 종가 기준"
+        : md + " " + (report.stamp || "장중") + " 실측";
     }
 
     const list = $("#sFeatList");
@@ -16285,8 +16266,7 @@ const REPORT_DATA = [
       btn.setAttribute("aria-expanded", String(!!SFEAT.open));
     }
     const foot = $("#sFeatFoot");
-    if (foot) foot.textContent = "시세·거래대금 data.json 실측" +
-      (pack.src === "watch" ? "(관찰 5선 폴백)" : "") + " · 매수 추천 아님";
+    if (foot) foot.textContent = "시세·거래대금 data.json 실측 · 매수 추천 아님";
   }
 
   function renderSimple(report) {
