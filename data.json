@@ -1,5 +1,364 @@
 [
   {
+    "date": "2026-12-04",
+    "updatedAt": "2026-12-04T06:55:00+09:00",
+    "defaultSession": "pre",
+    "label": "2026-12-04 (금) · 장전 — 보안 +14%·비트코인 -9%, 반도체 +3.90%로 1만선 회복",
+    "shortLabel": "12/4",
+    "asOf": "미국 12/3(목) 정규장 종가 반영 · 12/4 06:00 KST",
+    "stamp": "장전 준비",
+    "indicatorBasis": "2026-12-03 종가",
+    "usMarket": {
+      "asOf": "미국 12/3(목) 마감 · 정규장 (16:00 ET / 12/4 06:00 KST)",
+      "date": "2026-12-03",
+      "note": "지수는 제자리·속은 보안과 반도체 — NSA 양자암호 경고에 보안 +10~18%·비트코인 -9%대(스트래티지 -15.5%) / SOX +3.90%로 1만선 회복, 다우 -0.20% 8거래일 만에 하락 · 10년물 5.08%",
+      "indices": [
+        {
+          "name": "다우",
+          "value": "51,156.87",
+          "chg": -0.2
+        },
+        {
+          "name": "S&P500",
+          "value": "7,405.98",
+          "chg": 0.06
+        },
+        {
+          "name": "나스닥",
+          "value": "24,773.02",
+          "chg": 0.34
+        },
+        {
+          "name": "SOX",
+          "value": "10,002.29",
+          "chg": 3.9
+        }
+      ],
+      "sectors": [
+        {
+          "name": "보안·양자암호",
+          "upCount": 7,
+          "totalCount": 7,
+          "avgPct": 13.58,
+          "stocks": [
+            {
+              "ticker": "FFIV",
+              "pct": 18.14
+            },
+            {
+              "ticker": "ZS",
+              "pct": 14.27
+            },
+            {
+              "ticker": "PANW",
+              "pct": 14.17
+            },
+            {
+              "ticker": "CRWD",
+              "pct": 13.53
+            },
+            {
+              "ticker": "NET",
+              "pct": 13.27
+            },
+            {
+              "ticker": "FTNT",
+              "pct": 11.32
+            },
+            {
+              "ticker": "OKTA",
+              "pct": 10.38
+            }
+          ]
+        },
+        {
+          "name": "양자컴퓨팅",
+          "upCount": 4,
+          "totalCount": 4,
+          "avgPct": 14.57,
+          "stocks": [
+            {
+              "ticker": "IONQ",
+              "pct": 20.8
+            },
+            {
+              "ticker": "RGTI",
+              "pct": 15.7
+            },
+            {
+              "ticker": "QBTS",
+              "pct": 13.0
+            },
+            {
+              "ticker": "IBM",
+              "pct": 8.79
+            }
+          ]
+        },
+        {
+          "name": "파운드리·장비·소재",
+          "upCount": 3,
+          "totalCount": 3,
+          "avgPct": 9.89,
+          "stocks": [
+            {
+              "ticker": "LSCC",
+              "pct": 17.9
+            },
+            {
+              "ticker": "ENTG",
+              "pct": 10.4
+            },
+            {
+              "ticker": "TSM",
+              "pct": 1.38
+            }
+          ]
+        },
+        {
+          "name": "메모리·스토리지",
+          "upCount": 4,
+          "totalCount": 4,
+          "avgPct": 5.21,
+          "stocks": [
+            {
+              "ticker": "SNDK",
+              "pct": 12.27
+            },
+            {
+              "ticker": "MU",
+              "pct": 5.78
+            },
+            {
+              "ticker": "WDC",
+              "pct": 2.04
+            },
+            {
+              "ticker": "STX",
+              "pct": 0.75
+            }
+          ]
+        },
+        {
+          "name": "AI 칩·설계",
+          "upCount": 4,
+          "totalCount": 5,
+          "avgPct": 3.01,
+          "stocks": [
+            {
+              "ticker": "AMD",
+              "pct": 7.14
+            },
+            {
+              "ticker": "INTC",
+              "pct": 4.23
+            },
+            {
+              "ticker": "ARM",
+              "pct": 3.34
+            },
+            {
+              "ticker": "AVGO",
+              "pct": 1.09
+            },
+            {
+              "ticker": "NVDA",
+              "pct": -0.76
+            }
+          ]
+        },
+        {
+          "name": "AI 신규·네오클라우드",
+          "upCount": 2,
+          "totalCount": 2,
+          "avgPct": 10.27,
+          "stocks": [
+            {
+              "ticker": "NBIS",
+              "pct": 12.25
+            },
+            {
+              "ticker": "ANT",
+              "pct": 8.28
+            }
+          ]
+        },
+        {
+          "name": "하이퍼스케일러·빅테크",
+          "upCount": 1,
+          "totalCount": 5,
+          "avgPct": -1.49,
+          "stocks": [
+            {
+              "ticker": "GOOGL",
+              "pct": 0.03
+            },
+            {
+              "ticker": "AAPL",
+              "pct": -1.17
+            },
+            {
+              "ticker": "AMZN",
+              "pct": -1.41
+            },
+            {
+              "ticker": "MSFT",
+              "pct": -1.98
+            },
+            {
+              "ticker": "META",
+              "pct": -2.91
+            }
+          ]
+        },
+        {
+          "name": "소프트웨어·SaaS",
+          "upCount": 0,
+          "totalCount": 4,
+          "avgPct": -5.1,
+          "stocks": [
+            {
+              "ticker": "DOCU",
+              "pct": -5.3
+            },
+            {
+              "ticker": "APP",
+              "pct": -5.1
+            },
+            {
+              "ticker": "SNOW",
+              "pct": -5.06
+            },
+            {
+              "ticker": "CRM",
+              "pct": -4.93
+            }
+          ]
+        },
+        {
+          "name": "암호화폐·비트코인",
+          "upCount": 0,
+          "totalCount": 4,
+          "avgPct": -9.46,
+          "stocks": [
+            {
+              "ticker": "MSTR",
+              "pct": -15.49
+            },
+            {
+              "ticker": "COIN",
+              "pct": -9.92
+            },
+            {
+              "ticker": "MARA",
+              "pct": -9.5
+            },
+            {
+              "ticker": "HOOD",
+              "pct": -2.94
+            }
+          ]
+        },
+        {
+          "name": "헬스케어·바이오",
+          "upCount": 1,
+          "totalCount": 3,
+          "avgPct": 0.04,
+          "stocks": [
+            {
+              "ticker": "BIIB",
+              "pct": 18.71
+            },
+            {
+              "ticker": "MRNA",
+              "pct": -2.66
+            },
+            {
+              "ticker": "DXCM",
+              "pct": -15.92
+            }
+          ]
+        },
+        {
+          "name": "소비재·음식료",
+          "upCount": 2,
+          "totalCount": 4,
+          "avgPct": -2.6,
+          "stocks": [
+            {
+              "ticker": "KR",
+              "pct": 1.22
+            },
+            {
+              "ticker": "DG",
+              "pct": 0.51
+            },
+            {
+              "ticker": "HSY",
+              "pct": -0.54
+            },
+            {
+              "ticker": "HRL",
+              "pct": -11.6
+            }
+          ]
+        },
+        {
+          "name": "에너지·소재",
+          "upCount": 0,
+          "totalCount": 3,
+          "avgPct": -4.02,
+          "stocks": [
+            {
+              "ticker": "XOM",
+              "pct": -1.04
+            },
+            {
+              "ticker": "FMC",
+              "pct": -5.14
+            },
+            {
+              "ticker": "APA",
+              "pct": -5.87
+            }
+          ]
+        }
+      ]
+    },
+    "indices": [],
+    "flows": [],
+    "sessions": [
+      {
+        "key": "pre",
+        "tab": "장전 이슈",
+        "code": "PRE",
+        "name": "프리장",
+        "window": "08:00~08:50",
+        "mode": "full",
+        "strip": "",
+        "cards": [],
+        "note": "",
+        "noteSummary": ""
+      }
+    ],
+    "articles": [],
+    "watchlist": [],
+    "disclaimer": "본 대시보드는 당일 거래대금·수급·재료 기반 객관적 관찰 정리이며, 특정 종목 매수·투자 추천이 아닙니다.",
+    "threads": {
+      "pre": "간밤 미장(현지 12/3)은 지수는 제자리, 속은 보안·반도체로 갈아탄 하루였음. 다우 -0.20%, S&P500 +0.06%, 나스닥 +0.34%, 반도체지수 +3.90%\n\n1. 보안이 폭발했음\n• AI가 암호를 뚫을 수 있다는 미 정부 경고에 팔로알토 +14.2%, 지스케일러 +14.3%, 크라우드스트라이크 +13.5%\n• 반대로 비트코인은 장중 5만 달러까지 밀렸고 스트래티지 -15.5%, 코인베이스 -9.9%\n\n2. 반도체는 1만선 회복\n• 필라델피아 반도체 +3.90%, 30종목 중 29개 상승 — AMD +7.1%, 마이크론 +5.8%\n• 엔비디아만 -0.8%. 젠슨 황 상원 청문회에도 낙폭은 작았음\n\n3. 오늘 국장\n• 어제 반도체가 대금 42%를 쓴 자리에 미 반도체 강세가 겹쳐 시초는 우호적\n• 보안·양자암호는 어제 상한가가 나온 자리라 추격보다 눌림 확인이 먼저",
+      "krxAm": "",
+      "krxPm": "",
+      "aft": "",
+      "next": "",
+      "preHooks": [
+        "밤사이 비트코인이 5만 달러까지 밀렸는데, 보안주는 14%씩 뛰었음. 돈이 코인에서 '암호를 지키는 쪽'으로 옮겨간 하루",
+        "필라델피아 반도체 +3.90%, 30종목 중 29개 상승. 엔비디아만 빠졌음",
+        "어제 국장 반도체가 대금 42%를 쓸었는데, 밤사이 미 반도체가 1만선을 되찾았음"
+      ],
+      "preQuestion": "오늘 국장, 어제 상한가 나온 보안·양자암호로 다시 갈까요, 아니면 반도체로 되돌아올까요?"
+    }
+  },
+  {
     "date": "2026-12-03",
     "updatedAt": "2026-12-03T20:49:46+09:00",
     "defaultSession": "aft",
