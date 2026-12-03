@@ -16233,7 +16233,11 @@ const REPORT_DATA = [
     const md = d ? Number(d.slice(5, 7)) + "/" + Number(d.slice(8, 10)) : "";
     const meta = $("#sFeatMeta");
     if (meta) {
-      meta.textContent = report.defaultSession === "aft" ? md + " 정규장 종가 기준"
+      /* 2026-12-03 — `featuredAsOf`(그날 특징주를 고른 시점)가 있으면 그것을 우선 표시.
+         특징주 숫자는 고른 시점 값이라, 5분 크론이 갱신하는 `stamp`(예: 12:15 장중)를
+         그대로 쓰면 "12:15 실측"처럼 실제와 다른 시각을 보여 주게 된다. */
+      meta.textContent = report.featuredAsOf ? String(report.featuredAsOf)
+        : report.defaultSession === "aft" ? md + " 정규장 종가 기준"
         : md + " " + (report.stamp || "장중") + " 실측";
     }
 
