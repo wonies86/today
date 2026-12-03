@@ -9,7 +9,7 @@
   · 최신 항목의 scannersEncrypted(평문이 없는 경우)를 키로 풀어 검사 — 키는 저장소 밖
     `../.scanner_key` 또는 환경변수 SCANNER_KEY(키가 없으면 조건식 검사는 건너뛴다)
   · 최신 항목에 conditionScan / conditionHits / chartReactions 가 있고 규칙이 맞는지
-  · 포착 종목마다 A·D·E 참, B 또는 C 참, 거래대금 100억 이상, 거래대금 내림차순
+  · 포착 종목마다 A·D·E·F 참, B 또는 C 참, 거래대금 300억 이상, 거래대금 내림차순
   · charts(charts.json) stocks 는 [시,고,저,종] 4개만 (용량 규칙)
   · data.json 에는 charts 가 없고 charts.json 에 따로 있는지(분리 규칙)
   · 과거 반응 수치(0<=M<=N, 평균이 최소~최대 사이)가 맞는지
@@ -33,8 +33,9 @@ UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36")
 HEADERS = {"User-Agent": UA, "Referer": "https://m.stock.naver.com/"}
 
-RULE = "A and (B or C) and D and E"
-MIN_VALUE = 100
+# v1.24(2026-12-04) — 세력꿈틀이: 당일 고점 대비 -5% 이내(F) 추가 · 거래대금 하한 100 → 300억
+RULE = "A and (B or C) and D and E and F"
+MIN_VALUE = 300
 PM_WAIT_STATES = ("오전장 진행 중", "오후장 초반", "휴장")   # 판정 전(대기)
 PM_MISS_STATE = "분봉 미측정"                                  # 분봉 한도·실패
 
@@ -355,7 +356,7 @@ def main(argv) -> int:
     check(isinstance(entry.get("conditionHits"), list),
           f"conditionHits {len(hits)}종목", "conditionHits 없음")
     check(meta.get("rule") == RULE, f"규칙 '{RULE}'", f"규칙 다름: {meta.get('rule')}")
-    check(meta.get("minValue") == MIN_VALUE, "거래대금 기준 100억",
+    check(meta.get("minValue") == MIN_VALUE, "거래대금 기준 300억",
           f"기준 다름: {meta.get('minValue')}")
     check(meta.get("scanned", 0) > 100, f"{meta.get('scanned')}종목 계산",
           "계산 종목 수가 너무 적음")
@@ -374,7 +375,7 @@ def main(argv) -> int:
               "scanners[0].hits 와 conditionHits 불일치")
         check(first.get("formula") == RULE and first.get("minValue") == MIN_VALUE,
               f"세력꿈틀이 수식 {RULE} · {MIN_VALUE}억", "세력꿈틀이 수식/기준 다름")
-        check(len(first.get("rules") or []) == 5, "세력꿈틀이 필터 기준 5개(A~E)",
+        check(len(first.get("rules") or []) == 6, "세력꿈틀이 필터 기준 6개(A~F)",
               f"필터 기준 개수 다름: {len(first.get('rules') or [])}")
     for s in scanners:
         check_scanner(s)
@@ -383,11 +384,11 @@ def main(argv) -> int:
     edge = next((s for s in scanners if s.get("id") == "closing-edge"), None)
     check(bool(edge), "종가베팅 핵심 조건식 있음", "종가베팅 핵심 조건식 없음")
     if edge:
-        check(edge.get("formula") == "(A or B) and C and D",
-              "종가베팅 수식 (A or B) and C and D", f"수식 다름 {edge.get('formula')}")
+        check(edge.get("formula") == "(A or B) and C and D and E and F and G",
+              "종가베팅 수식 (A or B) and C and D and E and F and G", f"수식 다름 {edge.get('formula')}")
         check(edge.get("minValue") == 300, "종가베팅 교집합 300억",
               f"교집합 다름 {edge.get('minValue')}")
-        check(len(edge.get("rules") or []) == 4, "종가베팅 필터 기준 4개(A~D)",
+        check(len(edge.get("rules") or []) == 7, "종가베팅 필터 기준 7개(A~G)",
               f"필터 기준 개수 다름 {len(edge.get('rules') or [])}")
         check(bool(edge.get("phase")), f"오후장 수급 단계 '{edge.get('phase')}'", "오후장 단계 없음")
         check(isinstance(edge.get("pmMeasured"), int), "오후장 분봉 조회 수 기록",
@@ -437,7 +438,7 @@ def main(argv) -> int:
               f"교집합 다름 {score_sc.get('minValue')}")
         check(score_sc.get("sortBy") == "score", "주도돌파 정렬 기준 score",
               f"정렬 기준 다름 {score_sc.get('sortBy')}")
-        check(score_sc.get("limit") == 15, "주도돌파 상위 15종목",
+        check(score_sc.get("limit") == 7, "주도돌파 상위 7종목",
               f"상한 다름 {score_sc.get('limit')}")
         check(len(score_sc.get("rules") or []) == 3, "주도돌파 필터 기준 3개(A~C)",
               f"필터 기준 개수 다름 {len(score_sc.get('rules') or [])}")
@@ -460,17 +461,17 @@ def main(argv) -> int:
     pb = next((s for s in scanners if s.get("id") == "pullback"), None)
     check(bool(pb), "급등후 눌림목 조건식 있음", "급등후 눌림목 조건식 없음")
     if pb:
-        check(pb.get("formula") == "A and B and C and D and E",
-              "급등후 눌림목 수식 A and B and C and D and E", f"수식 다름 {pb.get('formula')}")
-        check(pb.get("rawFormula") == "A and B and C and D and E",
-              "급등후 눌림목 원본 수식에 정배열 E 포함", f"원본 수식 다름 {pb.get('rawFormula')}")
-        check(pb.get("minValue") == 100, "급등후 눌림목 교집합 100억",
+        check(pb.get("formula") == "A and B and C and D and E and F",
+              "급등후 눌림목 수식 A and B and C and D and E and F", f"수식 다름 {pb.get('formula')}")
+        check(pb.get("rawFormula") == "A and B and C and D and E and F",
+              "급등후 눌림목 원본 수식에 정배열 E·주도섹터 이력 F 포함", f"원본 수식 다름 {pb.get('rawFormula')}")
+        check(pb.get("minValue") == 150, "급등후 눌림목 교집합 150억",
               f"교집합 다름 {pb.get('minValue')}")
         pb_rules = pb.get("rules") or []
-        check(len(pb_rules) == 5, "급등후 눌림목 필터 기준 5개(A~E)",
+        check(len(pb_rules) == 6, "급등후 눌림목 필터 기준 6개(A~F)",
               f"필터 기준 개수 다름 {len(pb_rules)}")
-        check([r.get("key") for r in pb_rules] == ["A", "B", "C", "D", "E"],
-              "급등후 눌림목 필터 키 A~E 순서",
+        check([r.get("key") for r in pb_rules] == ["A", "B", "C", "D", "E", "F"],
+              "급등후 눌림목 필터 키 A~F 순서",
               f"필터 키 이상 {[r.get('key') for r in pb_rules]}")
         check(any("정배열" in str(r.get("label", "")) for r in pb_rules),
               "급등후 눌림목 필터에 '단기 이평 정배열' 표시",
@@ -496,12 +497,12 @@ def main(argv) -> int:
         for item in pb_hits:
             nm = item.get("name")
             cnd = item.get("conditions") or {}
-            check(all(cnd.get(k) for k in ("A", "B", "C", "D", "E")),
-                  f"[급등후 눌림목] {nm}: A·B·C·D·E 충족",
-                  f"[급등후 눌림목] {nm}: A·B·C·D·E 미충족 {cnd}")
+            check(all(cnd.get(k) for k in ("A", "B", "C", "D", "E", "F")),
+                  f"[급등후 눌림목] {nm}: A·B·C·D·E·F 충족",
+                  f"[급등후 눌림목] {nm}: A·B·C·D·E·F 미충족 {cnd}")
             drop = (item.get("pullback") or {}).get("pct")
-            check(isinstance(drop, (int, float)) and -11.0 <= drop <= -4.0,
-                  f"[급등후 눌림목] {nm}: 고점 대비 {drop}% (-4~-11)",
+            check(isinstance(drop, (int, float)) and -10.0 <= drop <= -4.0,
+                  f"[급등후 눌림목] {nm}: 고점 대비 {drop}% (-4~-10)",
                   f"[급등후 눌림목] {nm}: 눌림 폭 이상 {drop}")
             surge = item.get("surge") or {}
             check(bool(surge.get("date")) and 2 <= int(surge.get("daysAgo") or 0) <= 7
@@ -555,13 +556,13 @@ def main(argv) -> int:
     ld = next((s for s in scanners if s.get("id") == "sector-leader"), None)
     check(bool(ld), "주도섹터 대장주 조건식 있음", "주도섹터 대장주 조건식 없음")
     if ld:
-        check(ld.get("formula") == "A and B and C and D",
-              "주도섹터 대장주 수식 A and B and C and D", f"수식 다름 {ld.get('formula')}")
+        check(ld.get("formula") == "A and B and C and D and E",
+              "주도섹터 대장주 수식 A and B and C and D and E", f"수식 다름 {ld.get('formula')}")
         check(ld.get("minValue") == 300, "주도섹터 대장주 교집합 300억",
               f"교집합 다름 {ld.get('minValue')}")
         check(ld.get("limit") == 15, "주도섹터 대장주 상위 15종목",
               f"상위 종목 수 다름 {ld.get('limit')}")
-        check(len(ld.get("rules") or []) == 4, "주도섹터 대장주 필터 기준 4개(A~D)",
+        check(len(ld.get("rules") or []) == 5, "주도섹터 대장주 필터 기준 5개(A~E)",
               f"필터 기준 개수 다름 {len(ld.get('rules') or [])}")
         check(0 < len(ld.get("hits") or []) <= 15,
               f"주도섹터 대장주 {len(ld.get('hits') or [])}종목 포착(15 이하)",
@@ -630,8 +631,8 @@ def main(argv) -> int:
     values = [h.get("value_eok") or 0 for h in hits]
     check(values == sorted(values, reverse=True), "거래대금 내림차순 정렬",
           f"정렬 안 됨: {values}")
-    check(all(v >= MIN_VALUE for v in values), f"{len(hits)}종목 모두 100억 이상",
-          f"100억 미만 포함: {values}")
+    check(all(v >= MIN_VALUE for v in values), f"{len(hits)}종목 모두 300억 이상",
+          f"300억 미만 포함: {values}")
     codes = [h.get("code") for h in hits]
     check(len(codes) == len(set(codes)), "포착 종목 중복 없음", "포착 종목 중복")
 
@@ -658,7 +659,7 @@ def main(argv) -> int:
         hit_like = (cnd.get("A") and (cnd.get("B") or cnd.get("C"))
                     and cnd.get("D") and cnd.get("E") and (item.get("value_eok") or 0) >= MIN_VALUE)
         check(not hit_like, f"참고용 {item.get('name')}: 포착 목록과 중복 없음",
-              f"참고용 {item.get('name')}가 100억+ 조건 충족인데 conditionHits에 없음")
+              f"참고용 {item.get('name')}가 300억+ 조건 충족인데 conditionHits에 없음")
         check(isinstance(item.get("backtest"), dict), f"참고용 {item.get('name')}: 반응 수치 있음",
               f"참고용 {item.get('name')}: 반응 수치 없음")
 
