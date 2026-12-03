@@ -3553,6 +3553,7 @@
   margin-left:auto;appearance:none;border:1px solid var(--line-3);background:var(--card);color:var(--ink-2);
   border-radius:999px;padding:3px 8px;font-family:inherit;font-size:9.5px;font-weight:800;cursor:pointer;
 }
+#viewScanner .scx-dup{flex:0 0 auto;font-size:8.5px;font-weight:850;color:#5b21b6;background:var(--violet-soft);border:1px solid #ddd0ff;border-radius:999px;padding:1px 6px;font-variant-numeric:tabular-nums}
 #viewScanner .scx-filt .scx-drng{
   flex:0 0 auto;font-size:9.5px;font-weight:850;color:#5b21b6;background:var(--violet-soft);
   border:1px solid #ddd0ff;border-radius:999px;padding:1px 7px;letter-spacing:-.02em;
@@ -3611,8 +3612,11 @@
 #viewScanner .scx-pct{flex:0 0 auto;font-size:11.5px;font-weight:900;color:var(--mute);font-variant-numeric:tabular-nums}
 #viewScanner .scx-pct.up{color:var(--up)}
 #viewScanner .scx-pct.down{color:var(--down)}
-#viewScanner .scx-l2{display:flex;align-items:baseline;gap:6px;margin-top:2px;min-width:0;font-size:9.5px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
+#viewScanner .scx-l2{display:flex;align-items:baseline;gap:6px;margin-top:2px;min-width:0;flex-wrap:wrap;font-size:9.5px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
 #viewScanner .scx-sc{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#5b21b6}
+/* 같은 날·같은 종목 중복 픽을 1줄로 합칠 때의 조건식 배지 — `추세 · 종배 · 5선` (v1.24) */
+#viewScanner .scx-scs{display:inline-flex;flex-wrap:wrap;gap:3px;min-width:0;flex:0 1 auto}
+#viewScanner .scx-scs b{font-weight:850;font-size:8.5px;line-height:1.7;color:#5b21b6;background:#f3ecff;border:1px solid #e4d8ff;border-radius:4px;padding:0 4px}
 #viewScanner .scx-px{display:block;flex:0 0 auto;margin-left:auto;white-space:nowrap}
 /* ⏱ 매수 → 매도 기준 시각 — 매매일지처럼 (v1.21, 2026-12-03) */
 #viewScanner .scx-tr{
@@ -3645,6 +3649,8 @@ html[data-theme="dark"] #viewScanner .scx-test{color:#fbbf24;background:#2a2010;
 html[data-theme="dark"] #viewScanner .sc-modebtn[aria-selected="true"]{background:#1d2431;box-shadow:none}
 html[data-theme="dark"] #viewScanner .sc-modebtn i{color:#fbbf24}
 html[data-theme="dark"] #viewScanner .scx-sc{color:#c4b5fd}
+html[data-theme="dark"] #viewScanner .scx-scs b{color:#c4b5fd;background:#241a3d;border-color:#41306b}
+html[data-theme="dark"] #viewScanner .scx-dup{color:#c4b5fd;background:#1d1932;border-color:#4a3678}
 html[data-theme="dark"] #viewScanner .scx-filt .n{color:#c4b5fd;background:#1d1932;border-color:#4a3678}
 html[data-theme="dark"] #viewScanner .scx-filt .scx-drng{color:#c4b5fd;background:#1d1932;border-color:#4a3678}
 html[data-theme="dark"] #viewScanner .scx-dclear{background:#151b26;border-color:#33405a;color:#94a3b8}
@@ -6182,7 +6188,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.23 · 2026.12.04<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.24 · 2026.12.04<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -13787,7 +13793,8 @@ const REPORT_DATA = [
      · 기술적 분석은 두 뷰가 같은 #taDialog 를 쓴다
      ====================================================================== */
   const MODE_KEY = "kr_dash_mode";
-  const SVIEW = { panel: "watch" };
+  /* 심플 3탭의 첫 화면은 언제나 ✨ 특징주 — 유료 권한(관찰 5선)이 있어도 특징주가 먼저 뜬다 (v1.24) */
+  const SVIEW = { panel: "feat" };
   let dashMode = "simple";
 
   const DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
@@ -16165,11 +16172,12 @@ const REPORT_DATA = [
   }
 
   /* ---------------- 패널 전환 (심플 3탭: ✨ 특징주 · 👀 관찰 5선 · 🔄 시나리오) ----------------
-     · 기본 탭은 권한이 정한다 — allow_watchlist 가 있으면 관찰 5선, 없으면(무료·체험잠금) 특징주
+     · 기본 탭은 언제나 ✨ 특징주(v1.24, 2026-12-04 사용자 확정 — "심플화면에서 관찰5선이 먼저 뜨는데
+       특징주가 먼저 뜨게 해줘"). 유료 권한이 있어도 특징주가 먼저다 — 관찰 5선·시나리오는 눌러서 본다
      · 기본 탭은 화면을 처음 그릴 때만 정한다 — 날짜를 옮겨도 보고 있던 탭을 유지한다 */
   const T3_PANELS = ["feat", "watch", "core"];
   const T3 = { date: null };
-  function t3DefaultTab() { return permAllowed("watchlist") ? "watch" : "feat"; }
+  function t3DefaultTab() { return "feat"; }
 
   function syncSimplePanels(reportArg) {
     const report = reportArg || findReport(activeDate);
@@ -18891,7 +18899,7 @@ const REPORT_DATA = [
     { key: "win", label: "승률", cap: 25 },
     { key: "flow", label: "수급", cap: 10 }
   ];
-  const SCORE_MIN = 51;   /* 주도돌파 100점 목록 기준 — 51점 초과만 올라온다 */
+  const SCORE_MIN = 51;   /* 주도돌파 100점 목록 기준 — 51점 초과만 올라온다(표시는 점수 상위 7종목) */
 
   function isScoreScanner(cur, h) {
     return (!!cur && cur.sortBy === "score") || !!(h && h.score != null);
@@ -19053,12 +19061,12 @@ const REPORT_DATA = [
   /* 기본 조건식 정의 — 이 목록 하나가 카드 순서(SB_ORDER)와 `ℹ️ 조건식 · 채점 기준표`의
      ① 표를 함께 만든다. 조건식을 더하거나 빼면 두 곳이 같이 따라간다(따로 적지 않는다). */
   const SB_DEFS = [
-    { id: "power-wiggle", name: "세력꿈틀이", min: "당일 거래대금 100억↑", body: "20<60<115 이평 배열(A) · 5일 평균 거래량·거래대금 중 하나(B/C) · 종가 > 20이평(D) · 20·60이평 2% 이내(E)" },
-    { id: "trend-follow", name: "추세지속주", min: "당일 거래대금 300억↑", body: "최근 5거래일 중 3일 이상 상승 · 20/60일선 정배열 · 20일 고점 근접" },
-    { id: "closing-edge", name: "종가베팅 핵심", min: "당일 거래대금 300억↑", body: "52주 신고가 −10% 이내 · 60일 최대 거래량 매물대 소화 · 13:00 이후 오후장 수급(13:00 전엔 대기)" },
-    { id: "breakout-100", name: "주도돌파 100점", min: "당일 거래대금 300억↑", body: "정배열(종가>20>60) · 지수 초과 상승 → 100점 채점(주도 40 · 정배열 25 · 과거 승률 25 · 수급 10), 51점 초과만 표시" },
-    { id: "pullback", name: "급등후 눌림목", min: "당일 거래대금 100억↑", body: "오늘을 뺀 2~7거래일 전 +10%↑ 양봉 · 당일 거래량 감소 · 10일 고점 대비 −4~−11% · 20일선 지지(97%) · 5>10>20 정배열" },
-    { id: "sector-leader", name: "주도섹터 대장주", icon: "👑", min: "당일 거래대금 300억↑", body: "주도 섹터(점유율 상위)·시총 대비 회전율 상위 2종목↑ 섹터 안 거래대금 1~3위 · 당일 +3%↑ · 네이버 실시간 검색 상위 표시" }
+    { id: "power-wiggle", name: "세력꿈틀이", min: "당일 거래대금 300억↑ · 고점 −5% 이내", body: "20<60<115 이평 배열(A) · 5일 평균 거래량·거래대금 중 하나(B/C) · 종가 > 20이평(D) · 20·60이평 2% 이내(E) · 당일 고점 대비 −5% 이내(F, 장대 윗꼬리 제외)" },
+    { id: "trend-follow", name: "추세지속주", min: "당일 거래대금 300억↑ · 주도섹터 5위 · +2~12% · 고점 −3%", body: "최근 5거래일 중 3일 이상 상승 · 20/60일선 정배열 · 20일 고점 근접 · 당일 주도섹터 상위 5개 테마 안(E) · 당일 등락률 +2~+12%(F) · 당일 고점 대비 −3% 이내(G)" },
+    { id: "closing-edge", name: "종가베팅 핵심", min: "당일 거래대금 300억↑ · 주도섹터 3위 · +3~15% · 고점 −3%", body: "52주 신고가 −10% 이내 · 60일 최대 거래량 매물대 소화 · 13:00 이후 오후장 수급(13:00 전엔 대기) · 당일 주도섹터 상위 3개 테마 안(E) · 등락률 +3~+15%(F) · 당일 고점 대비 −3% 이내(G, 윗꼬리 제외)" },
+    { id: "breakout-100", name: "주도돌파 100점", min: "당일 거래대금 300억↑", body: "정배열(종가>20>60) · 지수 초과 상승 → 100점 채점(주도 40 · 정배열 25 · 과거 승률 25 · 수급 10), 51점 초과만 · 점수 상위 7종목까지 표시" },
+    { id: "pullback", name: "급등후 눌림목", min: "당일 거래대금 150억↑ · 5일 주도섹터 이력", body: "오늘을 뺀 2~7거래일 전 +10%↑ 양봉 · 당일 거래량 감소 · 10일 고점 대비 −4~−10% · 20일선 지지(97%) · 5>10>20 정배열 · 최근 5거래일 주도섹터 이력(F)" },
+    { id: "sector-leader", name: "주도섹터 대장주", icon: "👑", min: "당일 거래대금 300억↑ · 고점 −4% 이내", body: "주도 섹터(점유율 상위)·시총 대비 회전율 상위 2종목↑ 섹터 안 거래대금 1~3위 · 당일 +3%↑ · 당일 고점 대비 −4% 이내 · 네이버 실시간 검색 상위 표시" }
   ];
   const SB_ORDER = SB_DEFS.map((d) => d.name);
   /* 숨긴 조건식의 이름 — 성적표는 조건식을 id 가 아니라 이름으로 세므로 둘을 이어 둔다
@@ -19763,17 +19771,64 @@ const REPORT_DATA = [
           : r.state === "wait" ? '<span class="scx-bd wait">대기</span>'
             : '<span class="scx-bd nod">무데이터</span>';
     const pct = done ? sbPct(r.ret) : "—";
+    /* 같은 날·같은 종목이 여러 조건식에 걸린 1줄(합친 줄) — 걸린 조건식 배지를 함께 붙인다 (v1.24) */
+    const scanners = Array.isArray(r.scanners) && r.scanners.length > 1 ? r.scanners : null;
+    const scHTML = scanners
+      ? '<span class="scx-scs" title="' + esc(scanners.join(" · ")) + '">' +
+          scanners.map((n) => '<b>' + esc(scxShortName(n)) + '</b>').join("") + '</span>'
+      : '<span class="scx-sc">' + esc(r.scanner) + '</span>';
     return '<div class="scx-row ' + r.state + '">' +
       '<span class="scx-date">' + sbDay(r.date) + '</span>' +
       '<div class="scx-main">' +
         '<div class="scx-l1">' + badge + '<b class="scx-nm">' + esc(r.name) + '</b>' +
           '<span class="scx-pct ' + (r.state === "win" ? "up" : r.state === "loss" ? "down" : "") + '">' + pct + '</span></div>' +
-        '<div class="scx-l2"><span class="scx-sc">' + esc(r.scanner) + '</span>' +
+        '<div class="scx-l2">' + scHTML +
           '<span class="scx-time" title="' + esc(sbCaptureTitle(r)) + '">⏱ ' + esc(sbCaptureTime(r)) +
             (String(r.capturedAt || "").match(/^\d{1,2}:\d{2}$/) ? " 포착" : " 기록") + '</span></div>' +
         /* 매매일지식 기준 시각 — 수익률을 낸 매수 봉·매도 봉의 시각과 가격을 그대로 (v1.21) */
         sbTradeHTML(r, r.rule || scoreRuleGet()) +
       '</div></div>';
+  }
+
+  /* 조건식 배지의 짧은 이름 — 합친 줄에서 `추세 · 종배 · 5선`처럼 한눈에 읽히게 (v1.24) */
+  const SCX_SHORT = {
+    "세력꿈틀이": "세력", "추세지속주": "추세", "종가베팅 핵심": "종배",
+    "주도돌파 100점": "돌파", "급등후 눌림목": "눌림", "주도섹터 대장주": "대장", "관찰 5선": "5선"
+  };
+  function scxShortName(n) {
+    const s = String(n || "");
+    return SCX_SHORT[s] || (s.length > 4 ? s.slice(0, 4) : s);
+  }
+
+  /* 같은 날짜·같은 종목 중복 픽 1줄 합치기 (v1.24)
+     · 대표 줄 = 이미 채점된 줄(승·패·보합) 우선, 대기·무데이터뿐이면 첫 줄
+     · 걸린 조건식 이름은 순서대로 모아 `scanners` 배열로 — scoreRowHTML 이 배지로 그린다
+     · 원본 행은 건드리지 않는다 — 📊 성적표·승률 집계는 scoreCompute 가 원본으로 그대로 계산한다 */
+  function scxMergeRows(rows) {
+    const order = [];
+    const map = {};
+    const doneOf = (x) => x.state === "win" || x.state === "loss" || x.state === "flat";
+    (rows || []).forEach((r) => {
+      const k = String(r.date) + "|" + String(r.code);
+      const g = map[k];
+      if (!g) {
+        map[k] = { row: r, list: [r] };
+        order.push(k);
+        return;
+      }
+      g.list.push(r);
+      if (!doneOf(g.row) && doneOf(r)) g.row = r;
+    });
+    let saved = 0;
+    const out = order.map((k) => {
+      const g = map[k];
+      if (g.list.length === 1) return g.row;
+      saved += g.list.length - 1;
+      const names = [];
+      g.list.forEach((x) => { if (x.scanner && names.indexOf(x.scanner) < 0) names.push(x.scanner); });
+      return Object.assign({}, g.row, { scanners: names });
+    });
+    return { rows: out, saved: saved };
   }
 
   /* 검증 픽 날짜 범위 — `시작일 ~ 종료일`, 시작일만/종료일만/전체 모두 지원한다.
@@ -19914,6 +19969,13 @@ const REPORT_DATA = [
           ' 픽만 보기">' + esc(n) + ' <b>' + (counts[n] || 0) + '</b></button>').join("") +
       '</div>';
     const rows = picked ? dated.filter((r) => r.scanner === picked) : dated;
+    /* v1.24 (2026-12-04) — `전체` 보기에서 같은 날짜·같은 종목이 여러 조건식(또는 관찰 5선)에 중복
+       포착된 줄은 1줄로 합치고, 줄 안에 걸린 조건식 배지(추세 · 종배 · 5선 …)를 함께 붙인다.
+       · 개별 조건식 칩을 고르면 그 조건식 기준 1줄씩 그대로 보여 준다(칩 건수와도 맞는다)
+       · 📊 성적표 집계(scoreCompute)는 원본 행으로 그대로 계산하므로 숫자는 왜곡되지 않는다 */
+    const merged = picked ? null : scxMergeRows(rows);
+    const list = merged ? merged.rows : rows;
+    const dupSaved = merged ? merged.saved : 0;
     /* 날짜 칩은 범위를 좁혀도 계속 고를 수 있게 전체 날짜에서 뽑는다 */
     const rowDates = [];
     data.rows.forEach((r) => { if (r.date && rowDates.indexOf(r.date) < 0) rowDates.push(r.date); });
@@ -19921,8 +19983,8 @@ const REPORT_DATA = [
     /* 검증 픽을 먼저(최근 날짜 → 수익 높은 순), 대기·무데이터는 날짜·이름순으로 뒤에 */
     const isDone = (r) => r.state === "win" || r.state === "loss" || r.state === "flat";
     const byDateDesc = (a, b) => (a.date === b.date ? 0 : a.date < b.date ? 1 : -1);
-    const done = rows.filter(isDone).sort((a, b) => byDateDesc(a, b) || (b.ret - a.ret));
-    const pend = rows.filter((r) => !isDone(r)).sort((a, b) =>
+    const done = list.filter(isDone).sort((a, b) => byDateDesc(a, b) || (b.ret - a.ret));
+    const pend = list.filter((r) => !isDone(r)).sort((a, b) =>
       byDateDesc(a, b) || String(a.name).localeCompare(String(b.name), "ko"));
     const ordered = done.concat(pend);
     /* 날짜를 하루로 좁혔을 때는 그날 픽을 다 보여주고, 여러 날 범위는 20건씩 나눈다 */
@@ -19934,8 +19996,10 @@ const REPORT_DATA = [
       scoreSubHTML(data, rule) +
       scoreRuleBarHTML(rule) +
       chips +
-      '<div class="scx-filt"><h3>' + (picked ? esc(picked) : "최근 검증 픽") + '</h3><span class="n">' + rows.length + '건</span>' +
-        (rg.on ? '<span class="scx-drng" title="보고 있는 날짜 범위">' + esc(scxRangeText(rg)) + '</span>' : "") + '</div>' +
+      '<div class="scx-filt"><h3>' + (picked ? esc(picked) : "최근 검증 픽") + '</h3><span class="n">' + list.length + '건</span>' +
+        (rg.on ? '<span class="scx-drng" title="보고 있는 날짜 범위">' + esc(scxRangeText(rg)) + '</span>' : "") +
+        (dupSaved ? '<span class="scx-dup" title="같은 날·같은 종목이 여러 조건식에 걸린 줄을 1줄로 합쳤습니다">↺ 중복 ' + dupSaved + '건 합침</span>' : "") +
+        '</div>' +
       scxDateBarHTML(rg, rowDates, data) +
       '<div class="scx-list">' + shown.map((r, i) =>
         (i === done.length && pend.length
@@ -19951,8 +20015,8 @@ const REPORT_DATA = [
             (picked ? '<button type="button" class="scx-dreset" data-sbpick="">조건 해제</button>' : "") +
             '</div>'
           : "") +
-        (!SCAN_VIEW.all && rows.length > shown.length
-          ? '<button type="button" class="scx-more" data-sbmore="1">전체 ' + rows.length + '건 보기</button>' : "") +
+        (!SCAN_VIEW.all && list.length > shown.length
+          ? '<button type="button" class="scx-more" data-sbmore="1">전체 ' + list.length + '건 보기</button>' : "") +
       '</div>' +
       '<p class="scx-note">' +
         (rule.kind === "tp"

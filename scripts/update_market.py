@@ -315,12 +315,17 @@ def theme_of(name, sector) -> str:
         return CHINA_CONSUMER
     return str(sector or "")
 
-# 조건식 × 당일 수급 교집합 — 키움 조건식 A·B·C·D·E + 거래대금 100억 이상
-SCAN_MIN_VALUE = 100      # 교집합 최소 거래대금(억 원)
+# 조건식 × 당일 수급 교집합 — 키움 조건식 A·B·C·D·E + 거래대금 300억 이상
+#   2026-12-04(v1.24) 사용자 확정 — "조건식 포착종목에 너무 많은 종목이 픽된다, 필터를 걸어야"
+#   → 조건식마다 고유 특성에 맞는 필터를 따로 둔다(아래 SCAN_/TREND_/EDGE_/LEADER_ 상수).
+SCAN_MIN_VALUE = 300      # 교집합 최소 거래대금(억 원) — 세력꿈틀이 100 → 300 (v1.24)
 TREND_MIN_VALUE = 300     # 추세지속주 교집합 최소 거래대금(억 원) — 대형·중대형주만
-SCAN_RULE = "A and (B or C) and D and E"
+SCAN_RULE = "A and (B or C) and D and E and F"   # v1.24 — F(당일 고점 대비 -5% 이내) 추가
 SCAN_FETCH = 130          # 스캔용 일봉 조회 개수(보관 120봉에 여유를 둔다)
 SCAN_KEYS = ("scanners", "conditionHits", "conditionScan", "chartReactions")
+# 조건식 필터 세대 — 조건식별 맞춤 필터 기준을 바꿀 때마다 올린다.
+#   마지막 스캔의 값과 다르면 다음 실행에서 스캔을 한 번 다시 만든다(scan_needs_rebuild).
+SCAN_FILTER_VER = "v1.24"
 
 # ── 종가베팅 핵심 지표 — 52주 신고가·앞전 매물대 소화·오후장 수급 ────────────────
 #   2026-11-24 사용자 확정: "종가매매 핵심 2가지(4번 오후장 돈 유입/분봉 우상향,
@@ -333,6 +338,20 @@ HIGH52_BARS = 250         # 52주 = 약 250거래일
 SHELF_DAYS = 60           # 앞전 매물대 = 최근 60거래일 최대 거래량일
 EDGE_MIN_VALUE = 300      # 종가베팅 핵심 교집합 최소 거래대금(억 원)
 EDGE_REL_MIN = 2.0        # '지수 대비 강세' 기준(%p) — 종목 등락률 − 소속 지수 등락률
+# ── 조건식별 맞춤 필터 (2026-12-04 v1.24 사용자 확정) ──────────────────────────
+#   "각 조건식별로 특성이 달라서 조건식별로 조건을 달아야 된다" — 6종이 서로 다른 자리를
+#   노리는 만큼 거래대금·등락률·주도섹터·고점 이탈을 조건식마다 다르게 잡는다.
+#   · 당일 고점 대비 값 = 마지막 봉(당일) 고가 대비 현재가 — 장대 윗꼬리(고점에서 밀린) 제외
+#   · 주도섹터 순위 = 그날 sectorDominance 점유율 순위(1위부터) + 회전율 상위 섹터를 이어 붙임
+SCAN_HIGH_GAP = -5.0          # 세력꿈틀이 — 당일 고점 대비 -5% 이내(설거지 윗꼬리 제외)
+TREND_SECTOR_TOP = 5          # 추세지속주 — 당일 주도섹터 상위 5개 테마 안
+TREND_CHG_RANGE = (2.0, 12.0)  # 추세지속주 — 당일 등락률 +2%~+12%
+TREND_HIGH_GAP = -3.0         # 추세지속주 — 당일 고점 대비 -3% 이내
+EDGE_SECTOR_TOP = 3           # 종가베팅 핵심 — 당일 주도섹터 상위 3개 테마 안
+EDGE_CHG_RANGE = (3.0, 15.0)  # 종가베팅 핵심 — 당일 등락률 +3%~+15%
+EDGE_HIGH_GAP = -3.0          # 종가베팅 핵심 — 당일 고점 대비 -3% 이내(윗꼬리 제외)
+LEADER_HIGH_GAP = -4.0        # 주도섹터 대장주 — 당일 고점 대비 -4% 이내
+PULLBACK_SECTOR_DAYS = 5      # 급등후 눌림목 — 최근 5거래일 이내 주도섹터 이력
 EDGE_NEAR_PCT = 10.0      # 52주 신고가 '근접' 기준(고점 대비 -10% 이내)
 EDGE_DEEP_MAX = 160       # 250거래일 일봉을 받을 최대 종목 수(갱신 시간 상한)
 PM_START_MIN = 13 * 60          # 오후장 시작 13:00
@@ -352,7 +371,7 @@ SCAN_REFRESH_MIN = 25     # 오후장 판정 중 스캔을 다시 계산하는 �
 #   정배열 + 강한 상승(레인보우로보틱스 정배열 +8%↑ → D+1 62.5% · 평균 +2.30%)이
 #   반도체 단순 반등(50% · -1.33%)·눌림(30%)보다 나왔던 결과를 조건식으로 옮긴다.
 BREAKOUT_MIN_VALUE = 300  # 당일 거래대금 교집합(억 원)
-BREAKOUT_TOP = 15         # 점수 내림차순 상위 종목 수
+BREAKOUT_TOP = 7          # 점수 내림차순 상위 종목 수 — 15 → 7 (v1.24, 상위 5~7종목만)
 BREAKOUT_WIN_BARS = 120   # D+1 승률 백테스트 창(거래일)
 BREAKOUT_STRONG = 5.0     # 1차 유사 강세일 — 정배열 + 당일 +5% 이상
 BREAKOUT_STRONG_WIDE = 3.0  # 표본이 모자랄 때 2차 기준 — 정배열 + 당일 +3% 이상
@@ -360,7 +379,9 @@ BREAKOUT_MIN_SAMPLES = 3  # 이보다 적으면 더 넓은 기준으로 다시 �
 BREAKOUT_CAP = {"lead": 40, "trend": 25, "win": 25, "flow": 10}   # 100점 배분(2026-11-27 개편)
 BREAKOUT_MIN_SCORE = 51   # 목록에 올릴 최소 점수 — 51점 초과(52점 이상)만
 #   2026-11-27 사용자 요청 2차: "주도 40 · 정배열 25 · 승률 25 · 수급 10" 배점으로 바꾸고
-#   목록은 51점 초과만 남긴다.
+#   목록은 51점 초과만 남긴다. 2026-12-04(v1.24) 표시 종목을 점수 상위 7종목까지로 줄인다.
+#   · 커트라인은 51점 그대로 — 80점으로 올려 봤더니 12-03 실측 최고 점수가 58점이라
+#     목록이 항상 비었다(배점상 80점은 사실상 도달 불가). 정예는 '상위 7종목' 컷이 맡는다.
 # ── 급등후 눌림목 (2026-11-28) — 11/27 무료강의 '눌림 매매'를 조건식으로 ────────
 #   2026-11-28 사용자 요청: "2(급등후 눌림목) 추가해주고 조건식이 점점 늘어서 한화면에
 #   안나오는데 한화면에서 선택해서 종목 볼수 있게 구성해줘" — 강의 노트의 "급등 후 반등
@@ -381,10 +402,11 @@ BREAKOUT_MIN_SCORE = 51   # 목록에 올릴 최소 점수 — 51점 초과(52�
 #     10·20 = (10이평 − 20이평) ÷ 20이평 × 100
 #     5·20  = (5이평 − 20이평) ÷ 20이평 × 100
 #   `이격과열`은 5·20 이격 20%↑(5일선과 20일선이 20% 이상 벌어진 자리).
-PULLBACK_MIN_VALUE = 100      # 당일 거래대금 교집합(억 원) — 작은 종목도 후보
+PULLBACK_MIN_VALUE = 150      # 당일 거래대금 교집합(억 원) — 100 → 150 (v1.24, 눌림일 거래량 감소 감안)
 PULLBACK_SURGE_MIN = 10.0     # 급등일 종가 등락률 하한(%)
 PULLBACK_SURGE_GAP = (2, 7)   # 급등일 위치 — 오늘을 뺀 2~7거래일 전(강의 '5일 룰'을 7거래일로 넓힘)
-PULLBACK_DROP_RANGE = (-11.0, -4.0)   # 최근 10거래일 고점 대비 눌림 폭(%), 안쪽이면 통과
+PULLBACK_DROP_RANGE = (-10.0, -4.0)   # 최근 10거래일 고점 대비 눌림 폭(%), 안쪽이면 통과
+                                      #   -11~-4 → -10~-4 (v1.24 — 너무 깊게 빠진 자리는 뺀다)
 PULLBACK_HIGH_DAYS = 10       # 눌림 기준 고점 창(거래일, 오늘 고가 포함)
 PULLBACK_MA20_TOL = 0.97      # 20일선 지지 — 오늘 종가가 20이평의 97% 이상
 PULLBACK_MA_TRIPLE = (5, 10, 20)      # 필수 조건 E — 단기 이평 정배열(5 > 10 > 20)
@@ -1973,10 +1995,13 @@ def index_change_map(entry, kospi=None, kosdaq=None):
 
 
 def scan_built_info(entry, key):
-    """마지막 스캔의 계산 시각과 거래대금 하한 — 복호화해 읽고 바로 버린다(없으면 (None, None)).
+    """마지막 스캔의 계산 시각과 필터 세대 — 복호화해 읽고 바로 버린다(없으면 (None, None)).
 
     조건식 평문은 저장하지 않으므로, 갱신 여부 판단을 위해 잠금을 열어
-    `scanners[].updatedAt`·`minValue` 만 읽고 바로 버린다.
+    `scanners[].updatedAt`·`filterVer` 만 읽고 바로 버린다.
+    · 예전에는 시간대별 거래대금 하한(minValue)을 비교했지만, v1.24 부터 하한은 조건식마다
+      고정값이다 — 대신 필터 세대(SCAN_FILTER_VER)를 비교해 필터를 바꾼 배포 뒤 한 번만
+      스캔을 다시 만든다(오전마다 헛되이 599종목을 다시 계산하던 낭비도 없어진다).
     """
     if not key or not isinstance(entry, dict):
         return None, None
@@ -1987,11 +2012,9 @@ def scan_built_info(entry, key):
         payload = decrypt_scan_payload(blob, key)
         scanners = [s for s in payload.get("scanners") or [] if isinstance(s, dict)]
         stamps = [s.get("updatedAt") for s in scanners if s.get("updatedAt")]
-        floors = [s.get("minValue") for s in scanners
-                  if s.get("id") in ("trend-follow", "closing-edge", "breakout-100", LEADER_ID)
-                  and s.get("minValue") is not None]
+        vers = [str(s.get("filterVer") or "") for s in scanners]
         built = datetime.fromisoformat(max(stamps)) if stamps else None
-        return built, (max(floors) if floors else None)
+        return built, (min(vers) if vers else "")
     except Exception:                       # noqa: BLE001 - 키가 다르면 갱신 판단만 건너뛴다
         return None, None
 
@@ -2006,15 +2029,15 @@ def scan_needs_rebuild(entry, key, now) -> bool:
 
     · 13:30~15:30: 마지막 스캔이 25분보다 오래되면 다시 계산(오후 비중·등락률 갱신)
     · 15:30 이후: 장중에 만든 스캔이면 한 번 다시 계산(마감 확정 분봉으로)
-    · 시간대별 거래대금 하한(VALUE_FLOOR)이 마지막 스캔과 다르면 다시 계산 — 10:00·13:00에
-      기준이 줄어드는데, 이 규칙이 없으면 오전에 만든 100억 스캔이 오후까지 그대로 남는다.
-      (오전 09:00·10:00 실행은 이 비교로 스캔을 새로 만들고, 13:00 실행은 300억으로 돌아간다)
+    · 조건식 필터 세대(SCAN_FILTER_VER)가 마지막 스캔과 다르면 다시 계산 — 필터를 바꾼
+      배포(v1.24 등) 뒤 첫 실행에서 새 기준으로 한 번 다시 만든다
+      (v1.24 부터 거래대금 하한은 조건식마다 고정값이라 시간대별 비교는 쓰지 않는다)
     · 키가 없는 실행(Actions cron)은 복호화·재암호화가 안 되므로 항상 False
     """
     if not key:
         return False
-    built, built_floor = scan_built_info(entry, key)
-    if built is not None and built_floor is not None and int(built_floor) != int(VALUE_FLOOR):
+    built, built_ver = scan_built_info(entry, key)
+    if built is not None and str(built_ver or "") != SCAN_FILTER_VER:
         return True
     if built is None:
         return False
@@ -2042,7 +2065,54 @@ def _mmdd(d) -> str:
     return f"{s[4:6]}/{s[6:]}" if len(s) == 8 else s
 
 
-def condition_scan(rows):
+def day_high_gap(rows, ctx=None):
+    """당일 고점 대비 현재 위치(%) — 장대 윗꼬리(고점에서 밀린) 종목을 거르는 값.
+
+    · 고점 = 마지막 봉(당일) 고가. 현재가 = allStocks 실시간 price(ctx) → 없으면 마지막 종가
+    · 현재가가 일봉 고가보다 높으면(일봉이 몇 분 늦음) 고점을 현재가로 본다 → 0%
+    · 봉이 없으면 None — 없는 값을 지어내지 않는다(그 조건은 판정 불가로 남긴다)
+    """
+    if not rows:
+        return None
+    high = rows[-1].get("h")
+    price = (ctx or {}).get("price") or rows[-1].get("c")
+    if not high or not price:
+        return None
+    high = max(float(high), float(price))
+    if high <= 0:
+        return None
+    return (float(price) / high - 1.0) * 100.0
+
+
+def sector_gate(ctx, top):
+    """당일 주도섹터 상위 top개 테마 안인지 — (통과, 순위, 판정가능).
+
+    · 순위는 build_condition_scan 이 만든 sector_rank(점유율 순위 + 회전율 상위 섹터)
+    · 그날 주도섹터 집계가 없으면(장 시작 직후·휴장) 판정하지 않고 거르지도 않는다 —
+      판정할 수 없는 조건으로 종목을 떨어뜨리면 '왜 안 잡혔는지' 설명할 수 없다
+    """
+    rank_map = (ctx or {}).get("sector_rank_map")
+    if not isinstance(rank_map, dict):
+        rank_map = {}
+    theme = str((ctx or {}).get("theme") or (ctx or {}).get("sector") or "")
+    if not rank_map:
+        return True, None, False
+    rank = rank_map.get(theme)
+    return bool(rank and rank <= top), rank, True
+
+
+def chg_in_range(chg, lo, hi):
+    """당일 등락률이 lo~hi% 안인지 — 값이 없으면 False(판정 불가를 통과로 보지 않는다)."""
+    if chg is None:
+        return False
+    try:
+        v = float(chg)
+    except (TypeError, ValueError):
+        return False
+    return float(lo) <= v <= float(hi)
+
+
+def condition_scan(rows, ctx=None):
     """키움 조건식 A~E — 일봉 실측값만 쓴다(추정·보간 없음).
 
     A [일] 0봉전 20이평 < 60이평 < 115이평
@@ -2050,7 +2120,8 @@ def condition_scan(rows):
     C [일] 1봉전 5봉 평균거래대금 >= 50,000,000원 (금일 0봉 제외)
     D [일] 0봉전 종가 > 20이평
     E [일] 0봉전 |20이평-60이평| / min <= 2%
-    조건식: A and (B or C) and D and E
+    F [당일] 당일 고점 대비 -5% 이내 — 장대 윗꼬리(고점에서 밀린 설거지) 제외 (v1.24)
+    조건식: A and (B or C) and D and E and F — 당일 거래대금 300억↑ 교집합
     """
     if not rows or len(rows) < 116:            # 115이평 + 1봉전 5봉 평균
         return None
@@ -2063,31 +2134,37 @@ def condition_scan(rows):
     vol5 = _mean(vols[n - 6:n - 1])            # 1봉전까지 5봉(0봉 제외)
     value5 = _mean([c * v for c, v in zip(closes[n - 6:n - 1], vols[n - 6:n - 1])])
     gap = abs(ma20 - ma60) / min(ma20, ma60) * 100 if min(ma20, ma60) else None
+    high_gap = day_high_gap(rows, ctx)
     cond = {
         "A": ma20 < ma60 < ma115,
         "B": vol5 >= 55555,
         "C": value5 >= 50000000,
         "D": closes[-1] > ma20,
         "E": gap is not None and gap <= 2.0,
+        "F": high_gap is not None and high_gap >= SCAN_HIGH_GAP,
     }
     return {
         "ma20": round(ma20), "ma60": round(ma60), "ma115": round(ma115),
         "gap": round(gap, 2) if gap is not None else None,
+        "highGap": round(high_gap, 2) if high_gap is not None else None,
         "vol5": int(round(vol5)),
         "value5_eok": round(value5 / 1e8, 2),
         "conditions": cond,
-        "pass": cond["A"] and (cond["B"] or cond["C"]) and cond["D"] and cond["E"],
+        "pass": cond["A"] and (cond["B"] or cond["C"]) and cond["D"] and cond["E"] and cond["F"],
     }
 
 
-def trend_scan(rows):
+def trend_scan(rows, ctx=None):
     """추세지속주 — 추세가 살아 있는 대형·중대형주(연속 상승 + 정배열 + 고점 근접).
 
     A [일] 0봉전 종가 > 20이평 > 60이평 (정배열)
     B [일] 최근 5거래일 중 3일 이상 상승
     C [일] 5거래일 누적 수익률 > 0%
     D [일] 0봉전 종가 ≥ 직전 20일 고점 × 0.97 (고점 근접·돌파)
-    조건식: A and (B or C) and D — 당일 거래대금 300억↑ 교집합(SCANNER_DEFS.minValue)
+    E [당일] 주도섹터 상위 5개 테마 안 (그날 집계가 없으면 거르지 않는다 — v1.24)
+    F [당일] 당일 등락률 +2%~+12% — 너무 싱겁거나 이미 과열된 자리 제외 (v1.24)
+    G [당일] 당일 고점 대비 -3% 이내 (v1.24)
+    조건식: A and (B or C) and D and E and F and G — 당일 거래대금 300억↑ 교집합
     """
     if not rows or len(rows) < 61:            # 60이평 + 직전 20일 고점
         return None
@@ -2103,23 +2180,40 @@ def trend_scan(rows):
     hi20 = max(highs[n - 21:n - 1])            # 직전 20일 고점(당일 봉 제외)
     hi_gap = (closes[-1] / hi20 - 1) * 100 if hi20 else None
     gap = (ma20 - ma60) / ma60 * 100 if ma60 else None
+    chg = (ctx or {}).get("chg")
+    high_gap = day_high_gap(rows, ctx)
+    sector_ok, sector_rank, sector_judged = sector_gate(ctx, TREND_SECTOR_TOP)
     cond = {
         "A": closes[-1] > ma20 > ma60,
         "B": up5 >= 3,
         "C": ret5 is not None and ret5 > 0,
         "D": hi_gap is not None and hi_gap >= -3.0,
+        "E": bool(sector_ok),
+        "F": chg_in_range(chg, TREND_CHG_RANGE[0], TREND_CHG_RANGE[1]),
+        "G": high_gap is not None and high_gap >= TREND_HIGH_GAP,
     }
+    bits = [f"20·60 정배열 {gap:+.2f}% · 5일 중 {up5}일 상승"]
+    if ret5 is not None:
+        bits.append(f"누적 {ret5:+.2f}%")
+    if hi_gap is not None:
+        bits.append(f"20일 고점 {hi_gap:+.1f}%")
+    if sector_judged and sector_rank:
+        bits.append(f"주도섹터 {sector_rank}위")
+    if high_gap is not None:
+        bits.append(f"당일 고점 {high_gap:+.1f}%")
     return {
         "ma20": round(ma20), "ma60": round(ma60),
         "gap": round(gap, 2) if gap is not None else None,
+        "highGap": round(high_gap, 2) if high_gap is not None else None,
         "up5": up5,
         "ret5": round(ret5, 2) if ret5 is not None else None,
         "hi_gap": round(hi_gap, 2) if hi_gap is not None else None,
+        "sector": str((ctx or {}).get("theme") or "") or None,
+        "sectorRank": sector_rank,
         "conditions": cond,
-        "pass": cond["A"] and (cond["B"] or cond["C"]) and cond["D"],
-        "line2": f"20·60 정배열 {gap:+.2f}% · 5일 중 {up5}일 상승"
-                 + (f" · 누적 {ret5:+.2f}%" if ret5 is not None else "")
-                 + (f" · 20일 고점 {hi_gap:+.1f}%" if hi_gap is not None else ""),
+        "pass": cond["A"] and (cond["B"] or cond["C"]) and cond["D"]
+                and cond["E"] and cond["F"] and cond["G"],
+        "line2": " · ".join(bits),
     }
 
 
@@ -2363,7 +2457,10 @@ def closing_edge_scan(rows, ctx):
     B [일] 직전 60일 최대 거래량일(앞전 매물대) 고가 위 = 매물대 소화
     C [수급] 외인·기관 2일 이상 연속 순매수 또는 지수 대비 +2%p 강세
     D [분봉] 13:00 이후 거래대금 비중 30% 이상 + 13:00 대비 우상향
-    조건식: (A or B) and C and D — 당일 거래대금 300억↑ 교집합(SCAN_DEFS.minValue)
+    E [당일] 주도섹터 상위 3개 테마 안 (그날 집계가 없으면 거르지 않는다 — v1.24)
+    F [당일] 당일 등락률 +3%~+15% — 종배로 담을 만한 상승폭만 (v1.24)
+    G [당일] 당일 고점 대비 -3% 이내 — 윗꼬리로 밀린 종목 제외 (v1.24)
+    조건식: (A or B) and C and D and E and F and G — 당일 거래대금 300억↑ 교집합
     13:00 이전에는 D를 판정하지 않는다(pending) — 대기 상태로 목록에 남기고 화면에 표시.
     """
     if not rows or len(rows) < 61:
@@ -2384,13 +2481,19 @@ def closing_edge_scan(rows, ctx):
     # 대기 = 시각이 안 됐거나(오전장·휴장) 후보 선별 단계 — 그때만 D 없이 목록에 남긴다.
     # 분봉을 못 받은 '미측정'은 대기가 아니다(끝나고도 대기로 남던 원인).
     pending = bool(unmeasured and (pm_status in PM_WAIT_STATES or pm.get("planned")))
+    high_gap = day_high_gap(rows, ctx)
+    sector_ok, sector_rank, sector_judged = sector_gate(ctx, EDGE_SECTOR_TOP)
     cond = {
         "A": bool(w52 and w52["near"]),
         "B": bool(shelf and shelf["overHigh"]),
         "C": bool(streak >= INVESTOR_MIN_STREAK or (rel is not None and rel >= EDGE_REL_MIN)),
         "D": bool(pm.get("pass") is True),
+        "E": bool(sector_ok),
+        "F": chg_in_range(chg, EDGE_CHG_RANGE[0], EDGE_CHG_RANGE[1]),
+        "G": high_gap is not None and high_gap >= EDGE_HIGH_GAP,
     }
-    passed = (cond["A"] or cond["B"]) and cond["C"] and (cond["D"] or pending)
+    passed = ((cond["A"] or cond["B"]) and cond["C"] and (cond["D"] or pending)
+              and cond["E"] and cond["F"] and cond["G"])
     bits = []
     if w52 and w52["state"]:
         bits.append(f"52주 {w52['gap']:+.1f}%")
@@ -2404,8 +2507,17 @@ def closing_edge_scan(rows, ctx):
         bits.append(f"오후 비중 {pm.get('pmShare')}% · {pm.get('chgPm'):+.1f}%")
     elif unmeasured:
         bits.append("오후장 미측정")
+    if sector_judged and sector_rank:
+        bits.append(f"주도섹터 {sector_rank}위")
+    if chg is not None:
+        bits.append(f"당일 {chg:+.2f}%")
+    if high_gap is not None:
+        bits.append(f"당일 고점 {high_gap:+.1f}%")
     return {
         "gap": round(rel, 2) if rel is not None else 0.0,
+        "highGap": round(high_gap, 2) if high_gap is not None else None,
+        "sector": str((ctx or {}).get("theme") or "") or None,
+        "sectorRank": sector_rank,
         "conditions": cond,
         "pass": bool(passed),
         "pending": bool(pending),
@@ -2724,10 +2836,11 @@ def pullback_d1(rows, window=PULLBACK_WIN_BARS):
 
 
 def pullback_scan(rows, ctx=None):
-    """급등후 눌림목 — 급등 뒤 거래량이 줄며 고점에서 -4~-11% 눌린 20일선 위 정배열 종목.
+    """급등후 눌림목 — 급등 뒤 거래량이 줄며 고점에서 -4~-10% 눌린 20일선 위 정배열 종목.
 
-    조건식: A and B and C and D and E — 당일 거래대금 100억↑ 교집합(SCANNER_DEFS.minValue)
+    조건식: A and B and C and D and E and F — 당일 거래대금 150억↑ 교집합(v1.24)
     (E = 단기 이평 5>10>20 정배열 — 눌려도 추세가 살아 있는 자리만 남긴다)
+    (F = 최근 5거래일 이내 그 테마가 주도섹터였던 이력 — v1.24. 그날 이력 자료가 없으면 거르지 않는다)
     결과에는 눌림 폭·급등일/등락률·이평선끼리의 이격(5·10·10·20·5·20)·거래량 비율,
     최근 120거래일 같은 자리의 D+1 승률·평균 수익률을 함께 싣는다(화면 칩·한 줄 요약이 쓴다).
     """
@@ -2739,6 +2852,12 @@ def pullback_scan(rows, ctx=None):
     n = len(closes)
     if n < 31:
         return None
+    # 주도섹터 이력 — 그 종목 테마가 최근 5거래일 안에 주도섹터였나(자료가 없으면 판정 불가 → 거르지 않음)
+    theme = str((ctx or {}).get("theme") or (ctx or {}).get("sector") or "")
+    hist = (ctx or {}).get("sector_history")
+    hist_set = set(hist) if isinstance(hist, (set, frozenset, list, tuple)) else set()
+    hist_judged = bool(hist_set and theme)
+    hist_ok = (theme in hist_set) if hist_judged else True
     st = pullback_state(closes, opens, highs, vols, n - 1)
     if st is None:
         # 급등일이 창 안에 없는 종목 — A 미충족. 실측 종목 수(scanned)에는 남긴다.
@@ -2749,23 +2868,31 @@ def pullback_scan(rows, ctx=None):
                 "conditions": {"A": False, "B": bool(vols[-1] < vols[-2]),
                                "C": False,
                                "D": bool(ma20 and closes[-1] >= ma20 * PULLBACK_MA20_TOL),
-                               "E": bool(ma.get("maAlign"))},
+                               "E": bool(ma.get("maAlign")),
+                               "F": bool(hist_ok)},
                 "pass": False, "line2": "",
                 **{k: v for k, v in ma.items() if k not in ("ma5", "ma10", "ma20")}}
     drop = st["drop"] or 0.0
     ma20dist = ((closes[-1] / st["ma20"]) - 1) * 100 if st["ma20"] else None
     mas = {k: v for k, v in (st.get("ma") or {}).items()
            if k not in ("ma5", "ma10", "ma20")}
+    cond = dict(st["conditions"])
+    cond["F"] = bool(hist_ok)
+    passed = bool(st["pass"] and hist_ok)
     bits = [f"고점 {drop:+.1f}%",
             f"급등 {_mmdd(dates[st['surge_i']])} {st['surgePct']:+.1f}%"]
+    if hist_judged and hist_ok:
+        bits.append(f"주도섹터 {PULLBACK_SECTOR_DAYS}일 이력")
     if not mas.get("maAlign") and ma20dist is not None:
         # 정배열·이격은 화면 칩(.sc-ma)과 모달 `이평선 이격도`가 맡는다 — 줄 요약에는 넣지 않는다.
         #  정배열이 아닌 참고용 항목(모달 reactions)만 20일선 이격을 글자로 남긴다.
         bits.append(f"20일선 {ma20dist:+.1f}%")
     out = {
         "gap": round(drop, 2),
-        "conditions": st["conditions"],
-        "pass": st["pass"],
+        "conditions": cond,
+        "pass": passed,
+        "sector": theme or None,
+        "sectorHistory": bool(hist_judged and hist_ok),
         "pullback": {"pct": round(drop, 2), "high": st["high10"],
                      "days": PULLBACK_HIGH_DAYS},
         "surge": {"date": dates[st["surge_i"]], "pct": round(st["surgePct"] or 0.0, 2),
@@ -2774,7 +2901,7 @@ def pullback_scan(rows, ctx=None):
         "volRatio": round(st["volRatio"], 3) if st["volRatio"] is not None else None,
         **mas,
     }
-    if st["pass"]:
+    if passed:
         wr = pullback_d1(rows)
         nn, mm = int(wr.get("n") or 0), int(wr.get("m") or 0)
         rate_text = (f"{wr['rate']:.1f}% ({mm}/{nn})" if wr.get("rate") is not None
@@ -2857,7 +2984,8 @@ def leader_scan(rows, ctx):
     B 섹터 내 거래대금 1~3위
     C 당일 거래대금 300억↑
     D 당일 등락률 +3.0%↑
-    조건식: A and B and C and D — minValue 교집합(LEADER_MIN_VALUE)과 같은 기준을 쓴다
+    E 당일 고점 대비 -4% 이내 — 대장주라도 윗꼬리로 밀린 자리는 뺀다 (v1.24)
+    조건식: A and B and C and D and E — minValue 교집합(LEADER_MIN_VALUE)과 같은 기준을 쓴다
     이유 줄(line2)에는 `반도체 1위 · 거래대금 3조1,813억 · 당일 +8.29% · 네이버 검색 2위`처럼
     섹터·순위·대금·등락·검색 순위를 그대로 적는다(검색 순위는 조회됐을 때만).
     """
@@ -2873,11 +3001,13 @@ def leader_scan(rows, ctx):
         value_eok = lead.get("valueEok")
     value_eok = float(value_eok) if value_eok is not None else None
     naver = ctx.get("naverRank")
+    high_gap = day_high_gap(rows, ctx)
     cond = {
         "A": bool(sector),
         "B": bool(rank) and rank <= LEADER_SECTOR_RANK,
         "C": value_eok is not None and value_eok >= LEADER_MIN_VALUE,
         "D": chg is not None and chg >= LEADER_MIN_CHG,
+        "E": high_gap is not None and high_gap >= LEADER_HIGH_GAP,
     }
     bits = []
     if sector and rank:
@@ -2886,11 +3016,14 @@ def leader_scan(rows, ctx):
         bits.append(f"거래대금 {_large_eok(value_eok)}")
     if chg is not None:
         bits.append(f"당일 {chg:+.2f}%")
+    if high_gap is not None:
+        bits.append(f"고점 {high_gap:+.1f}%")
     if naver:
         bits.append(f"네이버 검색 {naver}위")
     return {"gap": None,
             "conditions": cond,
             "pass": all(cond.values()),
+            "highGap": round(high_gap, 2) if high_gap is not None else None,
             "line2": " · ".join(bits),
             "reason": " · ".join(bits),
             "sector": sector or None,
@@ -2908,33 +3041,35 @@ def leader_scan(rows, ctx):
 #   · deep          : 250거래일 일봉이 필요한 조건식(거래대금 300억↑ 종목만 따로 받아 계산)
 #   · ctx / pm      : 수급·지수·분봉 같은 실행 시점 값을 쓰는 조건식(오후장 수급 포함)
 def build_scanner_defs(floor=None):
-    """등록된 조건식 6종의 정의 — 거래대금 하한(floor)만 실행 시각에 따라 달라진다.
+    """등록된 조건식 6종의 정의.
 
-    · floor: 당일 거래대금 하한(억). None 이면 VALUE_FLOOR_DAY(300억).
-    · 300억 하한을 쓰던 추세지속주·종가베팅 핵심·주도돌파 100점·주도섹터 대장주는
-      floor 를 쓰고(장 초반 100억 → 200억 → 13:00 이후 300억), 세력꿈틀이·급등후 눌림목은
-      원래 하한(100억)을 그대로 둔다 — 두 조건식은 장 초반에도 이미 넉넉하다.
-    · 조건식 문구(intersection·rawNote·rules)도 같은 하한을 적어 화면과 계산이 어긋나지 않는다.
-    · 주도돌파 100점의 채점 구간(300억~2,000억 6점)은 사용자가 정한 100점 배점이라
-      하한과 따로 둔다 — 하한이 낮은 오전에도 점수 기준은 같다(점수 비교 가능성 유지).
+    · 2026-12-04(v1.24): 조건식마다 **자기 하한**을 고정값으로 갖는다
+      (세력꿈틀이·추세지속주·종가베팅 핵심·주도돌파 100점·주도섹터 대장주 300억 / 급등후 눌림목 150억).
+      예전처럼 실행 시각에 따라 하한을 낮추지 않는다 — 조건식별 맞춤 필터가 기준이고,
+      화면 문구(intersection·rawNote·rules)도 같은 고정값을 적는다.
+    · floor 인자는 남겨 둔다(호출부·기존 테스트 호환). 값은 이제 52주 일봉을 받을 후보를
+      고르는 edge_candidate_codes 에만 쓰인다(조건식 포착 기준은 고정).
     """
-    fl = VALUE_FLOOR_DAY if floor is None else int(floor)
+    _ = floor          # 조건식 하한은 더 이상 실행 시각에 따라 달라지지 않는다(고정값 사용)
     return [
         {
             "id": "power-wiggle",
             "name": "세력꿈틀이",
             "summary": "20·60·115일선 역배열 속 20·60일선 2% 수렴, 종가가 20일선 위 — "
-                       "5일 평균 거래량·거래대금 통과",
-            "formula": SCAN_RULE,
+                       "5일 평균 거래량·거래대금 통과 · 당일 고점 대비 -5% 이내(장대 윗꼬리 제외)",
+            "formula": "A and (B or C) and D and E and F",
             "minValue": SCAN_MIN_VALUE,
+            "ctx": True,
             "rules": [
                 {"key": "A", "label": "20<60<115이평", "detail": "0봉전 20이평 < 60이평 < 115이평(역배열)"},
                 {"key": "B", "label": "5일 평균거래량 5.5만+", "detail": "1봉전까지 5봉 평균거래량 55,555주 이상"},
                 {"key": "C", "label": "5일 평균거래대금 5천만+", "detail": "1봉전까지 5봉 평균거래대금 5,000만원 이상"},
                 {"key": "D", "label": "종가 > 20이평", "detail": "0봉전 종가가 20이평 위"},
                 {"key": "E", "label": "20·60이평 2% 이내", "detail": "|20이평-60이평| ÷ 작은 값 ≤ 2%"},
+                {"key": "F", "label": f"고점 대비 {SCAN_HIGH_GAP:.0f}% 이내",
+                 "detail": f"현재가가 당일 고점 대비 {SCAN_HIGH_GAP:.0f}% 안쪽 — 장대 윗꼬리로 밀린 자리(설거지) 제외"},
             ],
-            "intersection": f"당일 거래대금 {SCAN_MIN_VALUE}억+",
+            "intersection": f"당일 거래대금 {SCAN_MIN_VALUE}억+ · 당일 고점 대비 {SCAN_HIGH_GAP:.0f}% 이내",
             # ── 키움증권 영웅문 [조건검색식] 원문 그대로 (별도 보관: scanners/세력꿈틀이.md) ──
             "rawSource": "키움증권 영웅문 조건검색식",
             "rawTarget": "대상변경",
@@ -2944,26 +3079,43 @@ def build_scanner_defs(floor=None):
                 {"key": "C", "text": "5일 평균거래대금(단위:백만) 50이상 999999999이하 (<금일제외>)"},
                 {"key": "D", "text": "가격-이동평균 비교:[일]0봉전 (종가 20)이평 < 종가"},
                 {"key": "E", "text": "이평이격도:[일]0봉전(종가 20, 종가 60) 2%이내 근접 1회이상"},
+                {"key": "F", "text": f"[당일] 현재가가 당일 고점 대비 {SCAN_HIGH_GAP:.0f}% 이내 "
+                                       "(장대 윗꼬리·설거지 자리 제외 — v1.24)"},
             ],
-            "rawFormula": "A and (B or C) and D and E",
-            "rawIntersection": "당일 거래대금 100억+ 교집합",
+            "rawFormula": "A and (B or C) and D and E and F",
+            "rawIntersection": f"당일 거래대금 {SCAN_MIN_VALUE}억+ 교집합 · "
+                                f"당일 고점 대비 {SCAN_HIGH_GAP:.0f}% 이내",
+            "rawNote": "키움 원본 조건식에 당일 고점 대비 이탈(윗꼬리)과 거래대금 300억 하한을 "
+                       "더했습니다 — 고점에서 밀린 자리는 세력이 물량을 넘긴 자리라 뺍니다.",
             "evaluate": condition_scan,
             "pick": lambda scan: bool(scan["pass"]),
         },
         {
             "id": "trend-follow",
             "name": "추세지속주",
-            "summary": "종가 > 20이평 > 60이평 정배열 + 최근 5일 중 3일 이상 상승(또는 5일 누적 +) "
-                       f"+ 직전 20일 고점 3% 이내 — 당일 거래대금 {fl}억↑ 대형·추세 지속주",
-            "formula": "A and (B or C) and D",
-            "minValue": fl,
+            "summary": "정배열(종가 > 20 > 60이평) + 최근 5일 중 3일 이상 상승(또는 5일 누적 +) "
+                       "+ 직전 20일 고점 3% 이내 — 당일 주도섹터 상위 5개 테마 안에서 "
+                       f"등락률 +{TREND_CHG_RANGE[0]:g}~+{TREND_CHG_RANGE[1]:g}% · 당일 고점 대비 {TREND_HIGH_GAP:.0f}% 이내 · "
+                       f"거래대금 {TREND_MIN_VALUE}억↑ 대형·추세 지속주",
+            "formula": "A and (B or C) and D and E and F and G",
+            "minValue": TREND_MIN_VALUE,
+            "ctx": True,
             "rules": [
                 {"key": "A", "label": "종가 > 20 > 60이평", "detail": "0봉전 종가 > 20이평 > 60이평(정배열)"},
                 {"key": "B", "label": "5일 중 3일↑ 상승", "detail": "최근 5거래일 중 3일 이상 종가 상승"},
                 {"key": "C", "label": "5일 누적 +", "detail": "5거래일 누적 수익률 > 0%"},
                 {"key": "D", "label": "20일 고점 3% 이내", "detail": "0봉전 종가가 직전 20일 고점의 97% 이상"},
+                {"key": "E", "label": f"주도섹터 상위 {TREND_SECTOR_TOP}개",
+                 "detail": f"그 종목 테마가 당일 주도섹터 순위 {TREND_SECTOR_TOP}위 이내 "
+                           "(점유율 순위 + 회전율 상위 섹터. 그날 집계가 없으면 거르지 않는다)"},
+                {"key": "F", "label": f"등락률 +{TREND_CHG_RANGE[0]:g}~+{TREND_CHG_RANGE[1]:g}%",
+                 "detail": "당일 등락률이 이 범위 — 너무 싱겁거나 이미 과열된 자리 제외"},
+                {"key": "G", "label": f"고점 대비 {TREND_HIGH_GAP:.0f}% 이내",
+                 "detail": "현재가가 당일 고점 대비 3% 안쪽 — 윗꼬리로 밀린 자리 제외"},
             ],
-            "intersection": f"당일 거래대금 {fl}억+",
+            "intersection": f"당일 거래대금 {TREND_MIN_VALUE}억+ · 주도섹터 상위 {TREND_SECTOR_TOP}개 · "
+                            f"등락률 +{TREND_CHG_RANGE[0]:g}~+{TREND_CHG_RANGE[1]:g}% · "
+                            f"당일 고점 대비 {TREND_HIGH_GAP:.0f}% 이내",
             # ── 시루 자체 조건식(영웅문 원문 아님) — 화면 `원본 조건식` 팝업에 그대로 보여줄 문구 ──
             "rawSource": "시루 자체 조건식 (일봉 실측)",
             "rawTarget": "120거래일 일봉 보유 종목 전체(감시 599종목)",
@@ -2972,11 +3124,20 @@ def build_scanner_defs(floor=None):
                 {"key": "B", "text": "최근 5거래일 중 3일 이상 상승(종가 기준)"},
                 {"key": "C", "text": "[일]5봉 누적 수익률 0% 초과"},
                 {"key": "D", "text": "[일]0봉전 종가 ≥ 직전 20일 고점 × 0.97 (고점 근접·돌파)"},
+                {"key": "E", "text": f"[당일] 소속 테마가 주도섹터 순위 {TREND_SECTOR_TOP}위 이내 "
+                                      "(점유율 상위 + 회전율 상위 섹터)"},
+                {"key": "F", "text": f"[당일] 등락률 +{TREND_CHG_RANGE[0]:g}%~+{TREND_CHG_RANGE[1]:g}%"},
+                {"key": "G", "text": f"[당일] 현재가 ≥ 당일 고점 × {1 + TREND_HIGH_GAP / 100:.2f} "
+                                      "(고점 대비 3% 이내)"},
             ],
-            "rawFormula": "A and (B or C) and D",
-            "rawIntersection": f"당일 거래대금 {fl}억+ 교집합",
+            "rawFormula": "A and (B or C) and D and E and F and G",
+            "rawIntersection": f"당일 거래대금 {TREND_MIN_VALUE}억+ 교집합 · 주도섹터 상위 {TREND_SECTOR_TOP}개 · "
+                                f"등락률 +{TREND_CHG_RANGE[0]:g}~+{TREND_CHG_RANGE[1]:g}% · "
+                                f"당일 고점 대비 {TREND_HIGH_GAP:.0f}% 이내",
             "rawNote": "A·D를 모두 만족하고 B·C 중 하나 이상을 통과한 종목 중 당일 거래대금 "
-                       f"{fl}억 이상만 포착으로 남깁니다.",
+                       f"{TREND_MIN_VALUE}억 이상이면서, 소속 테마가 당일 주도섹터 상위 "
+                       f"{TREND_SECTOR_TOP}개 안이고 등락률 +{TREND_CHG_RANGE[0]:g}~+{TREND_CHG_RANGE[1]:g}% · "
+                       "당일 고점 대비 3% 이내인 종목만 포착으로 남깁니다.",
             "evaluate": trend_scan,
             "pick": lambda scan: bool(scan["pass"]),
         },
@@ -2985,9 +3146,12 @@ def build_scanner_defs(floor=None):
             "name": "종가베팅 핵심",
             "summary": "52주 신고가 -10% 이내(돌파·근접) 또는 앞전 매물대(60일 최대 거래량일) 소화 "
                        "+ 외인·기관 2일↑ 연속 순매수 또는 지수 대비 +2%p 강세 "
-                       f"+ 오후장(13:00 이후) 거래대금 비중 30%↑·13:00 대비 우상향 — 당일 거래대금 {fl}억↑",
-            "formula": "(A or B) and C and D",
-            "minValue": fl,
+                       "+ 오후장(13:00 이후) 거래대금 비중 30%↑·13:00 대비 우상향 — "
+                       f"당일 주도섹터 상위 {EDGE_SECTOR_TOP}개 테마 안 · "
+                       f"등락률 +{EDGE_CHG_RANGE[0]:g}~+{EDGE_CHG_RANGE[1]:g}% · "
+                       f"당일 고점 대비 {EDGE_HIGH_GAP:.0f}% 이내(윗꼬리 제외) · 거래대금 {EDGE_MIN_VALUE}억↑",
+            "formula": "(A or B) and C and D and E and F and G",
+            "minValue": EDGE_MIN_VALUE,
             "deep": True,
             "ctx": True,
             "pm": True,
@@ -3002,20 +3166,36 @@ def build_scanner_defs(floor=None):
                 {"key": "D", "label": "오후장 유입·우상향",
                  "detail": f"13:00 이후 거래대금 비중 {PM_SHARE_MIN:.0f}% 이상 + 13:00 대비 플러스 "
                            "(13:00 이전은 '오전장 진행 중'으로 대기)"},
+                {"key": "E", "label": f"주도섹터 상위 {EDGE_SECTOR_TOP}개",
+                 "detail": f"그 종목 테마가 당일 주도섹터 순위 {EDGE_SECTOR_TOP}위 이내 "
+                           "(점유율 순위 + 회전율 상위 섹터. 그날 집계가 없으면 거르지 않는다)"},
+                {"key": "F", "label": f"등락률 +{EDGE_CHG_RANGE[0]:g}~+{EDGE_CHG_RANGE[1]:g}%",
+                 "detail": "당일 등락률이 이 범위 — 종배로 담을 만한 상승폭만"},
+                {"key": "G", "label": f"고점 대비 {EDGE_HIGH_GAP:.0f}% 이내",
+                 "detail": "현재가가 당일 고점 대비 3% 안쪽 — 윗꼬리로 밀린 자리 제외"},
             ],
-            "intersection": f"당일 거래대금 {fl}억+",
+            "intersection": f"당일 거래대금 {EDGE_MIN_VALUE}억+ · 주도섹터 상위 {EDGE_SECTOR_TOP}개 · "
+                            f"등락률 +{EDGE_CHG_RANGE[0]:g}~+{EDGE_CHG_RANGE[1]:g}% · "
+                            f"당일 고점 대비 {EDGE_HIGH_GAP:.0f}% 이내",
             "rawSource": "시루 자체 조건식 (일봉 250거래일 + 장중 분봉 실측)",
-            "rawTarget": f"당일 거래대금 {fl}억 이상 종목(250거래일 일봉 보유분)",
+            "rawTarget": f"당일 거래대금 {EDGE_MIN_VALUE}억 이상 종목(250거래일 일봉 보유분)",
             "rawRules": [
                 {"key": "A", "text": f"[일]0봉전 종가 ≥ (직전 250거래일 최고가 × 0.9) — 52주 신고가 -10% 이내"},
                 {"key": "B", "text": "[일]0봉전 종가 ≥ 최근 60거래일 최대 거래량일 고가 (앞전 매물대 소화)"},
                 {"key": "C", "text": "외인·기관 2일 이상 연속 순매수 또는 (종목 등락률 − 소속 지수 등락률) ≥ +2%p"},
                 {"key": "D", "text": "[분봉] 13:00 이후 거래대금 비중 ≥ 30% 이고 13:00 대비 등락률 > 0%"},
+                {"key": "E", "text": f"[당일] 소속 테마가 주도섹터 순위 {EDGE_SECTOR_TOP}위 이내"},
+                {"key": "F", "text": f"[당일] 등락률 +{EDGE_CHG_RANGE[0]:g}%~+{EDGE_CHG_RANGE[1]:g}%"},
+                {"key": "G", "text": f"[당일] 현재가 ≥ 당일 고점 × {1 + EDGE_HIGH_GAP / 100:.2f} (고점 대비 3% 이내)"},
             ],
-            "rawFormula": "(A or B) and C and D",
-            "rawIntersection": f"당일 거래대금 {fl}억+ 교집합",
+            "rawFormula": "(A or B) and C and D and E and F and G",
+            "rawIntersection": f"당일 거래대금 {EDGE_MIN_VALUE}억+ 교집합 · 주도섹터 상위 {EDGE_SECTOR_TOP}개 · "
+                                f"등락률 +{EDGE_CHG_RANGE[0]:g}~+{EDGE_CHG_RANGE[1]:g}% · 당일 고점 대비 {EDGE_HIGH_GAP:.0f}% 이내",
             "rawNote": "D(오후장 수급)는 13:00부터 분봉으로 실측합니다. 그 전에는 판정하지 않고 "
-                       "'오전장 진행 중'으로 표시하며, A·B·C를 통과한 종목을 대기 상태로 보여줍니다.",
+                       "'오전장 진행 중'으로 표시하며, A·B·C를 통과한 종목을 대기 상태로 보여줍니다. "
+                       f"v1.24부터 당일 주도섹터 상위 {EDGE_SECTOR_TOP}개 테마 안 · "
+                       f"등락률 +{EDGE_CHG_RANGE[0]:g}~+{EDGE_CHG_RANGE[1]:g}% · 당일 고점 대비 "
+                       f"{EDGE_HIGH_GAP:.0f}% 이내(윗꼬리 제외)를 함께 봅니다 — 실제 종배로 담을 자리만 남깁니다.",
             "evaluate": closing_edge_scan,
             "pick": lambda scan: bool(scan["pass"]),
         },
@@ -3024,9 +3204,9 @@ def build_scanner_defs(floor=None):
             "name": "주도돌파 100점",
             "summary": "종가 > 20이평 > 60이평 정배열 상승 추세 + 소속 지수 대비 초과 상승(당일 +)"
                        " — 주도 40·정배열 25·승률 25·수급 10 배점으로 100점 만점 채점, "
-                       "51점 초과 종목만(점수 내림차순 상위 15종목)",
+                       f"{BREAKOUT_MIN_SCORE}점 초과 종목만(점수 내림차순 상위 {BREAKOUT_TOP}종목)",
             "formula": "A and B and C",
-            "minValue": fl,
+            "minValue": BREAKOUT_MIN_VALUE,
             "deep": True,
             "ctx": True,
             "sortBy": "score",
@@ -3038,10 +3218,10 @@ def build_scanner_defs(floor=None):
                  "detail": "당일 등락률 − 소속 지수(코스피·코스닥) 등락률 > 0%p"},
                 {"key": "C", "label": "당일 상승", "detail": "당일 등락률 > 0%"},
             ],
-            "intersection": f"당일 거래대금 {fl}억+ · {BREAKOUT_MIN_SCORE}점 초과"
+            "intersection": f"당일 거래대금 {BREAKOUT_MIN_VALUE}억+ · {BREAKOUT_MIN_SCORE}점 초과"
                             f" · 점수 상위 {BREAKOUT_TOP}종목",
             "rawSource": "시루 자체 조건식 (일봉 250거래일 실측 · 100점 채점)",
-            "rawTarget": f"당일 거래대금 {fl}억 이상 종목(250거래일 일봉 보유분)",
+            "rawTarget": f"당일 거래대금 {BREAKOUT_MIN_VALUE}억 이상 종목(250거래일 일봉 보유분)",
             "rawRules": [
                 {"key": "A", "text": "[일]0봉전 종가 > 20이평 > 60이평 (정배열 상승 추세)"},
                 {"key": "B", "text": "[당일] 등락률 − 소속 지수 등락률 > 0%p (지수 대비 초과 강세)"},
@@ -3056,10 +3236,10 @@ def build_scanner_defs(floor=None):
                                       "표본이 적을수록 50%로 수축하고 평균 수익률 점수는 표본 수에 비례해 줄입니다)"},
                 {"key": "점수4", "text": "거래대금·회전율 10점 — 당일 거래대금 300억~2,000억 6 · "
                                       "시총 대비 회전율 5% 이상 4"},
-                {"key": "필터", "text": f"점수 {BREAKOUT_MIN_SCORE}점 초과(52점 이상)만 목록에 올림"},
+                {"key": "필터", "text": f"점수 {BREAKOUT_MIN_SCORE}점 초과만 목록에 올림(점수 상위 {BREAKOUT_TOP}종목)"},
             ],
             "rawFormula": f"A and B and C and score > {BREAKOUT_MIN_SCORE}",
-            "rawIntersection": f"당일 거래대금 {fl}억+ 교집합 · "
+            "rawIntersection": f"당일 거래대금 {BREAKOUT_MIN_VALUE}억+ 교집합 · "
                                 f"점수 {BREAKOUT_MIN_SCORE}점 초과 · 점수 내림차순 상위 {BREAKOUT_TOP}종목",
             "rawNote": "점수는 일봉 실측값만으로 계산합니다(추정·보정 없음). D+1 승률은 그 종목의 "
                        "과거 정배열 강세일 다음날 종가가 오른 비율이고, 표본이 적으면 넓은 기준으로 "
@@ -3074,9 +3254,10 @@ def build_scanner_defs(floor=None):
             "summary": f"{PULLBACK_SURGE_GAP[0]}~{PULLBACK_SURGE_GAP[1]}거래일 전 "
                        f"+{PULLBACK_SURGE_MIN:.0f}%↑ 급등 뒤 거래량 감소 · 고점 대비 "
                        f"{PULLBACK_DROP_RANGE[1]:.0f}~{PULLBACK_DROP_RANGE[0]:.0f}% 눌림 · "
-                       "20일선 위 · 이평 5>10>20 정배열(이격=이평선끼리) — "
+                       "20일선 위 · 이평 5>10>20 정배열(이격=이평선끼리) · "
+                       f"최근 {PULLBACK_SECTOR_DAYS}거래일 주도섹터 이력 — "
                        "종가베팅(다음 날 오전 반등)",
-            "formula": "A and B and C and D and E",
+            "formula": "A and B and C and D and E and F",
             "minValue": PULLBACK_MIN_VALUE,
             "ctx": True,
             "pm": True,
@@ -3086,15 +3267,18 @@ def build_scanner_defs(floor=None):
                            f"종가 +{PULLBACK_SURGE_MIN:.0f}% 이상 양봉(장대양봉)"},
                 {"key": "B", "label": "거래량 감소",
                  "detail": "오늘 거래량 < 전일 거래량 (눌림 종배 — 거래대금이 줄어야 함)"},
-                {"key": "C", "label": "고점 대비 -4~-11%",
+                {"key": "C", "label": f"고점 대비 {PULLBACK_DROP_RANGE[1]:.0f}~{PULLBACK_DROP_RANGE[0]:.0f}%",
                  "detail": f"최근 {PULLBACK_HIGH_DAYS}거래일 최고가(오늘 고가 포함) 대비 "
                            f"오늘 종가가 {PULLBACK_DROP_RANGE[1]:.0f}%~{PULLBACK_DROP_RANGE[0]:.0f}%"},
                 {"key": "D", "label": "20일선 지지",
                  "detail": f"오늘 종가 ≥ 20이평 × {PULLBACK_MA20_TOL} (20일선 3% 이내)"},
                 {"key": "E", "label": "단기 이평 정배열 5>10>20",
                  "detail": "오늘 5이평 > 10이평 > 20이평 — 눌려도 상승 추세는 살아 있는 자리만"},
+                {"key": "F", "label": f"주도섹터 {PULLBACK_SECTOR_DAYS}일 이력",
+                 "detail": f"그 종목 테마가 최근 {PULLBACK_SECTOR_DAYS}거래일 안에 주도섹터(점유율 상위·"
+                           "회전율 상위 섹터)였던 적이 있어야 — 눌림이 먹히는 자리는 최근 돈이 몰렸던 테마"},
             ],
-            "intersection": f"당일 거래대금 {PULLBACK_MIN_VALUE}억+",
+            "intersection": f"당일 거래대금 {PULLBACK_MIN_VALUE}억+ · 최근 {PULLBACK_SECTOR_DAYS}거래일 주도섹터 이력",
             "rawSource": "시루 자체 조건식 (일봉 실측 · 11/27 강의 노트 '눌림 매매' 재현)",
             "rawTarget": "120거래일 일봉 보유 종목 전체(감시 599종목)",
             "rawRules": [
@@ -3108,9 +3292,12 @@ def build_scanner_defs(floor=None):
                                       "(20일선 지지·이탈 아님)"},
                 {"key": "E", "text": "주가이평배열:[일]0봉전 5이평 > 10이평 > 20이평 "
                                       "(단기 이평 정배열)"},
+                {"key": "F", "text": f"[섹터] 최근 {PULLBACK_SECTOR_DAYS}거래일 안에 소속 테마가 주도섹터 "
+                                      "(점유율 상위·회전율 상위 섹터)였던 이력"},
             ],
-            "rawFormula": "A and B and C and D and E",
-            "rawIntersection": f"당일 거래대금 {PULLBACK_MIN_VALUE}억+ 교집합",
+            "rawFormula": "A and B and C and D and E and F",
+            "rawIntersection": f"당일 거래대금 {PULLBACK_MIN_VALUE}억+ 교집합 · "
+                                f"최근 {PULLBACK_SECTOR_DAYS}거래일 주도섹터 이력",
             "rawNote": f"급등일은 오늘을 뺀 {PULLBACK_SURGE_GAP[0]}~{PULLBACK_SURGE_GAP[1]}거래일 전"
                        "(강의의 5일 룰을 7거래일까지 넓힘)에서 가장 최근 하나만 봅니다. "
                        "종목명 옆 배지의 숫자가 급등일이 며칠 전인지이고, 6~7일 전은 확대 창입니다. "
@@ -3121,6 +3308,9 @@ def build_scanner_defs(floor=None):
                        "5·10 = (5이평−10이평)÷10이평, 10·20 = (10이평−20이평)÷20이평, "
                        "5·20 = (5이평−20이평)÷20이평 (종가 대비 이격이 아님). "
                        f"`5·20`이 {PULLBACK_MA_OVERHEAT:.0f}% 이상이면 `이격과열`로 표시합니다. "
+                       f"v1.24부터 거래대금 {PULLBACK_MIN_VALUE}억 이상이면서 그 테마가 최근 "
+                       f"{PULLBACK_SECTOR_DAYS}거래일 안에 주도섹터였던 종목만 봅니다(돈이 몰렸던 테마가 "
+                       "쉬어가는 자리). 그날 주도섹터 이력 자료가 없으면 이 조건은 거르지 않습니다. "
                        "D+1 승률은 그 종목의 최근 "
                        f"{PULLBACK_WIN_BARS}거래일 같은 자리 다음날 종가 기준입니다.",
             "evaluate": pullback_scan,
@@ -3130,10 +3320,11 @@ def build_scanner_defs(floor=None):
             "id": LEADER_ID,
             "name": LEADER_NAME,
             "summary": "주도 섹터(점유율 상위)·회전율 상위 섹터 안에서 당일 거래대금 1~3위 "
-                       f"+ 당일 거래대금 {fl}억↑ · 등락률 +3.0%↑ — 네이버 실시간 검색 순위를 "
+                       f"+ 당일 거래대금 {LEADER_MIN_VALUE}억↑ · 등락률 +{LEADER_MIN_CHG:g}%↑ · "
+                       f"당일 고점 대비 {LEADER_HIGH_GAP:.0f}% 이내 — 네이버 실시간 검색 순위를 "
                        "이유 줄에 함께 표시",
-            "formula": "A and B and C and D",
-            "minValue": fl,
+            "formula": "A and B and C and D and E",
+            "minValue": LEADER_MIN_VALUE,
             "ctx": True,
             "naverSearch": True,
             "noPm": True,            # 오후장 수급은 이 조건식의 판정·표시에 쓰지 않는다(행의 '오후장' 배지 금지)
@@ -3143,13 +3334,16 @@ def build_scanner_defs(floor=None):
                  "detail": "주도 섹터 점유율 상위(3~4개) 또는 시총 대비 회전율 상위 2종목↑ 섹터"},
                 {"key": "B", "label": "섹터 내 거래대금 1~3위",
                  "detail": f"그 섹터에서 당일 거래대금 순위 {LEADER_SECTOR_RANK}위 이내"},
-                {"key": "C", "label": f"당일 거래대금 {fl}억↑",
-                 "detail": f"당일 거래대금 {fl}억 이상"},
+                {"key": "C", "label": f"당일 거래대금 {LEADER_MIN_VALUE}억↑",
+                 "detail": f"당일 거래대금 {LEADER_MIN_VALUE}억 이상"},
                 {"key": "D", "label": f"당일 +{LEADER_MIN_CHG:g}%↑",
                  "detail": f"당일 등락률 +{LEADER_MIN_CHG:g}% 이상(주도 섹터 안에서도 강한 상승)"},
+                {"key": "E", "label": f"고점 대비 {LEADER_HIGH_GAP:.0f}% 이내",
+                 "detail": f"현재가가 당일 고점 대비 {abs(LEADER_HIGH_GAP):.0f}% 안쪽 — 대장주라도 윗꼬리로 밀린 자리는 제외"},
             ],
-            "intersection": f"당일 거래대금 {fl}억↑ · "
+            "intersection": f"당일 거래대금 {LEADER_MIN_VALUE}억↑ · "
                             f"주도 섹터 내 거래대금 1~{LEADER_SECTOR_RANK}위 · "
+                            f"당일 고점 대비 {LEADER_HIGH_GAP:.0f}% 이내 · "
                             f"거래대금 내림차순 상위 {LEADER_TOP}종목",
             "rawSource": "시루 자체 조건식 (주도 섹터 점유율·회전율 + 당일 시세 실측)",
             "rawTarget": "주도 섹터·회전율 상위 섹터의 종목(거래대금 순위 1~3위)",
@@ -3157,14 +3351,18 @@ def build_scanner_defs(floor=None):
                 {"key": "A", "text": "[섹터] 주도 섹터 점유율 상위 3~4개 또는 시총 대비 회전율 상위 "
                                       "2종목↑ 섹터에 소속"},
                 {"key": "B", "text": f"[섹터] 그 섹터 안 당일 거래대금 순위 {LEADER_SECTOR_RANK}위 이내"},
-                {"key": "C", "text": f"[당일] 누적 거래대금 {fl}억 이상"},
+                {"key": "C", "text": f"[당일] 누적 거래대금 {LEADER_MIN_VALUE}억 이상"},
                 {"key": "D", "text": f"[당일] 등락률 +{LEADER_MIN_CHG:g}% 이상"},
+                {"key": "E", "text": f"[당일] 현재가 ≥ 당일 고점 × {1 + LEADER_HIGH_GAP / 100:.2f} "
+                                      f"(고점 대비 {abs(LEADER_HIGH_GAP):.0f}% 이내 — v1.24)"},
                 {"key": "표시", "text": f"네이버 증권 실시간 검색 상위 {LEADER_SEARCH_SIZE} 안에 들면 "
                                            "검색 순위를 이유 줄에 함께 표시(조건 판정에는 쓰지 않음)"},
             ],
-            "rawFormula": "A and B and C and D",
-            "rawIntersection": f"당일 거래대금 {fl}억+ 교집합 · "
-                                f"주도 섹터 내 1~{LEADER_SECTOR_RANK}위 · 거래대금 내림차순 상위 {LEADER_TOP}종목",
+            "rawFormula": "A and B and C and D and E",
+            "rawIntersection": f"당일 거래대금 {LEADER_MIN_VALUE}억+ 교집합 · "
+                                f"주도 섹터 내 1~{LEADER_SECTOR_RANK}위 · "
+                                f"당일 고점 대비 {LEADER_HIGH_GAP:.0f}% 이내 · "
+                                f"거래대금 내림차순 상위 {LEADER_TOP}종목",
             "rawNote": "주도 섹터와 회전율 섹터의 종목 목록은 점유율·회전율 카드에 보이는 그 종목·그 "
                        "순서입니다(그 섹터에서 거래대금 큰 순서). 그래서 종목 줄의 `반도체 2위`는 그날 "
                        "반도체 카드의 두 번째 종목이라는 뜻입니다. 네이버 실시간 검색 순위는 참고"
@@ -3387,6 +3585,7 @@ def build_scanner_scan(definition, series, info, extra_codes, now, *, deep_serie
                 "mcap": row[7] if len(row) > 7 else None,
                 "turn": row[8] if len(row) > 8 else None,
                 "sector_rank": sector_rank.get(theme),
+                "sector_rank_map": sector_rank,
                 "sector_share": sector_share.get(theme),
                 "dominance_top": dominance_top,
                 "leader": leader_map.get(code),
@@ -3452,7 +3651,7 @@ def build_scanner_scan(definition, series, info, extra_codes, now, *, deep_serie
                     "winN", "winM", "winRule", "relPct",
                     "pullback", "surge", "ma20dist", "volRatio",
                     "ma5_10SpreadPct", "ma10_20SpreadPct", "ma5_20SpreadPct",
-                    "maAlign", "maOverheat",
+                    "maAlign", "maOverheat", "highGap", "sectorHistory",
                     "sector", "sectorRank", "naverSearchRank", "reason"):
             if scan.get(key) is not None:
                 item[key] = scan[key]
@@ -3475,6 +3674,7 @@ def build_scanner_scan(definition, series, info, extra_codes, now, *, deep_serie
         "asOf": bar_date,
         "basis": f"{bar_date[:4]}-{bar_date[4:6]}-{bar_date[6:]} 종가" if len(bar_date) == 8 else "",
         "updatedAt": now.isoformat(timespec="seconds"),
+        "filterVer": SCAN_FILTER_VER,
         "scanned": scanned,
         "passed": len(hits),
         "passedTotal": passed_total,
@@ -3497,8 +3697,64 @@ def build_scanner_scan(definition, series, info, extra_codes, now, *, deep_serie
     return result
 
 
+def recent_sector_history(entries, today, days=PULLBACK_SECTOR_DAYS):
+    """최근 N거래일(오늘 포함) 주도섹터 테마 집합 — 급등후 눌림목의 '주도섹터 이력' 필터.
+
+    · data.json 의 날짜별 항목 `sectorDominance` 에서 점유율 상위 섹터와 회전율 상위 섹터 이름을 모은다
+      (화면·주도섹터 대장주가 '주도 섹터'로 부르는 이름과 같은 기준)
+    · 그날 집계가 없는 날은 건너뛴다 — 없는 값을 지어내지 않는다
+    · 오늘(today)도 포함한다. 돌려주는 값이 비면 화면·계산 모두 이 필터를 적용하지 않는다
+    """
+    out: set[str] = set()
+    by_date = {str(e.get("date")): e for e in (entries or [])
+               if isinstance(e, dict) and str(e.get("date") or "") <= str(today)}
+    for date in sorted(by_date)[-int(days):]:
+        dom = by_date[date].get("sectorDominance") or {}
+        pools = list(dom.get("sectors") or []) + list((dom.get("turnover") or {}).get("sectors") or [])
+        for sec in pools:
+            name = str((sec or {}).get("name") or "")
+            if name and name != "개별이슈":
+                out.add(name)
+    return out
+
+
+def sector_rank_all(all_stocks, dominance=None):
+    """당일 주도섹터 **전체 순위** — 점유율(상승 종목 거래대금 합) 순서 그대로 1위부터.
+
+    · 화면 점유율 카드(sectorDominance.sectors)는 상위 3~4개만 남기지만,
+      조건식 필터('당일 주도섹터 상위 5개 테마')는 그 뒤 순위도 필요해 같은 규칙으로 전체를 다시 줄 세운다
+      (점유율 = 섹터 합산 거래대금 ÷ +2% 이상 종목 거래대금 — build_sector_dominance 와 같은 모수·같은 순서)
+    · 회전율 상위 섹터(turnover.sectors) 중 점유율 순위에 없는 이름은 뒤에 이어 붙인다
+      — 주도 섹터 대장주·회전율 카드가 '주도 섹터'로 보는 이름을 놓치지 않게
+    · 상승 종목이 없는 날은 카드·회전율 섹터만으로 순위를 만든다
+    """
+    rows = [r for r in (all_stocks or [])
+            if isinstance(r, list) and len(r) >= 7 and r[6] and (r[5] or 0) > 0 and _is_rising(r)]
+    total = sum(r[5] for r in rows)
+    rank: dict[str, int] = {}
+    if rows and total > 0:
+        groups: dict[str, float] = {}
+        for r in rows:
+            name = theme_of(r[1], r[6])
+            groups[name] = groups.get(name, 0.0) + r[5]
+        for i, (name, _v) in enumerate(sorted(groups.items(), key=lambda kv: -kv[1]), 1):
+            if name and name != "개별이슈":
+                rank[name] = i
+    nxt = len(rank) + 1
+    pools = list((dominance or {}).get("sectors") or [])
+    pools += list(((dominance or {}).get("turnover") or {}).get("sectors") or [])
+    for sec in pools:
+        name = str((sec or {}).get("name") or "")
+        if not name or name == "개별이슈" or name in rank:
+            continue
+        rank[name] = nxt
+        nxt += 1
+    return rank
+
+
 def build_condition_scan(series, all_stocks, extra_codes, now, *, deep_series=None,
-                         index_chg=None, investor=None, dominance=None, captured_at=None):
+                         index_chg=None, investor=None, dominance=None, captured_at=None,
+                         sector_history=None):
     """등록된 조건식 전부(SCANNER_DEFS)를 계산해 스캔 결과를 만든다.
 
     반환값은 메모리에서만 쓰는 모양이다 — 저장은 apply_scan 이 암호화해
@@ -3509,6 +3765,7 @@ def build_condition_scan(series, all_stocks, extra_codes, now, *, deep_series=No
     · dominance  : 당일 주도 섹터 점유율(sectorDominance) — 주도돌파 100점의 '주도 섹터' 점수
     · captured_at: {(조건식명, 종목코드): "HH:MM"} — 같은 날 이미 잡힌 종목의 최초 포착 시각
                    (없는 종목은 이번 실행 시각으로 새로 적는다)
+    · sector_history: 최근 5거래일 주도섹터 테마 이름 집합(급등후 눌림목 F 조건) — 없으면 거르지 않는다
     """
     if not series:
         return None
@@ -3530,19 +3787,19 @@ def build_condition_scan(series, all_stocks, extra_codes, now, *, deep_series=No
                      key=lambda c: -((info.get(c) or [None] * 6)[5] or 0))
     pm_codes = set(str(c) for c in (extra_codes or ()))
     # 주도 섹터 — 이름→순위·점유율 (theme_of 로 묶은 이름 그대로)
-    sector_rank, sector_share = {}, {}
-    sectors = (dominance or {}).get("sectors") or []
-    for idx, sec in enumerate(sectors):
-        sec_name = str(sec.get("name") or "")
-        if not sec_name or sec_name == "개별이슈":
-            continue
-        sector_rank[sec_name] = idx + 1
-        if sec.get("share") is not None:
+    #   · 순위: 점유율 **전체** 순위(sector_rank_all) — 화면 카드가 상위 3~4개만 남기지 않고,
+    #     '당일 주도섹터 상위 5개 테마' 같은 조건식별 필터가 실제로 5개까지 셀 수 있게 한다
+    sector_rank = sector_rank_all(all_stocks, dominance)
+    sector_share = {}
+    for sec in (dominance or {}).get("sectors") or []:
+        sec_name = str((sec or {}).get("name") or "")
+        if sec_name and sec_name != "개별이슈" and sec.get("share") is not None:
             sector_share[sec_name] = sec["share"]
     ctx_base = {"pm_flow": flow, "pm_codes": pm_codes,
                 "index_chg": index_chg or {}, "investor": investor or {},
                 "sector_rank": sector_rank, "sector_share": sector_share,
-                "dominance_top": len(sectors),
+                "sector_history": set(sector_history or ()),
+                "dominance_top": len((dominance or {}).get("sectors") or []),
                 "leader_map": leader_rank_map(dominance),
                 "naver_rank": {}} 
     if any(defn.get("naverSearch") for defn in SCANNER_DEFS):
@@ -5216,7 +5473,8 @@ def scan_only(argv):
                                  index_chg=index_change_map(entry),
                                  investor=(entry.get("investorStreak") or {}).get("stocks"),
                                  dominance=entry.get("sectorDominance"),
-                                 captured_at=carried_capture_times(entry))
+                                 captured_at=carried_capture_times(entry),
+                                 sector_history=recent_sector_history([entry] + data, entry.get("date")))
     if not result or not result["meta"].get("asOf"):
         log("  · 일봉을 받지 못해 스캔을 만들지 않았습니다 — data.json 그대로 둡니다.")
         return 1
@@ -5665,7 +5923,8 @@ def main(argv):
                                     index_chg=index_change_map(old_entry, kospi, kosdaq),
                                     investor=((old_entry or {}).get("investorStreak") or {}).get("stocks"),
                                     dominance=entry.get("sectorDominance"),
-                                    captured_at=carried_capture_times(old_entry))
+                                    captured_at=carried_capture_times(old_entry),
+                                    sector_history=recent_sector_history([entry] + old_data, date_str))
         if scan and apply_scan(entry, scan):
             log(f"    조건식×수급: {scan['meta']['scanned']}종목 계산 → {len(scan['hits'])}종목 포착 (암호화 저장)")
             for sc in scan["scanners"]:
