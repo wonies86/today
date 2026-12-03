@@ -2945,6 +2945,129 @@
     border-radius:0;text-align:center;font-size:10.5px;font-weight:750;color:var(--mute);
   }
 
+  /* ============================================================
+     💬 오늘의 한마디(유동성 체온) · ✨ 오늘의 특징주 — v1.20 (2026-12-03)
+     · 심플 탭에서 지수 등락보다 '돈의 체급'과 '오늘 튄 종목·이유'를 먼저 읽게 한다
+     · 2,000억↑ 거래대금 배지는 다크·라이트 모두에서 대비를 확보한다(앰버 형광)
+     ============================================================ */
+  #viewSimple{
+    --liq-hot:#b3261e; --liq-hot-bg:#fff1f0; --liq-hot-bd:#f2c4c0;
+    --liq-mid:#8a4b00; --liq-mid-bg:#fff6e8; --liq-mid-bd:#f0d3a4;
+    --liq-thin:#475569; --liq-thin-bg:#f1f4f9; --liq-thin-bd:#dbe3ee;
+    --liq-amber:#7a4300; --liq-amber-bg:#fff0c9; --liq-amber-bd:#e8b95e;
+    --liq-amber-glow:0 0 0 1px rgba(232,185,94,.55), 0 0 9px -1px rgba(245,158,11,.55);
+  }
+  html[data-theme="dark"] #viewSimple{
+    --liq-hot:#ff90a2; --liq-hot-bg:#2a1218; --liq-hot-bd:#65303c;
+    --liq-mid:#ffd166; --liq-mid-bg:#2a2010; --liq-mid-bd:#6b5223;
+    --liq-thin:#a3b3c9; --liq-thin-bg:#171e2b; --liq-thin-bd:#2c3646;
+    --liq-amber:#ffd97a; --liq-amber-bg:#33270c; --liq-amber-bd:#8a6a24;
+    --liq-amber-glow:0 0 0 1px rgba(255,209,102,.30), 0 0 11px -1px rgba(255,209,102,.45);
+  }
+  #viewSimple .liq{
+    position:relative;margin:8px 0 0;padding:11px 12px 10px 14px;overflow:hidden;
+  }
+  #viewSimple .liq[hidden]{display:none}
+  #viewSimple .liq::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--liq-thin);
+  }
+  #viewSimple .liq.hot::before{background:var(--liq-hot)}
+  #viewSimple .liq.mid::before{background:var(--liq-mid)}
+  #viewSimple .liq.thin::before{background:var(--liq-thin)}
+  #viewSimple .liq-head{display:flex;align-items:center;gap:6px;min-width:0}
+  #viewSimple .liq-title{
+    margin:0;display:flex;align-items:baseline;gap:5px;min-width:0;
+    font-size:11.5px;font-weight:800;letter-spacing:-.01em;color:var(--ink);white-space:nowrap;
+  }
+  #viewSimple .liq-sub{font-size:9.5px;font-weight:700;color:var(--mute);letter-spacing:0}
+  #viewSimple .liq-grade{
+    margin-left:auto;flex:0 0 auto;padding:2px 8px;border-radius:999px;border:1px solid;
+    font-size:10.5px;font-weight:850;letter-spacing:.01em;white-space:nowrap;
+  }
+  #viewSimple .liq.hot .liq-grade{color:var(--liq-hot);background:var(--liq-hot-bg);border-color:var(--liq-hot-bd)}
+  #viewSimple .liq.mid .liq-grade{color:var(--liq-mid);background:var(--liq-mid-bg);border-color:var(--liq-mid-bd)}
+  #viewSimple .liq.thin .liq-grade{color:var(--liq-thin);background:var(--liq-thin-bg);border-color:var(--liq-thin-bd)}
+  #viewSimple .liq-body{display:flex;align-items:center;gap:9px;margin-top:7px;min-width:0}
+  #viewSimple .liq-num{display:flex;align-items:baseline;gap:4px;flex:0 0 auto;min-width:0}
+  #viewSimple .liq-num b{
+    font-size:26px;font-weight:820;line-height:1;letter-spacing:-.03em;color:var(--ink);
+    font-variant-numeric:tabular-nums;
+  }
+  #viewSimple .liq-num span{font-size:10px;font-weight:750;color:var(--ink-2);white-space:nowrap}
+  #viewSimple .liq-meter{display:flex;gap:2px;margin-left:auto;flex:0 0 auto}
+  #viewSimple .liq-meter i{width:8px;height:4px;border-radius:2px;background:var(--line-3,var(--line));opacity:.75}
+  #viewSimple .liq.hot .liq-meter i.on{background:var(--liq-hot);opacity:1}
+  #viewSimple .liq.mid .liq-meter i.on{background:var(--liq-mid);opacity:1}
+  #viewSimple .liq.thin .liq-meter i.on{background:var(--liq-thin);opacity:1}
+  #viewSimple .liq-kpi{margin-top:3px;font-size:10.5px;font-weight:650;color:var(--ink-2);line-height:1.45}
+  #viewSimple .liq-kpi b{font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+  #viewSimple .liq-line{margin:5px 0 0;font-size:11.5px;line-height:1.55;color:var(--ink-2);font-weight:550}
+  #viewSimple .liq-line b{font-weight:800;color:var(--ink)}
+  #viewSimple .liq-foot{margin:6px 0 0;font-size:9.5px;line-height:1.4;color:var(--mute)}
+
+  #viewSimple .feat{
+    margin:12px 0 0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  #viewSimple .feat[hidden]{display:none}
+  #viewSimple .feat-head{display:flex;align-items:baseline;gap:6px;padding:11px 12px 7px;min-width:0}
+  #viewSimple .feat-title{margin:0;font-size:13px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+  #viewSimple .feat-meta{
+    margin-left:auto;font-size:9.5px;font-weight:650;color:var(--mute);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;min-width:0;
+  }
+  #viewSimple .feat-list{list-style:none;margin:0;padding:0}
+  #viewSimple .feat-list li + li{border-top:1px solid var(--line-2)}
+  #viewSimple .fr{
+    display:grid;grid-template-columns:17px minmax(0,1fr) 11px;gap:7px;align-items:start;
+    width:100%;padding:8px 12px;border:0;background:transparent;text-align:left;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #viewSimple .fr:active{background:var(--bg-soft)}
+  #viewSimple .fr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  #viewSimple .fr-no{
+    padding-top:2px;text-align:center;font-size:10.5px;font-weight:750;color:var(--mute);
+    font-variant-numeric:tabular-nums;
+  }
+  #viewSimple .fr-main{display:block;min-width:0}
+  #viewSimple .fr-top{display:flex;align-items:center;gap:5px;min-width:0}
+  #viewSimple .fr-name{
+    flex:0 1 auto;min-width:0;font-size:12.5px;font-weight:800;letter-spacing:-.02em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  #viewSimple .fr-bd{
+    flex:0 0 auto;padding:1px 5px;border-radius:5px;border:1px solid var(--violet-soft);
+    background:var(--violet-soft);color:var(--accent);font-size:9px;font-weight:800;white-space:nowrap;
+  }
+  #viewSimple .fr-bd.down{border-color:var(--down-soft);background:var(--down-soft);color:var(--down)}
+  #viewSimple .fr-chg{
+    margin-left:auto;flex:0 0 auto;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+  }
+  #viewSimple .fr-val{
+    flex:0 0 auto;padding:1px 5px;border-radius:5px;border:1px solid var(--line);
+    background:var(--bg-soft);color:var(--ink-2);font-size:9.5px;font-weight:800;
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  #viewSimple .fr-val.hi{
+    color:var(--liq-amber);background:var(--liq-amber-bg);border-color:var(--liq-amber-bd);
+    box-shadow:var(--liq-amber-glow);
+  }
+  #viewSimple .fr-why{
+    display:-webkit-box;margin-top:2px;overflow:hidden;
+    -webkit-line-clamp:2;-webkit-box-orient:vertical;
+    font-size:10.5px;line-height:1.5;color:var(--ink-2);font-weight:550;
+  }
+  #viewSimple .fr-why b{font-weight:800;color:var(--ink)}
+  #viewSimple .fr-go{padding-top:1px;font-size:13px;line-height:1.1;color:var(--mute);text-align:right}
+  #viewSimple .feat-more{
+    display:block;width:calc(100% - 24px);margin:0 12px 10px;padding:7px 0;
+    border:1px solid var(--line);border-radius:9px;background:var(--bg-soft);color:var(--ink-2);
+    font-size:11px;font-weight:750;cursor:pointer;
+  }
+  #viewSimple .feat-more[hidden]{display:none}
+  #viewSimple .feat-foot{margin:0;padding:0 12px 10px;font-size:9.5px;line-height:1.45;color:var(--mute)}
+
   @media (max-width:640px){
     /* 좁은 화면: 토글·날짜 칩·새로고침만 남기고 브랜드명·스탬프는 접는다 */
     .brand-name{display:none}
@@ -5492,6 +5615,23 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
       <!-- 3구간 역할 안내 — 지금 시각 구간을 기본으로, 다른 구간은 위 전환으로 -->
       <section class="srole" id="sRole" aria-label="지금 구간의 역할"></section>
 
+      <!-- 💬 오늘의 한마디 (유동성 체온) — v1.20 (2026-12-03)
+           지수 등락 대신 `오늘 2,000억↑ 몇 종목 · 유동성 체급(활황/보통/얇은 장)`을 먼저 읽게 한다.
+           숫자는 data.json `liquidityNote` → 없으면 allStocks·sectorDominance·watchlist 순서로 계산 -->
+      <section class="liq card" id="sLiq" aria-labelledby="sLiqTitle" hidden>
+        <div class="liq-head">
+          <h2 class="liq-title" id="sLiqTitle"><span aria-hidden="true">💬</span> 오늘의 한마디 <span class="liq-sub">유동성 체온</span></h2>
+          <span class="liq-grade" id="sLiqGrade"></span>
+        </div>
+        <div class="liq-body">
+          <div class="liq-num" id="sLiqNum"></div>
+          <div class="liq-meter" id="sLiqMeter" aria-hidden="true"></div>
+        </div>
+        <p class="liq-kpi" id="sLiqKpi"></p>
+        <p class="liq-line" id="sLiqLine"></p>
+        <p class="liq-foot" id="sLiqFoot"></p>
+      </section>
+
       <section class="card strip" id="sStrip" aria-label="지수·수급 요약"></section>
 
       <!-- 구간별 핵심 — 장전: 전일 수급·해외·야간 / 정규장: 신선도 / 애프터: 마감 결산·패턴·NXT -->
@@ -5556,6 +5696,19 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
         <p class="dom-foot" id="pmFoot"></p>
       </section>
       </div>
+
+      <!-- ✨ 오늘의 특징주 — v1.20 (2026-12-03)
+           data.json `featuredStocks`(name·code·chgPct·valueEok·reason·badge)를 기본 5종목만 보이고
+           `더보기`로 전체를 편다. 없으면 관찰 5선(watchlist)으로 폴백하고, 사유가 없으면 섹션을 숨긴다 -->
+      <section class="feat" id="sFeat" aria-labelledby="sFeatTitle" hidden>
+        <div class="feat-head">
+          <h2 class="feat-title" id="sFeatTitle"><span aria-hidden="true">✨</span> 오늘의 특징주</h2>
+          <span class="feat-meta" id="sFeatMeta"></span>
+        </div>
+        <ol class="feat-list" id="sFeatList"></ol>
+        <button type="button" class="feat-more" id="sFeatMore" aria-expanded="false" aria-controls="sFeatList" hidden></button>
+        <p class="feat-foot" id="sFeatFoot">시세·거래대금 data.json 실측 · 매수 추천 아님</p>
+      </section>
 
       <!-- 섹터별 상위 종목 카드·전 종목 랭킹은 상세 탭으로 옮겼다(2026-12-01 역할 분리) — 심플은 점유율 막대·범례까지만 -->
       <button type="button" class="s-go-detail" data-goto-mode="detail">
@@ -5914,7 +6067,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.19 · 2026.12.03<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.20 · 2026.12.03<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -10654,7 +10807,9 @@ const REPORT_DATA = [
   /* 클릭 대상(이름 또는 관찰 종목 객체) → 모달이 쓸 종목 데이터 */
   function stockTarget(target, report) {
     if (target && typeof target === "object" && target.name) {
-      return Object.assign({}, target, { hasManual: true });
+      return Object.assign({}, target, {
+        hasManual: target.hasManual === undefined ? true : !!target.hasManual
+      });
     }
     const name = String(target || "").trim();
     if (!name) return null;
@@ -10707,7 +10862,8 @@ const REPORT_DATA = [
       (w.ticker ? "<span>" + esc(w.ticker) + "</span>" : "") +
       (w.market ? "<span>" + esc(w.market) + "</span>" : "") +
       (w.sector ? "<span>" + esc(taSectorLabel(w.sector)) + "</span>" : "") +
-      (w.hasManual ? "<span>관찰 5선</span>" : "<span>전 종목 시세 인덱스</span>");
+      (w.sourceNote ? "<span>" + esc(w.sourceNote) + "</span>"
+        : w.hasManual ? "<span>관찰 5선</span>" : "<span>전 종목 시세 인덱스</span>");
 
     syncTaTabs();
     renderTaBody();
@@ -15872,11 +16028,274 @@ const REPORT_DATA = [
     syncSums(document);
   }
 
+  /* ---------------- 💬 오늘의 한마디 (유동성 체온) · ✨ 오늘의 특징주 (v1.20, 2026-12-03) --------------
+     · 심플 탭에서 지수 등락 대신 '돈의 체급'과 '오늘 특징이 된 종목·이유'를 30초에 읽게 한다
+     · 숫자는 data.json 실측값만 — `liquidityNote`(문자열 또는 {badge, summary, over2000Count})가
+       있으면 그대로 쓰고, 없으면 allStocks → +2%↑ sectorDominance → watchlist 순서로 계산한다
+     · 전 종목 목록이 없는 날은 2,000억↑를 '확인된 범위(부분)'로만 세고 근거를 카드에 밝힌다
+     ------------------------------------------------------------------------------------------------- */
+  const LIQ_2000 = 2000;
+  const LIQ_300 = 300;
+  const FEAT_TOP = 5;
+  const SFEAT = { open: false, date: "" };
+
+  /* "3,259억" · "4.0조" · "4조3,264억" · "2,300" → 3259 / 40000 / 43264 / 2300 */
+  function liqEokOf(v) {
+    if (v == null || v === "") return null;
+    const s = String(v).replace(/,/g, "");
+    const jo = s.match(/([\d.]+)\s*조/);
+    const eok = s.match(/([\d.]+)\s*억/);
+    if (jo || eok) {
+      const n = (jo ? parseFloat(jo[1]) * 10000 : 0) + (eok ? parseFloat(eok[1]) : 0);
+      return isNaN(n) ? null : n;
+    }
+    const n = parseFloat(s.replace(/[^0-9.\-]/g, ""));
+    return isNaN(n) ? null : n;
+  }
+  function liqMoney(v) {
+    if (!(v > 0)) return "—";
+    const n = Math.round(v);
+    if (n >= 10000) {
+      const jo = Math.floor(n / 10000), rest = n % 10000;
+      return jo.toLocaleString("ko-KR") + "조" + (rest ? rest.toLocaleString("ko-KR") + "억" : "");
+    }
+    return n.toLocaleString("ko-KR") + "억";
+  }
+  function liqGradeKey(label) {
+    const t = String(label || "");
+    if (/활황|뜨거|뜨겁|hot/i.test(t)) return "hot";
+    if (/보통|평|normal/i.test(t)) return "mid";
+    if (/얇|한산|조용|차갑|cold|thin/i.test(t)) return "thin";
+    return "mid";
+  }
+  const LIQ_GRADE_FULL = (c) => (c >= 8 ? { key: "hot", label: "활황" }
+    : c >= 3 ? { key: "mid", label: "보통" } : { key: "thin", label: "얇은 장" });
+  const LIQ_GRADE_UNIV = (v) => (v >= 80000 ? { key: "hot", label: "활황" }
+    : v >= 30000 ? { key: "mid", label: "보통" } : { key: "thin", label: "얇은 장" });
+
+  /* 그날 자료로 셀 수 있는 유동성 — full(전 종목) / 부분(+2%↑) / null */
+  function liqStats(report) {
+    if (!report) return null;
+    const rows = Array.isArray(report.allStocks) ? report.allStocks : [];
+    if (rows.length) {
+      let c2 = 0, v2 = 0, c3 = 0, v3 = 0, top = null;
+      rows.forEach((s) => {
+        const v = liqEokOf(s[5]);
+        if (!(v > 0)) return;
+        if (v >= LIQ_2000) { c2++; v2 += v; }
+        if (v >= LIQ_300) { c3++; v3 += v; }
+        if (!top || v > top.valueEok) top = { name: s[1], code: s[0], valueEok: v, chg: Number(s[4]) };
+      });
+      return { full: true, universe: rows.length, count2000: c2, eok2000: v2, count300: c3, eok300: v3, top };
+    }
+    const sd = report.sectorDominance || {};
+    const universe = Number(sd.universe) || 0;
+    const totalEok = Number(sd.totalEok) || 0;
+    if (!universe || !totalEok) return null;
+    const seen = Object.create(null);
+    let c2 = 0, v2 = 0, top = null;
+    const take = (code, name, val, chg) => {
+      const k = code || name;
+      const v = liqEokOf(val);
+      if (!k || seen[k] || !(v > 0)) return;
+      seen[k] = 1;
+      if (v >= LIQ_2000) { c2++; v2 += v; }
+      if (!top || v > top.valueEok) top = { name, code, valueEok: v, chg: Number(chg) };
+    };
+    (sd.sectors || []).forEach((sec) => (sec.stocks || []).forEach((s) => take(s.code, s.name, s.valueEok, s.chg)));
+    (report.watchlist || []).forEach((w) => take(w.ticker, w.name, w.turnover, w.chg));
+    return { full: false, universe, totalEok, count2000: c2, eok2000: v2, top, partial: true };
+  }
+
+  function renderSimpleLiquidity(report) {
+    const box = $("#sLiq");
+    if (!box) return;
+    const note = report && report.liquidityNote;
+    const st = liqStats(report);
+    const obj = note && typeof note === "object" ? note : null;
+    const text = typeof note === "string" ? note.trim() : "";
+
+    /* 표시할 숫자 — note 우선, 없으면 계산값 */
+    let count = obj && obj.over2000Count != null ? Number(obj.over2000Count) : null;
+    if (count == null || isNaN(count)) count = st && st.full ? st.count2000 : null;
+    if (count == null && !st && !text) { box.hidden = true; return; }
+
+    let grade = null;
+    if (obj && obj.badge) grade = { key: liqGradeKey(obj.badge), label: String(obj.badge) };
+    else if (count != null) grade = LIQ_GRADE_FULL(count);
+    else if (st) grade = LIQ_GRADE_UNIV(st.totalEok || 0);
+    if (!grade) grade = { key: "mid", label: "—" };
+
+    let kpi = "";
+    if (obj && obj.over300Count != null) {
+      /* 오늘 날짜의 liquidityNote 는 전 종목으로 센 값 — 부분 집계보다 먼저 보여 준다 */
+      kpi = "300억↑ <b>" + Number(obj.over300Count) + "종목</b>" +
+        (obj.over300Eok != null ? " · " + liqMoney(Number(obj.over300Eok)) : "");
+    } else if (st && st.full) {
+      kpi = "300억↑ <b>" + st.count300 + "종목</b> · " + liqMoney(st.eok300);
+    } else if (st) {
+      kpi = "거래대금 <b>" + liqMoney(st.totalEok) + "</b>";
+    }
+
+    let line = obj && obj.summary ? String(obj.summary) : text;
+    if (!line && st) {
+      const t = st.top;
+      if (st.full) {
+        line = t
+          ? "가장 큰 대금은 <b>" + esc(t.name) + " " + liqMoney(t.valueEok) + "</b>(" + sPct(t.chg) +
+            ") — 2,000억↑ " + st.count2000 + "종목이 " + liqMoney(st.eok2000) + "을 만들었습니다."
+          : "2,000억↑ " + st.count2000 + "종목의 거래대금이 " + liqMoney(st.eok2000) + "입니다.";
+      } else {
+        line = t
+          ? "가장 큰 대금은 <b>" + esc(t.name) + " " + liqMoney(t.valueEok) + "</b>(" + sPct(t.chg) +
+            ") — 상승 +2%↑ " + st.universe + "종목에 돈이 몰린 폭으로 체온을 봅니다."
+          : "상승 +2%↑ " + st.universe + "종목의 거래대금이 " + liqMoney(st.totalEok) + "입니다.";
+      }
+    }
+
+    let foot;
+    if (text || obj) {
+      foot = "근거 · " + ((obj && obj.asOf) || report.priceBasis || report.stamp || "") + " · 매수 추천 아님";
+    } else if (st && st.full) foot = "근거 · 전 종목 " + st.universe + "종목 거래대금 · 매수 추천 아님";
+    else foot = "근거 · 상승 +2%↑ " + st.universe + "종목(전 종목 목록 없는 날) · 매수 추천 아님";
+
+    box.hidden = false;
+    box.className = "liq card " + grade.key;
+    const num = $("#sLiqNum");
+    if (num) num.innerHTML = "<b>" + (count != null ? count : st ? st.universe : "—") + "</b><span>" +
+      (count != null ? "2,000억↑ 종목" : "+2%↑ 종목") + "</span>";
+    const gradeEl = $("#sLiqGrade");
+    if (gradeEl) gradeEl.textContent = grade.label;
+    const meter = $("#sLiqMeter");
+    if (meter) {
+      const on = grade.key === "hot" ? 5 : grade.key === "mid" ? 3 : 1;
+      let h = "";
+      for (let i = 0; i < 5; i++) h += '<i class="' + (i < on ? "on" : "") + '"></i>';
+      meter.innerHTML = h;
+    }
+    const kEl = $("#sLiqKpi");
+    if (kEl) { kEl.innerHTML = kpi; kEl.hidden = !kpi; }
+    const lEl = $("#sLiqLine");
+    if (lEl) { lEl.innerHTML = rich(line || ""); lEl.hidden = !line; }
+    const fEl = $("#sLiqFoot");
+    if (fEl) fEl.textContent = foot;
+  }
+
+  /* ---- ✨ 오늘의 특징주 ---- */
+  function featOneLine(t) {
+    const s = String(t || "").trim();
+    /* 첫 문장만 — "4.0조" 같은 소수점에서 끊기지 않게 마침표 뒤 공백/끝을 기준으로 찾는다 */
+    const m = s.search(/[.!?](\s|$)/);
+    const cut = m >= 0 ? s.slice(0, m + 1) : s;
+    return cut.length > 92 ? cut.slice(0, 90) + "…" : cut;
+  }
+  function featItems(report) {
+    const fs = report && Array.isArray(report.featuredStocks) ? report.featuredStocks : [];
+    const items = fs.filter((s) => s && s.name).map((s) => ({
+      name: String(s.name), code: s.code || "", market: s.market || "", sector: s.sector || "",
+      chgPct: s.chgPct == null || isNaN(Number(s.chgPct)) ? null : Number(s.chgPct),
+      valueEok: s.valueEok == null || isNaN(Number(s.valueEok)) ? null : Number(s.valueEok),
+      reason: s.reason || "", badge: s.badge || "", price: s.price,
+    }));
+    if (items.length) return { items, src: "featured" };
+    /* 폴백 — 사유(why/whySummary)가 있는 관찰 5선. 사유가 전혀 없으면 빈 카드를 띄우지 않는다 */
+    const wl = ((report && report.watchlist) || []).filter((w) => w && w.name && (w.why || w.whySummary));
+    if (!wl.length) return { items: [], src: "" };
+    return {
+      items: wl.map((w) => ({
+        name: String(w.name), code: w.ticker || "", market: w.market || "", sector: w.sector || "",
+        chgPct: w.chg == null || isNaN(Number(w.chg)) ? null : Number(w.chg),
+        valueEok: liqEokOf(w.turnover),
+        reason: String(w.whySummary || featOneLine(w.why)), badge: "관찰", price: w.price,
+      })),
+      src: "watch",
+    };
+  }
+  function featPrice(report, code) {
+    if (!code) return null;
+    const rows = report && Array.isArray(report.allStocks) ? report.allStocks : [];
+    const r = rows.find((s) => s[0] === code);
+    if (r) return Number(r[3]) || null;
+    const w = ((report && report.watchlist) || []).find((x) => x.ticker === code);
+    const p = w ? liqEokOf(w.price) : null;
+    return p || null;
+  }
+  function featTarget(it, report) {
+    const price = it.price != null ? Number(it.price) : featPrice(report, it.code);
+    const rows = report && Array.isArray(report.allStocks) ? report.allStocks : [];
+    const row = it.code ? rows.find((s) => s[0] === it.code) : null;
+    return {
+      name: it.name,
+      ticker: it.code,
+      market: it.market || (row ? row[2] : ""),
+      sector: it.sector || (row ? row[6] : ""),
+      price: price ? Number(price).toLocaleString("ko-KR") : "",
+      chg: it.chgPct,
+      turnover: it.valueEok != null ? Number(it.valueEok).toLocaleString("ko-KR") + "억" : "",
+      why: it.reason || "",
+      hasManual: false,
+      sourceNote: "오늘의 특징주",
+    };
+  }
+
+  function renderSimpleFeatured(report) {
+    const box = $("#sFeat");
+    if (!box) return;
+    const pack = featItems(report);
+    const items = pack.items;
+    if (!items.length) { box.hidden = true; return; }
+    if (SFEAT.date !== (report.date || "")) { SFEAT.date = report.date || ""; SFEAT.open = false; }
+    box.hidden = false;
+
+    const d = String(report.date || "");
+    const md = d ? Number(d.slice(5, 7)) + "/" + Number(d.slice(8, 10)) : "";
+    const meta = $("#sFeatMeta");
+    if (meta) {
+      meta.textContent = pack.src === "watch" ? md + " 관찰 5선 폴백"
+        : (report.defaultSession === "aft" ? md + " 정규장 종가 기준"
+          : md + " " + (report.stamp || "장중") + " 실측");
+    }
+
+    const list = $("#sFeatList");
+    const show = SFEAT.open ? items : items.slice(0, FEAT_TOP);
+    if (list) {
+      list.innerHTML = show.map((it, i) => {
+        const down = it.chgPct != null && it.chgPct < 0;
+        return '<li><button type="button" class="fr" data-feat="' + i + '" aria-haspopup="dialog" ' +
+          'aria-label="' + esc(it.name) + ' 종목 정보 보기">' +
+          '<span class="fr-no">' + (i + 1) + "</span>" +
+          '<span class="fr-main"><span class="fr-top">' +
+            '<span class="fr-name">' + esc(it.name) + "</span>" +
+            (it.badge ? '<span class="fr-bd' + (down ? " down" : "") + '">' + esc(it.badge) + "</span>" : "") +
+            '<span class="fr-chg ' + sDir(it.chgPct) + '">' + sPct(it.chgPct) + "</span>" +
+            (it.valueEok != null ? '<span class="fr-val' + (it.valueEok >= LIQ_2000 ? " hi" : "") + '">' +
+              Number(it.valueEok).toLocaleString("ko-KR") + "억</span>" : "") +
+          "</span>" +
+          (it.reason ? '<span class="fr-why">' + rich(it.reason) + "</span>" : "") +
+          "</span>" +
+          '<span class="fr-go" aria-hidden="true">›</span>' +
+        "</button></li>";
+      }).join("");
+    }
+
+    const btn = $("#sFeatMore");
+    if (btn) {
+      btn.hidden = items.length <= FEAT_TOP;
+      btn.textContent = SFEAT.open ? "접기 (" + FEAT_TOP + "종목만)" : "더보기 (전체 " + items.length + "종목)";
+      btn.setAttribute("aria-expanded", String(!!SFEAT.open));
+    }
+    const foot = $("#sFeatFoot");
+    if (foot) foot.textContent = "시세·거래대금 data.json 실측" +
+      (pack.src === "watch" ? "(관찰 5선 폴백)" : "") + " · 매수 추천 아님";
+  }
+
   function renderSimple(report) {
     if (!$("#viewSimple")) return;
+    renderSimpleLiquidity(report);
     renderSimpleStrip(report);
     renderSimpleSessions(report);
     renderSimpleCore(report);
+    renderSimpleFeatured(report);
     renderSimpleWatch(report);
     renderSimpleFine(report);
     syncSimplePanels();
@@ -16252,6 +16671,21 @@ const REPORT_DATA = [
       const report = findReport(activeDate);
       const w = (report.watchlist || [])[Number(btn.getAttribute("data-idx"))];
       if (w) openAnalysis(w, btn, report);
+    });
+    /* ✨ 오늘의 특징주 — 행을 누르면 관찰 5선과 같은 종목 팝업(#taDialog)·더보기 토글 (v1.20) */
+    const featList = $("#sFeatList");
+    if (featList) featList.addEventListener("click", (e) => {
+      const btn = e.target.closest(".fr");
+      if (!btn) return;
+      const report = findReport(activeDate);
+      const items = featItems(report).items;
+      const it = items[Number(btn.getAttribute("data-feat"))];
+      if (it) openAnalysis(featTarget(it, report), btn, report);
+    });
+    const featMore = $("#sFeatMore");
+    if (featMore) featMore.addEventListener("click", () => {
+      SFEAT.open = !SFEAT.open;
+      renderSimpleFeatured(findReport(activeDate));
     });
     const thList = $("#sThreadList");
     if (thList) thList.addEventListener("click", (e) => {
