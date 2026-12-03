@@ -3067,6 +3067,80 @@
   }
   #viewSimple .feat-more[hidden]{display:none}
   #viewSimple .feat-foot{margin:0;padding:0 12px 10px;font-size:9.5px;line-height:1.45;color:var(--mute)}
+  #viewSimple .feat-foot[hidden]{display:none}
+
+  /* ============================================================
+     ✨ 특징주 · 👀 관찰 5선 · 🔄 시나리오 — 한 컨테이너 3탭 (v1.21, 2026-12-03)
+     · 전에 따로 떨어져 있던 세 블록을 탭 하나로 묶었다 — 탭 위 1줄 설명 + 탭별 내용
+     · 잠긴 탭은 자물쇠 표시, 내용은 기존 .tlock 잠금 카드 그대로
+     ============================================================ */
+  #viewSimple .t3{
+    margin:12px 0 0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  #viewSimple .t3-nav{display:flex;gap:3px;padding:4px;background:var(--bg-soft);border-bottom:1px solid var(--line-2)}
+  #viewSimple .t3-nav button{
+    flex:1 1 0;min-width:0;appearance:none;border:0;background:transparent;color:var(--ink-2);
+    font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.03em;padding:8px 3px;
+    border-radius:9px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    transition:background .15s,color .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent;
+  }
+  #viewSimple .t3-nav button[aria-selected="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(16,24,40,.10)}
+  #viewSimple .t3-nav button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  /* 잠긴 탭 표시 — 무료·체험잠금 사용자에게 무엇이 유료인지 */
+  #viewSimple .t3-nav button.lock::after{
+    content:"🔒";margin-left:3px;font-size:9px;vertical-align:1px;opacity:.7
+  }
+  #viewSimple .t3-panel{padding:0 0 2px}
+  #viewSimple .t3-panel[hidden]{display:none}
+  #viewSimple .t3-desc{
+    margin:9px 12px 0;font-size:9.5px;font-weight:700;line-height:1.5;letter-spacing:-.02em;
+    color:var(--mute);word-break:keep-all;overflow-wrap:anywhere;
+  }
+  #viewSimple .t3-meta{
+    margin:3px 12px 0;font-size:9px;font-weight:650;line-height:1.4;color:var(--mute);
+    font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  #viewSimple .t3-meta[hidden]{display:none}
+  #viewSimple .t3-empty{
+    margin:9px 12px 12px;padding:15px 12px;text-align:center;font-size:11px;font-weight:700;
+    line-height:1.6;color:var(--mute);background:var(--bg-soft);border:1px dashed var(--line-3);
+    border-radius:12px;word-break:keep-all;
+  }
+  #viewSimple .t3-empty[hidden]{display:none}
+  #viewSimple .t3-empty b{font-weight:850;color:var(--ink-2)}
+  #viewSimple .t3-panel #sFeatList{margin-top:5px}
+  #viewSimple .t3-panel .panel-head{margin:8px 10px 4px}
+  #viewSimple .t3-panel .watch-meta{margin:0 11px 6px}
+  #viewSimple .t3-panel > .card{margin:4px 8px 8px}
+  #viewSimple .t3-panel .tlock{margin:8px 10px 10px}
+
+  /* 종목명 옆 [속한 섹터] · [핵심 사유] 배지 — 390px 에서 줄바꿈되면 가격·등락이 통째로 다음 줄로 */
+  #viewSimple .fr-nums{margin-left:auto;display:flex;align-items:baseline;gap:4px;flex:0 0 auto}
+  #viewSimple .fr-nums .fr-chg{margin-left:0}
+  #viewSimple .fr-tag{
+    flex:0 0 auto;max-width:104px;padding:1px 5px;border-radius:5px;
+    font-size:9px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;
+  }
+  #viewSimple .fr-tag.tsec{color:var(--ink-2);background:var(--bg-soft);border:1px solid var(--line)}
+  #viewSimple .fr-tag.twhy{color:var(--accent);background:var(--violet-soft);border:1px solid var(--violet-soft)}
+  #viewSimple .fr-tag.twhy.down{color:var(--down);background:var(--down-soft);border-color:var(--down-soft)}
+  /* 관찰 5선 행의 섹터 표시 — 시총·회전율 줄 맨 앞 */
+  #viewSimple .wr-sec{
+    display:inline-block;margin-right:4px;padding:0 4px;border-radius:4px;vertical-align:1px;
+    font-size:8.5px;font-weight:850;letter-spacing:-.02em;color:var(--ink-2);
+    background:var(--bg-soft);border:1px solid var(--line);
+  }
+  html[data-theme="dark"] #viewSimple .t3-nav{background:#141924}
+  html[data-theme="dark"] #viewSimple .t3-nav button[aria-selected="true"]{
+    background:#232c3d;color:#fff;box-shadow:inset 0 0 0 1px #3a465c
+  }
+  html[data-theme="dark"] #viewSimple .fr-tag.tsec,
+  html[data-theme="dark"] #viewSimple .wr-sec{color:#c3ccdb;background:#171e2b;border-color:#2c3646}
+  html[data-theme="dark"] #viewSimple .fr-tag.twhy{color:#c4b5fd;background:#211933;border-color:#3d2e63}
+  html[data-theme="dark"] #viewSimple .fr-tag.twhy.down{color:var(--down);background:var(--down-soft);border-color:var(--down-soft)}
+  html[data-theme="dark"] #viewSimple .t3-empty{background:#121824;border-color:#2c3646}
 
   @media (max-width:640px){
     /* 좁은 화면: 토글·날짜 칩·새로고침만 남기고 브랜드명·스탬프는 접는다 */
@@ -3534,6 +3608,24 @@
 #viewScanner .scx-l2{display:flex;align-items:baseline;gap:6px;margin-top:2px;min-width:0;font-size:9.5px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
 #viewScanner .scx-sc{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#5b21b6}
 #viewScanner .scx-px{display:block;flex:0 0 auto;margin-left:auto;white-space:nowrap}
+/* ⏱ 매수 → 매도 기준 시각 — 매매일지처럼 (v1.21, 2026-12-03) */
+#viewScanner .scx-tr{
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 5px;margin-top:3px;
+  font-size:8.5px;font-weight:700;line-height:1.5;color:var(--mute);letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;
+}
+#viewScanner .scx-tr b{font-weight:850;color:var(--ink-2)}
+#viewScanner .scx-tr i{font-style:normal;font-weight:850;color:var(--ink-2)}
+#viewScanner .scx-tr .tr-arrow{color:#a78bfa;font-weight:900}
+#viewScanner .scx-trade{
+  margin-top:3px;padding-top:3px;border-top:1px dashed var(--line-2);
+  font-size:8px;font-weight:750;line-height:1.45;color:var(--mute);letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;
+}
+#viewScanner .scx-trade b{font-weight:850;color:var(--ink-2);white-space:nowrap}
+html[data-theme="dark"] #viewScanner .scx-tr b,
+html[data-theme="dark"] #viewScanner .scx-tr i,
+html[data-theme="dark"] #viewScanner .scx-trade b{color:#cbd5e1}
 #viewScanner .scx-bd{flex:0 0 auto;font-size:8.5px;font-weight:850;line-height:1.6;border-radius:4px;padding:0 4px;border:1px solid transparent}
 #viewScanner .scx-bd.win{color:#0f766e;background:#ecfdf5;border-color:#99f6e4}
 #viewScanner .scx-bd.loss{color:#be123c;background:#fff1f2;border-color:#fecdd3}
@@ -5697,33 +5789,38 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
       </section>
       </div>
 
-      <!-- ✨ 오늘의 특징주 — v1.20 (2026-12-03)
-           data.json `featuredStocks`(name·code·chgPct·valueEok·reason·badge)를 기본 5종목만 보이고
-           `더보기`로 전체를 편다. `featuredStocks`는 무료 노출 — 관찰 5선(watchlist, 유료 권한)과 섞지 않는다.
-           `featuredStocks`가 없는 날짜(12-02 이전)에는 이 섹션을 숨긴다(2026-12-03 폴백 제거) -->
-      <section class="feat" id="sFeat" aria-labelledby="sFeatTitle" hidden>
-        <div class="feat-head">
-          <h2 class="feat-title" id="sFeatTitle"><span aria-hidden="true">✨</span> 오늘의 특징주</h2>
-          <span class="feat-meta" id="sFeatMeta"></span>
-        </div>
-        <ol class="feat-list" id="sFeatList"></ol>
-        <button type="button" class="feat-more" id="sFeatMore" aria-expanded="false" aria-controls="sFeatList" hidden></button>
-        <p class="feat-foot" id="sFeatFoot">시세·거래대금 data.json 실측 · 매수 추천 아님</p>
-      </section>
-
       <!-- 섹터별 상위 종목 카드·전 종목 랭킹은 상세 탭으로 옮겼다(2026-12-01 역할 분리) — 심플은 점유율 막대·범례까지만 -->
       <button type="button" class="s-go-detail" data-goto-mode="detail">
         <span><b>종목까지 보기</b>섹터별 종목 · 전수 랭킹 · 연속 수급</span>
         <i aria-hidden="true">상세 탭 →</i>
       </button>
 
-      <section class="bottom" aria-label="관찰 종목·순위·기사">
-        <nav class="seg seg-2" id="sBottomTabs" role="tablist" aria-label="하단 보기 선택">
-          <button type="button" role="tab" data-panel="watch" aria-selected="true">관찰 5선</button>
-          <button type="button" role="tab" data-panel="core" aria-selected="false">수급 시나리오</button>
+      <!-- ✨ 특징주 · 👀 관찰 5선 · 🔄 시나리오 — v1.21 (2026-12-03) 한 컨테이너 3탭
+           · `✨ 특징주` = data.json `featuredStocks`(name·code·sector·theme·chgPct·valueEok·reason·badge) 무료 노출
+             → 무료·체험잠금 사용자는 이 탭이 기본 선택
+           · `👀 관찰 5선`·`🔄 시나리오` = allow_watchlist(유료) → 그 권한이 있으면 관찰 5선이 기본 선택,
+             권한이 없으면 탭을 눌렀을 때 기존 유료 잠금 카드(.tlock)가 보인다
+           · `featuredStocks`가 없는 날(12-02 이전)은 특징주 탭에 빈 안내만 — 과거 관찰 5선을 끌어오지 않는다 -->
+      <section class="t3" id="sT3" aria-label="특징주 · 관찰 5선 · 시나리오">
+        <nav class="t3-nav" id="sT3Nav" role="tablist" aria-label="특징주·관찰 5선·시나리오 선택">
+          <button type="button" role="tab" id="sT3b-feat" data-t3="feat" aria-selected="true" aria-controls="sT3-feat">✨ 특징주</button>
+          <button type="button" role="tab" id="sT3b-watch" data-t3="watch" aria-selected="false" aria-controls="sT3-watch" tabindex="-1">👀 관찰 5선</button>
+          <button type="button" role="tab" id="sT3b-core" data-t3="core" aria-selected="false" aria-controls="sT3-core" tabindex="-1">🔄 시나리오</button>
         </nav>
 
-        <div class="panel" id="sPanel-watch" role="tabpanel">
+        <!-- ① ✨ 특징주 — 무료 노출 -->
+        <div class="t3-panel" id="sT3-feat" role="tabpanel" aria-labelledby="sT3b-feat">
+          <p class="t3-desc">오늘 돈 몰리고 급등한 상위 종목과 1줄 상승 사유 (스냅샷 기준)</p>
+          <p class="t3-meta" id="sFeatMeta"></p>
+          <p class="t3-empty" id="sFeatEmpty" hidden>이 날짜엔 특징주 기록이 없습니다 — ✨ 특징주는 <b>12/2</b>부터 쌓입니다.</p>
+          <ol class="feat-list" id="sFeatList"></ol>
+          <button type="button" class="feat-more" id="sFeatMore" aria-expanded="false" aria-controls="sFeatList" hidden></button>
+          <p class="feat-foot" id="sFeatFoot">시세·거래대금 data.json 실측 · 매수 추천 아님</p>
+        </div>
+
+        <!-- ② 👀 관찰 5선 — allow_watchlist -->
+        <div class="t3-panel" id="sT3-watch" role="tabpanel" aria-labelledby="sT3b-watch" hidden>
+          <p class="t3-desc">실전 매매·종배 후보 5종목 · 지지/이탈선(-3%)·과열 진단 (고점 밀림·수급 변화 시 교체)</p>
           <div class="panel-head"><span>오늘 볼 종목</span><span class="r">탭하면 차트 분석</span>
             <button type="button" class="shot-btn" data-shot aria-haspopup="dialog">📸 한화면 캡처</button></div>
           <p class="watch-meta" id="sWatchMeta"></p>
@@ -5735,8 +5832,9 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
           </p>
         </div>
 
-        <!-- 수급 시나리오 — 예전 페이지 맨 아래에 있던 블록을 탭 안으로 옮겼다 -->
-        <div class="panel" id="sPanel-core" role="tabpanel" hidden>
+        <!-- ③ 🔄 시나리오 — allow_watchlist (예전 페이지 맨 아래 블록을 탭 안으로 옮겼다) -->
+        <div class="t3-panel" id="sT3-core" role="tabpanel" aria-labelledby="sT3b-core" hidden>
+          <p class="t3-desc">주도 섹터 이탈 시 자금이 이동할 다음 대안 섹터와 근거 종목</p>
           <section class="card core" id="sCore" aria-label="오늘 핵심 · 수급 시나리오"></section>
           <p class="tlock" id="tlockCore">
             <b>🔒 수급 시나리오는 무료체험 후</b>
@@ -5744,11 +5842,10 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
             <button type="button" data-tgate="core">🎁 3일 무료로 보기</button>
           </p>
         </div>
-
-        <!-- 스레드 관점은 공개 화면에서 빠졌다 — 숨은 `스레드` 탭(#viewThreads)으로 옮김(2026-11-29) -->
-
-        <!-- 상승·거래대금 랭킹 · 관련 기사는 상세 탭으로 옮겼다(2026-12-01) — 심플 하단은 관찰 5선·수급 시나리오 두 칸만 -->
       </section>
+
+      <!-- 스레드 관점은 공개 화면에서 빠졌다 — 숨은 `스레드` 탭(#viewThreads)으로 옮김(2026-11-29) -->
+      <!-- 상승·거래대금 랭킹 · 관련 기사는 상세 탭으로 옮겼다(2026-12-01) — 심플 하단은 특징주·관찰 5선·시나리오 세 칸만 -->
 
       <div id="scanHostSimple">
   <!-- ======================= 조건식 × 수급 교집합 (심플·상세 공통) ======================= -->
@@ -6068,7 +6165,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.20 · 2026.12.03<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.21 · 2026.12.03<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -15277,7 +15374,9 @@ const REPORT_DATA = [
               (pat ? patBadge(pat, "wr-pat") : "") +
               '<span class="wr-price">' + esc(w.price ? w.price + "원" : (w.turnover || "")) + "</span>" +
               '<span class="wr-chg ' + sDir(w.chg) + '">' + sPct(w.chg) + "</span></span>" +
-            (mc ? '<span class="wr-mc">' + esc(mc.text) + "</span>" : "") +
+            (mc || w.sector ? '<span class="wr-mc">' +
+              (w.sector ? '<b class="wr-sec" title="속한 섹터">' + esc(String(w.sector)) + "</b>" : "") +
+              (mc ? esc(mc.text) : "") + "</span>" : "") +
           "</span>" +
           '<span class="wr-go" aria-hidden="true">›</span>' +
         "</button>" +
@@ -16014,17 +16113,33 @@ const REPORT_DATA = [
       (bits.length ? "<br>" + bits.join(" · ") : "");
   }
 
-  /* ---------------- 패널 전환 (심플 하단 2칸: 관찰 5선 · 수급 시나리오) ---------------- */
-  function syncSimplePanels() {
-    const map = [["watch", "#sPanel-watch"], ["core", "#sPanel-core"]];
-    if (map.every(([k]) => k !== SVIEW.panel)) SVIEW.panel = "watch";
-    map.forEach(([k, sel]) => {
-      const p = $(sel);
+  /* ---------------- 패널 전환 (심플 3탭: ✨ 특징주 · 👀 관찰 5선 · 🔄 시나리오) ----------------
+     · 기본 탭은 권한이 정한다 — allow_watchlist 가 있으면 관찰 5선, 없으면(무료·체험잠금) 특징주
+     · 날짜를 바꾸면 그 날짜의 기본 탭으로 다시 연다(같은 날 5분 갱신에서는 고른 탭을 건드리지 않는다) */
+  const T3_PANELS = ["feat", "watch", "core"];
+  const T3 = { date: null };
+  function t3DefaultTab() { return permAllowed("watchlist") ? "watch" : "feat"; }
+
+  function syncSimplePanels(reportArg) {
+    const report = reportArg || findReport(activeDate);
+    const date = (report && report.date) || "";
+    if (T3.date !== date) { T3.date = date; SVIEW.panel = t3DefaultTab(); }
+    if (T3_PANELS.indexOf(SVIEW.panel) < 0) SVIEW.panel = t3DefaultTab();
+    T3_PANELS.forEach((k) => {
+      const p = document.getElementById("sT3-" + k);
       if (p) p.hidden = k !== SVIEW.panel;
     });
-    const tabs = $("#sBottomTabs");
+    const tabs = document.getElementById("sT3Nav");
     if (tabs) Array.prototype.forEach.call(tabs.children, (b) => {
-      b.setAttribute("aria-selected", String(b.getAttribute("data-panel") === SVIEW.panel));
+      const on = b.getAttribute("data-t3") === SVIEW.panel;
+      b.setAttribute("aria-selected", String(on));
+      b.setAttribute("tabindex", on ? "0" : "-1");
+    });
+    /* 잠긴 탭에는 자물쇠를 붙인다 — 무료·체험잠금 사용자가 무엇이 유료인지 한눈에 */
+    const locked = !permAllowed("watchlist");
+    ["watch", "core"].forEach((k) => {
+      const b = document.getElementById("sT3b-" + k);
+      if (b) b.classList.toggle("lock", locked);
     });
     syncSums(document);
   }
@@ -16187,6 +16302,7 @@ const REPORT_DATA = [
     const fs = report && Array.isArray(report.featuredStocks) ? report.featuredStocks : [];
     const items = fs.filter((s) => s && s.name).map((s) => ({
       name: String(s.name), code: s.code || "", market: s.market || "", sector: s.sector || "",
+      theme: s.theme || "",   /* 테마명(있으면 sector 보다 먼저 쓴다) — v1.21 */
       chgPct: s.chgPct == null || isNaN(Number(s.chgPct)) ? null : Number(s.chgPct),
       valueEok: s.valueEok == null || isNaN(Number(s.valueEok)) ? null : Number(s.valueEok),
       reason: s.reason || "", badge: s.badge || "", price: s.price,
@@ -16221,17 +16337,32 @@ const REPORT_DATA = [
   }
 
   function renderSimpleFeatured(report) {
-    const box = $("#sFeat");
+    const box = $("#sT3-feat");
     if (!box) return;
     const pack = featItems(report);
     const items = pack.items;
-    if (!items.length) { box.hidden = true; return; }
     if (SFEAT.date !== (report.date || "")) { SFEAT.date = report.date || ""; SFEAT.open = false; }
-    box.hidden = false;
+    const meta = $("#sFeatMeta");
+    const list = $("#sFeatList");
+    const btn = $("#sFeatMore");
+    const foot = $("#sFeatFoot");
+    const empty = $("#sFeatEmpty");
+    /* `featuredStocks`가 없는 날(12-02 이전) — 과거 `watchlist`를 끌어오지 않고 빈 안내만 남긴다.
+       탭 자체는 그대로 두고(무료 기본 탭), 내용만 빈 상태로 보여 준다 */
+    if (empty) empty.hidden = !!items.length;
+    if (foot) foot.hidden = !items.length;
+    if (meta) meta.hidden = !items.length;
+    const tabBtn = $("#sT3b-feat");
+    if (tabBtn) tabBtn.classList.toggle("nodata", !items.length);
+    if (!items.length) {
+      if (list) list.innerHTML = "";
+      if (meta) meta.textContent = "";
+      if (btn) { btn.hidden = true; btn.setAttribute("aria-expanded", "false"); }
+      return;
+    }
 
     const d = String(report.date || "");
     const md = d ? Number(d.slice(5, 7)) + "/" + Number(d.slice(8, 10)) : "";
-    const meta = $("#sFeatMeta");
     if (meta) {
       /* 2026-12-03 — `featuredAsOf`(그날 특징주를 고른 시점)가 있으면 그것을 우선 표시.
          특징주 숫자는 고른 시점 값이라, 5분 크론이 갱신하는 `stamp`(예: 12:15 장중)를
@@ -16241,20 +16372,26 @@ const REPORT_DATA = [
         : md + " " + (report.stamp || "장중") + " 실측";
     }
 
-    const list = $("#sFeatList");
     const show = SFEAT.open ? items : items.slice(0, FEAT_TOP);
     if (list) {
       list.innerHTML = show.map((it, i) => {
         const down = it.chgPct != null && it.chgPct < 0;
+        /* [속한 섹터] [핵심 사유] 배지 — `theme`(테마명)가 있으면 그것을, 없으면 `sector`(업종)를 쓴다 */
+        const sec = it.theme || it.sector;
+        const secTitle = it.theme && it.sector && it.theme !== it.sector
+          ? "속한 섹터 · " + it.sector : "속한 섹터";
         return '<li><button type="button" class="fr" data-feat="' + i + '" aria-haspopup="dialog" ' +
-          'aria-label="' + esc(it.name) + ' 종목 정보 보기">' +
+          'aria-label="' + esc(it.name) + (sec ? " · " + esc(sec) : "") + ' 종목 정보 보기">' +
           '<span class="fr-no">' + (i + 1) + "</span>" +
           '<span class="fr-main"><span class="fr-top">' +
             '<span class="fr-name">' + esc(it.name) + "</span>" +
-            (it.badge ? '<span class="fr-bd' + (down ? " down" : "") + '">' + esc(it.badge) + "</span>" : "") +
-            '<span class="fr-chg ' + sDir(it.chgPct) + '">' + sPct(it.chgPct) + "</span>" +
-            (it.valueEok != null ? '<span class="fr-val' + (it.valueEok >= LIQ_2000 ? " hi" : "") + '">' +
-              Number(it.valueEok).toLocaleString("ko-KR") + "억</span>" : "") +
+            (sec ? '<span class="fr-tag tsec" title="' + esc(secTitle) + '">' + esc(sec) + "</span>" : "") +
+            (it.badge ? '<span class="fr-tag twhy' + (down ? " down" : "") + '" title="핵심 사유">' + esc(it.badge) + "</span>" : "") +
+            '<span class="fr-nums">' +
+              '<span class="fr-chg ' + sDir(it.chgPct) + '">' + sPct(it.chgPct) + "</span>" +
+              (it.valueEok != null ? '<span class="fr-val' + (it.valueEok >= LIQ_2000 ? " hi" : "") + '">' +
+                Number(it.valueEok).toLocaleString("ko-KR") + "억</span>" : "") +
+            "</span>" +
           "</span>" +
           (it.reason ? '<span class="fr-why">' + rich(it.reason) + "</span>" : "") +
           "</span>" +
@@ -16263,13 +16400,11 @@ const REPORT_DATA = [
       }).join("");
     }
 
-    const btn = $("#sFeatMore");
     if (btn) {
       btn.hidden = items.length <= FEAT_TOP;
       btn.textContent = SFEAT.open ? "접기 (" + FEAT_TOP + "종목만)" : "더보기 (전체 " + items.length + "종목)";
       btn.setAttribute("aria-expanded", String(!!SFEAT.open));
     }
-    const foot = $("#sFeatFoot");
     if (foot) foot.textContent = "시세·거래대금 data.json 실측 · 매수 추천 아님";
   }
 
@@ -16282,7 +16417,7 @@ const REPORT_DATA = [
     renderSimpleFeatured(report);
     renderSimpleWatch(report);
     renderSimpleFine(report);
-    syncSimplePanels();
+    syncSimplePanels(report);
   }
 
   /* 심플이 아닌 숨은 스레드 목록만 따로 그리는 자리(스레드는 숨은 탭) */
@@ -16435,7 +16570,7 @@ const REPORT_DATA = [
   var USAGE_RPC = "https://ngvvnsmtfjllqqbmuwyl.supabase.co/rest/v1/rpc/log_usage_event";
   var USAGE_KEY = "sb_publishable_9VDRtG7mC3uiBX3QrT0ISA_biYbt_J2";
   var USAGE_ANON_KEY = "kr_usage_anon_v1";
-  var USAGE_PANEL = { watch: "watchlist", core: "rotation", rank: "rank", news: "news" };
+  var USAGE_PANEL = { feat: "featured", watch: "watchlist", core: "rotation", rank: "rank", news: "news" };
   var USAGE_DEV = "";
   var USAGE_VISIT = false;
 
@@ -16610,26 +16745,33 @@ const REPORT_DATA = [
     });
   }
 
-  function wireSimpleUI() {    const tabs = $("#sBottomTabs");
-    if (tabs) tabs.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-panel]");
-      if (!b) return;
-      const panel = b.getAttribute("data-panel");
-      /* 앱이 미인증이면 관찰 5선·수급 시나리오는 팝업부터(패널은 바꾸지 않는다) */
-      if (TRIAL_GATE_PANELS.indexOf(panel) >= 0 && trialLocked()) {
+  function wireSimpleUI() {    const tabs = $("#sT3Nav");
+    if (tabs) {
+      tabs.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-t3]");
+        if (!b) return;
+        const panel = b.getAttribute("data-t3");
+        if (T3_PANELS.indexOf(panel) < 0) return;
+        /* 잠긴 탭도 그대로 전환한다 — 패널 안에 기존 유료 잠금 카드(.tlock)가 보인다.
+           잠금 카드의 `🎁 3일 무료로 보기`가 그대로 무료체험 팝업을 연다 */
+        SVIEW.panel = panel;
+        syncSimplePanels();
+        logUsage("tab_view", USAGE_PANEL[panel] || panel);
+      });
+      /* 키보드 ←→ — 조건식 탭과 같은 결로 탭 사이를 옮긴다 */
+      tabs.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        const i = T3_PANELS.indexOf(SVIEW.panel);
+        if (i < 0) return;
         e.preventDefault();
-        trialOpen({ kind: "panel", panel: panel });
-        return;
-      }
-      SVIEW.panel = panel;
-      syncSimplePanels();
-      logUsage("tab_view", USAGE_PANEL[panel] || panel);
-      /* 탭 줄이 화면 폭을 넘길 때 — 고른 탭이 보이도록 탭 줄만 가로로 움직인다 */
-      if (tabs.scrollWidth > tabs.clientWidth + 1) {
-        const left = b.offsetLeft - (tabs.clientWidth - b.offsetWidth) / 2;
-        tabs.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
-      }
-    });
+        const step = e.key === "ArrowRight" ? 1 : T3_PANELS.length - 1;
+        SVIEW.panel = T3_PANELS[(i + step) % T3_PANELS.length];
+        syncSimplePanels();
+        logUsage("tab_view", USAGE_PANEL[SVIEW.panel] || SVIEW.panel);
+        const next = document.getElementById("sT3b-" + SVIEW.panel);
+        if (next) next.focus();
+      });
+    }
     /* 심플의 `상세 탭 →` 한 줄 — 같은 setMode 를 쓴다(권한·잠금 규칙도 그대로) */
     document.addEventListener("click", (e) => {
       const go = e.target.closest && e.target.closest("[data-goto-mode]");
@@ -19099,6 +19241,7 @@ const REPORT_DATA = [
      · tp    : 다음 거래일부터 N거래일, 고가 익절 / 저가 손절 (같은 날 겹치면 손절 먼저) */
   function scoreRowEval(idx, row, rule) {
     const ymd = String(row.date).replace(/-/g, "");
+    row.rule = rule || null;   /* 이 행을 채점한 기준 — 매수·매도 시각 줄이 익절·손절 %를 그대로 쓰게 */
     const di = idx.pos[ymd];
     const s = di == null ? null : (idx.serial[row.code] || null);
     const c0 = s ? sC(s, di) : null;
@@ -19359,6 +19502,13 @@ const REPORT_DATA = [
       s.avg = s.verified ? s.rets.reduce((a, b) => a + b, 0) / s.verified : null;
       s.best = s.verified ? Math.max.apply(null, s.rets) : null;
       s.worst = s.verified ? Math.min.apply(null, s.rets) : null;
+      /* 카드 하단 `최근 픽 매수 → 매도` — 그 조건식에서 가장 최근에 채점된 픽의 기준 시각 */
+      s.latest = null;
+      rows.forEach((r) => {
+        if (r.scanner !== s.name) return;
+        if (!(r.state === "win" || r.state === "loss" || r.state === "flat")) return;
+        if (!s.latest || String(r.date) > String(s.latest.date)) s.latest = r;
+      });
       const rl = s.custom ? ruleOfCfg(s.custom) : rule;
       s.rateLabel = ruleLabel(rl) + (s.custom ? " · " + (s.custom.scope === "all" ? "120일" : "스캔일") : "");
       s.ruleShort = ruleShort(rl);
@@ -19434,6 +19584,7 @@ const REPORT_DATA = [
         ? '<div class="scx-cap" title="포착 시각은 update_market.py 가 그날 처음 잡은 때를 남깁니다">⏱ ' +
           esc(sbDay(s.capDate)) + " " + esc(s.caps.join(" · ")) + "</div>"
         : '<div class="scx-cap dim">⏱ 포착 시각 —</div>') +
+      sbCardTrade(s) +
       (s.custom
         ? '<div class="scx-cfoot"><span class="scx-tag">내 조건</span>' +
           '<span class="scx-rb" title="' + esc(s.ruleShort) + '">' + esc(customRuleText(s.custom)) + '</span>' +
@@ -19468,6 +19619,72 @@ const REPORT_DATA = [
       : "최초 포착 시각 미기록 — 그날 기록 시각(stamp)으로 표시";
   }
 
+  /* ---------------- ⏱ 매수 → 매도 기준 시각 (v1.21, 2026-12-03) ----------------
+     매매일지처럼 `매수 12/02 15:35 종가 31,000원 → 매도 12/03 15:35 종가 31,900원` 으로 적는다.
+     · 매수 = 포착일 정규장 종가(15:35). 그날 일봉이 차트에 없어 포착가로 대체한 건만
+       그 포착 시각(capturedAt → 없으면 그날 기록 시각)을 `포착가`로 적는다.
+     · 매도 = D+n 정규장 종가(15:35) 또는 익절·손절 도달가. 익절·손절은 일봉 고가·저가로만
+       판정하므로 장중 어느 시각에 닿았는지는 자료에 없다 — 시각을 지어내지 않고 `장중`이라고만 쓴다.
+     ------------------------------------------------------------------------------- */
+  function sbBuyBasis(r) {
+    if (!r) return { day: "", label: "—", px: "—" };
+    const cap = sbCaptureTime(r);
+    return {
+      day: sbDay(r.date),
+      label: r.entryClose ? "15:35 종가" : (cap !== "—" ? cap + " 포착가" : "포착가"),
+      px: sbWon(r.entry),
+    };
+  }
+  function sbSellBasis(r, rule) {
+    if (!r) return { day: "", label: "—", px: "—" };
+    const done = r.state === "win" || r.state === "loss" || r.state === "flat";
+    if (!done) {
+      return r.state === "wait"
+        ? { day: "", label: "대기", px: "—", note: rule && rule.kind === "tp" ? "채점 기간 진행 중" : "다음 거래일 종가" }
+        : { day: "", label: "—", px: "—", note: "차트에 일봉 없음" };
+    }
+    const day = r.nd ? sbDay(r.nd) : "—";
+    if (r.exitKind === "tp") {
+      return { day: day, label: "익절 " + (rule && rule.tp ? "+" + rule.tp + "%" : "") + " 도달(장중 고가)", px: sbWon(r.exit) };
+    }
+    if (r.exitKind === "sl") {
+      return { day: day, label: "손절 " + (rule && rule.sl ? "−" + rule.sl + "%" : "") + " 도달(장중 저가)", px: sbWon(r.exit) };
+    }
+    return { day: day, label: (r.exitDay > 1 ? r.exitDay + "일째 " : "") + "15:35 종가", px: sbWon(r.exit) };
+  }
+  function sbBasisText(r, rule) {
+    const b = sbBuyBasis(r);
+    const s = sbSellBasis(r, rule);
+    return "매수 " + b.day + " " + b.label + " " + b.px + "원 → 매도 " +
+      (s.day ? s.day + " " : "") + s.label + (s.px !== "—" ? " " + s.px + "원" : "") +
+      (s.note ? " (" + s.note + ")" : "");
+  }
+  function sbTradeHTML(r, rule) {
+    if (!r) return "";
+    const b = sbBuyBasis(r);
+    const s = sbSellBasis(r, rule);
+    return '<div class="scx-tr" title="' + esc(sbBasisText(r, rule)) + '">' +
+      '<span class="tr-b">매수 ' + (b.day ? "<b>" + esc(b.day) + "</b> " : "") + esc(b.label) +
+        (b.px !== "—" ? ' · <i>' + b.px + "원</i>" : "") + "</span>" +
+      '<span class="tr-arrow" aria-hidden="true">→</span>' +
+      '<span class="tr-s">매도 ' + (s.day ? "<b>" + esc(s.day) + "</b> " : "") + esc(s.label) +
+        (s.px !== "—" ? ' · <i>' + s.px + "원</i>" : "") +
+        (s.note ? " · " + esc(s.note) : "") + "</span>" +
+    "</div>";
+  }
+  /* 성적표 카드용 짧은 줄 — 그 카드에서 가장 최근에 채점된 픽의 매수·매도 기준 시각 */
+  function sbCardTrade(s) {
+    const r = s && s.latest;
+    if (!r) return "";
+    const rule = r.rule || scoreRuleGet();
+    const b = sbBuyBasis(r);
+    const se = sbSellBasis(r, rule);
+    const bx = b.day + " " + b.label.replace(/ 종가$/, "");
+    const sx = (se.day ? se.day + " " : "") + se.label.replace(/ 종가$/, "");
+    return '<div class="scx-trade" title="' + esc(sbBasisText(r, rule)) + '">최근 픽 <b>매수 ' +
+      esc(bx) + "</b> → <b>매도 " + esc(sx) + "</b></div>";
+  }
+
   function scoreRowHTML(r) {
     const done = r.state === "win" || r.state === "loss" || r.state === "flat";
     const badge = r.state === "win" ? '<span class="scx-bd win">승</span>'
@@ -19476,18 +19693,16 @@ const REPORT_DATA = [
           : r.state === "wait" ? '<span class="scx-bd wait">대기</span>'
             : '<span class="scx-bd nod">무데이터</span>';
     const pct = done ? sbPct(r.ret) : "—";
-    const how = r.exitKind === "tp" ? " · 익절" : r.exitKind === "sl" ? " · 손절"
-      : (done && r.exitDay > 1 ? " · " + r.exitDay + "일째 종가" : "");
-    const px = done ? sbWon(r.entry) + " → " + sbWon(r.exit) + how
-      : r.state === "wait" ? sbWon(r.entry) + " → 대기" : sbWon(r.entry) + " → 차트없음";
     return '<div class="scx-row ' + r.state + '">' +
       '<span class="scx-date">' + sbDay(r.date) + '</span>' +
       '<div class="scx-main">' +
         '<div class="scx-l1">' + badge + '<b class="scx-nm">' + esc(r.name) + '</b>' +
           '<span class="scx-pct ' + (r.state === "win" ? "up" : r.state === "loss" ? "down" : "") + '">' + pct + '</span></div>' +
         '<div class="scx-l2"><span class="scx-sc">' + esc(r.scanner) + '</span>' +
-          '<span class="scx-time" title="' + esc(sbCaptureTitle(r)) + '">⏱ ' + esc(sbCaptureTime(r)) + '</span>' +
-          '<span class="scx-px">' + px + '</span></div>' +
+          '<span class="scx-time" title="' + esc(sbCaptureTitle(r)) + '">⏱ ' + esc(sbCaptureTime(r)) +
+            (String(r.capturedAt || "").match(/^\d{1,2}:\d{2}$/) ? " 포착" : " 기록") + '</span></div>' +
+        /* 매매일지식 기준 시각 — 수익률을 낸 매수 봉·매도 봉의 시각과 가격을 그대로 (v1.21) */
+        sbTradeHTML(r, r.rule || scoreRuleGet()) +
       '</div></div>';
   }
 
@@ -19589,6 +19804,7 @@ const REPORT_DATA = [
             "%)에 닿으면 손절, 둘 다 아니면 " + rule.days + "일째 종가 (같은 날 겹치면 손절 먼저). "
           : "D+1 = <b>포착일 정규장 종가(15:35 마감)</b> → <b>다음 거래일 정규장 종가</b> 등락률 (0% 초과 = 승). ") +
         "개별 픽과 날짜 범위는 <b>📋 검증 픽</b> 탭에 있고, 조건식 카드를 누르면 그 조건식 픽으로 바로 넘어갑니다. " +
+        "카드 아래 <b>최근 픽 매수 → 매도</b>는 그 조건식에서 가장 최근에 채점된 한 건의 기준 시각입니다. " +
         "표본이 적어 통계라기보다 기록에 가깝습니다(테스트).</p>";
   }
 
@@ -19676,6 +19892,8 @@ const REPORT_DATA = [
           : "D+1 = <b>포착일 정규장 종가(15:35 마감)</b> → <b>다음 거래일 정규장 종가</b> 등락률 (0% 초과 = 승). ") +
         "기준가는 조건식이 잡은 시점 가격이 아니라 charts.json 그날 정규장 종가입니다" +
         (t.fallback ? "(그날 일봉이 없는 " + t.fallback + "건만 포착가로 대체)" : "") + ". " +
+        "각 픽의 `매수 15:35 종가 → 매도 …` 줄은 수익률 계산에 실제로 쓴 봉의 시각·가격이고, " +
+        "익절·손절은 일봉 고가·저가로만 판정해 장중 어느 시각에 닿았는지는 적지 않습니다. " +
         (waitRows ? sbDay(data.last) + " 포착 " + waitRows + "건은 " +
           (rule.kind === "tp" ? "채점 기간이 끝나면" : "다음 거래일" +
             (sbNextWeekday(data.last) ? "(예: " + sbNextWeekday(data.last) + ")" : "") + " 종가가 나오면") +
