@@ -2513,7 +2513,7 @@
 #viewThreads .th-body.wait{
   margin:7px 0 1px;font-size:11px;color:var(--mute)
 }
-/* 🔥 훅·댓글 질문 — 관점 카드(1~5)마다 붙는 조립 박스 (v1.18, 2026-12-03) */
+/* 🔥 훅·댓글 질문 — 관점 카드(1~5)마다 붙는 조립 박스 (v1.18, 2026-12-03 — v1.22 댓글 질문 체크박스) */
 #viewThreads .th-hk{
   margin:9px 0 0;padding:8px 9px;border:1px solid #e7dbff;border-radius:11px;background:#faf7ff
 }
@@ -2539,6 +2539,10 @@
 }
 #viewThreads .th-hklab{font-size:9.5px;font-weight:820;letter-spacing:-.01em;color:#6d28d9;white-space:nowrap}
 #viewThreads .th-hklab.q{color:#0f766e}
+/* 댓글 질문 체크박스 — 훅과 같은 모양, 라벨 색(청록)에 맞춰 체크 색만 바꾼다 (v1.22) */
+#viewThreads .th-hkpick input[name="thQSel"]:checked{
+  border-color:#0f766e;background-color:#0f766e
+}
 #viewThreads .th-hktext{
   grid-column:1 / -1;margin:0;font-size:12px;line-height:1.55;color:#232b3d;
   word-break:keep-all;overflow-wrap:anywhere;cursor:pointer
@@ -6167,7 +6171,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.21 · 2026.12.03<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.22 · 2026.12.04<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -15170,13 +15174,28 @@ const REPORT_DATA = [
     return "";
   }
 
-  /* 🔥 훅·댓글 질문 — 관점 카드(1~5)마다 그 관점의 훅·질문을 조립한다 (v1.18, 2026-12-03)
+  /* 🔥 훅·댓글 질문 — 관점 카드(1~5)마다 그 관점의 훅·질문을 조립한다 (v1.18, 2026-12-03 · 질문 체크박스 v1.22)
      · data.json `threads.<key>Hooks`(배열 2~4개 첫 줄 훅) · `threads.<key>Question`(끝에 붙는 질문 1줄)
        예) pre → preHooks/preQuestion · krxAm → krxAmHooks/krxAmQuestion · krxPm · aft · next 도 같은 규칙
      · 대체 구조 `threads.<key>HookBox{hooks:[], question}` 도 그대로 읽는다
+     · 훅·질문 모두 체크박스로 골라 `선택 훅·질문 복사` 한 번에 복사한다(질문은 기본 체크)
      · 둘 다 없으면 박스를 그리지 않는다 — 빈 상자보다 카드 본문만 남는 게 자연스럽다 */
   const TH_HOOK_MAX = 4;
   const thHookSel = Object.create(null);   /* 관점 키별 고른 훅 배열 — data.json 갱신으로 다시 그려도 선택이 유지된다 */
+  const thQSel = Object.create(null);      /* 관점 키별 댓글 질문 체크 여부 — 기본 체크(원래 늘 붙던 줄), 해제하면 빼고 복사 (v1.22) */
+
+  /* 댓글 질문 체크 상태 — 저장값이 없으면 기본 체크 */
+  function thQSelOf(key, hasQ) {
+    if (!hasQ) return false;
+    const v = thQSel[key];
+    return typeof v === "boolean" ? v : true;
+  }
+
+  /* 고른 훅·질문에 맞춘 버튼 이름 — 훅만/훅+질문/질문만(아무것도 안 골랐으면 복사 버튼은 비활성) */
+  function threadHookSelBtnLabel(hk, sel, withQ) {
+    if ((sel || []).length) return (withQ && hk.question) ? "📋 선택 훅·질문 복사" : "📋 선택 훅만 복사";
+    return withQ && hk.question ? "📋 질문만 복사" : "📋 선택 훅·질문 복사";
+  }
 
   /* 저장된 선택을 이 관점의 훅 개수에 맞춰 정리 — 저장값이 없을 때만 기본 [0] */
   function thHookSelOf(key, n) {
@@ -15215,18 +15234,19 @@ const REPORT_DATA = [
     return "훅 " + s.map((i) => i + 1).join("·");
   }
 
-  /* 합쳐서 복사에 실제로 들어가는 것만 — 없는 조각은 이름도 붙이지 않는다 */
-  function threadHookCombo(hk, sel, bodyName) {
+  /* 복사에 실제로 들어가는 것만 — 없는 조각·체크 해제한 질문은 이름도 붙이지 않는다 */
+  function threadHookCombo(hk, sel, bodyName, withQ) {
+    if (withQ === undefined) withQ = true;
     const parts = [];
     const lab = threadHookLabel(sel);
     if (lab) parts.push(lab);
     if (bodyName) parts.push(bodyName);
-    if (hk.question) parts.push("댓글 질문");
+    if (withQ && hk.question) parts.push("댓글 질문");
     return parts;
   }
 
-  function threadHookNote(hk, sel, bodyName) {
-    const p = threadHookCombo(hk, sel, bodyName);
+  function threadHookNote(hk, sel, bodyName, withQ) {
+    const p = threadHookCombo(hk, sel, bodyName, withQ);
     if (!p.length) return "복사할 내용 없음";
     return p.length > 1 ? p.join(" + ") + "을 한 번에" : p[0] + "만";
   }
@@ -15235,6 +15255,7 @@ const REPORT_DATA = [
     const hk = threadHookData(th, key);
     if (!hk.hooks.length && !hk.question) return "";
     const sel = thHookSelOf(key, hk.hooks.length);
+    const qOn = thQSelOf(key, !!hk.question);
     const uid = "thHookSel_" + key + "_";
     let h = '<div class="th-hk" data-th-hook="' + esc(key) + '">' +
       '<div class="th-hkhead"><span class="th-hktitle">🔥 오늘의 훅 &amp; 댓글 질문</span>' +
@@ -15252,17 +15273,24 @@ const REPORT_DATA = [
       "</div>";
     });
     if (hk.question) {
+      /* 훅이 없으면 같이 고를 것이 없어 체크박스를 달지 않는다 — 죽은 체크박스보다 글자만 */
+      const qPick = hk.hooks.length
+        ? '<label class="th-hkpick" for="' + uid + 'q">' +
+            '<input type="checkbox" id="' + uid + 'q" name="thQSel" value="1"' + (qOn ? " checked" : "") + ">" +
+            '<span class="th-hklab q">댓글 질문</span>' +
+          "</label>"
+        : '<span class="th-hkpick"><span class="th-hklab q">댓글 질문</span></span>';
       h += '<div class="th-hkrow' + (hk.hooks.length ? "" : " first") + '">' +
-        '<span class="th-hkpick"><span class="th-hklab q">댓글 질문</span></span>' +
+        qPick +
         '<button type="button" class="th-copy th-hkcopy" data-copy-question="1" aria-label="댓글 질문 복사">📋 복사</button>' +
-        '<p class="th-hktext">' + esc(hk.question) + "</p>" +
+        '<label class="th-hktext"' + (hk.hooks.length ? ' for="' + uid + 'q"' : "") + '>' + esc(hk.question) + "</label>" +
       "</div>";
     }
     h += '<div class="th-hkfoot">' +
-      '<span class="th-hknote" data-th-hooknote>' + esc(threadHookNote(hk, sel, hasBody ? bodyName : "")) + "</span>" +
+      '<span class="th-hknote" data-th-hooknote>' + esc(threadHookNote(hk, sel, hasBody ? bodyName : "", qOn)) + "</span>" +
       '<div class="th-hkbtns">' +
         (hk.hooks.length
-          ? '<button type="button" class="th-copy th-hksel" data-copy-hooksel="1"' + (sel.length ? "" : " disabled") + '>📋 선택 훅만 복사</button>'
+          ? '<button type="button" class="th-copy th-hksel" data-copy-hooksel="1"' + (sel.length || qOn ? "" : " disabled") + '>' + threadHookSelBtnLabel(hk, sel, qOn) + "</button>"
           : "") +
         '<button type="button" class="th-copy th-hkall" data-copy-hookall="1">📋 합쳐서 복사</button>' +
       "</div>" +
@@ -15270,18 +15298,23 @@ const REPORT_DATA = [
     return h;
   }
 
-  /* 고른 훅만 — 1·2·3 순서 그대로 한 줄씩 */
-  function threadHookSelText(hk, sel) {
-    return (sel || []).map((i) => hk.hooks[i]).filter(Boolean).join("\n");
+  /* 고른 훅(+체크한 질문) — 훅끼리는 한 줄씩, 질문은 빈 줄 하나 뒤에 */
+  function threadHookSelText(hk, sel, withQ) {
+    if (withQ === undefined) withQ = true;
+    const hooks = (sel || []).map((i) => hk.hooks[i]).filter(Boolean).join("\n");
+    const q = withQ && hk.question ? hk.question : "";
+    if (hooks && q) return hooks + "\n\n" + q;
+    return hooks || q;
   }
 
-  /* 고른 훅들 + 이 관점 본문 + 댓글 질문 — 훅끼리는 한 줄, 나머지는 빈 줄 하나(스레드 문단 간격 그대로) */
-  function threadHookAllText(hk, sel, bodyText) {
+  /* 고른 훅들 + 이 관점 본문 + (체크한) 댓글 질문 — 훅끼리는 한 줄, 나머지는 빈 줄 하나(스레드 문단 간격 그대로) */
+  function threadHookAllText(hk, sel, bodyText, withQ) {
+    if (withQ === undefined) withQ = true;
     const parts = [];
-    const hooks = threadHookSelText(hk, sel);
+    const hooks = threadHookSelText(hk, sel, false);
     if (hooks) parts.push(hooks);
     if (bodyText) parts.push(bodyText);
-    if (hk.question) parts.push(hk.question);
+    if (withQ && hk.question) parts.push(hk.question);
     return parts.join("\n\n");
   }
 
@@ -16826,19 +16859,22 @@ const REPORT_DATA = [
         const key = card ? card.getAttribute("data-thread") : "";
         return THREAD_PARTS.filter((p) => p.key === key)[0] || null;
       };
-      /* ① 선택 훅만 복사 — 고른 훅들만(훅 단독 글 올릴 때) */
+      /* ① 선택 훅·질문 복사 — 체크한 훅들 + 체크한 댓글 질문을 한 번에(훅 단독/질문 단독 글에도) */
       const selBtn = e.target.closest("[data-copy-hooksel]");
       if (selBtn) {
         const part = partOf(selBtn);
         if (!part) return;
         const hk = threadHookData(th, part.key);
         const sel = thHookSelOf(part.key, hk.hooks.length);
-        const text = threadHookSelText(hk, sel);
+        const qOn = thQSelOf(part.key, !!hk.question);
+        const text = threadHookSelText(hk, sel, qOn);
         if (!text) return;
-        copyPlainText(text).then((ok) => threadCopyFeedback(selBtn, null, ok, threadHookLabel(sel) + "을 복사했어요"));
+        const parts = threadHookCombo(hk, sel, "", qOn);
+        const tail = (parts.length === 1 && /^훅 /.test(parts[0])) ? "를" : "을";
+        copyPlainText(text).then((ok) => threadCopyFeedback(selBtn, null, ok, parts.join(" + ") + tail + " 복사했어요"));
         return;
       }
-      /* ② 합쳐서 복사 — 고른 훅들 + 이 관점 본문 + 댓글 질문 */
+      /* ② 합쳐서 복사 — 고른 훅들 + 이 관점 본문 + 체크한 댓글 질문 */
       const allBtn = e.target.closest("[data-copy-hookall]");
       if (allBtn) {
         const part = partOf(allBtn);
@@ -16846,9 +16882,10 @@ const REPORT_DATA = [
         const body = threadPartText(th, part);
         const hk = threadHookData(th, part.key);
         const sel = thHookSelOf(part.key, hk.hooks.length);
-        const text = threadHookAllText(hk, sel, body);
+        const qOn = thQSelOf(part.key, !!hk.question);
+        const text = threadHookAllText(hk, sel, body, qOn);
         if (!text) return;
-        const parts = threadHookCombo(hk, sel, body ? part.label + " 본문" : "");
+        const parts = threadHookCombo(hk, sel, body ? part.label + " 본문" : "", qOn);
         const tail = (parts.length === 1 && /^훅 /.test(parts[0])) ? "를" : "을";
         copyPlainText(text).then((ok) => threadCopyFeedback(allBtn, null, ok, parts.join(" + ") + tail + " 복사했어요"));
         return;
@@ -16884,12 +16921,15 @@ const REPORT_DATA = [
       if (!text) return;
       copyPlainText(text).then((ok) => threadCopyFeedback(btn, part, ok));
     });
-    /* 훅 체크박스 — 관점별로 고른 훅을 기억하고 안내·버튼 상태를 바로 바꿔 준다 */
+    /* 훅·질문 체크박스 — 관점별로 고른 것을 기억하고 안내·버튼 상태를 바로 바꿔 준다 */
     if (thList) thList.addEventListener("change", (e) => {
-      const r = e.target.closest && e.target.closest('input[name="thHookSel"]');
-      if (!r) return;
-      const box = r.closest(".th-hk");
-      const card = r.closest("[data-thread]");
+      const el = e.target;
+      if (!el || !el.closest) return;
+      const hookIn = el.closest('input[name="thHookSel"]');
+      const qIn = el.closest('input[name="thQSel"]');
+      if (!hookIn && !qIn) return;
+      const box = el.closest(".th-hk");
+      const card = el.closest("[data-thread]");
       if (!box || !card) return;
       const key = card.getAttribute("data-thread");
       const part = THREAD_PARTS.filter((p) => p.key === key)[0];
@@ -16897,16 +16937,27 @@ const REPORT_DATA = [
       const report = findReport(activeDate);
       const th = (report && report.threads) || {};
       const hk = threadHookData(th, key);
-      const i = Number(r.getAttribute("value"));
-      const sel = thHookSelOf(key, hk.hooks.length).filter((x) => x !== i);
-      if (r.checked) sel.push(i);
-      sel.sort((a, b) => a - b);
-      thHookSel[key] = sel;
+      if (hookIn) {
+        const i = Number(hookIn.getAttribute("value"));
+        const sel = thHookSelOf(key, hk.hooks.length).filter((x) => x !== i);
+        if (hookIn.checked) sel.push(i);
+        sel.sort((a, b) => a - b);
+        thHookSel[key] = sel;
+      } else {
+        thQSel[key] = !!qIn.checked;
+      }
+      const sel = thHookSelOf(key, hk.hooks.length);
+      const qOn = thQSelOf(key, !!hk.question);
       const note = box.querySelector("[data-th-hooknote]");
       const body = threadPartText(th, part);
-      if (note) note.textContent = threadHookNote(hk, sel, body ? part.label + " 본문" : "");
+      if (note) note.textContent = threadHookNote(hk, sel, body ? part.label + " 본문" : "", qOn);
       const selBtn = box.querySelector("[data-copy-hooksel]");
-      if (selBtn) selBtn.disabled = !sel.length;
+      if (selBtn) {
+        const lab = threadHookSelBtnLabel(hk, sel, qOn);
+        selBtn.setAttribute("data-label", lab);   /* 복사됨 ✓ 가 끝나면 이 이름으로 돌아온다 */
+        if (!selBtn.classList.contains("ok")) selBtn.textContent = lab;
+        selBtn.disabled = !sel.length && !qOn;
+      }
     });
   }
 
