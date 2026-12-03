@@ -4915,9 +4915,13 @@ def merge_entry(new, old):
     out = {k: v for k, v in new.items() if not k.startswith("_")}
     if not old:
         return out
+    #   · liquidityNote·featuredStocks(v1.20 심플 탭 유동성 체온·오늘의 특징주)는 스크립트가
+    #     만들지 않는 서사다 — 5분 자동 갱신이 new 만으로 항목을 다시 짜면 사라지므로 여기서
+    #     old 값을 그대로 되돌려 놓는다(2026-12-03, 푸시 직후 심플 탭에서 두 섹션이 사라지던 문제).
     for key in ("label", "shortLabel", "context", "articles",
                 "disclaimer", "rangeLabels", "axis", "stages", "issue", "threads",
-                "preMarket", "usMarket", "overnightThemes"):
+                "preMarket", "usMarket", "overnightThemes",
+                "liquidityNote", "featuredStocks"):
         if key in old:
             out[key] = old[key]
 
