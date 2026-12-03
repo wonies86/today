@@ -16115,7 +16115,7 @@ const REPORT_DATA = [
 
   /* ---------------- 패널 전환 (심플 3탭: ✨ 특징주 · 👀 관찰 5선 · 🔄 시나리오) ----------------
      · 기본 탭은 권한이 정한다 — allow_watchlist 가 있으면 관찰 5선, 없으면(무료·체험잠금) 특징주
-     · 날짜를 바꾸면 그 날짜의 기본 탭으로 다시 연다(같은 날 5분 갱신에서는 고른 탭을 건드리지 않는다) */
+     · 기본 탭은 화면을 처음 그릴 때만 정한다 — 날짜를 옮겨도 보고 있던 탭을 유지한다 */
   const T3_PANELS = ["feat", "watch", "core"];
   const T3 = { date: null };
   function t3DefaultTab() { return permAllowed("watchlist") ? "watch" : "feat"; }
@@ -16123,7 +16123,8 @@ const REPORT_DATA = [
   function syncSimplePanels(reportArg) {
     const report = reportArg || findReport(activeDate);
     const date = (report && report.date) || "";
-    if (T3.date !== date) { T3.date = date; SVIEW.panel = t3DefaultTab(); }
+    if (T3.date === null) { T3.date = date; SVIEW.panel = t3DefaultTab(); }
+    T3.date = date;
     if (T3_PANELS.indexOf(SVIEW.panel) < 0) SVIEW.panel = t3DefaultTab();
     T3_PANELS.forEach((k) => {
       const p = document.getElementById("sT3-" + k);
