@@ -1,7 +1,7 @@
 [
   {
     "date": "2026-12-03",
-    "updatedAt": "2026-12-03T09:14:31+09:00",
+    "updatedAt": "2026-12-03T09:17:07+09:00",
     "defaultSession": "krx",
     "label": "2026-12-03 (목) · 장전 — 야간선물 +0.39%, 반도체 갭하락 vs 전력·화장품",
     "shortLabel": "12/3",
@@ -866,18 +866,18 @@
     "articles": [],
     "stages": [
       {
-        "time": "09:05",
-        "name": "장초반 수급",
-        "status": "done",
-        "statusShort": "완료",
-        "statusText": "09:07 기준 코스피 +0.50% · 전력기기 1,321억·양자암호 847억으로 돈 이동"
-      },
-      {
         "time": "09:02",
         "name": "실시간 자동 갱신",
         "status": "done",
         "statusShort": "완료",
         "statusText": "2026-12-03 09:02 자동 갱신"
+      },
+      {
+        "time": "09:05",
+        "name": "장초반 수급",
+        "status": "done",
+        "statusShort": "완료",
+        "statusText": "09:07 기준 코스피 +0.50% · 전력기기 1,321억·양자암호 847억으로 돈 이동"
       },
       {
         "time": "15:30",
