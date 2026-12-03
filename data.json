@@ -96,7 +96,7 @@
           ]
         },
         {
-          "name": "파운드리·장비·소재",
+          "name": "파운드리·장비",
           "upCount": 3,
           "totalCount": 3,
           "avgPct": 9.89,
@@ -168,7 +168,7 @@
           ]
         },
         {
-          "name": "AI 신규·네오클라우드",
+          "name": "AI 신생주",
           "upCount": 2,
           "totalCount": 2,
           "avgPct": 10.27,
@@ -184,7 +184,7 @@
           ]
         },
         {
-          "name": "하이퍼스케일러·빅테크",
+          "name": "하이퍼스케일러",
           "upCount": 1,
           "totalCount": 5,
           "avgPct": -1.49,
@@ -212,7 +212,7 @@
           ]
         },
         {
-          "name": "소프트웨어·SaaS",
+          "name": "소프트웨어",
           "upCount": 0,
           "totalCount": 4,
           "avgPct": -5.1,
@@ -236,7 +236,7 @@
           ]
         },
         {
-          "name": "암호화폐·비트코인",
+          "name": "암호화폐·코인",
           "upCount": 0,
           "totalCount": 4,
           "avgPct": -9.46,
