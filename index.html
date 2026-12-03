@@ -4910,6 +4910,17 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
     border-radius:9px;padding:6px 6px;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .pf-ocr-mode button[aria-pressed="true"]{color:var(--violet);background:var(--violet-soft);border-color:var(--violet)}
   .pf-ocr-mode button:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
+  /* 📅 매매일 — 실현손익 상세처럼 표 전체가 하루 날짜인 캡처는 표 위 날짜를 그대로 채운다 (v1.23) */
+  .pf-ocr-date{display:flex;align-items:center;gap:7px;margin:0 0 8px;padding:6px 9px;
+    border:1px solid var(--line-2);border-radius:11px}
+  .pf-ocr-date[hidden]{display:none}
+  .pf-ocr-date label{flex:0 0 auto;font-size:10px;font-weight:850;color:var(--ink);letter-spacing:-.02em;white-space:nowrap}
+  .pf-ocr-date input[type="date"]{appearance:none;-webkit-appearance:none;flex:0 0 auto;font-family:inherit;
+    font-size:10.5px;font-weight:800;color:var(--ink);background:var(--bg-soft);border:1px solid var(--line);
+    border-radius:8px;padding:3px 5px;line-height:1.3;min-width:0}
+  .pf-ocr-date input[type="date"]:focus{border-color:var(--violet);outline:none}
+  html[data-theme="dark"] .pf-ocr-date input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.75)}
+  .pf-ocr-date .h{flex:1 1 auto;min-width:0;font-size:8.5px;font-weight:750;color:var(--mute);line-height:1.4;text-align:right}
   .pf-ocr-ups{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   .pf-ocr-ups[hidden]{display:none}
   .pf-ocr-ups.one{grid-template-columns:1fr}
@@ -6086,7 +6097,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
         <h2 id="pfJrTitle">📒 매매 일지</h2><span class="n" id="pfJrCount">0</span>
         <div class="pf-headtools">
           <button type="button" class="pf-tool" id="pfOcrBtn"
-                  title="키움 종목실현손익 캡처(1~2장)를 넣으면 매매 일지에 한꺼번에 등록합니다">📷 캡처 등록</button>
+                  title="키움 실현손익(종목실현손익 · 실현손익 상세) 캡처 1~2장을 넣으면 매매 일지에 한꺼번에 등록합니다">📷 캡처 등록</button>
           <button type="button" class="pf-tool" id="pfJrCopy"
                   title="지금 보이는 매매 일지를 글로 복사합니다 (금액 가림 상태 그대로)">📋 일지 복사</button>
         </div>
@@ -6171,7 +6182,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.22 · 2026.12.04<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.23 · 2026.12.04<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -6239,7 +6250,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
 <!-- ======================= 📷 캡처 등록 (키움 종목실현손익 OCR) ======================= -->
 <dialog class="pf-shotdlg" id="pfOcrDlg" aria-label="캡처 등록 — 키움 종목실현손익 · 국내잔고">
   <div class="pf-shotbar">
-    <b id="pfOcrTitle">📷 캡처 등록 · 키움 종목실현손익</b>
+    <b id="pfOcrTitle">📷 캡처 등록 · 키움 실현손익</b>
     <button type="button" class="pf-shotx" id="pfOcrClose" aria-label="캡처 등록 닫기">✕</button>
   </div>
   <div class="pf-shotbody">
@@ -6250,6 +6261,11 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
     <div class="pf-ocr-mode" role="group" aria-label="캡처 방식">
       <button type="button" data-ocr-mode="2" aria-pressed="true">2장 · 왼쪽+오른쪽</button>
       <button type="button" data-ocr-mode="1" aria-pressed="false">1장 · 표 전체</button>
+    </div>
+    <div class="pf-ocr-date" id="pfOcrDateBar">
+      <label for="pfOcrDate" id="pfOcrDateLbl">📅 매매일</label>
+      <input type="date" id="pfOcrDate" aria-label="매매일">
+      <span class="h" id="pfOcrDateHint">실현손익 상세는 표 위 날짜가 자동으로 들어갑니다</span>
     </div>
     <div class="pf-ocr-ups" id="pfOcrUp2">
       <label class="pf-ocr-file" id="pfOcrFileL">
@@ -21648,11 +21664,64 @@ const REPORT_DATA = [
      · 키움 실현손익과 계산값이 크게 어긋나면 수량을 잘못 읽은 것으로 보고 손익에 맞는 수량을 되찾는다
      · 저장은 pfTradeNorm 모양 그대로 PF.jr 에 넣는다 — 카드·누적 실현손익·승률·백업 코드가 함께 따라온다
      ========================================================================== */
-  const PF_OCR = { mode: "2", kind: "jr", src: { L: null, R: null, S: null }, srcRows: [], rows: [], holdRows: [], holdTotal: 0, merge: true, edits: {}, jrKeys: null, tableSum: 0, busy: false, libP: null, wkr: null, note: "" };
+  const PF_OCR = { mode: "2", kind: "jr", src: { L: null, R: null, S: null }, srcRows: [], rows: [], holdRows: [], holdTotal: 0, merge: true, edits: {}, jrKeys: null, tableSum: 0, busy: false, libP: null, wkr: null, note: "", date: "", dateManual: false, detail: false };
 
   function pfOcrErr(m) { const e = $("#pfOcrErr"); if (!e) return; e.textContent = m || ""; e.hidden = !m; }
   function pfOcrProg(m) { const e = $("#pfOcrProg"); if (e) e.textContent = m || ""; }
   function pfOcrTag(cls, txt) { return '<span class="pf-ocr-tag ' + cls + '">' + esc(txt) + "</span>"; }
+  /* 단가 표시 — 소수점 단가(284,384.62)는 잘라 보이지 않고 그대로 (v1.23) */
+  function pfOcrPrice(v) {
+    const n = Number(v) || 0;
+    if (!n) return "";
+    return Number.isInteger(n) ? pfMoney(n)
+      : n.toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  /* ---- 📅 매매일 — 캡처가 하루짜리면 표 위 날짜를 채우고, 직접 고른 날짜가 있으면 그쪽을 따른다 (v1.23) ---- */
+  function pfOcrDateVal() {
+    const el = $("#pfOcrDate");
+    const v = el ? String(el.value || "") : "";
+    return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "";
+  }
+  function pfOcrDateSet(v) {
+    const el = $("#pfOcrDate");
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? String(v) : "";
+    if (el) el.value = day;
+    PF_OCR.date = day;
+  }
+  function pfOcrDateHint(t) { const e = $("#pfOcrDateHint"); if (e) e.textContent = t || ""; }
+  /* 사진에서 읽은 날짜 vs 직접 고른 날짜 — 후자가 있으면 후자 */
+  function pfOcrDatePick(imgDate) {
+    if (PF_OCR.dateManual && pfOcrDateVal()) return pfOcrDateVal();
+    return imgDate || pfOcrDateVal() || pfToday();
+  }
+  /* 날짜를 바꾸면 미리보기 줄(합산 줄·원본 줄)이 그 날짜로 즉시 바뀌고 중복 판정도 다시 한다 */
+  function pfOcrDateApply(day) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(day || ""))) return;
+    PF_OCR.date = day;
+    const src = PF_OCR.srcRows || [];
+    if (!src.length) return;
+    /* 합산 줄 편집값 키는 `이름|날짜` 라 날짜가 바뀌면 함께 옮긴다 */
+    const ed = {};
+    Object.keys(PF_OCR.edits || {}).forEach((k) => {
+      ed[k.replace(/\|\d{4}-\d{2}-\d{2}/, "|" + day)] = PF_OCR.edits[k];
+    });
+    PF_OCR.edits = ed;
+    src.forEach((r) => { r.date = day; (r.members || []).forEach((m) => { m.date = day; }); });
+    pfOcrBuildView();
+    pfOcrDupRefresh();
+    pfOcrRender();
+  }
+  /* 줄마다 바뀐 날짜로 중복(이미 등록됨) 판정만 다시 매긴다 */
+  function pfOcrDupRefresh() {
+    const jk = PF_OCR.jrKeys || (PF_OCR.jrKeys = pfOcrJrKeys());
+    const rec = (r) => !!jk[pfOcrKey(r.name, r.date, r.qty, r.buy, r.sell)];
+    (PF_OCR.srcRows || []).forEach((r) => { r.dup = rec(r); if (r.dup) r.on = false; });
+    (PF_OCR.rows || []).forEach((r) => {
+      r.dup = rec(r) || !!(r.members && r.members.length && r.members.every((m) => m.dup));
+      if (r.dup) r.on = false;
+    });
+  }
   const PF_OCR_READY = "사진을 넣고 글자 인식을 누르면 이 브라우저 안에서 읽습니다 · 사진은 밖으로 나가지 않습니다";
 
   function pfOcrOpen(kind) {
@@ -21695,6 +21764,10 @@ const REPORT_DATA = [
     PF_OCR.edits = {};
     PF_OCR.tableSum = 0;
     PF_OCR.note = "";
+    PF_OCR.detail = false;
+    PF_OCR.dateManual = false;
+    pfOcrDateSet(pfToday());          /* 매매일 기본값은 오늘 — 캡처가 하루짜리면 표 위 날짜로 바뀐다 */
+    pfOcrDateHint("실현손익 상세는 표 위 날짜가 자동으로 들어갑니다");
     const mg = $("#pfOcrMerge"); if (mg) mg.checked = true;
     pfOcrHint("");
     ["#pfOcrFileL", "#pfOcrFileR", "#pfOcrFileS"].forEach((s) => {
@@ -21884,10 +21957,10 @@ const REPORT_DATA = [
       if (!t || lines[i].y0 < H * 0.15) continue;
       if (/일자/.test(t) || (/종목명|수량/.test(t) && /매입가|매도|실현손익|수익률/.test(t))) { head = lines[i]; break; }
     }
-    if (!head) return null;
+    if (!head) return pfOcrDetailLayoutBox(lines, null, H);   /* 실현손익 상세 — 일자 머리글이 없다 */
     const rows = lines.filter((l) => l.y0 > head.y0 - 2 && PF_OCR_LINE_DATE.test(String(l.text || "")))
       .sort((a, b) => a.y0 - b.y0);
-    if (!rows.length) return null;
+    if (!rows.length) return pfOcrDetailLayoutBox(lines, head, H);
     const gaps = [];
     for (let i = 1; i < rows.length; i++) {
       const d = rows[i].y0 - rows[i - 1].y0;
@@ -21899,6 +21972,33 @@ const REPORT_DATA = [
     const padTop = Math.max(4, H * 0.004);
     let y0 = (head.y0 - padTop) / H;
     let y1 = (last.y1 + pitch * 0.45) / H;
+    y0 = Math.max(0, Math.min(0.9, y0));
+    y1 = Math.min(1, Math.max(y0 + 0.02, y1));
+    return { y0: y0, y1: y1 };
+  }
+  /* 실현손익 상세 — 머리글 아래 종목 줄부터 마지막 종목 줄까지(줄마다 일자가 없어 위 방식으로는 못 찾는다) */
+  function pfOcrDetailLayoutBox(lines, head, H) {
+    const ls = (lines || []).filter((l) => String(l.text || "").trim()).sort((a, b) => a.y0 - b.y0);
+    if (!ls.length) return null;
+    let at = head ? ls.indexOf(head) : -1;
+    if (at < 0) {
+      for (let i = 0; i < ls.length; i++) {
+        const t = String(ls[i].text || "").replace(/\s+/g, "");
+        if (/종목명|수량|매입가/.test(t)) { at = i; break; }
+      }
+    }
+    if (at < 0) return null;
+    let last = null;
+    for (let i = at; i < ls.length; i++) {
+      const t = String(ls[i].text || "").replace(/\s+/g, "");
+      if (!/[0-9]/.test(t)) continue;
+      if (/^20\d{2}[.\/\-]/.test(t)) continue;          /* 표 위 날짜 줄 */
+      last = ls[i];
+    }
+    if (!last) return null;
+    const pad = Math.max(4, H * 0.004);
+    let y0 = (ls[at].y0 - pad) / H;
+    let y1 = (last.y1 + pad) / H;
     y0 = Math.max(0, Math.min(0.9, y0));
     y1 = Math.min(1, Math.max(y0 + 0.02, y1));
     return { y0: y0, y1: y1 };
@@ -22220,7 +22320,7 @@ const REPORT_DATA = [
       return {
         on: !dup && !need, date: r.date, name: name, code: code, market: market,
         qty: qty, buy: buy, sell: sell, pnl: r.pnl, dup: dup, need: need,
-        fixed: !!fit.fixed, nameOk: m.hit
+        fixed: !!fit.fixed, nameOk: m.hit, unmatched: !!r.unmatched
       };
     });
   }
@@ -22301,6 +22401,181 @@ const REPORT_DATA = [
     if ((PF_OCR.srcRows || []).length) { pfOcrBuildView(); pfOcrRender(); }
     else pfOcrHint("");
   }
+
+  /* ================= 실현손익 상세(체결별) — v1.23, 2026.12.04 =================
+     키움 `실현손익 상세`는 `종목실현손익`과 표가 다르다.
+       · 표 위에 `2026.12.03 실현손익` 날짜가 한 번만 있고 줄마다 일자가 없다
+       · 폰에서는 열이 다 안 들어가 옆으로 넘겨 두 장으로 찍는다
+           ① 종목명 · 수량 · 실현손익 · 수익률   ② 종목명 · 매입가 · 매도체결가
+     → 줄마다 일자가 없어 `pfOcrLine`(일자 필수)로는 한 줄도 못 읽는다. 그래서 별도 파서를 둔다.
+     두 장은 같은 표를 옆으로 넘긴 것이라 줄 순서가 같다 — 순서 + 종목명으로 정확히 짝짓는다.
+     기존 `종목실현손익`(줄마다 일자)과 `국내잔고` 인식은 이 판정(날짜 표시 + 일자 줄 0~1개)에
+     걸리지 않으므로 그대로 기존 경로를 탄다. */
+  const PF_OCR_DET_SKIP = /^(실현손익상세|실현손익|실현손익합|종목명|수량|수익률|수익|매입가|매도체결가|매도체결|체결별|체결합|조회|합계|총수익률|총|일자|평균|단가)$/;
+
+  /* 이 사진이 `실현손익 상세`인가 + 어느 쪽 열인가 — ①수량 쪽 ②매입가 쪽 */
+  function pfOcrDetailInfo(text) {
+    const raw = String(text || "");
+    const flat = raw.replace(/\s+/g, "");
+    const m = raw.match(/(20\d{2})\s*[.\/\-]\s*(\d{1,2})\s*[.\/\-]\s*(\d{1,2})\s*실\s*현\s*손\s*익/);
+    const title = /실현손익상세/.test(flat);
+    const qtyCols = /수량/.test(flat) && (/수익률/.test(flat) || /실현손익/.test(flat));
+    const priceCols = /매입가/.test(flat) && /매도체결/.test(flat);
+    const both = qtyCols && priceCols;
+    /* 줄마다 일자가 있는 표(종목실현손익·국내잔고)는 상세가 아니다 — 날짜 줄은 표 위 한 줄뿐이다 */
+    const dated = raw.split(/\n/).filter((l) => PF_OCR_LINE_DATE.test(String(l || ""))).length;
+    return {
+      date: m ? m[1] + "-" + pfPad(m[2]) + "-" + pfPad(m[3]) : "",
+      marker: !!m,
+      title: title,
+      cols: both ? "both" : (priceCols ? "price" : (qtyCols ? "qty" : "")),
+      detail: !!((m || (title && (qtyCols || priceCols))) && dated <= 1)
+    };
+  }
+  /* 일자가 없는 한 줄 → { name, nums } — 이름(한글) 뒤 숫자열만 본다 */
+  function pfOcrDetailLine(t) {
+    const s = String(t || "").replace(/\s+/g, " ").trim();
+    if (!s) return null;
+    const d = s.match(/[0-9]/);
+    if (!d) return null;
+    let cut = d.index;
+    const pre = s.slice(Math.max(0, cut - 3), cut).match(/[+\-−–—=~]\s*$/);
+    if (pre) cut -= pre[0].length;
+    const name = s.slice(0, cut).replace(/[+\-−–—=~]/g, " ").replace(PF_OCR_JUNK, " ").replace(/\s+/g, " ").trim();
+    const key = name.replace(/\s+/g, "");
+    if (!key || key.length > 12) return null;
+    if (!/[가-힣]/.test(key)) return null;
+    if (PF_OCR_DET_SKIP.test(key)) return null;
+    return { name: name, nums: pfOcrNums(s.slice(cut)) };
+  }
+  /* 읽은 숫자를 열에 맞춰 넣는다 — 수량 쪽은 수량·실현손익, 매입가 쪽은 매입가·매도체결가 */
+  function pfOcrDetailRowOf(name, nums, cols, date) {
+    const v = (nums || []).filter((n) => !n.pct);
+    const pct = (nums || []).find((n) => n.pct);
+    const row = { date: date, name: name, qty: 0, buy: 0, sell: 0, pnl: null,
+                  pct: pct ? pct.v : null, unmatched: false };
+    if (cols === "qty") {
+      if (!v.length) return null;
+      row.qty = Math.abs(v[0].v);
+      row.pnl = v.length > 1 ? v[1].v : null;
+      if (!(row.qty > 0)) return null;
+    } else if (cols === "price") {
+      if (v.length < 2) return null;
+      row.buy = Math.abs(v[0].v);
+      row.sell = Math.abs(v[1].v);
+      if (!(row.buy > 0)) return null;
+    } else {
+      if (v.length < 3) return null;
+      row.qty = Math.abs(v[0].v);
+      row.buy = Math.abs(v[1].v);
+      row.sell = Math.abs(v[2].v);
+      row.pnl = v.length > 3 ? v[3].v : null;
+      if (!(row.qty > 0 && row.buy > 0)) return null;
+    }
+    return row;
+  }
+  /* 블록 줄을 세로 위치로 묶어 한 행의 칸들을 왼쪽→오른쪽으로 모은다 */
+  function pfOcrRowClusters(lines) {
+    const ls = (lines || []).filter((l) => String(l.text || "").trim() && (+l.y1 || 0) > (+l.y0 || 0))
+      .map((l) => ({ t: String(l.text).trim(), x: +l.x0 || 0, y0: +l.y0 || 0, y1: +l.y1 || 0 }))
+      .sort((a, b) => (a.y0 + a.y1) - (b.y0 + b.y1));
+    const rows = [];
+    ls.forEach((l) => {
+      const cy = (l.y0 + l.y1) / 2, h = Math.max(8, l.y1 - l.y0);
+      let hit = null;
+      for (let i = rows.length - 1; i >= 0 && i >= rows.length - 5; i--) {
+        const r = rows[i];
+        if (Math.abs(cy - r.cy) <= Math.max(h, r.h) * 0.55) { hit = r; break; }
+      }
+      if (!hit) { rows.push({ cy: cy, h: h, cells: [l] }); return; }
+      hit.cells.push(l);
+      hit.cy = (hit.cy * (hit.cells.length - 1) + cy) / hit.cells.length;
+      hit.h = Math.max(hit.h, h);
+    });
+    rows.forEach((r) => r.cells.sort((a, b) => a.x - b.x));
+    return rows;
+  }
+  /* 사진 한 장에서 상세 표의 줄을 뽑는다 — ① 줄 위치로 묶어 읽고 ② 모자라면 글자만으로 한 번 더 */
+  function pfOcrDetailRows(rd, cols, date) {
+    const out = [];
+    pfOcrRowClusters(rd && rd.lines).forEach((r) => {
+      const p = pfOcrDetailLine(r.cells.map((c) => c.t).join("  "));
+      const row = p ? pfOcrDetailRowOf(p.name, p.nums, cols, date) : null;
+      if (row) out.push(row);
+    });
+    const alt = [];
+    String((rd && (rd.b || rd.a)) || "").split(/\n/).forEach((ln) => {
+      const p = pfOcrDetailLine(ln);
+      const row = p ? pfOcrDetailRowOf(p.name, p.nums, cols, date) : null;
+      if (row) alt.push(row);
+    });
+    return alt.length > out.length ? alt : out;
+  }
+  /* 같은 종목으로 읽혔는가 — 표기·자모가 한두 글자 달라도 같은 종목이면 같은 줄로 본다 */
+  function pfOcrSameName(a, b, map) {
+    const x = pfOcrNormName(a), y = pfOcrNormName(b);
+    if (!x || !y) return false;
+    if (x === y) return true;
+    if (x.length >= 3 && y.length >= 3 && (x.indexOf(y) === 0 || y.indexOf(x) === 0)) return true;
+    const ma = pfOcrMatch(a, map), mb = pfOcrMatch(b, map);
+    return !!(ma.hit && mb.hit && ma.name === mb.name);
+  }
+  /* 두 장(수량 쪽 · 매입가 쪽)을 한 줄씩 짝짓는다 — 같은 표를 옆으로 넘긴 것이라 순서가 같다 */
+  function pfOcrDetailPair(A, B, map) {
+    const used = {};
+    const out = [];
+    (A || []).forEach((a, i) => {
+      let j = -1;
+      if (B[i] && !used[i] && pfOcrSameName(a.name, B[i].name, map)) j = i;
+      if (j < 0) {
+        for (let k = 0; k < (B || []).length; k++) {
+          if (used[k]) continue;
+          if (pfOcrSameName(a.name, B[k].name, map)) { j = k; break; }
+        }
+      }
+      if (j < 0 && B[i] && !used[i]) j = i;      /* 이름이 깨져도 같은 순서면 그 줄로 본다 */
+      if (j >= 0) used[j] = 1;
+      out.push({ q: a, p: j >= 0 ? B[j] : null });
+    });
+    (B || []).forEach((b, k) => { if (!used[k]) out.push({ q: null, p: b }); });
+    return out;
+  }
+  /* 2장 — 어느 칸에 어떤 사진을 넣어도 열 이름으로 역할을 정해 합친다 */
+  function pfOcrDetailTry(rdA, infoA, rdB, infoB, map) {
+    if (!(infoA.detail || infoB.detail)) return null;
+    const date = pfOcrDatePick(infoA.date || infoB.date);
+    const rowsA = infoA.cols ? pfOcrDetailRows(rdA, infoA.cols, date) : [];
+    const rowsB = infoB.cols ? pfOcrDetailRows(rdB, infoB.cols, date) : [];
+    const ka = infoA.cols, kb = infoB.cols;
+    if (ka === "qty" && kb === "qty") {
+      throw new Error("두 사진 모두 `수량·실현손익` 쪽입니다 · 한 칸에는 `매입가·매도체결가`가 보이는 사진을 넣어 주세요");
+    }
+    if (ka === "price" && kb === "price") {
+      throw new Error("두 사진 모두 `매입가·매도체결가` 쪽입니다 · 한 칸에는 `수량·실현손익`이 보이는 사진을 넣어 주세요");
+    }
+    let qRows = [], pRows = [], full = [];
+    if (ka === "both") full = rowsA; else if (ka === "qty") qRows = rowsA; else if (ka === "price") pRows = rowsA;
+    if (kb === "both") full = full.length ? full : rowsB; else if (kb === "qty") qRows = qRows.length ? qRows : rowsB; else if (kb === "price") pRows = pRows.length ? pRows : rowsB;
+    if (!qRows.length && !pRows.length && !full.length) return null;
+    let pairs = [];
+    if (qRows.length && pRows.length) {
+      pairs = pfOcrDetailPair(qRows, pRows, map).map((p) => ({
+        date: date,
+        name: (p.q && p.q.name) || (p.p && p.p.name) || "",
+        qty: p.q ? p.q.qty : 0,
+        buy: p.p ? p.p.buy : 0,
+        sell: p.p ? p.p.sell : 0,
+        pnl: p.q && p.q.pnl != null ? p.q.pnl : (p.p && p.p.pnl != null ? p.p.pnl : null),
+        unmatched: !(p.q && p.p)
+      }));
+    } else {
+      /* 한쪽만 읽혔거나 한 장에 열이 다 있는 경우 — 읽힌 값만 넣고 빈 칸은 미리보기에서 채우게 */
+      pairs = (full.length ? full : (qRows.length ? qRows : pRows)).map((r) => Object.assign({}, r, { unmatched: false }));
+    }
+    const note = (infoA.date || infoB.date ? "" : "표 위 날짜를 찾지 못해 매매일 칸 날짜로 넣었습니다 · ");
+    return { pairs: pairs, date: date, note: note };
+  }
+
   function pfOcrHint(t) {
     const e = $("#pfOcrMergeHint");
     if (e) e.textContent = t || "";
@@ -22351,9 +22626,9 @@ const REPORT_DATA = [
       '<td class="num" data-l="수량"><input type="text" inputmode="numeric" data-f="qty" value="' +
         (r.qty ? pfMoney(r.qty) : "") + '" aria-label="수량"></td>' +
       '<td class="num" data-l="매입가"><input type="text" inputmode="decimal" data-f="buy" value="' +
-        (r.buy ? pfMoney(r.buy) : "") + '" aria-label="매입가"></td>' +
+        pfOcrPrice(r.buy) + '" aria-label="매입가"></td>' +
       '<td class="num" data-l="매도체결가"><input type="text" inputmode="decimal" data-f="sell" value="' +
-        (r.sell ? pfMoney(r.sell) : "") + '" aria-label="매도체결가"></td>' +
+        pfOcrPrice(r.sell) + '" aria-label="매도체결가"></td>' +
       '<td class="p"><span class="' + dir(c.net) + '">' + pfSigned(c.net) + "</span><small>" + pct(c.netPct) + "</small></td>" +
       "</tr>";
   }
@@ -22459,7 +22734,7 @@ const REPORT_DATA = [
         market: r.market || (m.hit ? m.market : ""),
         buyPrice: r.buy, sellPrice: r.sell, qty: r.qty,
         buyDate: r.date, sellDate: r.date,
-        reason: "📷 캡처 등록" + (r.mergeCount > 1 ? " · " + r.mergeCount + "건 합산" : ""),
+        reason: "",                     /* 매매사유는 캡처 등록 때 비워 둔다(합산 여부는 미리보기 태그로만) — v1.23 */
         feeTax: c.feeTax, net: c.net, netPct: c.netPct
       });
     });
@@ -22670,10 +22945,22 @@ const REPORT_DATA = [
       const map = pfOcrNameIndex();
       let pairs = [];
       let note = "";
+      PF_OCR.detail = false;
       if (single) {
         const rd = await pfOcrReadTable(PF_OCR.src.S, "표 사진");
-        pairs = pfOcrMergeRows("one", pfOcrSingleRows(rd.a), pfOcrSingleRows(rd.b), map);
-        PF_OCR.tableSum = pfOcrTableSum(rd.a) || pfOcrTableSum(rd.b);
+        /* 실현손익 상세 — 한 화면에 열이 다 들어간 경우만 1장으로 읽힌다 (v1.23) */
+        const dS = pfOcrDetailInfo(rd.a + "\n" + rd.b);
+        const rowsS = dS.detail && dS.cols ? pfOcrDetailRows(rd, dS.cols, pfOcrDatePick(dS.date)) : [];
+        if (rowsS.length && dS.cols === "both") {
+          pairs = rowsS.map((r) => Object.assign({}, r, { unmatched: false }));
+          PF_OCR.detail = true;
+          if (dS.date && !PF_OCR.dateManual) pfOcrDateSet(dS.date);
+        } else if (rowsS.length) {
+          throw new Error("실현손익 상세는 폰에서 열이 두 쪽으로 나뉩니다 · `2장`으로 바꿔 ① 수량·실현손익 ② 매입가·매도체결가 두 장을 넣어 주세요");
+        } else {
+          pairs = pfOcrMergeRows("one", pfOcrSingleRows(rd.a), pfOcrSingleRows(rd.b), map);
+          PF_OCR.tableSum = pfOcrTableSum(rd.a) || pfOcrTableSum(rd.b);
+        }
         if (!pairs.length) {
           const hasPrice = /매입가|매도/.test(rd.a + rd.b);
           throw new Error(hasPrice
@@ -22683,6 +22970,20 @@ const REPORT_DATA = [
       } else {
         const rl = await pfOcrReadTable(PF_OCR.src.L, "왼쪽 사진");
         const rr = await pfOcrReadTable(PF_OCR.src.R, "오른쪽 사진");
+        /* 실현손익 상세(체결별) — 줄마다 일자가 없는 표라 따로 읽는다 (v1.23) */
+        const dA = pfOcrDetailInfo(rl.a + "\n" + rl.b);
+        const dB = pfOcrDetailInfo(rr.a + "\n" + rr.b);
+        const det = (dA.detail || dB.detail) ? pfOcrDetailTry(rl, dA, rr, dB, map) : null;
+        if (det) {
+          pairs = det.pairs;
+          PF_OCR.tableSum = 0;
+          PF_OCR.detail = true;
+          note = det.note;
+          if (det.date && !PF_OCR.dateManual) pfOcrDateSet(det.date);
+          pfOcrDateHint(PF_OCR.dateManual ? "직접 고른 날짜로 등록합니다"
+            : (det.date ? "표 위 " + det.date + " 로 채웠습니다 · 바꾸면 그 날짜로 등록합니다"
+                        : "매매일 칸의 날짜로 등록합니다"));
+        } else {
         const Lslot = pfOcrMergeRows("left", pfOcrLeftRows(rl.a), pfOcrLeftRows(rl.b), map);
         const Rslot = pfOcrMergeRows("right", pfOcrRightRows(rr.a), pfOcrRightRows(rr.b), map);
         PF_OCR.tableSum = pfOcrTableSum(rl.a) || pfOcrTableSum(rl.b) || pfOcrTableSum(rr.a) || pfOcrTableSum(rr.b);
@@ -22708,9 +23009,25 @@ const REPORT_DATA = [
         if (L.length !== R.length) {
           pfOcrErr("두 사진의 줄 수가 달라(" + L.length + "줄 · " + R.length + "줄) 날짜 순서로 맞췄습니다 · 표를 확인해 주세요");
         }
+        }
       }
       PF_OCR.srcRows = pfOcrBuildRows(pairs);
+      /* 매매일 칸에서 직접 고른 날짜가 있으면 모든 줄을 그 날짜로 (v1.23) */
+      if (PF_OCR.dateManual && PF_OCR.date) {
+        PF_OCR.srcRows.forEach((r) => { r.date = PF_OCR.date; });
+      }
       pfOcrBuildView();
+      if (PF_OCR.dateManual && PF_OCR.date) pfOcrDupRefresh();
+      /* 상세가 아니면 날짜 칸은 안내용 — 줄마다 일자가 있는 표는 줄별 날짜를 그대로 쓴다 */
+      if (!PF_OCR.detail && !PF_OCR.dateManual) {
+        const ds = Array.from(new Set((PF_OCR.srcRows || []).map((r) => r.date).filter(Boolean)));
+        if (ds.length === 1) {
+          pfOcrDateSet(ds[0]);
+          pfOcrDateHint("줄의 일자로 등록합니다 · 날짜를 바꾸면 모든 줄이 그 날짜로 바뀝니다");
+        } else {
+          pfOcrDateHint("줄마다 일자가 있어 줄별 날짜로 등록합니다 · 날짜를 고르면 모든 줄이 그 날짜로 바뀝니다");
+        }
+      }
       pfOcrRender();
       const raw = PF_OCR.srcRows.length;
       pfOcrProg(note + raw + "줄을 읽었습니다" +
@@ -22877,7 +23194,7 @@ const REPORT_DATA = [
       '<td class="num" data-l="수량"><input type="text" inputmode="numeric" data-f="qty" value="' +
         (r.qty ? pfMoney(r.qty) : "") + '" aria-label="수량"></td>' +
       '<td class="num" data-l="매입가"><input type="text" inputmode="decimal" data-f="buy" value="' +
-        (r.buy ? pfMoney(r.buy) : "") + '" aria-label="매입가"></td>' +
+        pfOcrPrice(r.buy) + '" aria-label="매입가"></td>' +
       '<td class="p"><span class="' + dir(r.pnl || 0) + '">' +
         (r.pnl == null ? "—" : pfSigned(r.pnl)) + "</span><small>" +
         (r.pct == null ? "키움 표" : pct(r.pct)) + "</small></td>" +
@@ -22920,6 +23237,7 @@ const REPORT_DATA = [
       }
       PF_OCR.holdTotal = total;
       PF_OCR.holdRows = pfHoldBuildRows(rows, qtyRows, total);
+      if (PF_OCR.date) PF_OCR.holdRows.forEach((r) => { r.date = PF_OCR.date; });   /* 매수일 칸 날짜로 (v1.23) */
       PF_OCR.rows = PF_OCR.holdRows;
       pfOcrRender();
       const der = PF_OCR.holdRows.filter((r) => r.derived).length;
@@ -22964,7 +23282,7 @@ const REPORT_DATA = [
       PF.pos.unshift(pfPosNorm({
         id: pfId(), name: name, code: m.hit ? m.code : "", market: m.hit ? m.market : "",
         buyPrice: r.buy, qty: r.qty, target: 0, stop: 0, buyDate: r.date,
-        reason: "📷 잔고 캡처 등록" + (r.derived ? " · 총매입÷매입가" : "")
+        reason: ""                     /* 매매사유는 캡처 등록 때 비워 둔다 — v1.23 */
       }));
       added++;
     });
@@ -22978,8 +23296,9 @@ const REPORT_DATA = [
   function pfOcrCap() {
     const hold = PF_OCR.kind === "hold";
     const set = (sel, txt) => { const e = $(sel); if (e) e.textContent = txt; };
-    set("#pfOcrCapL", hold ? "종목명 · 매입가 · 평가손익이 보이는 쪽" : "일자 · 종목명 · 실현손익까지 보이는 쪽");
-    set("#pfOcrCapR", hold ? "보유수량이 보이는 쪽 · 없으면 비워 두세요" : "수량 · 매입가 · 매도체결가가 보이는 쪽");
+    set("#pfOcrDateLbl", hold ? "📅 매수일" : "📅 매매일");
+    set("#pfOcrCapL", hold ? "종목명 · 매입가 · 평가손익이 보이는 쪽" : "일자 · 종목명 · 실현손익까지 보이는 쪽 (실현손익 상세는 수량 쪽)");
+    set("#pfOcrCapR", hold ? "보유수량이 보이는 쪽 · 없으면 비워 두세요" : "수량 · 매입가 · 매도체결가가 보이는 쪽 (실현손익 상세는 매입가 쪽)");
     set("#pfOcrCapS", hold ? "종목명 · 매입가(+총 매입)가 한 화면에 다 보이는 캡처"
                            : "일자 · 종목명 · 수량 · 매입가 · 매도체결가가 한 화면에 다 보이는 캡처");
     set("#pfOcrFootNote", hold
@@ -22992,7 +23311,7 @@ const REPORT_DATA = [
       b.setAttribute("aria-pressed", String(b.getAttribute("data-ocr-kind") === PF_OCR.kind));
     });
     const t = $("#pfOcrTitle");
-    if (t) t.textContent = PF_OCR.kind === "hold" ? "📷 보유 종목 등록 · 키움 국내잔고" : "📷 캡처 등록 · 키움 종목실현손익";
+    if (t) t.textContent = PF_OCR.kind === "hold" ? "📷 보유 종목 등록 · 키움 국내잔고" : "📷 캡처 등록 · 키움 실현손익";
     pfOcrCap();
     pfOcrReset(true);
     PF_OCR.busy = false;
@@ -23711,6 +24030,28 @@ const REPORT_DATA = [
     Array.prototype.forEach.call(document.querySelectorAll("[data-ocr-mode]"), (b) => {
       b.addEventListener("click", () => pfOcrMode(b.getAttribute("data-ocr-mode")));
     });
+    /* 📅 매매일 — 날짜를 바꾸면 미리보기 줄이 그 날짜로 바로 바뀐다 (v1.23) */
+    const ocrDate = $("#pfOcrDate");
+    if (ocrDate) {
+      const onDate = () => {
+        PF_OCR.dateManual = true;
+        const day = pfOcrDateVal();
+        PF_OCR.date = day;
+        if (!day) { pfOcrDateHint("날짜를 비우면 캡처의 날짜로 등록합니다"); return; }
+        if (PF_OCR.rows.length) {
+          if (PF_OCR.kind === "hold") { PF_OCR.rows.forEach((r) => { r.date = day; }); pfOcrRender(); }
+          else pfOcrDateApply(day);
+          pfOcrDateHint("선택한 날짜로 등록합니다");
+        } else {
+          pfOcrDateHint("이 날짜로 등록합니다 · 사진을 넣고 글자 인식을 누르세요");
+        }
+      };
+      ocrDate.addEventListener("change", onDate);
+      ocrDate.addEventListener("input", () => {
+        /* 날짜를 지우면 다시 캡처 날짜를 따르게 */
+        if (!pfOcrDateVal()) { PF_OCR.dateManual = false; PF_OCR.date = ""; pfOcrDateHint("날짜를 비우면 캡처의 날짜로 등록합니다"); }
+      });
+    }
     [["#pfOcrInL", "L"], ["#pfOcrInR", "R"], ["#pfOcrInS", "S"]].forEach((pair) => {
       const inp = $(pair[0]);
       if (!inp) return;
