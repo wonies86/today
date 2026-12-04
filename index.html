@@ -5703,6 +5703,9 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
 
   @media (min-width:641px){
     .dx-ch{width:96px}
+    .dx-lr{grid-template-columns:96px minmax(0,1fr) 50px}
+    .dx-input{font-size:15px}
+  }
 
   /* ---- 진단 탭 — 리포트 바로가기 배너 (관리자 · 18~20시에만) ---- */
   .dx-jump{display:flex;align-items:center;gap:7px;width:100%;margin:0 0 10px;padding:8px 11px;
@@ -16895,7 +16898,8 @@ const REPORT_DATA = [
 
   function modeAllowed(mode) { return HIDDEN_MODES.indexOf(mode) < 0 || allowFor(mode); }
 
-  function scanRevealed() { return allowFor("scanner") || allowFor("threads"); }
+  /* 5연타는 조건식만 여닫는다 — 진단·스레드는 관리자 플래그라 여기에 섞지 않는다 */
+  function scanRevealed() { return allowFor("scanner"); }
 
   function scanRevealSet(on) {
     /* 앱·이용권 사용 중에는 쿠폰 권한만이 숨은 탭을 연다 — 5연타·다시 잠그기가 공개 상태를 바꾸지 않는다 */
@@ -25489,10 +25493,10 @@ const REPORT_DATA = [
   /* 메인 화면이 그릴 때마다(날짜·시세 갱신 포함) 현재 리포트로 다시 그린다 */
   window.__todayDiagRender = function (report) {
     if (!report || !card) return;
+    if (!adminNow()) return;      /* 관리자 전용 — 일반 화면에서는 데이터도 화면도 만들지 않는다 */
     var changed = D !== report;   /* 같은 날짜라도 60초 갱신이면 새 객체 — 시세를 다시 읽는다 */
     D = report;
     if (changed) { build(); renderStrip(); if (cur && !STOCKS[cur]) cur = null; }
-    if (!adminNow()) return;      /* 관리자 전용 — 일반 화면에서는 아무것도 그리지 않는다 */
     if (cur && STOCKS[cur]) render(STOCKS[cur]);
     else run("지니언스");
   };
