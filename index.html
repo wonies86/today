@@ -12868,7 +12868,7 @@ const REPORT_DATA = [
       tvDay(A.lastDate) + " 기준 · 종가 " + txWon(A.lastClose) + "원 (" + txSign(chg, 2) + ")",
       { size: F.sub, weight: 700, fill: "#bcd8c9" });
     s += txT(L.W - (mo ? 12 : 30), mo ? 20 : 40, "시루 시그널리포트", { size: F.brand, weight: 850, fill: "#e8d9a8", anchor: "end", ls: "-.2" });
-    s += txT(L.W - (mo ? 12 : 30), mo ? 34 : 60, "wonies86.github.io/today", { size: mo ? 6.8 : 11, weight: 700, fill: "#8fb4a4", anchor: "end" });
+    s += txT(L.W - (mo ? 12 : 30), mo ? 34 : 60, "오늘의 국장", { size: mo ? 6.8 : 11, weight: 700, fill: "#8fb4a4", anchor: "end" });
 
     /* ---- 통계 줄 (시·고·저·종·거래량 / 이평) ---- */
     s += '<rect x="0" y="' + L.statY0 + '" width="' + L.W + '" height="' + (L.statY1 - L.statY0) + '" fill="#efece0"/>';
