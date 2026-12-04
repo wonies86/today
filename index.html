@@ -6221,7 +6221,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.26 · 2026.12.04<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.27 · 2026.12.04<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -22191,7 +22191,7 @@ const REPORT_DATA = [
     }
     return d ? Number(d) : 0;
   }
-  const PF_OCR_JUNK = /[\s_|·、,.;:：〜~'"`\[\](){}<>/\\]/g;
+  const PF_OCR_JUNK = /[\s_|·、,，.;:：〜~'"`\[\](){}<>/\\]/g;
   const PF_OCR_LINE_DATE = /(20\d{2})\s*[\/.\-년]\s*(\d{1,2})\s*[\/.\-월]\s*(\d{1,2})/;
   /* 한 줄 → { date, nameRaw, nums } · 날짜가 없는 줄(머리글·합계·하단 메뉴)은 버린다 */
   function pfOcrLine(line) {
@@ -22555,7 +22555,10 @@ const REPORT_DATA = [
     const qtyCols = /수량/.test(flat) && (/수익률/.test(flat) || /실현손익/.test(flat));
     /* ②매입가 쪽 — `체결별`은 매입가·매도체결가, `체결합`은 평균매입가·평균매도가 (v1.25)
        (`국내잔고`의 매도가능을 매도가로 잘못 보지 않게 `매도가` 뒤 `능`은 뺀다) */
-    const priceCols = /매입가/.test(flat) && (/매도체결/.test(flat) || /매도가(?!능)/.test(flat));
+    /* v1.27 — 머리글 한쪽(`평균매입가` 등)이 깨져도 나머지 글자로 가격 쪽임을 알아본다 */
+    const buyCol = /매입가|매입단가|매수단가|평균매입/.test(flat);
+    const sellCol = /매도체결|평균매도|매도가(?!능)/.test(flat);
+    const priceCols = buyCol || sellCol;
     const both = qtyCols && priceCols;
     /* 줄마다 일자가 있는 표(종목실현손익·국내잔고)는 상세가 아니다 — 날짜 줄은 표 위 한 줄뿐이다 */
     const dated = raw.split(/\n/).filter((l) => PF_OCR_LINE_DATE.test(String(l || ""))).length;
@@ -22631,13 +22634,21 @@ const REPORT_DATA = [
     rows.forEach((r) => r.cells.sort((a, b) => a.x - b.x));
     return rows;
   }
-  /* 사진 한 장에서 상세 표의 줄을 뽑는다 — ① 줄 위치로 묶어 읽고 ② 모자라면 글자만으로 한 번 더 */
-  function pfOcrDetailRows(rd, cols, date) {
+  /* 사진 한 장에서 상세 표의 줄을 뽑는다 — ① 줄 위치로 묶어 읽고 ② 모자라면 글자만으로 한 번 더 (v1.27)
+     줄마다 사진 위 세로 위치(y0·yc·yn)를 남긴다 — 한 줄이 빠졌을 때 순번이 아니라 위치로 짝을 찾기 위해서다 */
+  function pfOcrDetailRead(rd, cols, date) {
+    const H = +(rd && rd.H) || 1;
     const out = [];
     pfOcrRowClusters(rd && rd.lines).forEach((r) => {
       const p = pfOcrDetailLine(r.cells.map((c) => c.t).join("  "));
       const row = p ? pfOcrDetailRowOf(p.name, p.nums, cols, date) : null;
-      if (row) out.push(row);
+      if (!row) return;
+      row.y0 = Math.min.apply(null, r.cells.map((c) => +c.y0 || 0));
+      row.y1 = Math.max.apply(null, r.cells.map((c) => +c.y1 || 0));
+      row.yc = r.cy;
+      row.yn = r.cy / H;
+      row.h = r.h;
+      out.push(row);
     });
     const alt = [];
     String((rd && (rd.b || rd.a)) || "").split(/\n/).forEach((ln) => {
@@ -22645,7 +22656,53 @@ const REPORT_DATA = [
       const row = p ? pfOcrDetailRowOf(p.name, p.nums, cols, date) : null;
       if (row) alt.push(row);
     });
-    return alt.length > out.length ? alt : out;
+    const rows = alt.length > out.length ? alt : out;
+    /* 머리글 줄의 아래 끝 — 첫 줄이 빠졌는지 보고 되살릴 때 기준으로 쓴다 */
+    let headY1 = 0;
+    const topRow = rows.length ? Math.min.apply(null, rows.map((r) => +r.y0 || 0)) : 0;
+    (rd && rd.lines ? rd.lines : []).forEach((l) => {
+      const t = String(l.text || "").replace(/\s+/g, "");
+      if (!t || !/종목명|수량|매입가|매도가|매도체결|실현손익|수익률|평균/.test(t)) return;
+      const y1 = +l.y1 || 0;
+      if (!(y1 > headY1)) return;
+      if (topRow > 0 && y1 > topRow + 2) return;   /* 표 아래에 또 나온 같은 글자는 머리글이 아니다 */
+      headY1 = y1;
+    });
+    return { rows: rows, headY1: headY1, H: H };
+  }
+  function pfOcrDetailRows(rd, cols, date) { return pfOcrDetailRead(rd, cols, date).rows; }
+  /* 표의 한 띠만 3배로 다시 읽는다 — 첫 줄이 통째로 빠졌을 때 되살리는 데 쓴다 (v1.27) */
+  async function pfOcrDetailBand(rd, cols, date, y0, y1, rows) {
+    const H = +(rd && rd.H) || 0;
+    if (!(rd && rd.img) || !(H > 0) || !(y1 - y0 > 8)) return [];
+    let txt = "";
+    try { txt = await pfOcrText(pfOcrPrep(rd.img, { y0: y0 / H, y1: y1 / H, otsu: true, scale: 3 })); }
+    catch (e) { return []; }
+    const out = [];
+    String(txt || "").split(/\n/).forEach((ln) => {
+      const p = pfOcrDetailLine(ln);
+      const row = p ? pfOcrDetailRowOf(p.name, p.nums, cols, date) : null;
+      if (row) out.push(row);
+    });
+    const map = pfOcrNameIndex();
+    return out.filter((r) => !(rows || []).some((x) => pfOcrSameName(x.name, r.name, map)));
+  }
+  /* 첫 줄 되살리기 — 머리글 아래 ~ 지금 첫 줄 위를 한 번 더 읽는다 (v1.27) */
+  async function pfOcrDetailFirstBand(rd, cols, date, rows) {
+    const list = (rows || []).slice().sort((a, b) => (+a.y0 || 0) - (+b.y0 || 0));
+    if (!(rd && rd.img) || !list.length) return list;
+    const first = list[0];
+    if (!(+first.y0 > 0)) return list;
+    const H = +rd.H || 0, gaps = [];
+    for (let i = 1; i < list.length; i++) {
+      const d = (+list[i].yn || 0) - (+list[i - 1].yn || 0);
+      if (d > 0.002) gaps.push(d);
+    }
+    gaps.sort((a, b) => a - b);
+    const pitch = (gaps.length ? gaps[Math.floor(gaps.length / 2)] : 0.05) * H;
+    const y0 = Math.max(0, (+first.y0 || 0) - Math.max(20, pitch * 1.15));
+    const got = await pfOcrDetailBand(rd, cols, date, y0, (+first.y0 || 0) - 2, list);
+    return got.length ? got.concat(list) : list;
   }
   /* 같은 종목으로 읽혔는가 — 표기·자모가 한두 글자 달라도 같은 종목이면 같은 줄로 본다 */
   function pfOcrSameName(a, b, map) {
@@ -22656,39 +22713,105 @@ const REPORT_DATA = [
     const ma = pfOcrMatch(a, map), mb = pfOcrMatch(b, map);
     return !!(ma.hit && mb.hit && ma.name === mb.name);
   }
-  /* 두 장(수량 쪽 · 매입가 쪽)을 한 줄씩 짝짓는다 — 같은 표를 옆으로 넘긴 것이라 순서가 같다 */
+  /* 이름이 얼마나 같은 종목인가 0~1 — 자모 하나 차이까지 같은 줄로 본다 (v1.27) */
+  function pfOcrNameSim(a, b, map) {
+    const x = pfOcrNormName(a), y = pfOcrNormName(b);
+    if (!x || !y) return 0;
+    if (x === y) return 1;
+    if (x.length >= 3 && y.length >= 3 && (x.indexOf(y) === 0 || y.indexOf(x) === 0)) return 0.95;
+    const ma = pfOcrMatch(a, map), mb = pfOcrMatch(b, map);
+    if (ma.hit && mb.hit && ma.name === mb.name) return 0.9;
+    const m = Math.max(x.length, y.length);
+    const sim = m ? 1 - pfOcrDist(x, y) / m : 0;
+    return sim >= 0.7 ? sim * 0.85 : 0;
+  }
+  /* 이름이 아예 못 쓰는 상태인가 — 빈 칸 · 한글 없음 · 머리글 조각 */
+  function pfOcrNameBlind(name) {
+    const k = pfOcrNormName(name);
+    return !k || !/[가-힣]/.test(k) || PF_OCR_DET_SKIP.test(k);
+  }
+  /* 두 장(수량 쪽 · 매입가 쪽)을 짝짓는다 (v1.27)
+     · 이름이 같은 줄을 먼저 붙이고, 이름이 안 읽힌 줄만 사진 위 세로 위치로 붙인다
+     · 순번(index)으로 붙이는 것은 양쪽 줄 수가 같고 이름만으로 다른 종목임을 알 수 없을 때뿐이다
+       → 한 줄이 빠져도 다른 종목의 가격이 밀려 들어가지 않는다(짝 없음으로 남는다) */
   function pfOcrDetailPair(A, B, map) {
-    const used = {};
-    const out = [];
-    (A || []).forEach((a, i) => {
-      let j = -1;
-      if (B[i] && !used[i] && pfOcrSameName(a.name, B[i].name, map)) j = i;
-      if (j < 0) {
-        for (let k = 0; k < (B || []).length; k++) {
-          if (used[k]) continue;
-          if (pfOcrSameName(a.name, B[k].name, map)) { j = k; break; }
+    const a = A || [], b = B || [];
+    const pitchOf = (rows) => {
+      const ys = rows.map((r) => +r.yn).filter((v) => isFinite(v) && v > 0).sort((x, y) => x - y);
+      const g = [];
+      for (let i = 1; i < ys.length; i++) { const d = ys[i] - ys[i - 1]; if (d > 0.002) g.push(d); }
+      g.sort((x, y) => x - y);
+      return g.length ? g[Math.floor(g.length / 2)] : 0;
+    };
+    const tol = Math.max(0.008, Math.max(pitchOf(a), pitchOf(b)) * 0.45);
+    const cand = [];
+    for (let i = 0; i < a.length; i++) {
+      for (let j = 0; j < b.length; j++) {
+        const ns = pfOcrNameSim(a[i].name, b[j].name, map);
+        const ya = +a[i].yn, yb = +b[j].yn;
+        const hasY = isFinite(ya) && isFinite(yb) && ya > 0 && yb > 0;
+        const dy = hasY ? Math.abs(ya - yb) : 1;
+        let sc = 0;
+        if (ns >= 0.72) sc = 200 + ns * 20 - dy * 100;              /* 이름이 같으면 언제나 이름이 먼저 */
+        else if (hasY && dy <= tol && (pfOcrNameBlind(a[i].name) || pfOcrNameBlind(b[j].name))) {
+          sc = 100 + (1 - dy / tol) * 20;                           /* 이름이 안 읽힌 줄만 위치로 */
         }
+        if (sc > 0) cand.push({ i: i, j: j, sc: sc });
       }
-      if (j < 0 && B[i] && !used[i]) j = i;      /* 이름이 깨져도 같은 순서면 그 줄로 본다 */
-      if (j >= 0) used[j] = 1;
-      out.push({ q: a, p: j >= 0 ? B[j] : null });
+    }
+    cand.sort((x, y) => (y.sc - x.sc) || (x.i - y.i));
+    const usedA = {}, usedB = {}, hit = {};
+    cand.forEach((c) => {
+      if (usedA[c.i] || usedB[c.j]) return;
+      usedA[c.i] = 1; usedB[c.j] = 1; hit[c.i] = c.j;
     });
-    (B || []).forEach((b, k) => { if (!used[k]) out.push({ q: null, p: b }); });
+    /* 남은 줄 — 양쪽이 같은 수이고 이름으로 다른 종목임을 알 수 없을 때만 순서로 붙인다 */
+    const ra = a.map((_, i) => i).filter((i) => !usedA[i]);
+    const rb = b.map((_, j) => j).filter((j) => !usedB[j]);
+    if (ra.length && ra.length === rb.length) {
+      const ok = ra.every((i, k) => {
+        const bj = b[rb[k]];
+        if (pfOcrNameBlind(a[i].name) || pfOcrNameBlind(bj.name)) return true;
+        if (!isFinite(+a[i].yn) || !isFinite(+bj.yn)) return pfOcrNameSim(a[i].name, bj.name, map) >= 0.5;
+        return false;
+      });
+      if (ok) ra.forEach((i, k) => { hit[i] = rb[k]; usedA[i] = 1; usedB[rb[k]] = 1; });
+    }
+    const out = a.map((x, i) => ({ q: x, p: hit[i] != null ? b[hit[i]] : null }));
+    b.forEach((y, j) => { if (!usedB[j]) out.push({ q: null, p: y }); });
     return out;
   }
   /* 2장 — 어느 칸에 어떤 사진을 넣어도 열 이름으로 역할을 정해 합친다 */
-  function pfOcrDetailTry(rdA, infoA, rdB, infoB, map) {
+  async function pfOcrDetailTry(rdA, infoA, rdB, infoB, map) {
     if (!(infoA.detail || infoB.detail)) return null;
     const date = pfOcrDatePick(infoA.date || infoB.date);
-    const rowsA = infoA.cols ? pfOcrDetailRows(rdA, infoA.cols, date) : [];
-    const rowsB = infoB.cols ? pfOcrDetailRows(rdB, infoB.cols, date) : [];
-    const ka = infoA.cols, kb = infoB.cols;
+    let ka = infoA.cols, kb = infoB.cols;
+    /* 머리글이 깨져 열을 못 알아본 사진은 반대쪽의 반대 역할로 본다 (v1.27 — `평균매입가`가 «BIO 로 읽힌 사진) */
+    if (!ka && kb) ka = kb === "qty" ? "price" : "qty";
+    else if (!kb && ka) kb = ka === "qty" ? "price" : "qty";
+    else if (!ka && !kb) {
+      const pctA = (String((rdA && (rdA.a + rdA.b)) || "").match(/%/g) || []).length;
+      const pctB = (String((rdB && (rdB.a + rdB.b)) || "").match(/%/g) || []).length;
+      if (pctA || pctB) { if (pctA >= pctB) { ka = "qty"; kb = "price"; } else { ka = "price"; kb = "qty"; } }
+    }
     if (ka === "qty" && kb === "qty") {
       throw new Error("두 사진 모두 `수량·실현손익` 쪽입니다 · 한 칸에는 `매입가·매도체결가`가 보이는 사진을 넣어 주세요");
     }
     if (ka === "price" && kb === "price") {
       throw new Error("두 사진 모두 `매입가·매도체결가` 쪽입니다 · 한 칸에는 `수량·실현손익`이 보이는 사진을 넣어 주세요");
     }
+    let rA = ka ? pfOcrDetailRead(rdA, ka, date) : { rows: [] };
+    let rB = kb ? pfOcrDetailRead(rdB, kb, date) : { rows: [] };
+    /* 줄 수가 다르면 짧은 쪽의 첫 줄이 빠졌는지 보고 한 번 더 읽어 되살린다 (v1.27) */
+    let revived = 0;
+    if (rA.rows.length && rB.rows.length && rA.rows.length !== rB.rows.length) {
+      const fixA = rA.rows.length < rB.rows.length;
+      const before = fixA ? rA.rows.length : rB.rows.length;
+      if (fixA) rA = Object.assign({}, rA, { rows: await pfOcrDetailFirstBand(rdA, ka, date, rA.rows) });
+      else rB = Object.assign({}, rB, { rows: await pfOcrDetailFirstBand(rdB, kb, date, rB.rows) });
+      revived = (fixA ? rA.rows.length : rB.rows.length) - before;
+    }
+    const rowsA = rA.rows || [], rowsB = rB.rows || [];
     let qRows = [], pRows = [], full = [];
     if (ka === "both") full = rowsA; else if (ka === "qty") qRows = rowsA; else if (ka === "price") pRows = rowsA;
     if (kb === "both") full = full.length ? full : rowsB; else if (kb === "qty") qRows = qRows.length ? qRows : rowsB; else if (kb === "price") pRows = pRows.length ? pRows : rowsB;
@@ -22708,7 +22831,8 @@ const REPORT_DATA = [
       /* 한쪽만 읽혔거나 한 장에 열이 다 있는 경우 — 읽힌 값만 넣고 빈 칸은 미리보기에서 채우게 */
       pairs = (full.length ? full : (qRows.length ? qRows : pRows)).map((r) => Object.assign({}, r, { unmatched: false }));
     }
-    const note = (infoA.date || infoB.date ? "" : "표 위 날짜를 찾지 못해 매매일 칸 날짜로 넣었습니다 · ");
+    const note = (revived > 0 ? "빠진 첫 줄 " + revived + "줄을 다시 읽어 살렸습니다 · " : "") +
+      (infoA.date || infoB.date ? "" : "표 위 날짜를 찾지 못해 매매일 칸 날짜로 넣었습니다 · ");
     return { pairs: pairs, date: date, note: note };
   }
 
@@ -23109,7 +23233,7 @@ const REPORT_DATA = [
         /* 실현손익 상세(체결별 · 체결합) — 줄마다 일자가 없는 표라 따로 읽는다 (v1.23) */
         const dA = pfOcrDetailInfo(rl.a + "\n" + rl.b);
         const dB = pfOcrDetailInfo(rr.a + "\n" + rr.b);
-        const det = (dA.detail || dB.detail) ? pfOcrDetailTry(rl, dA, rr, dB, map) : null;
+        const det = (dA.detail || dB.detail) ? await pfOcrDetailTry(rl, dA, rr, dB, map) : null;
         if (det) {
           pairs = det.pairs;
           PF_OCR.tableSum = 0;
