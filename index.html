@@ -24,12 +24,16 @@
     var m = "";
     try { m = sessionStorage.getItem("kr_dash_mode") || ""; } catch (eS) { m = ""; }
     if (!m) m = "report";   /* 새 세션의 기본 화면 = 리포트 */
-    /* 숨은 탭(조건식·스레드) 공개는 두 갈래 — 탭별 권한 플래그로 나눠 둔다.
-       · 브라우저: 좌측 로고 5연타로 이 탭 세션에서만 연다(kr_scan_revealed_v1, 창 닫으면 사라짐)
-       · 앱(APK): 쿠폰별 권한(allow_scanner / allow_threads)이 정한다 — TodayApp.getPerms() 를
-         첫 페인트 전에 읽어 data-allow-scanner / data-allow-threads 를 세워 두면 깜빡임이 없다
-       (2026-11-28 조건식·스레드 숨은 탭, 2026-11-29 쿠폰별 권한) */
+    /* 숨은 탭 공개 — 탭마다 다르다.
+       · 조건식: 브라우저는 좌측 로고 5연타(kr_scan_revealed_v1, 창 닫으면 사라짐),
+         앱(APK)은 쿠폰 권한(allow_scanner). 5연타도 조건식만 연다.
+       · 스레드: 관리자만 — 관리자 확인(admin.html 과 같은 암호, ?admin=1 로 연다)이 세우는
+         kr_admin_mode_v1 이 있을 때만 탭·화면이 나온다(2026-12-04 사용자 요청)
+       (2026-11-28 숨은 탭 · 2026-11-29 쿠폰별 권한 · 2026-12-04 스레드 관리자 전용) */
     var allowSc = false, allowTh = false, appP = null;
+    var admOn = false;
+    try { admOn = sessionStorage.getItem("kr_admin_mode_v1") === "1"; } catch (eA) { admOn = false; }
+    if (admOn) document.documentElement.setAttribute("data-admin", "on");
     try {
       if (window.TodayApp && typeof TodayApp.getPerms === "function") {
         var rawP = TodayApp.getPerms();
@@ -38,13 +42,13 @@
     } catch (e4) { appP = null; }
     if (appP && appP.isApp) {
       window.__TODAY_APP_PERMS__ = { isApp: true, scanner: !!appP.scanner, threads: !!appP.threads };
-      allowSc = !!appP.scanner; allowTh = !!appP.threads;
+      allowSc = !!appP.scanner; allowTh = admOn;   /* 스레드는 관리자만 — 앱 쿠폰의 threads 권한은 쓰지 않는다 */
       /* 앱에서는 로고 5연타 공개를 쓰지 않는다 — 이전 세션의 브라우저 공개 플래그를 지운다 */
       try { sessionStorage.removeItem("kr_scan_revealed_v1"); } catch (e5) { /* 무시 */ }
     } else {
       var scOn = false;
       try { scOn = sessionStorage.getItem("kr_scan_revealed_v1") === "1"; } catch (e2) { scOn = false; }
-      allowSc = allowTh = scOn;   /* 브라우저 5연타는 두 탭을 함께 연다 — 이용권이 있으면 아래 권한이 우선 */
+      allowSc = scOn; allowTh = admOn;   /* 5연타는 조건식만 · 스레드는 관리자만 */
     }
     /* 「2026-11-30 v1.7」 앱 첫 진입 게이트 — 쿠폰·3일 무료체험 전에는
        핵심 영역(상세 · 내 종목 · 관찰 5선 · 수급 시나리오)을 잠근다.
@@ -122,9 +126,9 @@
       permOn[fk] = authed && (typeof pv === "boolean" ? pv : true);   /* 필드가 없는 구버전 응답은 true */
       de.setAttribute("data-perm-" + fk, permOn[fk] ? "on" : "off");
     }
-    /* 숨은 탭(조건식·스레드)은 이용권이 있으면 그 쿠폰 권한만이 연다 — 브라우저 5연타도 덮지 않는다 */
+    /* 숨은 탭 — 조건식은 이용권 권한(또는 5연타), 스레드는 관리자만 */
     if (authed) {
-      allowSc = !!permOn.scanner; allowTh = !!permOn.threads;
+      allowSc = !!permOn.scanner; allowTh = admOn;
       if (!isAppAcc) { try { sessionStorage.removeItem("kr_scan_revealed_v1"); } catch (e6) { /* 무시 */ } }
     }
     if (allowSc) de.setAttribute("data-allow-scanner", "on");
@@ -132,7 +136,7 @@
     if (allowSc || allowTh) de.setAttribute("data-scan", "on");
     if ((m === "scanner" && !allowSc) || (m === "threads" && !allowTh)) m = "simple";   /* 못 여는 탭이면 심플로 */
     document.documentElement.setAttribute("data-mode",
-      m === "report" || m === "detail" || m === "scanner" || m === "threads" || m === "portfolio"
+      m === "report" || m === "detail" || m === "diagnosis" || m === "scanner" || m === "threads" || m === "portfolio"
         ? m : "simple");
   } catch (e) {
     document.documentElement.setAttribute("data-mode", "report");
@@ -1732,6 +1736,7 @@
        → 심플·상세는 지수·세션·섹터·관찰 5선부터 바로 시작한다
      ============================================================ */
   #viewReport{max-width:980px;margin:0 auto;padding:12px 0 10px}
+  #viewDiagnosis{max-width:980px;margin:0 auto;padding:12px 0 10px}
   .rp-head{display:flex;align-items:baseline;gap:4px 8px;flex-wrap:wrap;margin:0 2px 10px}
   .rp-h1{margin:0;font-size:17px;font-weight:860;letter-spacing:-.04em;color:var(--ink)}
   .rp-sub{flex:1 1 100%;margin:0;font-size:10.5px;font-weight:650;color:var(--mute);line-height:1.45}
@@ -2830,34 +2835,45 @@
     box-shadow:inset 0 0 0 1px var(--line-3), 0 1px 2px rgba(16,24,40,.08);
   }
   .mode-toggle button:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
-  /* 숨은 탭 — 조건식·스레드는 탭별 권한이 있을 때만 버튼이 나온다(기본은 4탭)
-     · 브라우저: 로고 5연타가 두 플래그를 함께 세운다  · 앱: 쿠폰의 allow_scanner / allow_threads */
+  /* 숨은 탭 — 조건식은 권한이 있을 때만, 스레드는 관리자(data-admin)일 때만 버튼이 나온다 */
   html:not([data-allow-scanner="on"]) .mode-toggle button[data-mode="scanner"],
-  html:not([data-allow-threads="on"]) .mode-toggle button[data-mode="threads"]{display:none}
+  html:not([data-allow-threads="on"]) .mode-toggle button[data-mode="threads"],
+  html:not([data-admin="on"]) .mode-toggle button[data-mode="threads"]{display:none}
 
   /* 모드별 표시 — 첫 페인트부터 깜빡임 없이 (html[data-mode] + hidden 둘 다 사용)
-     리포트 | 심플 | 상세 | 조건식 | 내 종목 — 다섯 뷰 중 하나만 보인다 */
+     리포트 | 심플 | 상세 | 진단 | 조건식 | 내 종목 — 한 번에 하나만 보인다 */
   html[data-mode="report"] #viewSimple,html[data-mode="report"] #viewDetail,
-  html[data-mode="report"] #viewScanner,html[data-mode="report"] #viewPortfolio,
+  html[data-mode="report"] #viewDiagnosis,html[data-mode="report"] #viewScanner,
+  html[data-mode="report"] #viewPortfolio,
   html[data-mode="simple"] #viewReport,html[data-mode="simple"] #viewDetail,
-  html[data-mode="simple"] #viewScanner,html[data-mode="simple"] #viewPortfolio,
+  html[data-mode="simple"] #viewDiagnosis,html[data-mode="simple"] #viewScanner,
+  html[data-mode="simple"] #viewPortfolio,
   html[data-mode="detail"] #viewReport,html[data-mode="detail"] #viewSimple,
-  html[data-mode="detail"] #viewScanner,html[data-mode="detail"] #viewPortfolio,
+  html[data-mode="detail"] #viewDiagnosis,html[data-mode="detail"] #viewScanner,
+  html[data-mode="detail"] #viewPortfolio,
+  html[data-mode="diagnosis"] #viewReport,html[data-mode="diagnosis"] #viewSimple,
+  html[data-mode="diagnosis"] #viewDetail,html[data-mode="diagnosis"] #viewScanner,
+  html[data-mode="diagnosis"] #viewPortfolio,
   html[data-mode="scanner"] #viewReport,html[data-mode="scanner"] #viewSimple,
-  html[data-mode="scanner"] #viewDetail,html[data-mode="scanner"] #viewPortfolio,
+  html[data-mode="scanner"] #viewDetail,html[data-mode="scanner"] #viewDiagnosis,
+  html[data-mode="scanner"] #viewPortfolio,
   html[data-mode="portfolio"] #viewReport,html[data-mode="portfolio"] #viewSimple,
-  html[data-mode="portfolio"] #viewDetail,html[data-mode="portfolio"] #viewScanner{display:none !important}
-  #viewReport[hidden],#viewDetail[hidden],#viewSimple[hidden],#viewScanner[hidden],#viewPortfolio[hidden],#viewThreads[hidden]{display:none !important}
+  html[data-mode="portfolio"] #viewDetail,html[data-mode="portfolio"] #viewDiagnosis,
+  html[data-mode="portfolio"] #viewScanner{display:none !important}
+  #viewReport[hidden],#viewDetail[hidden],#viewSimple[hidden],#viewDiagnosis[hidden],
+  #viewScanner[hidden],#viewPortfolio[hidden],#viewThreads[hidden]{display:none !important}
   /* 숨은 스레드 뷰 — threads 모드에서만 보이고, 다른 모드에서는 늘 감춘다(공개 전 세션은 modes 자체가 심플로 떨어진다) */
   html[data-mode="threads"] #viewReport,html[data-mode="threads"] #viewSimple,
-  html[data-mode="threads"] #viewDetail,html[data-mode="threads"] #viewScanner,
+  html[data-mode="threads"] #viewDetail,html[data-mode="threads"] #viewDiagnosis,
+  html[data-mode="threads"] #viewScanner,
   html[data-mode="threads"] #viewPortfolio{display:none !important}
   html:not([data-mode="threads"]) #viewThreads{display:none !important}
-  /* 권한 없는 숨은 탭 뷰는 어떤 경로(?tab=·저장값)로도 그리지 않는다 */
+  /* 권한 없는 숨은 탭 뷰는 어떤 경로(?tab=·저장값)로도 그리지 않는다 — 스레드는 관리자만 */
   html:not([data-allow-threads="on"]) #viewThreads{display:none !important}
+  html:not([data-admin="on"]) #viewThreads{display:none !important}
   html:not([data-allow-scanner="on"]) #viewScanner{display:none !important}
-  /* 세션 탭은 지수·세션·섹터를 다루는 심플·상세에만 — 리포트는 자체 구간 머리를 쓴다 */
-  body.mode-simple .topbar .tabs,body.mode-scanner .topbar .tabs,body.mode-report .topbar .tabs,body.mode-threads .topbar .tabs{display:none}
+  /* 세션 탭은 지수·세션·섹터를 다루는 심플·상세에만 — 리포트·진단은 자체 머리를 쓴다 */
+  body.mode-simple .topbar .tabs,body.mode-scanner .topbar .tabs,body.mode-report .topbar .tabs,body.mode-diagnosis .topbar .tabs,body.mode-threads .topbar .tabs{display:none}
   body.mode-simple .wrap,body.mode-scanner .wrap,body.mode-report .wrap{padding-bottom:0}
 
   /* ============================================================
@@ -5461,6 +5477,265 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   .pf-rev-rt{flex:0 0 52px;text-align:right;font-weight:850;font-variant-numeric:tabular-nums}
   .pf-rev-note{margin:8px 0 0;font-size:9px;font-weight:600;color:var(--mute);line-height:1.5}
 
+  /* ============================================================
+     US ↔ KR 종목 진단 — 상단 `진단` 탭 (18:00~20:00 NXT 마감 전 프리장 진단)
+     · 기존 리포트 카드(.us / .ov)와 같은 토큰·모양을 쓴다
+     ============================================================ */
+  .dx{position:relative;margin:0 0 12px;border:1px solid var(--line-3);border-radius:var(--radius);
+    background:var(--card);box-shadow:var(--shadow);overflow:hidden}
+  .dx::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+    background:linear-gradient(180deg,var(--violet) 0%,var(--violet) 38%,var(--amber) 100%)}
+  .dx-head{display:flex;align-items:flex-start;gap:8px;padding:10px 12px 8px 15px;
+    border-bottom:1px solid var(--line-2)}
+  .dx-head-main{flex:1 1 auto;min-width:0}
+  .dx-tag{flex:0 0 auto;font-size:9px;font-weight:900;letter-spacing:.02em;color:#fff;
+    background:linear-gradient(135deg,#6d28d9,#8b5cf6);border-radius:999px;padding:2px 7px;margin-top:1px}
+  .dx-title{margin:0;font-size:12.5px;font-weight:850;letter-spacing:-.03em;color:var(--ink);
+    display:flex;align-items:center;gap:5px;line-height:1.35}
+  .dx-title .dx-num{font-size:8.5px;font-weight:900;color:var(--mute);letter-spacing:0}
+  .dx-sub{margin:2px 0 0;font-size:9.5px;font-weight:700;color:var(--mute);line-height:1.45;
+    display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+  .dx-live{display:inline-flex;align-items:center;gap:3px;padding:1px 5px 1px 4px;border-radius:999px;
+    background:var(--amber-soft);color:var(--amber);font-size:8.5px;font-weight:900;letter-spacing:-.01em}
+  .dx-dot{width:5px;height:5px;border-radius:50%;background:var(--amber);
+    box-shadow:0 0 0 2px rgba(251,191,36,.18);animation:dxpulse 2.4s ease-in-out infinite}
+  @keyframes dxpulse{0%,100%{opacity:1}50%{opacity:.35}}
+  @media (prefers-reduced-motion: reduce){.dx-dot{animation:none}}
+  .dx-leftch{flex:0 0 auto;font-size:9px;font-weight:800;color:var(--ink-2);
+    font-variant-numeric:tabular-nums}
+  .dx-leftch b{font-weight:900;color:var(--ink)}
+
+  /* ---- 프리장 스냅샷 스트립 ---- */
+  .dx-striphead{display:flex;align-items:baseline;gap:5px;padding:8px 12px 0 15px;flex-wrap:wrap}
+  .dx-striphead b{font-size:9.5px;font-weight:900;letter-spacing:-.02em;color:var(--ink-2)}
+  .dx-striphead span{font-size:8.5px;font-weight:750;color:var(--mute);margin-left:auto;
+    white-space:nowrap;letter-spacing:-.02em}
+  .dx-strip{display:flex;gap:5px;overflow-x:auto;padding:6px 10px 8px 15px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 88%,rgba(0,0,0,.15) 100%);
+    mask-image:linear-gradient(90deg,#000 0,#000 88%,rgba(0,0,0,.15) 100%)}
+  .dx-strip::-webkit-scrollbar{display:none}
+  .dx-ch{flex:0 0 auto;width:65px;min-width:0;padding:5px 5px;border-radius:9px;
+    border:1px solid var(--line-2);background:var(--bg-soft)}
+  .dx-ch .k{display:block;font-size:8px;font-weight:850;color:var(--mute);letter-spacing:-.03em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dx-ch .v{display:block;font-size:10.5px;font-weight:850;letter-spacing:-.03em;color:var(--ink);
+    font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+  .dx-ch .d{display:block;font-size:9px;font-weight:850;font-variant-numeric:tabular-nums;line-height:1.35}
+  .dx-ch .n{display:block;font-size:7.5px;font-weight:700;color:var(--mute);letter-spacing:-.03em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+  .dx-ch.hot{border-color:var(--line-3);background:linear-gradient(180deg,var(--up-soft),var(--bg-soft) 70%)}
+  .dx-ch.cool{background:linear-gradient(180deg,var(--down-soft),var(--bg-soft) 70%)}
+
+  /* ---- 입력 ---- */
+  .dx-form{padding:8px 12px 9px 15px;border-top:1px solid var(--line-2)}
+  .dx-inbox{display:flex;align-items:center;gap:6px}
+  .dx-field{flex:1 1 auto;display:flex;align-items:center;gap:6px;min-width:0;
+    padding:0 9px;height:34px;border-radius:10px;border:1px solid var(--line-3);background:var(--bg-soft)}
+  .dx-field:focus-within{border-color:var(--violet);background:var(--card)}
+  .dx-field .ic{font-size:11px;opacity:.6;flex:0 0 auto}
+  .dx-input{flex:1 1 auto;min-width:0;height:100%;border:0;background:transparent;color:var(--ink);
+    font-family:inherit;font-size:14px;font-weight:750;letter-spacing:-.02em;outline:none;padding:0}
+  .dx-input::placeholder{color:var(--mute);font-weight:650;font-size:12px}
+  .dx-go{flex:0 0 auto;height:34px;padding:0 12px;white-space:nowrap;border:0;border-radius:10px;cursor:pointer;
+    font-family:inherit;font-size:12px;font-weight:850;letter-spacing:-.02em;color:#fff;
+    background:linear-gradient(135deg,#6d28d9,#8b5cf6);box-shadow:0 2px 10px -4px rgba(109,40,217,.8);
+    -webkit-tap-highlight-color:transparent;transition:transform .12s ease,filter .15s ease}
+  .dx-go:active{transform:scale(.96)}
+  .dx-go:focus-visible{outline:2px solid var(--violet-2);outline-offset:2px}
+  .dx-ex{display:flex;align-items:center;gap:4px;margin-top:7px;flex-wrap:wrap}
+  .dx-ex-k{font-size:8.5px;font-weight:850;color:var(--mute);letter-spacing:-.02em}
+  .dx-exb{padding:2px 8px;border-radius:999px;border:1px solid var(--line-3);background:var(--card);
+    color:var(--ink-2);font-family:inherit;font-size:10px;font-weight:800;letter-spacing:-.02em;
+    cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s,color .15s}
+  .dx-exb:hover{border-color:var(--violet);color:var(--violet)}
+  .dx-exb:active{transform:scale(.96)}
+  .dx-exb.on{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}
+  .dx-msg{margin:7px 0 0;font-size:10px;font-weight:750;color:var(--mute);line-height:1.45}
+  .dx-msg b{color:var(--ink)}
+
+  /* ---- 결과 카드 ---- */
+  .dx-res{margin:0 12px 12px 14px;border:1px solid var(--line-3);border-radius:13px;
+    background:var(--bg-soft);overflow:hidden;scroll-margin-top:150px;
+    animation:dxin .28s cubic-bezier(.4,0,.2,1)}
+  @keyframes dxin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){.dx-res{animation:none}}
+  .dx-rh{display:flex;align-items:flex-start;gap:8px;padding:9px 10px 8px;
+    background:linear-gradient(135deg,rgba(139,92,246,.16),transparent 62%);border-bottom:1px solid var(--line-2)}
+  .dx-rh-main{flex:1 1 auto;min-width:0}
+  .dx-rn{margin:0;font-size:15px;font-weight:900;letter-spacing:-.04em;color:var(--ink);line-height:1.25}
+  .dx-rn span{font-size:9px;font-weight:800;color:var(--mute);letter-spacing:-.02em;margin-left:3px}
+  .dx-rmeta{margin:2px 0 0;font-size:8.5px;font-weight:750;color:var(--mute);letter-spacing:-.02em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dx-rp{flex:0 0 auto;text-align:right}
+  .dx-rp b{display:block;font-size:14px;font-weight:900;letter-spacing:-.04em;color:var(--ink);
+    font-variant-numeric:tabular-nums;line-height:1.2}
+  .dx-rp em{display:block;font-style:normal;font-size:9.5px;font-weight:850;
+    font-variant-numeric:tabular-nums;line-height:1.3}
+  .dx-vb{flex:0 0 auto;align-self:flex-start;padding:2px 6px;border-radius:6px;font-size:8.5px;
+    font-weight:900;letter-spacing:-.02em;white-space:nowrap;margin-top:1px}
+  .dx-vb.amber{background:var(--amber-soft);color:var(--amber)}
+  .dx-vb.up{background:var(--up-soft);color:var(--up)}
+  .dx-vb.down{background:var(--down-soft);color:var(--down)}
+  .dx-vb.slate{background:var(--slate-soft);color:var(--slate)}
+  .dx-verdict{margin:0;padding:8px 10px;font-size:10.5px;font-weight:700;line-height:1.55;
+    color:var(--ink-2);letter-spacing:-.02em;border-bottom:1px dashed var(--line-3)}
+  .dx-verdict b{font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+
+  /* 3축 */
+  .dx-axes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:8px 10px 0}
+  .dx-ax{min-width:0;padding:5px 6px;border-radius:9px;border:1px solid var(--line-2);background:var(--card)}
+  .dx-ax .k{display:block;font-size:8px;font-weight:800;color:var(--mute);letter-spacing:-.03em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dx-ax .v{display:block;font-size:11.5px;font-weight:900;letter-spacing:-.04em;line-height:1.3;
+    font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dx-ax .s{display:block;font-size:7.5px;font-weight:750;color:var(--mute);letter-spacing:-.03em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* 미장 ↔ 국장 막대 */
+  .dx-link{padding:8px 10px 0}
+  .dx-lh{display:flex;align-items:baseline;gap:4px;font-size:8.5px;font-weight:850;color:var(--mute);
+    letter-spacing:-.02em;margin-bottom:4px}
+  .dx-lh i{font-style:normal;margin-left:auto;font-size:8px;font-weight:750;opacity:.85}
+  .dx-lr{display:grid;grid-template-columns:78px minmax(0,1fr) 44px;align-items:center;gap:5px;padding:1px 0}
+  .dx-lr .n{font-size:8.5px;font-weight:800;color:var(--ink-2);letter-spacing:-.03em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dx-lr .track{position:relative;height:9px;border-radius:3px;background:var(--line-2);overflow:hidden}
+  .dx-lr .track::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line-3)}
+  .dx-lr .bar{position:absolute;top:2px;bottom:2px;border-radius:2px}
+  .dx-lr .bar.pos{left:50%;background:var(--up)}
+  .dx-lr .bar.neg{right:50%;background:var(--down)}
+  .dx-lr .bar.dxus{background:var(--violet)}
+  .dx-lr .v{text-align:right;font-size:9.5px;font-weight:900;font-variant-numeric:tabular-nums;
+    letter-spacing:-.03em}
+  .dx-lr .v.up{color:var(--up)}.dx-lr .v.down{color:var(--down)}.dx-lr .v.flat{color:var(--mute)}
+  .dx-lnote{margin:3px 0 0;font-size:8.5px;font-weight:700;color:var(--mute);line-height:1.45;letter-spacing:-.02em}
+
+  /* 관리 포인트 */
+  .dx-points{padding:9px 10px 0}
+  .dx-ph{display:flex;align-items:center;gap:4px;font-size:9px;font-weight:900;color:var(--ink);
+    letter-spacing:-.02em;margin-bottom:5px}
+  .dx-ph .tm{font-size:8px;font-weight:900;color:var(--amber);background:var(--amber-soft);
+    border-radius:5px;padding:1px 5px;letter-spacing:-.01em}
+  .dx-ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+  .dx-ol li{display:flex;gap:6px;font-size:9.5px;font-weight:650;color:var(--ink-2);line-height:1.5;
+    letter-spacing:-.02em}
+  .dx-ol li b{font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+  .dx-ol .no{flex:0 0 auto;width:13px;height:13px;margin-top:2px;border-radius:4px;background:var(--violet-soft);
+    color:var(--violet);font-size:8px;font-weight:900;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+
+  /* 체크리스트 */
+  .dx-chk{padding:9px 10px 0}
+  .dx-chkh{display:flex;align-items:baseline;gap:4px;font-size:9px;font-weight:900;color:var(--ink);
+    letter-spacing:-.02em;margin-bottom:4px}
+  .dx-chkh b{font-size:8.5px;font-weight:900;color:var(--violet);font-variant-numeric:tabular-nums;margin-left:auto}
+  .dx-ck{display:flex;align-items:flex-start;gap:6px;padding:4px 0;border-top:1px dashed var(--line-2);
+    font-size:9.5px;font-weight:700;color:var(--ink-2);line-height:1.45;cursor:pointer;letter-spacing:-.02em}
+  .dx-ck:first-of-type{border-top:0}
+  .dx-ck input{appearance:none;-webkit-appearance:none;flex:0 0 auto;width:14px;height:14px;margin:1px 0 0;
+    border-radius:4px;border:1.5px solid var(--line-3);background:var(--card);cursor:pointer;
+    position:relative;transition:background .15s,border-color .15s}
+  .dx-ck input:checked{background:var(--violet);border-color:var(--violet)}
+  .dx-ck input:checked::after{content:"";position:absolute;left:3.5px;top:1px;width:4px;height:7px;
+    border:solid #fff;border-width:0 1.8px 1.8px 0;transform:rotate(42deg)}
+  .dx-ck input:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
+  .dx-ck.done span{color:var(--mute);text-decoration:line-through}
+
+  .dx-foot{margin:9px 0 0;padding:6px 10px 8px;border-top:1px solid var(--line-2);
+    font-size:8px;font-weight:700;color:var(--mute);line-height:1.5;letter-spacing:-.02em}
+  .dx-foot b{font-weight:850;color:var(--ink-2)}
+  .dx-ai{display:inline-flex;align-items:center;gap:3px;margin-top:3px;padding:1px 5px;border-radius:5px;
+    background:var(--slate-soft);color:var(--mute);font-size:7.5px;font-weight:850}
+  .dx-empty{padding:12px 10px 14px;text-align:center;font-size:10px;font-weight:750;color:var(--mute)}
+  .dx-empty b{display:block;color:var(--ink-2);font-size:11px;margin-bottom:2px}
+
+  /* ---- 내 상황 칩 ---- */
+  .dx-posb{padding:2px 9px;border-radius:999px;border:1px solid var(--line-3);background:var(--card);
+    color:var(--ink-2);font-family:inherit;font-size:10px;font-weight:800;letter-spacing:-.02em;
+    cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap;
+    transition:background .15s,border-color .15s,color .15s,transform .12s}
+  .dx-posb:hover{border-color:var(--violet);color:var(--violet)}
+  .dx-posb:active{transform:scale(.96)}
+  .dx-posb.on{background:var(--violet-soft);border-color:var(--violet);color:var(--violet);font-weight:900}
+  .dx-posb:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
+
+  /* ---- 실전 체크 3 ---- */
+  .dx-prac{padding:9px 10px 0}
+  .dx-cnt{margin-left:auto;font-size:8.5px;font-weight:900;color:var(--violet);
+    font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .dx-pi{padding:6px 0;border-top:1px dashed var(--line-2)}
+  .dx-pi:first-of-type{border-top:0;padding-top:2px}
+  .dx-pi > span{min-width:0;flex:1 1 auto}
+  .dx-pit{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:9.5px;font-weight:900;
+    color:var(--ink);letter-spacing:-.02em;line-height:1.4}
+  .dx-tg{font-style:normal;font-size:7.5px;font-weight:900;padding:1px 4px;border-radius:4px;
+    letter-spacing:-.02em;white-space:nowrap}
+  .dx-tg.amber{background:var(--amber-soft);color:var(--amber)}
+  .dx-tg.slate{background:var(--slate-soft);color:var(--slate)}
+  .dx-tg.ghost{background:transparent;color:var(--mute);border:1px dashed var(--line-3)}
+  .dx-pib{display:block;margin-top:2px;font-style:normal;font-size:9px;font-weight:650;color:var(--ink-2);
+    line-height:1.5;letter-spacing:-.02em}
+  .dx-pib b{font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+  .dx-pc{display:inline-flex;align-items:baseline;gap:3px;margin-right:7px;font-size:9px;
+    font-weight:850;color:var(--ink);letter-spacing:-.02em}
+  .dx-pc b{font-weight:900;font-variant-numeric:tabular-nums}
+  .dx-pc i{font-style:normal;font-size:7.5px;font-weight:700;color:var(--mute)}
+  .dx-pr{display:block;margin-top:2px;font-style:normal;font-size:9px;font-weight:700;color:var(--mute);
+    line-height:1.45;letter-spacing:-.02em}
+  .dx-pr b{color:var(--ink-2);font-weight:900;font-variant-numeric:tabular-nums}
+
+  /* ---- 내 상황 액션 ---- */
+  .dx-act{margin:9px 10px 0;padding:8px 9px 9px;border-radius:11px;border:1px solid var(--line-3);
+    background:linear-gradient(135deg,rgba(139,92,246,.16),transparent 72%)}
+  .dx-ah{display:flex;align-items:center;gap:4px;font-size:8px;font-weight:850;color:var(--mute);
+    letter-spacing:-.02em}
+  .dx-ak{padding:1px 5px;border-radius:5px;background:var(--violet);color:#fff;font-size:7.5px;font-weight:900}
+  .dx-ah b{font-size:9.5px;font-weight:900;color:var(--violet)}
+  .dx-ab{margin:4px 0 0;font-size:10.5px;font-weight:800;color:var(--ink);line-height:1.5;letter-spacing:-.025em}
+  .dx-an{margin:4px 0 0;font-size:8.5px;font-weight:700;color:var(--mute);line-height:1.45;letter-spacing:-.02em}
+
+  @media (min-width:641px){
+    .dx-ch{width:96px}
+
+  /* ---- 진단 탭 — 무료(미구독) 잠금 · 리포트 바로가기 배너 ---- */
+  .dx-lockmsg{margin:7px 0 0;padding:9px 10px;border:1px dashed var(--line-3);border-radius:11px;
+    background:var(--bg-soft)}
+  .dx-lockmsg[hidden]{display:none}
+  .dx-lockmsg b{display:block;font-size:11px;font-weight:850;letter-spacing:-.02em;color:var(--ink)}
+  .dx-lockmsg span{display:block;margin-top:3px;font-size:9.5px;font-weight:650;line-height:1.5;color:var(--mute)}
+  .dx-lockmsg button{appearance:none;margin-top:7px;padding:7px 11px;border:0;border-radius:9px;
+    font-family:inherit;font-size:10.5px;font-weight:850;letter-spacing:-.02em;color:#fff;cursor:pointer;
+    background:linear-gradient(135deg,#6d28d9,#8b5cf6);-webkit-tap-highlight-color:transparent}
+  .dx-lockmsg button:active{transform:scale(.97)}
+  .dx-lock{margin:9px 10px 11px;padding:11px 10px;border:1px dashed var(--line-3);border-radius:11px;
+    background:var(--bg-soft);text-align:center}
+  .dx-lock b{display:block;font-size:11px;font-weight:850;letter-spacing:-.02em;color:var(--ink);line-height:1.45}
+  .dx-lock span{display:block;margin-top:4px;font-size:9.5px;font-weight:650;line-height:1.5;color:var(--mute)}
+  .dx-lock button{appearance:none;margin-top:8px;padding:8px 12px;border:0;border-radius:9px;
+    font-family:inherit;font-size:11px;font-weight:850;letter-spacing:-.02em;color:#fff;cursor:pointer;
+    background:linear-gradient(135deg,#6d28d9,#8b5cf6);-webkit-tap-highlight-color:transparent}
+  .dx-lock button:active{transform:scale(.97)}
+  .dx-posb.lk{opacity:.72}
+  .dx-posb.lk::after{content:" 🔒";font-size:8px}
+  .dx-exb.lk::after{content:"🔒";font-size:8px;margin-left:3px}
+  .dx-inbox.is-locked .dx-field{border-style:dashed;border-color:var(--line-3);background:var(--bg-soft)}
+  .dx-inbox.is-locked .dx-input{cursor:pointer;color:var(--mute)}
+  .dx-inbox.is-locked .dx-go{background:linear-gradient(135deg,#4b5563,#6b7280);box-shadow:none}
+
+  .dx-jump{display:flex;align-items:center;gap:7px;width:100%;margin:0 0 10px;padding:8px 11px;
+    border:1px solid var(--line-3);border-radius:11px;background:linear-gradient(135deg,rgba(139,92,246,.16),transparent 72%);
+    color:var(--ink-2);font-family:inherit;font-size:10.5px;font-weight:750;letter-spacing:-.02em;
+    cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
+  .dx-jump[hidden]{display:none}
+  .dx-jump .ic{flex:0 0 auto;font-size:12px;line-height:1}
+  .dx-jump b{font-weight:900;color:var(--ink)}
+  .dx-jump i{margin-left:auto;font-style:normal;font-weight:900;color:var(--violet);font-size:12px}
+  .dx-jump:active{transform:scale(.995)}
+  .dx-jump:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
+
+  /* ---- 관리자 확인 (스레드 탭 전용) ---- */
+  #adminGate .tgate-ico{font-size:26px}
+  #adminGate .tgate-form{margin-top:10px}
 </style>
 </head>
 <body>
@@ -5477,6 +5752,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
         <button type="button" role="tab" data-mode="report" aria-selected="true">리포트</button>
         <button type="button" role="tab" data-mode="simple" aria-selected="false">심플</button>
         <button type="button" role="tab" data-mode="detail" aria-selected="false">상세</button>
+        <button type="button" role="tab" data-mode="diagnosis" aria-selected="false">진단</button>
         <button type="button" role="tab" data-mode="scanner" aria-selected="false">조건식</button>
         <button type="button" role="tab" data-mode="threads" aria-selected="false">스레드</button>
         <button type="button" role="tab" data-mode="portfolio" aria-selected="false">내 종목</button>
@@ -5528,6 +5804,12 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
        ① 전일 미장 강세 섹터(캡쳐 버튼) ② 하루 세 구간 이슈 리포트 장전→정규장→애프터
        · 심플·상세 맨 위에 늘 떠 있던 이슈 배너는 여기로 옮겼다(2026-11-28) -->
   <main id="viewReport" aria-label="리포트" hidden>
+    <!-- 📈 진단 바로가기 — 18:00~20:00 진단 모드 시간대에만 1줄로 (리포트 화면을 밀지 않게) -->
+    <button type="button" class="dx-jump" id="dxJump" hidden>
+      <span class="ic" aria-hidden="true">📈</span>
+      <span>18~20시 <b>미장↔국장 종목 진단</b> 열기</span>
+      <i aria-hidden="true">→</i>
+    </button>
     <div class="rp-head">
       <h1 class="rp-h1">오늘의 리포트</h1>
       <p class="rp-sub" id="rpSub">—</p>
@@ -5541,6 +5823,65 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
 
     <!-- 구간 이슈 리포트 (장전·정규장·애프터) -->
     <section class="issuebar" id="issueBar" aria-label="시장 핵심 이슈" aria-live="polite" hidden></section>
+  </main>
+
+  <!-- ======================= 📈 진단 뷰 (상단 `진단` 탭) ======================= -->
+  <main id="viewDiagnosis" aria-label="진단" hidden>
+      <!-- ======================= 📈 진단 — US ↔ KR 종목 진단 (상단 `진단` 탭) =======================
+           · 18:00~20:00 = 미장 프리장 + NXT 애프터마켓이 같이 열려 있는 창
+           · 미장 재료 → 국장 수급을 대조해 보유·종배 종목의 20시 전 판단을 3줄로
+           · 지금은 data.json 룰 기반(키 없이 동작) · 추후 Gemini Edge Function만 붙이면 확장
+           · 무료(미구독)는 프리장 5칩 + 예시 종목(지니언스) 맛보기까지 — 나머지는 tgate-lock -->
+      <section class="dx" id="dxCard" aria-labelledby="dxTitle">
+        <div class="dx-head">
+          <span class="dx-tag" aria-hidden="true">US</span>
+          <div class="dx-head-main">
+            <h2 class="dx-title" id="dxTitle">미장 ↔ 국장 종목 진단</h2>
+            <p class="dx-sub">
+              <span class="dx-live"><span class="dx-dot" aria-hidden="true"></span><span id="dxMode">18:00~20:00 진단 모드</span></span>
+              <span class="dx-leftch" id="dxClock">— · NXT 마감까지 —</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="dx-striphead">
+          <b>미장 프리장 스냅샷</b>
+          <span id="dxStripAsOf">마감 · 실시간 연동 전</span>
+        </div>
+        <div class="dx-strip" id="dxStrip" role="list" aria-label="미장 핵심 지표"></div>
+
+        <form class="dx-form" id="dxForm" autocomplete="off">
+          <div class="dx-inbox" id="dxInbox">
+            <label class="dx-field">
+              <span class="ic" aria-hidden="true">🔍</span>
+              <input class="dx-input" id="dxInput" type="search" enterkeyhint="search"
+                     placeholder="종목명 · 코드 (예: 지니언스)" aria-label="진단할 종목">
+            </label>
+            <button class="dx-go" id="dxGo" type="submit">진단하기</button>
+          </div>
+          <div class="dx-ex" id="dxPos" role="group" aria-label="내 상황">
+            <span class="dx-ex-k">내 상황</span>
+            <button type="button" class="dx-posb on" data-pos="hold" aria-pressed="true">보유 중</button>
+            <button type="button" class="dx-posb" data-pos="entry" aria-pressed="false">종배 진입</button>
+            <button type="button" class="dx-posb" data-pos="add" aria-pressed="false">추매 고민</button>
+          </div>
+          <div class="dx-ex" id="dxEx" aria-label="빠른 예시">
+            <span class="dx-ex-k">빠른 예시</span>
+            <button type="button" class="dx-exb" data-q="지니언스">지니언스</button>
+            <button type="button" class="dx-exb" data-q="엑시콘">엑시콘</button>
+            <button type="button" class="dx-exb" data-q="삼성전자">삼성전자</button>
+            <button type="button" class="dx-exb" data-q="SK하이닉스">SK하이닉스</button>
+          </div>
+          <p class="dx-lockmsg" id="dxLockMsg" hidden>
+            <b>🔒 직접 종목 검색은 이용권에 포함</b>
+            <span>지금은 프리장 스냅샷과 예시 종목(지니언스) 맛보기까지만 무료예요.</span>
+            <button type="button" id="dxLockBtn" data-tgate="watchlist">🎁 3일 무료로 보기</button>
+          </p>
+          <p class="dx-msg" id="dxMsg" hidden></p>
+        </form>
+
+        <div id="dxOut" aria-live="polite"></div>
+      </section>
   </main>
 
   <!-- 📸 미장 섹터 캡쳐 — 화면 밖 390px 카드를 PNG로 굽는다 -->
@@ -6218,10 +6559,32 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
     </div>
   </div>
 
+  <!-- ======================= 🔐 관리자 확인 (스레드 탭 전용) =======================
+       · 스레드는 관리자만 — 관리자 암호(admin.html 과 같은 RPC)로 이 탭 세션에서만 연다
+       · 주소에 ?admin=1 또는 #admin 으로 열린다. 암호가 틀리거나 그냥 닫으면 아무것도 안 열린다 -->
+  <div class="tgate" id="adminGate" role="dialog" aria-modal="true" aria-labelledby="adminGateTitle" hidden>
+    <div class="tgate-card">
+      <button type="button" class="tgate-x" id="adminGateClose" aria-label="닫기">✕</button>
+      <div class="tgate-hero">
+        <div class="tgate-ico" aria-hidden="true">🔐</div>
+        <h2 class="tgate-h" id="adminGateTitle">관리자 확인</h2>
+        <p class="tgate-sub">관리자 암호를 넣으면 <b>이 탭 세션에서만</b> 스레드가 열립니다.</p>
+      </div>
+      <form class="tgate-form" id="adminGateForm" autocomplete="off" novalidate>
+        <input class="tgate-in" id="adminGatePw" type="password" placeholder="관리자 암호"
+               aria-label="관리자 암호" enterkeyhint="go">
+        <button type="submit" class="tgate-ok" id="adminGateOk">확인</button>
+      </form>
+      <p class="tgate-msg" id="adminGateMsg" role="alert"></p>
+      <button type="button" class="tgate-cp" id="adminGateOff" hidden>🔒 관리자 모드 끄기</button>
+      <p class="tgate-foot">관리자 화면(admin.html)과 같은 암호 · 창을 닫으면 풀립니다</p>
+    </div>
+  </div>
+
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.28 · 2026.12.04<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.29 · 2026.12.05<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -16522,7 +16885,7 @@ const REPORT_DATA = [
        · Layer 2: 기존 AES-256 잠금 그대로 — 탭이 보여도 비밀번호 전에는 내용이 없다
        · `🔒 다시 잠그기`면 복호화 세션·공개 플래그를 함께 지우고 심플로 돌아간다
      ========================================================================== */
-  const MODE_ORDER = ["report", "simple", "detail", "scanner", "threads", "portfolio"];
+  const MODE_ORDER = ["report", "simple", "detail", "diagnosis", "scanner", "threads", "portfolio"];
   const HIDDEN_MODES = ["scanner", "threads"];
   const SCAN_REVEAL_KEY = "kr_scan_revealed_v1";
 
@@ -16534,6 +16897,9 @@ const REPORT_DATA = [
 
   function isAppSession() { return !!appPerms(); }
 
+  /* 관리자 모드 — 스레드 탭은 이 플래그(data-admin) 하나로만 열린다(관리자 확인 뒤 세워진다) */
+  function adminMode() { return document.documentElement.getAttribute("data-admin") === "on"; }
+
   /* 웹 브라우저에서 유효한 이용권을 쓰는 중인가 — 이때는 쿠폰의 6종 권한만이 잠금을 정한다 */
   function couponHeld() {
     const a = trialAccess();
@@ -16544,7 +16910,7 @@ const REPORT_DATA = [
      머리 스크립트(브라우저 5연타 · 앱 쿠폰 권한)가 첫 페인트 전에 세우고, 아래에서 갱신한다 */
   function allowFor(mode) {
     if (mode === "scanner") return document.documentElement.getAttribute("data-allow-scanner") === "on";
-    if (mode === "threads") return document.documentElement.getAttribute("data-allow-threads") === "on";
+    if (mode === "threads") return adminMode() && document.documentElement.getAttribute("data-allow-threads") === "on";
     return true;
   }
 
@@ -16559,12 +16925,15 @@ const REPORT_DATA = [
       if (on) sessionStorage.setItem(SCAN_REVEAL_KEY, "1");
       else sessionStorage.removeItem(SCAN_REVEAL_KEY);
     } catch (e) { /* 저장 실패해도 이번 화면에서는 동작 */ }
-    /* 브라우저 5연타는 조건식·스레드를 함께 연다(data-scan 은 탭 바 줄바꿈 레이아웃용) */
+    /* 브라우저 5연타는 조건식만 연다 — 스레드는 관리자 확인(data-admin)만이 연다 */
     const h = document.documentElement;
-    ["data-scan", "data-allow-scanner", "data-allow-threads"].forEach((k) => {
-      if (on) h.setAttribute(k, "on");
-      else h.removeAttribute(k);
-    });
+    if (on) {
+      h.setAttribute("data-allow-scanner", "on");
+      h.setAttribute("data-scan", "on");
+    } else {
+      h.removeAttribute("data-allow-scanner");
+      if (h.getAttribute("data-allow-threads") !== "on") h.removeAttribute("data-scan");
+    }
   }
 
   /* 앱이 쿠폰 검증 결과를 넘겨 주는 자리.
@@ -16572,7 +16941,7 @@ const REPORT_DATA = [
      · 페이지가 다 그려진 뒤 MainActivity 가 한 번 더 부른다(같은 값이라 화면 변화 없음) */
   window.applyAppPerms = function (p) {
     if (!p || !p.isApp) return;   /* 브라우저에서는 아무 것도 바꾸지 않는다 */
-    const as = !!p.scanner, at = !!p.threads;
+    const as = !!p.scanner, at = adminMode();   /* 스레드는 관리자만 — 앱 쿠폰의 threads 권한은 쓰지 않는다 */
     window.__TODAY_APP_PERMS__ = { isApp: true, scanner: as, threads: at };
     const h = document.documentElement;
     if (as) h.setAttribute("data-allow-scanner", "on"); else h.removeAttribute("data-allow-scanner");
@@ -16725,24 +17094,28 @@ const REPORT_DATA = [
     const report = dashMode === "report";
     const simple = dashMode === "simple";
     const detail = dashMode === "detail";
+    const diagnosis = dashMode === "diagnosis";
     const scanner = dashMode === "scanner";
     const threads = dashMode === "threads";
     const portfolio = dashMode === "portfolio";
     document.documentElement.setAttribute("data-mode", dashMode);
     document.body.classList.toggle("mode-report", report);
     document.body.classList.toggle("mode-simple", simple);
+    document.body.classList.toggle("mode-diagnosis", diagnosis);
     document.body.classList.toggle("mode-scanner", scanner);
     document.body.classList.toggle("mode-threads", threads);
     document.body.classList.toggle("mode-portfolio", portfolio);
     const vr = $("#viewReport");
     const vs = $("#viewSimple");
     const vd = $("#viewDetail");
+    const vg = $("#viewDiagnosis");
     const vc = $("#viewScanner");
     const vt = $("#viewThreads");
     const vp = $("#viewPortfolio");
     if (vr) vr.hidden = !report;
     if (vs) vs.hidden = !simple;
     if (vd) vd.hidden = !detail;
+    if (vg) vg.hidden = !diagnosis;
     if (vc) vc.hidden = !scanner;
     if (vt) vt.hidden = !threads;
     if (vp) vp.hidden = !portfolio;
@@ -17893,7 +18266,7 @@ const REPORT_DATA = [
     });
     /* 숨은 탭 — 이용권이 있으면 그 쿠폰 권한만이 연다. 미인증 브라우저의 로고 5연타 상태는 건드리지 않는다 */
     if (authed) {
-      const sc = permAllowed("scanner"), th = permAllowed("threads");
+      const sc = permAllowed("scanner"), th = adminMode();   /* 스레드는 이용권 권한과 무관하게 관리자만 */
       if (sc) h.setAttribute("data-allow-scanner", "on"); else h.removeAttribute("data-allow-scanner");
       if (th) h.setAttribute("data-allow-threads", "on"); else h.removeAttribute("data-allow-threads");
       if (sc || th) h.setAttribute("data-scan", "on"); else h.removeAttribute("data-scan");
@@ -17944,6 +18317,8 @@ const REPORT_DATA = [
     const goLabel = authed ? "🔑 이용권 변경" : "🎁 3일 무료로 보기";
     if (fdB) fdB.textContent = goLabel;
     if (fpB) fpB.textContent = goLabel;
+    /* 진단 탭 — 이용권이 열리거나 풀리면 그 화면의 잠금 표시도 같이 바꾼다 */
+    if (window.__todayDiagPaint) { try { window.__todayDiagPaint(); } catch (ePg) { /* 무시 */ } }
   }
 
   const TRIAL_GATE_MODES = ["detail", "portfolio"];
@@ -20556,7 +20931,8 @@ const REPORT_DATA = [
     renderPipe(report);
     renderFooter(report);
     renderSimple(report);
-    renderSimpleThreads(report);   /* 숨은 스레드 탭 — 심플과 무관하게 늘 그려 둔다 */
+    if (adminMode()) renderSimpleThreads(report);   /* 숨은 스레드 탭 — 관리자일 때만 그린다 */
+    if (window.__todayDiagRender) { try { window.__todayDiagRender(report); } catch (eDx) { /* 진단 화면은 실패해도 나머지를 막지 않는다 */ } }
     renderScan(report);
     renderScanner(report);
     TS.list = null; TS.report = null;   /* 시세 갱신 — 검색 색인을 새 숫자로 */
@@ -24544,6 +24920,798 @@ const REPORT_DATA = [
   } else {
     start();
   }
+})();
+</script>
+<script>
+/* ============================================================================
+   📈 진단 — 미장 ↔ 국장 종목 진단 (상단 `진단` 탭)
+   ----------------------------------------------------------------------------
+   · 데이터는 화면이 이미 쓰는 리포트(data.json / REPORT_DATA)를 그대로 받는다 —
+     여기서 따로 data.json 을 받지 않는다(같은 날짜를 두 번 받지 않게).
+   · 일봉(윗꼬리)만 charts.json 을 1회 lazy-fetch (브라우저 캐시 재사용).
+   · 유료/무료는 기존 이용권 게이트와 같은 기준(<html data-trial-lock>)을 따른다.
+     무료: 프리장 5칩 + 예시 종목(지니언스) 맛보기까지 · 검색·내 상황·체크·액션은 잠금
+     이용권: 전부 열린다.
+   · 표기는 사실 구분을 지킨다 — 프리장 실시간 연동 전(미장 마감 기준), 예시값은 '예시'.
+   ========================================================================== */
+(function () {
+  "use strict";
+  var card = document.getElementById("dxCard");
+  if (!card) return;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var D = null, STOCKS = {}, ORDER = [], SECTOR = {}, USX = {}, NASD = null, SPX = null, SOX = null;
+  var FX = null, NVDA = null, NV = null, cur = null, pos = "hold";
+  var CH = { data: null, p: null };
+  var chartTried = {};   /* 일봉을 한 번 물어본 종목 — 없으면 다시 묻지 않는다(무한 재그리기 방지) */
+  var wasPaid = null;
+  var FREE_SAMPLE = "지니언스";
+
+  /* 프리장 예시값 — 사용자 시안 요청에 실린 값. 실연결 전까지는 '예시'로 표시한다 */
+  var PRE = { CRWD: -3.62, NET: -2.07 };
+  var POSNAME = { hold: "보유 중", entry: "종배 진입", add: "추매 고민" };
+
+  /* ---------- helpers ---------- */
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function num(n) {
+    if (n == null || isNaN(n)) return "—";
+    return Math.round(Number(n)).toLocaleString("ko-KR");
+  }
+  function num2(n) {
+    if (n == null || isNaN(n)) return "—";
+    return Number(n).toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function pct(n) {
+    if (n == null || isNaN(n)) return "—";
+    var v = Number(n);
+    return (v > 0 ? "+" : "") + v.toFixed(2) + "%";
+  }
+  function p1(n) {
+    if (n == null || isNaN(n)) return "—";
+    return Number(n).toFixed(1) + "%";
+  }
+  function ps1(n) {
+    if (n == null || isNaN(n)) return "—";
+    return (n > 0 ? "+" : "") + Number(n).toFixed(1) + "%";
+  }
+  function cls(n) { return n > 0 ? "up" : n < 0 ? "down" : "flat"; }
+  function eok(v) {
+    if (v == null || isNaN(v)) return "—";
+    if (v >= 10000) return (v / 10000).toFixed(1) + "조";
+    return num(v) + "억";
+  }
+  function numOf(v) {
+    if (typeof v === "number") return v;
+    return Number(String(v == null ? "" : v).replace(/[^\d.\-]/g, "")) || 0;
+  }
+  /* 받침 유무로 조사를 고른다 — '반도체은' 같은 어색한 문장을 막는다 */
+  function josa(word, withJong, noJong) {
+    var t = String(word || "");
+    var c = t.charCodeAt(t.length - 1);
+    if (c < 0xac00 || c > 0xd7a3) return noJong;
+    return ((c - 0xac00) % 28) ? withJong : noJong;
+  }
+  function wd(dateStr) {
+    try { return new Date(dateStr + "T12:00:00").getDay(); } catch (e) { return null; }
+  }
+  function mmdd(dateStr) {
+    var m = String(dateStr || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? Number(m[2]) + "/" + Number(m[3]) : "";
+  }
+  /* 무료/유료 판정 — 기존 이용권 게이트와 같은 기준 */
+  function paid() { return document.documentElement.getAttribute("data-trial-lock") !== "on"; }
+
+  /* ---------- data ---------- */
+  function build() {
+    STOCKS = {}; ORDER = []; SECTOR = {}; USX = {};
+    NASD = null; SPX = null; SOX = null; FX = null; NVDA = null; NV = null;
+    var all = D.allStocks || [];
+    all.forEach(function (a) {
+      var s = {
+        code: a[0], name: a[1], market: a[2], price: a[3], chg: a[4],
+        value: a[5], sector: a[6], cap: a[7], turn: a[8]
+      };
+      STOCKS[s.name] = s; ORDER.push(s.name);
+    });
+    (D.watchlist || []).forEach(function (w) {
+      var s = STOCKS[w.name];
+      if (!s) { s = STOCKS[w.name] = { name: w.name, code: w.ticker, market: w.market, sector: w.sector }; ORDER.push(w.name); }
+      s.wl = w;
+      if (s.price == null) s.price = numOf(w.price);
+      if (s.chg == null) s.chg = w.chg;
+      if (!s.sector) s.sector = w.sector;
+    });
+    (D.featuredStocks || []).forEach(function (f) {
+      var s = STOCKS[f.name];
+      if (!s) { s = STOCKS[f.name] = { name: f.name, code: f.code, market: f.market, sector: f.sector }; ORDER.push(f.name); }
+      s.feat = f;
+      if (s.price == null) s.price = f.price;
+      if (s.chg == null) s.chg = f.chgPct;
+      if (!s.sector) s.sector = f.sector;
+    });
+
+    all.forEach(function (a) {
+      var sec = a[6]; if (!sec) return;
+      var o = SECTOR[sec] || (SECTOR[sec] = { w: 0, v: 0, n: 0 });
+      o.w += (a[4] || 0) * (a[5] || 0); o.v += a[5] || 0; o.n++;
+    });
+    Object.keys(SECTOR).forEach(function (k) {
+      var o = SECTOR[k]; o.avg = o.v ? o.w / o.v : null;
+    });
+
+    ((D.usMarket && D.usMarket.sectors) || []).forEach(function (x) { USX[x.name] = x; });
+    ((D.usMarket && D.usMarket.indices) || []).forEach(function (x) {
+      if (/나스닥/.test(x.name)) NASD = x;
+      if (/S&P/.test(x.name)) SPX = x;
+      if (/SOX|반도체/.test(x.name)) SOX = { pct: x.chg, value: x.value };
+    });
+    if (USX["AI 칩·설계"]) {
+      (USX["AI 칩·설계"].stocks || []).forEach(function (t) { if (t.ticker === "NVDA") NVDA = t; });
+    }
+    /* 엔비디아 현재가 — 간밤 테마 재료의 미국 반응 칩에서 가져온다 */
+    ((D.overnightThemes && D.overnightThemes.items) || []).forEach(function (it) {
+      (it.us || []).forEach(function (x) { if (!NV && /NVDA/.test(String(x.k))) NV = x.s; });
+    });
+    if (!SOX) SOX = { pct: null, value: null };
+
+    /* 환율 — 리포트 본문에서 '서울 종가 1,3xx.x원(-4.9원)' 문장을 찾아 쓴다 */
+    var raw = JSON.stringify(D);
+    var m = raw.match(/서울 종가 <b>([\d,]+\.\d)원\(([+-][\d.]+)원\)/) ||
+            raw.match(/원\/달러[^0-9]{0,24}([\d,]+\.\d)원\(([+-][\d.]+)원\)/) ||
+            raw.match(/원\/달러[^0-9]{0,24}([\d,]+\.\d)원/);
+    if (m) FX = { v: Number(m[1].replace(/,/g, "")), d: m[2] ? Number(m[2]) : null };
+  }
+
+  /* 일봉 — 관찰 종목은 리포트 안에, 나머지는 charts.json 1회 로드(브라우저 캐시)로 채운다 */
+  function ensureCharts() {
+    if (CH.data) return Promise.resolve(CH.data);
+    if (CH.p) return CH.p;
+    var paths = /\/today\/?$/.test(location.pathname) ? ["./charts.json"] : ["./charts.json", "./today-repo/charts.json"];
+    CH.p = (function () {
+      var i = 0;
+      function next() {
+        if (i >= paths.length) return Promise.resolve(null);
+        var p = paths[i++];
+        return fetch(p, { cache: "force-cache" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (d && typeof d === "object" && !Array.isArray(d)) { CH.data = d; return d; }
+            return next();
+          })
+          .catch(function () { return next(); });
+      }
+      return next();
+    })().then(function (d) { CH.p = null; return d; });
+    return CH.p;
+  }
+  function chartBar(s) {
+    if (!CH.data || !s.code) return null;
+    var day = null;
+    if (D.date && CH.data[D.date]) day = CH.data[D.date];
+    else {
+      var ks = Object.keys(CH.data).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k); }).sort();
+      for (var i = 0; i < ks.length; i++) if (ks[i] <= (D.date || "9999")) day = CH.data[ks[i]];
+    }
+    if (!day || !day.stocks || !day.stocks[s.code]) return null;
+    var arr = day.stocks[s.code];
+    if (!arr || arr.length < 2) return null;
+    var last = arr[arr.length - 1], prev = arr[arr.length - 2];
+    return { open: last[0], high: last[1], low: last[2], close: last[3], prevClose: prev ? prev[3] : null };
+  }
+  /* 윗꼬리·장중 고가 — 관찰 종목은 정규장 종가(krxClose) 기준, 나머지는 일봉 종가 기준 */
+  function shadowOf(s) {
+    var lv = null, close = null, prev = null, basis = "";
+    var tech = s.wl && s.wl.technical;
+    if (tech && tech.volumeFlow) {
+      var m = String(tech.volumeFlow).match(/시가 ([\d,]+)원\s*→\s*고가 ([\d,]+)원\s*→\s*저가 ([\d,]+)원/);
+      if (m) {
+        lv = { open: numOf(m[1]), high: numOf(m[2]), low: numOf(m[3]) };
+        close = numOf(s.wl.krxClose) || s.price;
+        prev = numOf(s.wl.prevClose) || null;
+        basis = "정규장 종가";
+      }
+    }
+    if (!lv) {
+      var b = chartBar(s);
+      if (b) {
+        lv = b; close = b.close; basis = "종가";
+        /* 기준가는 리포트 등락률에서 되돌려 잡는다 — 머리말 -5.57%와 일봉 -5.10%가 갈리지 않게 */
+        prev = (s.chg && s.chg !== 0) ? close / (1 + s.chg / 100) : b.prevClose;
+      }
+    }
+    if (!lv || !close || !lv.high) return null;
+    return {
+      high: lv.high, low: lv.low, close: close, prev: prev, basis: basis,
+      fromHigh: (close / lv.high - 1) * 100,
+      peak: prev ? (lv.high / prev - 1) * 100 : null,
+      closePct: prev ? (close / prev - 1) * 100 : null
+    };
+  }
+
+  /* ---------- US reference ---------- */
+  var SECMAP = {
+    "반도체": "SOX", "전자장비": "파운드리·장비", "소프트웨어": "보안·양자암호",
+    "IT서비스": "하이퍼스케일러", "통신장비": "보안·양자암호", "제약": "헬스케어·바이오",
+    "헬스케어": "헬스케어·바이오", "자동차": "소비재·음식료"
+  };
+  function usRef(s) {
+    var blob = [s.sector, s.wl && s.wl.sector, s.wl && s.wl.why, s.feat && s.feat.reason]
+      .join(" ").toLowerCase();
+    if (/보안|pqc|양자|암호/.test(blob) && USX["보안·양자암호"]) {
+      return { key: "보안·양자암호", label: "보안·양자암호", pct: USX["보안·양자암호"].avgPct };
+    }
+    var key = SECMAP[s.sector];
+    if (key === "SOX") return { key: "SOX", label: "SOX(반도체)", pct: SOX ? SOX.pct : null };
+    if (key && USX[key]) return { key: key, label: key, pct: USX[key].avgPct };
+    return { key: null, label: "나스닥", pct: NASD ? NASD.chg : null };
+  }
+  function usPctOf(ticker) {
+    var found = null;
+    Object.keys(USX).forEach(function (k) {
+      (USX[k].stocks || []).forEach(function (x) { if (x.ticker === ticker) found = x.pct; });
+    });
+    return found;
+  }
+  function peersOf(us) {
+    var list;
+    if (us.key === "보안·양자암호") list = ["CRWD", "NET"];
+    else if (us.key === "SOX") list = ["MU", "NVDA"];
+    else if (us.key && USX[us.key]) list = (USX[us.key].stocks || []).slice(0, 2).map(function (x) { return x.ticker; });
+    else return [];
+    return list.map(function (t) { return { t: t, y: usPctOf(t), pre: (PRE[t] == null ? null : PRE[t]) }; });
+  }
+
+  /* ---------- heat ---------- */
+  function heatOf(s) {
+    var t = s.turn;
+    if (s.wl && s.wl.turnoverPct != null) t = s.wl.turnoverPct;
+    var rsi = null;
+    if (s.wl && s.wl.technical && s.wl.technical.signals) {
+      s.wl.technical.signals.forEach(function (x) {
+        if (/RSI/.test(x.k)) rsi = parseFloat(String(x.v).replace(/[^\d.]/g, ""));
+      });
+    }
+    var label = "낮음", tone = "slate";
+    if (t >= 50) { label = "매우 높음"; tone = "amber"; }
+    else if (t >= 25) { label = "높음"; tone = "amber"; }
+    else if (t >= 10) { label = "보통"; tone = "slate"; }
+    return { pct: t, rsi: rsi, label: label, tone: tone };
+  }
+
+  /* ---------- verdict ---------- */
+  function verdictOf(s, us, krT) {
+    var chg = s.chg, u = us.pct;
+    var k = (krT == null) ? chg : krT;   /* 국장은 업종 온도로 판정 — 종목 하나의 등락보다 업종이 먼저 */
+    var uTxt = "<b>" + pct(u) + "</b>", kTxt = "<b>" + pct(chg) + "</b>";
+    var tTxt = "<b>" + pct(k) + "</b>";
+    var secName = s.sector || "업종";
+    var j = josa(secName, "은 ", "는 ");
+    if (u == null) return { tag: "혼재", tone: "slate", line: "미장에 직접 대응하는 업종이 없습니다 — 지수 흐름만 참고합니다." };
+    if (u >= 2 && k <= -2 && chg > 0) return {
+      tag: "역풍 속 강세", tone: "amber",
+      line: "미 " + us.label + " " + uTxt + "는 순풍인데, 국장 " + esc(secName) + j + tTxt + " — 업종이 밀리는 날 종목만 버팁니다(" + kTxt + ")."
+    };
+    if (u >= 2 && k <= -2) return {
+      tag: "엇갈림", tone: "amber",
+      line: "미 " + us.label + " " + uTxt + "는 순풍인데, 국장 " + esc(secName) + j + tTxt + " — 재료와 수급이 반대로 갑니다."
+    };
+    if (u > 0 && k > 0 && chg >= 10) return {
+      tag: "순풍·과열", tone: "amber",
+      line: "미 " + us.label + " " + uTxt + " · 국장 " + esc(secName) + " " + tTxt + " — 같은 방향인데 국장이 먼저 달렸습니다."
+    };
+    if (u > 0 && k > 0) return {
+      tag: "순풍", tone: "up",
+      line: "미 " + us.label + " " + uTxt + " · 국장 " + esc(secName) + " " + tTxt + " — 재료와 수급이 같은 방향입니다."
+    };
+    if (u < 0 && k > 0) return {
+      tag: "수급 단독", tone: "amber",
+      line: "미 " + us.label + " " + uTxt + "인데 국장 " + esc(secName) + j + tTxt + " — 재료 없이 수급만으로 버티는 자리입니다."
+    };
+    if (u <= 0 && k <= 0) return {
+      tag: "동반 약세", tone: "down",
+      line: "미 " + us.label + " " + uTxt + " · 국장 " + esc(secName) + " " + tTxt + " — 같은 방향으로 밀렸습니다."
+    };
+    return {
+      tag: "혼재", tone: "slate",
+      line: "미 " + us.label + " " + uTxt + " · 국장 " + esc(secName) + " " + tTxt + " — 방향이 갈렸습니다."
+    };
+  }
+
+  /* ---------- 실전 체크 3 ---------- */
+  function pracHTML(s, us, hz, sh) {
+    var items = [];
+
+    /* ① 윗꼬리 · 단기 과열 */
+    var tag1 = { t: "꼬리 없음", tone: "slate" };
+    var body1;
+    if (sh) {
+      if (sh.fromHigh <= -12) tag1 = { t: "윗꼬리 큼", tone: "amber" };
+      else if (sh.fromHigh <= -6) tag1 = { t: "윗꼬리", tone: "amber" };
+      else if (sh.fromHigh <= -2) tag1 = { t: "꼬리 짧음", tone: "slate" };
+      body1 = (sh.peak != null ? "장중 <b>" + ps1(sh.peak) + "</b>(" + num(sh.high) + "원) → " : "오늘 고가 <b>" + num(sh.high) + "원</b> → ") +
+        sh.basis + " <b>" + num(sh.close) + "원</b>" +
+        (sh.closePct != null ? "(" + pct(sh.closePct) + ")" : "") +
+        " · 고가 대비 <b>" + ps1(sh.fromHigh) + "</b>";
+    } else {
+      body1 = "장중 고저 일봉이 없는 종목 — 종가 <b>" + pct(s.chg) + "</b>와 업종 온도로만 봅니다";
+    }
+    items.push({ t: "일봉 윗꼬리 · 단기 과열", tag: tag1, body: body1 });
+
+    /* ② 미 동종 섹터 프리장 */
+    var peers = peersOf(us);
+    var hasPre = peers.some(function (p) { return p.pre != null; });
+    var chips = peers.map(function (p) {
+      if (p.pre != null) {
+        return '<span class="dx-pc">' + p.t + ' <b class="' + cls(p.pre) + '">' + pct(p.pre) + "</b>" +
+          "<i>(어제 " + pct(p.y) + ")</i></span>";
+      }
+      return '<span class="dx-pc">' + p.t + ' <b class="' + cls(p.y) + '">' + pct(p.y) + "</b></span>";
+    }).join("");
+    var read;
+    if (!hasPre) read = "프리장 시세 연동 전 — 어제 종가 기준으로만 봅니다";
+    else if (peers.every(function (p) { return p.pre < 0; }) && peers.every(function (p) { return p.y > 5; }))
+      read = "어제 <b>+" + Math.min.apply(null, peers.map(function (p) { return p.y; })).toFixed(0) + "%대</b> 급등분에 차익 매물 — 프리장은 숨고르기";
+    else if (peers.every(function (p) { return p.pre > 0; })) read = "프리장에서도 강세 이어짐";
+    else read = "프리장 혼조 — 방향 확인 중";
+    items.push({
+      t: "미 동종 섹터 프리장", tag: hasPre ? { t: "예시", tone: "ghost" } : { t: "연동 전", tone: "slate" },
+      body: chips + '<em class="dx-pr">' + read + "</em>"
+    });
+
+    /* ③ 밤 이벤트 · 주말 갭 */
+    var fri = wd(D.date) === 5;
+    items.push({
+      t: fri ? "밤 이벤트 · 주말 갭" : "밤 이벤트 · 갭 리스크", tag: { t: fri ? "주말" : "밤", tone: "slate" },
+      body: "20:00 NXT 종가 · 밤 <b>23:30</b> 미 정규장 → " + (fri ? "월요일" : "다음 거래일") +
+        " 시초가. 시초 갭은 " + (fri ? "월요일" : "다음 날") + " 09:00에 확인"
+    });
+
+    return '<div class="dx-prac"><div class="dx-ph"><span class="tm">20:00</span>실전 체크 · 장 마감 전' +
+      '<b class="dx-cnt" id="dxCkCnt">0/3</b></div>' +
+      items.map(function (it) {
+        return '<label class="dx-ck dx-pi"><input type="checkbox" data-dxck><span>' +
+          '<span class="dx-pit">' + esc(it.t) + '<i class="dx-tg ' + it.tag.tone + '">' + esc(it.tag.t) + "</i></span>" +
+          '<em class="dx-pib">' + it.body + "</em></span></label>";
+      }).join("") + "</div>";
+  }
+
+  /* ---------- 내 상황 액션 ---------- */
+  function actionOf(s, hz, sh) {
+    var sup = (s.wl && s.wl.technical && s.wl.technical.support) ? String(s.wl.technical.support) : null;
+    var overheat = (hz.pct >= 40) || (sh && sh.fromHigh <= -8);
+    if (pos === "add") {
+      return overheat
+        ? "NXT 야간장 추매는 비추천 — 기존 물량 보수적 유지 후 다음 거래일 시초가 눌림 확인"
+        : "추매는 서두르지 않기 — " + (sup ? sup.split("·")[0] + " 지지 확인 뒤 " : "지지 확인 뒤 ") + "다음 거래일 시초가에서 분할";
+    }
+    if (pos === "entry") {
+      return overheat
+        ? "오늘 밤 진입은 비추천 — 다음 거래일 시초가 눌림에서 분할 진입"
+        : "NXT 마감 전 소액 분할 — " + (sup ? sup.split("·")[0] + " 이탈이면 관망" : "지지 이탈이면 관망");
+    }
+    return overheat
+      ? "추가 매수 없이 보유 — " + (sup ? sup.split("·")[0] + " 유지 여부만 확인" : "지지 유지 여부만 확인") + ", 이탈 시 다음 거래일 시초까지 관망"
+      : "보유 유지 — 20:00 공시와 밤 미장 마감 방향만 확인";
+  }
+  function actionNote(s, us, krT, sh) {
+    var bits = [];
+    if (s.wl && s.wl.technical && s.wl.technical.support) bits.push("지지 " + String(s.wl.technical.support).split("·")[0]);
+    if (s.wl && s.wl.technical && s.wl.technical.resistance) bits.push("저항 " + String(s.wl.technical.resistance).split("·")[0]);
+    if (!bits.length) {
+      if (sh) bits.push("오늘 고가 " + num(sh.high) + "원 · " + sh.basis + " " + num(sh.close) + "원");
+      if (s.value) bits.push("대금 " + eok(s.value));
+      if (krT != null) bits.push("업종 " + pct(krT));
+    }
+    return bits.join(" · ");
+  }
+
+  /* ---------- render ---------- */
+  function stripNote(extra) {
+    var d = mmdd(D.usMarket && D.usMarket.date);
+    return extra || (d ? d + " 마감" : "마감");
+  }
+  function renderStrip() {
+    var host = $("dxStrip");
+    if (!host) return;
+    var items = [];
+    if (NASD) items.push({ k: "나스닥", v: num2(numOf(NASD.value)), d: NASD.chg, n: stripNote() });
+    if (SPX) items.push({ k: "S&P500", v: num2(numOf(SPX.value)), d: SPX.chg, n: stripNote() });
+    if (SOX && SOX.pct != null) items.push({ k: "반도체 SOX", v: SOX.value || "—", d: SOX.pct, n: "반도체" });
+    if (NVDA) items.push({ k: "엔비디아", v: NV || "—", d: NVDA.pct, n: "AI 칩·설계" });
+    if (SOX && SOX.pct != null) items.push({ k: "SOXL", v: "≈" + pct(SOX.pct * 3), d: null, n: "SOX 3배 환산", dTxt: "3배 레버리지" });
+    if (FX) items.push({ k: "원/달러", v: num2(FX.v) + "원", d: FX.d, n: "서울 종가" });
+
+    host.innerHTML = items.map(function (x) {
+      var tint = (x.d == null) ? "" : (x.d >= 1.5 ? "hot" : x.d <= -1.5 ? "cool" : "");
+      return '<div class="dx-ch ' + tint + '" role="listitem">' +
+        '<span class="k">' + esc(x.k) + "</span>" +
+        '<span class="v">' + esc(x.v) + "</span>" +
+        (x.d != null ? '<span class="d ' + cls(x.d) + '">' + pct(x.d) + "</span>" : '<span class="d flat">' + esc(x.dTxt || "—") + "</span>") +
+        '<span class="n">' + esc(x.n) + "</span></div>";
+    }).join("");
+    var asof = $("dxStripAsOf");
+    if (asof) asof.textContent = stripNote() + " 기준 · 프리장 실시간 연동 전";
+  }
+
+  function barRow(label, v, isUs, maxAbs) {
+    var w = Math.min(48, Math.abs(v) / maxAbs * 48).toFixed(1);
+    return '<div class="dx-lr"><span class="n">' + esc(label) + "</span>" +
+      '<span class="track"><i class="bar ' + (v >= 0 ? "pos" : "neg") + (isUs ? " dxus" : "") +
+      '" style="width:' + w + '%"></i></span>' +
+      '<span class="v ' + cls(v) + '">' + pct(v) + "</span></div>";
+  }
+
+  var LOCK_BOX = '<div class="dx-lock">' +
+    "<b>🔒 3축 요약 · 온도 막대 · 20:00 실전 체크 · 내 상황 액션</b>" +
+    "<span>예시 종목은 방향 한 줄까지 무료 · 내 종목 검색과 포지션별 액션은 이용권에 포함됩니다</span>" +
+    '<button type="button" data-tgate="watchlist">🎁 3일 무료로 보기</button></div>';
+
+  function render(stock) {
+    var s = stock, us = usRef(s), krT = SECTOR[s.sector] ? SECTOR[s.sector].avg : null;
+    var hz = heatOf(s), vd = verdictOf(s, us, krT), sh = shadowOf(s);
+    var chgCls = cls(s.chg);
+    var turnTxt = (hz.pct != null) ? "회전 " + p1(hz.pct) : "";
+    var rsiTxt = hz.rsi ? "RSI " + hz.rsi : "";
+    var sub = [turnTxt, rsiTxt].filter(Boolean).join(" · ") || "회전 데이터 없음";
+
+    /* 무료(미구독)는 머리 + 한 줄 판정까지 = 맛보기 */
+    if (!paid()) {
+      var outFree = $("dxOut");
+      outFree.innerHTML = '<div class="dx-res" id="dxRes">' +
+        '<div class="dx-rh"><div class="dx-rh-main">' +
+        '<p class="dx-rn">' + esc(s.name) + "<span>" + esc(s.code) + " · " + esc(s.market) + "</span></p>" +
+        '<p class="dx-rmeta">' + esc(s.sector || "") + " · " +
+        esc(String(D.asOf || "").replace(/^[\d-]+ /, "").replace(" 기준", "")) + " 기준</p></div>" +
+        '<div class="dx-rp"><b>' + num(s.price) + '</b><em class="' + chgCls + '">' + pct(s.chg) + "</em></div>" +
+        '<span class="dx-vb ' + vd.tone + '">' + vd.tag + "</span></div>" +
+        '<p class="dx-verdict">' + vd.line + "</p>" +
+        LOCK_BOX +
+        '<p class="dx-foot"><b>예시 맛보기</b> · 무료 화면은 여기까지 · 룰 기반 진단(투자 추천 아님)</p>' +
+        "</div>";
+      markActive(s.name);
+      return;
+    }
+
+    var axis = '<div class="dx-axes">' +
+      '<div class="dx-ax"><span class="k">미장 재료</span><span class="v ' + cls(us.pct) + '">' + pct(us.pct) + "</span>" +
+      '<span class="s">' + esc(us.label) + "</span></div>" +
+      '<div class="dx-ax"><span class="k">국장 업종</span><span class="v ' + cls(krT) + '">' + pct(krT) + "</span>" +
+      '<span class="s">' + esc(s.sector || "—") + " 대금가중</span></div>" +
+      '<div class="dx-ax"><span class="k">과열도</span><span class="v" style="color:var(--' + (hz.tone === "amber" ? "amber" : "slate") + ')">' +
+      esc(hz.label) + '</span><span class="s">' + esc(sub) + "</span></div></div>";
+
+    var maxAbs = Math.max(Math.abs(us.pct || 0), Math.abs(krT || 0), 4) * 1.06;
+    var diff = (us.pct != null && krT != null) ? (krT - us.pct) : null;
+    var link = '<div class="dx-link"><div class="dx-lh">미장 ↔ 국장 온도 <i>막대는 업종 평균</i></div>' +
+      (us.pct != null ? barRow("미 " + us.label, us.pct, true, maxAbs) : "") +
+      (krT != null ? barRow("국 " + (s.sector || "업종"), krT, false, maxAbs) : "") +
+      '<p class="dx-lnote">' + (diff == null ? "국장 업종 데이터가 없습니다." :
+        "국장이 미장보다 <b>" + Math.abs(diff).toFixed(2) + "%p</b> " + (diff > 0 ? "위" : "아래") +
+        (Math.abs(diff) >= 8
+          ? (diff > 0 ? " — 재료가 이미 반영된 자리, 추격은 늦습니다." : " — 재료가 업종에 반영되지 않은 자리입니다.")
+          : " — 아직 격차가 크지 않습니다.")) + "</p></div>";
+
+    var meta = (s.wl && s.wl.sector && String(s.wl.sector).indexOf(s.sector) === 0) ? s.wl.sector : s.sector;
+    var meta2 = (s.wl && s.wl.sector && String(s.wl.sector).indexOf(s.sector) !== 0 && s.wl.sector !== s.sector) ? " · " + s.wl.sector : "";
+
+    var html = '<div class="dx-res" id="dxRes">' +
+      '<div class="dx-rh"><div class="dx-rh-main">' +
+      '<p class="dx-rn">' + esc(s.name) + "<span>" + esc(s.code) + " · " + esc(s.market) + "</span></p>" +
+      '<p class="dx-rmeta">' + esc(meta) + esc(meta2) + " · " +
+      esc(String(D.asOf || "16:50").replace(/^[\d-]+ /, "").replace(" 기준", "")) + " 기준</p></div>" +
+      '<div class="dx-rp"><b>' + num(s.price) + "</b><em class=\"" + chgCls + "\">" + pct(s.chg) + "</em></div>" +
+      '<span class="dx-vb ' + vd.tone + '">' + vd.tag + "</span></div>" +
+      '<p class="dx-verdict">' + vd.line + "</p>" +
+      axis + link +
+      pracHTML(s, us, hz, sh) +
+      '<div class="dx-act"><div class="dx-ah"><span class="dx-ak">내 상황</span><b>' + POSNAME[pos] + "</b></div>" +
+      '<p class="dx-ab">' + esc(actionOf(s, hz, sh)) + "</p>" +
+      '<p class="dx-an">' + esc(actionNote(s, us, krT, sh)) + "</p></div>" +
+      '<p class="dx-foot"><b>' + esc(String(D.asOf || "").replace(/^[\d-]+ /, "").replace(" 기준", "")) + " 시세</b> · 룰 기반 진단(투자 추천 아님)" +
+      '<br><span class="dx-ai">✦ Gemini API 연동 시 종목 뉴스·공시까지 문장 진단으로 확장</span></p>' +
+      "</div>";
+
+    var out = $("dxOut");
+    out.innerHTML = html;
+
+    var boxes = out.querySelectorAll("[data-dxck]");
+    var cnt = $("dxCkCnt");
+    Array.prototype.forEach.call(boxes, function (b) {
+      b.addEventListener("change", function () {
+        var lab = b.parentNode;
+        if (lab && lab.classList) lab.classList.toggle("done", b.checked);
+        var n = 0;
+        Array.prototype.forEach.call(boxes, function (x) { if (x.checked) n++; });
+        if (cnt) cnt.textContent = n + "/3";
+      });
+    });
+    markActive(s.name);
+
+    /* 일봉이 필요한 종목이면 charts.json을 한 번만 받아 와 윗꼬리를 채운다 */
+    if (!sh && !chartTried[s.name]) {
+      chartTried[s.name] = 1;
+      ensureCharts().then(function (ok) {
+        if (ok && cur === s.name && paid()) render(STOCKS[s.name]);
+      });
+    }
+  }
+
+  function markActive(name) {
+    Array.prototype.forEach.call(document.querySelectorAll(".dx-exb"), function (b) {
+      b.classList.toggle("on", b.getAttribute("data-q") === name);
+    });
+  }
+
+  function renderEmpty(q) {
+    $("dxOut").innerHTML = '<div class="dx-empty"><b>"' + esc(q) + '" 종목을 찾지 못했습니다</b>' +
+      "이름 또는 6자리 코드로 다시 입력해 주세요 · 예: 지니언스, 263860</div>";
+  }
+
+  function find(q) {
+    q = String(q || "").trim();
+    if (!q) return null;
+    if (STOCKS[q]) return STOCKS[q];
+    if (/^\d{6}$/.test(q)) {
+      for (var i = 0; i < ORDER.length; i++) { if (STOCKS[ORDER[i]].code === q) return STOCKS[ORDER[i]]; }
+    }
+    var low = q.toLowerCase(), hit = null;
+    for (var j = 0; j < ORDER.length; j++) {
+      var s = STOCKS[ORDER[j]];
+      if (s.name.toLowerCase() === low) return s;
+      if (!hit && s.name.toLowerCase().indexOf(low) >= 0) hit = s;
+    }
+    return hit;
+  }
+
+  function run(q) {
+    var s = find(q);
+    var msg = $("dxMsg");
+    if (msg) msg.hidden = true;
+    if (!s) { renderEmpty(q); return; }
+    cur = s.name;
+    render(s);
+  }
+  function setPos(p) {
+    if (!paid()) { openGate(); return; }
+    pos = p;
+    Array.prototype.forEach.call(document.querySelectorAll(".dx-posb"), function (b) {
+      var on = b.getAttribute("data-pos") === p;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if (cur && STOCKS[cur]) render(STOCKS[cur]);
+  }
+
+  /* 무료 상태에서 잠긴 곳을 누르면 기존 이용권 팝업(tgate)을 연다 */
+  function openGate() {
+    var b = $("dxLockBtn");
+    if (b) { try { b.click(); } catch (e) { /* 무시 */ } }
+  }
+
+  /* 무료/유료 화면 맞춤 — 검색칸·내 상황 칩·예시 칩의 잠금 표시 */
+  function paintGate() {
+    var p = paid();
+    var box = $("dxInbox"), inp = $("dxInput"), lm = $("dxLockMsg"), go = $("dxGo");
+    if (box) box.classList.toggle("is-locked", !p);
+    if (inp) {
+      inp.readOnly = !p;
+      inp.setAttribute("placeholder", p ? "종목명 · 코드 (예: 지니언스)" : "🔒 직접 검색은 이용권에 포함");
+    }
+    if (go) go.textContent = p ? "진단하기" : "🔒 진단하기";
+    if (lm) lm.hidden = p;
+    Array.prototype.forEach.call(document.querySelectorAll(".dx-posb"), function (b) {
+      b.classList.toggle("lk", !p);
+      b.setAttribute("aria-disabled", p ? "false" : "true");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".dx-exb"), function (b) {
+      b.classList.toggle("lk", !p && b.getAttribute("data-q") !== FREE_SAMPLE);
+    });
+    if (wasPaid !== p) {
+      wasPaid = p;
+      if (p && cur && STOCKS[cur]) render(STOCKS[cur]);
+      else if (!p) run(FREE_SAMPLE);
+    }
+  }
+
+  /* ---------- clock / 바로가기 배너 ---------- */
+  function tick() {
+    var now = new Date();
+    var kst = new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000);
+    var hh = kst.getHours(), mm = kst.getMinutes(), mins = hh * 60 + mm;
+    var left, on = mins >= 1080 && mins < 1200;
+    if (on) left = "NXT 마감까지 " + Math.floor((1200 - mins) / 60) + "시간 " + ((1200 - mins) % 60) + "분";
+    else if (mins < 1080) left = "진단 모드 시작까지 " + Math.floor((1080 - mins) / 60) + "시간 " + ((1080 - mins) % 60) + "분";
+    else left = "진단 모드 종료 · 다음 18:00";
+    left = left.replace("1시간 0분", "1시간").replace("0시간 ", "");
+    var clock = $("dxClock");
+    if (clock) clock.innerHTML = (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm + " 기준 · <b>" + left + "</b>";
+    var jump = $("dxJump");
+    if (jump) jump.hidden = !on;
+  }
+
+  /* ---------- boot ---------- */
+  var form = $("dxForm");
+  if (form) form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!paid()) { openGate(); return; }
+    var q = $("dxInput").value.trim();
+    if (!q) { var m = $("dxMsg"); m.hidden = false; m.innerHTML = "종목명 또는 6자리 코드를 입력해 주세요."; return; }
+    run(q);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".dx-exb"), function (b) {
+    b.addEventListener("click", function () {
+      var q = b.getAttribute("data-q");
+      if (!paid() && q !== FREE_SAMPLE) { openGate(); return; }
+      if ($("dxInput")) $("dxInput").value = q;
+      if (paid()) run(q); else run(FREE_SAMPLE);
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".dx-posb"), function (b) {
+    b.addEventListener("click", function () { setPos(b.getAttribute("data-pos")); });
+  });
+  var jump = $("dxJump");
+  if (jump) jump.addEventListener("click", function () {
+    var t = document.querySelector('#modeToggle [data-mode="diagnosis"]');
+    if (t) t.click();
+  });
+  var inp = $("dxInput");
+  if (inp) inp.addEventListener("click", function () { if (!paid()) openGate(); });
+
+  tick();
+  setInterval(tick, 30000);
+
+  /* 메인 화면이 그릴 때마다(날짜·시세 갱신 포함) 현재 리포트로 다시 그린다 */
+  window.__todayDiagRender = function (report) {
+    if (!report || !card) return;
+    var changed = D !== report;   /* 같은 날짜라도 60초 갱신이면 새 객체 — 시세를 다시 읽는다 */
+    D = report;
+    if (changed) { build(); renderStrip(); if (cur && !STOCKS[cur]) cur = null; }
+    paintGate();
+    if (!paid()) { if (cur !== FREE_SAMPLE) run(FREE_SAMPLE); }
+    else if (cur && STOCKS[cur]) render(STOCKS[cur]);
+    else run(FREE_SAMPLE);
+  };
+  window.__todayDiagPaint = paintGate;
+
+  /* 메인 스크립트가 이미 그렸다면 한 번 더 그려 둔다(순서가 엇갈려도 화면이 비지 않게) */
+  if (typeof REPORT_DATA !== "undefined" && REPORT_DATA && REPORT_DATA.length) {
+    window.__todayDiagRender(REPORT_DATA[0]);
+  }
+})();
+</script>
+<script>
+/* ============================================================================
+   🔐 관리자 확인 — `스레드` 탭은 관리자만
+   ----------------------------------------------------------------------------
+   · 스레드 탭·뷰는 <html data-admin="on"> 일 때만 나온다(머리 스크립트가 첫 페인트 전에 판정).
+   · 관리자 판정은 기존 관리자 화면(admin.html)과 같은 암호·같은 RPC(admin_coupons 의 list)를 쓴다.
+     이 파일에는 암호를 적지 않는다 — 확인된 사실만 sessionStorage(창을 닫으면 사라짐)에 둔다.
+   · 여는 길: 주소에 ?admin=1 또는 #admin → 관리자 암호 확인 → 이 탭 세션에서 스레드가 열린다.
+     일반 사용자가 ?tab=threads 로 들어와도 관리자가 아니면 심플로 떨어지고 탭 자체가 보이지 않는다.
+   ========================================================================== */
+(function () {
+  "use strict";
+  var HTML = document.documentElement;
+  var KEY = "kr_admin_mode_v1";
+  var RPC = "https://ngvvnsmtfjllbmuwyl.supabase.co/rest/v1/rpc/admin_coupons";
+  var SBKEY = "sb_publishable_9VDRtG7mC3uiBX3QrT0ISA_biYbt_J2";
+  var el = document.getElementById("adminGate");
+  if (!el) return;
+  var form = document.getElementById("adminGateForm");
+  var pw = document.getElementById("adminGatePw");
+  var ok = document.getElementById("adminGateOk");
+  var msg = document.getElementById("adminGateMsg");
+  var offBtn = document.getElementById("adminGateOff");
+  var busy = false;
+
+  function admOn() { return HTML.getAttribute("data-admin") === "on"; }
+
+  function msgSet(t) { if (msg) msg.textContent = t || ""; }
+
+  function gateOpen() {
+    if (!el) return;
+    el.hidden = false;
+    document.body.classList.add("tgate-lock");
+    msgSet("");
+    if (offBtn) offBtn.hidden = !admOn();
+    setTimeout(function () { if (pw) { try { pw.focus(); } catch (e) { /* 무시 */ } } }, 30);
+  }
+
+  function gateClose() {
+    el.hidden = true;
+    document.body.classList.remove("tgate-lock");
+  }
+
+  function setAdmin(on) {
+    try {
+      if (on) sessionStorage.setItem(KEY, "1");
+      else sessionStorage.removeItem(KEY);
+    } catch (e) { /* 저장 실패해도 이번 화면에서는 동작 */ }
+    if (on) {
+      HTML.setAttribute("data-admin", "on");
+      HTML.setAttribute("data-allow-threads", "on");
+      HTML.setAttribute("data-scan", "on");
+    } else {
+      HTML.removeAttribute("data-admin");
+      HTML.removeAttribute("data-allow-threads");
+      if (HTML.getAttribute("data-allow-scanner") !== "on") HTML.removeAttribute("data-scan");
+      if (HTML.getAttribute("data-mode") === "threads") {
+        var rep = document.querySelector('#modeToggle [data-mode="report"]');
+        if (rep) rep.click();
+      }
+    }
+    if (offBtn) offBtn.hidden = !on;
+  }
+
+  /* 관리자 암호 확인 — admin.html 과 같은 RPC(list)로 서버가 판정한다 */
+  function verify(secret) {
+    return fetch(RPC, {
+      method: "POST",
+      cache: "no-store",
+      headers: { "apikey": SBKEY, "Authorization": "Bearer " + SBKEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_secret: secret, p_action: "list", p_payload: {} })
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null;
+        try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; }
+        if (j && j.ok === true) return true;
+        return false;
+      });
+    });
+  }
+
+  function submit() {
+    if (busy) return;
+    var secret = (pw && pw.value ? pw.value : "").trim();
+    if (!secret) { msgSet("관리자 암호를 넣어 주세요."); if (pw) pw.focus(); return; }
+    busy = true;
+    if (ok) { ok.disabled = true; ok.textContent = "확인 중…"; }
+    msgSet("");
+    verify(secret).then(function (good) {
+      busy = false;
+      if (ok) { ok.disabled = false; ok.textContent = "확인"; }
+      if (!good) {
+        msgSet("관리자 암호가 맞지 않습니다.");
+        if (pw) { try { pw.select(); } catch (e) { /* 무시 */ } }
+        return;
+      }
+      setAdmin(true);
+      if (pw) pw.value = "";
+      gateClose();
+      var th = document.querySelector('#modeToggle [data-mode="threads"]');
+      if (th) th.click();
+    }).catch(function () {
+      busy = false;
+      if (ok) { ok.disabled = false; ok.textContent = "확인"; }
+      msgSet("서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
+    });
+  }
+
+  if (form) form.addEventListener("submit", function (e) { e.preventDefault(); submit(); });
+  var x = document.getElementById("adminGateClose");
+  if (x) x.addEventListener("click", gateClose);
+  if (offBtn) offBtn.addEventListener("click", function () {
+    setAdmin(false);
+    gateClose();
+  });
+  el.addEventListener("click", function (e) { if (e.target === el) gateClose(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !el.hidden) gateClose();
+  });
+
+  /* 주소로 들어온 관리자 요청 — ?admin=1 · #admin */
+  var wants = false;
+  try {
+    var sp = new URLSearchParams(location.search);
+    wants = sp.get("admin") === "1" || location.hash === "#admin";
+  } catch (e) { wants = false; }
+  if (wants && !admOn()) gateOpen();
+
+  window.__todayAdminGate = gateOpen;
 })();
 </script>
 </body>
