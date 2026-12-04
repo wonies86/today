@@ -3371,6 +3371,16 @@
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
 #viewScanner .sc-desc[hidden]{display:none}
+/* 💡 급등후 눌림목 타점 체크 가이드 — 이 조건식을 골랐을 때만, 두 줄 안쪽 (v1.26) */
+#viewScanner .sc-pbg{
+  margin:6px 2px 0;padding:6px 8px;border-radius:9px;
+  background:#f8f4ff;border:1px solid #e3d8ff;
+  font-size:9.5px;font-weight:750;line-height:1.55;letter-spacing:-.02em;
+  color:#4c1d95;word-break:keep-all;
+}
+#viewScanner .sc-pbg[hidden]{display:none}
+#viewScanner .sc-pbg b{margin-right:2px;font-weight:900;color:#5b21b6}
+#viewScanner .sc-pbg em{font-style:normal;font-weight:900;color:#a78bfa;margin:0 1px}
 /* 첫 화면은 결과 중심 — 기준·수식 박스 없이 한 줄 메타만 남긴다 */
 #viewScanner .sc-meta{
   margin:5px 2px 0;font-size:9.5px;line-height:1.5;color:var(--mute);
@@ -3448,6 +3458,20 @@
   color:#b91c1c;background:#fff1f2;border:1px solid #fecdd3;border-radius:5px;padding:0 5px;
   white-space:nowrap;
 }
+/* 🧲 급등후 눌림목 — 120봉 위치 해석 · 적정 눌림 배지 (v1.26, 한 줄) */
+#viewScanner .sc-pbz-row{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin-top:3px;min-width:0}
+#viewScanner .sc-pbz{
+  flex:0 0 auto;display:inline-flex;align-items:baseline;gap:3px;
+  font-size:8.5px;font-weight:800;line-height:1.5;letter-spacing:-.02em;
+  border:1px solid transparent;border-radius:5px;padding:0 5px;white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+#viewScanner .sc-pbz i{font-style:normal;font-size:8px;font-weight:750;opacity:.75}
+#viewScanner .sc-pbz b{font-weight:850}
+#viewScanner .sc-pbz.best{color:#0f766e;background:#ecfdf5;border-color:#bbf7d0}
+#viewScanner .sc-pbz.high{color:#be123c;background:#fff1f2;border-color:#fecdd3}
+#viewScanner .sc-pbz.mid{color:#475569;background:#f4f6fa;border-color:#e2e8f2}
+#viewScanner .sc-pbz.gap{color:#5b21b6;background:#f5f0ff;border-color:#ddd0ff}
 #viewScanner .sc-l3{margin-top:2px;font-size:10px;font-weight:600;line-height:1.45;color:var(--mute)}
 /* 🎯 주도돌파 100점 — 점수 배지·D+1 승률·배점 막대 (점수 조건식 행에서만) */
 #viewScanner .sc-scoreline{display:flex;align-items:center;gap:7px;margin-top:5px;min-width:0}
@@ -4495,6 +4519,13 @@ html[data-theme="dark"] #viewScanner .sc-mk{color:#9aa4b8;background:#141924}
 html[data-theme="dark"] #viewScanner .sc-pbd{color:#c4b5fd;background:#1c1530;border-color:#46327b}
 html[data-theme="dark"] #viewScanner .sc-pbd.ext{color:#f4cf6f;background:#2a2010;border-color:#5c4a1f}
 html[data-theme="dark"] #viewScanner .sc-l2{color:#c4b5fd}
+html[data-theme="dark"] #viewScanner .sc-pbg{color:#c4b5fd;background:#1c1530;border-color:#46327b}
+html[data-theme="dark"] #viewScanner .sc-pbg b{color:#ddd0ff}
+html[data-theme="dark"] #viewScanner .sc-pbg em{color:#8b5cf6}
+html[data-theme="dark"] #viewScanner .sc-pbz.best{color:#5eead4;background:#10231f;border-color:#1d4a41}
+html[data-theme="dark"] #viewScanner .sc-pbz.high{color:#fda4af;background:#2b1420;border-color:#6b2436}
+html[data-theme="dark"] #viewScanner .sc-pbz.mid{color:#b2bbc8;background:#141924;border-color:#3a4453}
+html[data-theme="dark"] #viewScanner .sc-pbz.gap{color:#c4b5fd;background:#1c1530;border-color:#46327b}
 html[data-theme="dark"] #viewScanner .sc-ma-a{color:#c4b5fd;background:#1c1530;border-color:#46327b}
 html[data-theme="dark"] #viewScanner .sc-ma-c{color:#c8d2e4;background:#141924;border-color:#252c3a}
 html[data-theme="dark"] #viewScanner .sc-ma-c i{color:#8b97ac}
@@ -5950,6 +5981,8 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
       <div class="sc-pane" id="scPanePicks">
         <div class="sc-pick" id="scChips" role="tablist" aria-label="조건식 선택" hidden></div>
         <p class="sc-desc" id="scDesc" hidden></p>
+        <!-- 💡 급등후 눌림목 타점 체크 — 이 조건식에서만 보이는 3단계 가이드 (v1.26) -->
+        <p class="sc-pbg" id="scPbGuide" hidden><b>💡 눌림목 타점 체크</b>① 급등일 대비 거래량 급감 <em>→</em> ② 고점 -4~-8% · 5·10·20일선 지지 <em>→</em> ③ 120봉 80~90%면 매물 부담↓ 최적</p>
         <p class="sc-meta" id="scMeta"></p>
 
         <div class="sc-sec">
@@ -6188,7 +6221,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.25 · 2026.12.04<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.26 · 2026.12.04<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -18999,6 +19032,36 @@ const REPORT_DATA = [
     return txt;
   }
 
+  /* 🧲 급등후 눌림목 — 120봉 위치 해석 + 적정 눌림 폭 배지 (v1.26, 2026-12-04)
+     · 120봉 위치는 미니 위치 바와 같은 mbarRange() 값만 쓴다(화면마다 숫자가 달라지지 않게)
+     · 고점 대비 눌림 폭은 조건식이 실측해 싣는 h.gap(= 급등 후 10일 고점 대비)
+     · 80~90% 매물부담↓ 최적 · 91%↑ 신고가 근접 · 80% 미만 중단 반등권(지지 확인)
+     · bar 가 없으면(일봉 없음) 위치 배지를 그리지 않는다 — 해석만 덧붙이지 않는다 */
+  function pb120BadgeHTML(report, h) {
+    if (!h) return "";
+    const out = [];
+    const r = mbarRange(report, h.code, h.price);
+    if (r) {
+      const v = Math.round(r.wk);
+      const band = v >= 91 ? "high" : (v >= 80 ? "best" : "mid");
+      const label = band === "high" ? "신고가 근접"
+        : (band === "best" ? "매물부담↓ 최적" : "중단 반등권 (지지 확인)");
+      const tip = "최근 " + r.n + "거래일 고가 " + taWon(r.hi) + " · 저가 " + taWon(r.lo) +
+        " 사이 현재가 " + v + "%" +
+        (band === "best" ? " — 매물 부담이 적은 눌림목 최적 구간(80~90%)"
+          : (band === "high" ? " — 신고가 부근이라 위쪽 매물이 적지만 추격 위험도 있다(91%↑)"
+            : " — 박스 중단이라 반등은 지지 확인 뒤에(80% 미만)"));
+      out.push('<span class="sc-pbz ' + band + '" title="' + esc(tip) + '"><i>120봉</i><b>' +
+        esc(label) + "</b></span>");
+    }
+    const gap = Number(h.gap);
+    if (h.gap != null && isFinite(gap) && gap <= -4 && gap >= -8) {
+      out.push('<span class="sc-pbz gap" title="급등 후 고점 대비 ' + gap.toFixed(1) +
+        '% 눌림 — -4~-8% 적정 눌림 폭"><i>고점</i><b>' + gap.toFixed(1) + "% 적정 눌림</b></span>");
+    }
+    return out.length ? '<div class="sc-pbz-row">' + out.join("") + "</div>" : "";
+  }
+
   function scannerRowHTML(h, i, report, scannerId, cur) {
     const bt = h.backtest || {};
     const gap = h.gap == null ? "—" : Number(h.gap).toFixed(2) + "%";
@@ -19033,6 +19096,7 @@ const REPORT_DATA = [
       /* 미니 위치 바(120봉) · 조건식 게이지 — 포착 기록·일봉이 있는 종목만 */
       '<div class="sc-mb">' +
         miniBarsHTML(report, h.code, h.price, { cls: "mbar-scan", day: false }) +
+        (cur && cur.id === "pullback" ? pb120BadgeHTML(report, h) : "") +
         scanGaugeHTML(h, cur) +
       "</div>" +
     "</div>";
@@ -20307,6 +20371,9 @@ const REPORT_DATA = [
       desc.hidden = !(cur && cur.summary);
       desc.textContent = (cur && cur.summary) || "";
     }
+    /* 💡 타점 체크 가이드는 `급등후 눌림목`에서만 — 다른 조건식을 고르면 즉시 숨긴다 (v1.26) */
+    const pbGuide = $("#scPbGuide");
+    if (pbGuide) pbGuide.hidden = !(cur && cur.id === "pullback");
     const empty = $("#scEmpty");
     if (!cur) {
       $("#scTitle").textContent = "조건식";
