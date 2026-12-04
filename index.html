@@ -6188,7 +6188,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.24 · 2026.12.04<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.25 · 2026.12.04<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -22466,11 +22466,13 @@ const REPORT_DATA = [
     else pfOcrHint("");
   }
 
-  /* ================= 실현손익 상세(체결별) — v1.23, 2026.12.04 =================
+  /* ================= 실현손익 상세(체결별 · 체결합) — v1.25, 2026.12.04 =================
      키움 `실현손익 상세`는 `종목실현손익`과 표가 다르다.
        · 표 위에 `2026.12.03 실현손익` 날짜가 한 번만 있고 줄마다 일자가 없다
        · 폰에서는 열이 다 안 들어가 옆으로 넘겨 두 장으로 찍는다
            ① 종목명 · 수량 · 실현손익 · 수익률   ② 종목명 · 매입가 · 매도체결가
+       · 같은 화면의 `체결합` 탭은 ②가 `평균매입가 · 평균매도가`로 바뀔 뿐이라
+         같은 오른쪽(매입가) 사진으로 보고 그대로 읽는다 (v1.25)
      → 줄마다 일자가 없어 `pfOcrLine`(일자 필수)로는 한 줄도 못 읽는다. 그래서 별도 파서를 둔다.
      두 장은 같은 표를 옆으로 넘긴 것이라 줄 순서가 같다 — 순서 + 종목명으로 정확히 짝짓는다.
      기존 `종목실현손익`(줄마다 일자)과 `국내잔고` 인식은 이 판정(날짜 표시 + 일자 줄 0~1개)에
@@ -22484,7 +22486,9 @@ const REPORT_DATA = [
     const m = raw.match(/(20\d{2})\s*[.\/\-]\s*(\d{1,2})\s*[.\/\-]\s*(\d{1,2})\s*실\s*현\s*손\s*익/);
     const title = /실현손익상세/.test(flat);
     const qtyCols = /수량/.test(flat) && (/수익률/.test(flat) || /실현손익/.test(flat));
-    const priceCols = /매입가/.test(flat) && /매도체결/.test(flat);
+    /* ②매입가 쪽 — `체결별`은 매입가·매도체결가, `체결합`은 평균매입가·평균매도가 (v1.25)
+       (`국내잔고`의 매도가능을 매도가로 잘못 보지 않게 `매도가` 뒤 `능`은 뺀다) */
+    const priceCols = /매입가/.test(flat) && (/매도체결/.test(flat) || /매도가(?!능)/.test(flat));
     const both = qtyCols && priceCols;
     /* 줄마다 일자가 있는 표(종목실현손익·국내잔고)는 상세가 아니다 — 날짜 줄은 표 위 한 줄뿐이다 */
     const dated = raw.split(/\n/).filter((l) => PF_OCR_LINE_DATE.test(String(l || ""))).length;
@@ -22512,7 +22516,7 @@ const REPORT_DATA = [
     if (PF_OCR_DET_SKIP.test(key)) return null;
     return { name: name, nums: pfOcrNums(s.slice(cut)) };
   }
-  /* 읽은 숫자를 열에 맞춰 넣는다 — 수량 쪽은 수량·실현손익, 매입가 쪽은 매입가·매도체결가 */
+  /* 읽은 숫자를 열에 맞춰 넣는다 — 수량 쪽은 수량·실현손익, 매입가 쪽은 매입가·매도체결가(체결합은 평균매입가·평균매도가) */
   function pfOcrDetailRowOf(name, nums, cols, date) {
     const v = (nums || []).filter((n) => !n.pct);
     const pct = (nums || []).find((n) => n.pct);
@@ -22527,7 +22531,8 @@ const REPORT_DATA = [
       if (v.length < 2) return null;
       row.buy = Math.abs(v[0].v);
       row.sell = Math.abs(v[1].v);
-      if (!(row.buy > 0)) return null;
+      /* 머리글 옆 ◀·구분선이 숫자(4)로 읽혀 생기는 유령 줄을 버린다 — 원 단위 단가는 10원 미만이 없다 (v1.25) */
+      if (!(row.buy >= 10) || (row.sell > 0 && row.sell < 10)) return null;
     } else {
       if (v.length < 3) return null;
       row.qty = Math.abs(v[0].v);
@@ -23034,7 +23039,7 @@ const REPORT_DATA = [
       } else {
         const rl = await pfOcrReadTable(PF_OCR.src.L, "왼쪽 사진");
         const rr = await pfOcrReadTable(PF_OCR.src.R, "오른쪽 사진");
-        /* 실현손익 상세(체결별) — 줄마다 일자가 없는 표라 따로 읽는다 (v1.23) */
+        /* 실현손익 상세(체결별 · 체결합) — 줄마다 일자가 없는 표라 따로 읽는다 (v1.23) */
         const dA = pfOcrDetailInfo(rl.a + "\n" + rl.b);
         const dB = pfOcrDetailInfo(rr.a + "\n" + rr.b);
         const det = (dA.detail || dB.detail) ? pfOcrDetailTry(rl, dA, rr, dB, map) : null;
@@ -23362,7 +23367,7 @@ const REPORT_DATA = [
     const set = (sel, txt) => { const e = $(sel); if (e) e.textContent = txt; };
     set("#pfOcrDateLbl", hold ? "📅 매수일" : "📅 매매일");
     set("#pfOcrCapL", hold ? "종목명 · 매입가 · 평가손익이 보이는 쪽" : "일자 · 종목명 · 실현손익까지 보이는 쪽 (실현손익 상세는 수량 쪽)");
-    set("#pfOcrCapR", hold ? "보유수량이 보이는 쪽 · 없으면 비워 두세요" : "수량 · 매입가 · 매도체결가가 보이는 쪽 (실현손익 상세는 매입가 쪽)");
+    set("#pfOcrCapR", hold ? "보유수량이 보이는 쪽 · 없으면 비워 두세요" : "수량 · 매입가 · 매도체결가가 보이는 쪽 (체결합은 평균매입가·평균매도가)");
     set("#pfOcrCapS", hold ? "종목명 · 매입가(+총 매입)가 한 화면에 다 보이는 캡처"
                            : "일자 · 종목명 · 수량 · 매입가 · 매도체결가가 한 화면에 다 보이는 캡처");
     set("#pfOcrFootNote", hold
