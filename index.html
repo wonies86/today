@@ -6221,7 +6221,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.27 · 2026.12.04<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.28 · 2026.12.04<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -22069,7 +22069,12 @@ const REPORT_DATA = [
     const out = [];
     (data.blocks || []).forEach((bl) => (bl.paragraphs || []).forEach((pa) => (pa.lines || []).forEach((li) => {
       const b = li.bbox || {};
-      out.push({ text: String(li.text || ""), x0: +b.x0 || 0, y0: +b.y0 || 0, x1: +b.x1 || 0, y1: +b.y1 || 0 });
+      /* 단어 상자도 같이 남긴다 — 쉼표가 끊긴 숫자(`243`+`531.25`)를 간격으로 다시 잇는 데 쓴다 (v1.28) */
+      const words = (li.words || []).map((w) => {
+        const wb = w.bbox || {};
+        return { t: String(w.text || ""), x0: +wb.x0 || 0, y0: +wb.y0 || 0, x1: +wb.x1 || 0, y1: +wb.y1 || 0 };
+      });
+      out.push({ text: String(li.text || ""), x0: +b.x0 || 0, y0: +b.y0 || 0, x1: +b.x1 || 0, y1: +b.y1 || 0, words: words });
     })));
     return out;
   }
@@ -22161,6 +22166,9 @@ const REPORT_DATA = [
   function pfOcrNums(s) {
     const src = String(s || "");
     const out = [];
+    /* 이 줄의 숫자가 `243 531.25` 둘뿐이면 쉼표 자리가 끊긴 한 값이다 — 두 값으로 넣으면 243원·531원이 된다 (v1.28) */
+    const lone = src.trim().match(/^([0-9]{1,3})[ ]+([0-9]{3}\.[0-9]{1,2})$/);
+    if (lone) return [{ v: Number(lone[1]) * 1000 + Number(lone[2]), pct: false, sign: "" }];
     const re = /([+\-−–—=~])?\s*([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.(\s*)([0-9]+))?\s*(%?)/g;
     let m;
     while ((m = re.exec(src))) {
@@ -22175,6 +22183,41 @@ const REPORT_DATA = [
       if (!m[0].length) re.lastIndex++;
     }
     return out;
+  }
+  /* 천 단위 쉼표가 공백·점으로 끊겨 두 토큰이 된 숫자를 다시 잇는다 (v1.28)
+     폰 OCR에서 `243,531.25`가 `243` `531.25`로 갈라지면 243원·531원 두 값으로 들어가 버린다.
+     붙일지는 두 토큰의 가로 간격으로 가른다 — 글자 높이 안쪽이면 쉼표 자리가 끊긴 것이고,
+     그보다 벌어지면 서로 다른 열(수량↔가격)이라 붙이면 안 된다 */
+  const PF_OCR_NUM_HEAD = /^[0-9]{1,3}(?:[0-9]{3}){0,2}$/;
+  function pfOcrJoinNum(a, b, gap, h) {
+    if (!a || !b) return false;
+    if (!PF_OCR_NUM_HEAD.test(a)) return false;
+    if (!/^[0-9]{3}(?:\.[0-9]+)?$/.test(b)) return false;
+    return gap <= Math.max(6, h) * 0.9;
+  }
+  /* 한 줄의 조각들(단어·칸) → 글자. 쉼표가 끊긴 숫자는 붙이고 나머지는 구분자로 띄운다 */
+  function pfOcrJoinToks(toks, sep) {
+    let out = "", pt = "", px1 = 0, ph = 0;
+    (toks || []).forEach((w) => {
+      const t = String((w && (w.t != null ? w.t : w.text)) || "").trim();
+      if (!t) return;
+      const h = Math.max(8, (+w.y1 || 0) - (+w.y0 || 0));
+      if (!out) { out = t; pt = t; px1 = +w.x1 || 0; ph = h; return; }
+      const gap = (+w.x0 || 0) - px1;
+      /* 같은 낱말이 글자 단위로 쪼개진 것(상자가 겹치기도 한다)은 그대로 붙인다 */
+      if (gap <= Math.max(2, Math.max(ph, h) * 0.25) || pfOcrJoinNum(pt, t, gap, Math.max(ph, h))) out += t;
+      /* 한글은 낱자 단위로 끊겨 오기 쉬우니 낱말끼리 붙인다 — `삼 성 에 스 디 에스` (v1.28) */
+      else if (/^[가-힣]+$/.test(pt) && /^[가-힣]+$/.test(t) && gap <= Math.max(ph, h) * 1.2) out += t;
+      else out += (sep || "  ") + t;
+      pt = t; px1 = +w.x1 || 0; ph = h;
+    });
+    return out;
+  }
+  /* 가격이 두 토큰으로 갈라진 값 되돌리기 — `243`+`531.25` → 243531.25 */
+  function pfOcrNumPair(x, y) {
+    if (!(Number.isInteger(x) && x >= 1 && x <= 999)) return 0;
+    if (!(y >= 100 && y < 1000)) return 0;
+    return x * 1000 + y;
   }
   /* 수량이 글자로 읽힌 경우(i · l · O …)만 숫자로 되돌린다 — 영어 이름은 건드리지 않게 3글자까지만 */
   function pfOcrLooseNum(s) {
@@ -22588,7 +22631,13 @@ const REPORT_DATA = [
   }
   /* 읽은 숫자를 열에 맞춰 넣는다 — 수량 쪽은 수량·실현손익, 매입가 쪽은 매입가·매도체결가(체결합은 평균매입가·평균매도가) */
   function pfOcrDetailRowOf(name, nums, cols, date) {
-    const v = (nums || []).filter((n) => !n.pct);
+    let v = (nums || []).filter((n) => !n.pct);
+    /* 가격 칸에 값이 4개로 갈라져 있으면 쉼표가 끊긴 것 — `243 531.25 239 500` → 243531.25 · 239500 (v1.28) */
+    if (cols === "price" && v.length === 4) {
+      const a = pfOcrNumPair(Math.abs(v[0].v), Math.abs(v[1].v));
+      const b = pfOcrNumPair(Math.abs(v[2].v), Math.abs(v[3].v));
+      if (a && b) v = [{ v: a }, { v: b }];
+    }
     const pct = (nums || []).find((n) => n.pct);
     const row = { date: date, name: name, qty: 0, buy: 0, sell: 0, pnl: null,
                   pct: pct ? pct.v : null, unmatched: false };
@@ -22616,7 +22665,7 @@ const REPORT_DATA = [
   /* 블록 줄을 세로 위치로 묶어 한 행의 칸들을 왼쪽→오른쪽으로 모은다 */
   function pfOcrRowClusters(lines) {
     const ls = (lines || []).filter((l) => String(l.text || "").trim() && (+l.y1 || 0) > (+l.y0 || 0))
-      .map((l) => ({ t: String(l.text).trim(), x: +l.x0 || 0, y0: +l.y0 || 0, y1: +l.y1 || 0 }))
+      .map((l) => ({ t: String(l.text).trim(), x: +l.x0 || 0, x1: +l.x1 || 0, y0: +l.y0 || 0, y1: +l.y1 || 0, ws: l.words || null }))
       .sort((a, b) => (a.y0 + a.y1) - (b.y0 + b.y1));
     const rows = [];
     ls.forEach((l) => {
@@ -22640,7 +22689,12 @@ const REPORT_DATA = [
     const H = +(rd && rd.H) || 1;
     const out = [];
     pfOcrRowClusters(rd && rd.lines).forEach((r) => {
-      const p = pfOcrDetailLine(r.cells.map((c) => c.t).join("  "));
+      const toks = [];
+      r.cells.forEach((c) => {
+        if (c.ws && c.ws.length) c.ws.forEach((w) => toks.push(w));
+        else if (c.t) toks.push({ t: c.t, x0: c.x, x1: c.x1 || c.x, y0: c.y0, y1: c.y1 });
+      });
+      const p = pfOcrDetailLine(pfOcrJoinToks(toks, "  "));   /* 끊긴 쉼표숫자는 단어 간격으로 다시 잇는다 (v1.28) */
       const row = p ? pfOcrDetailRowOf(p.name, p.nums, cols, date) : null;
       if (!row) return;
       row.y0 = Math.min.apply(null, r.cells.map((c) => +c.y0 || 0));
@@ -22671,20 +22725,49 @@ const REPORT_DATA = [
     return { rows: rows, headY1: headY1, H: H };
   }
   function pfOcrDetailRows(rd, cols, date) { return pfOcrDetailRead(rd, cols, date).rows; }
-  /* 표의 한 띠만 3배로 다시 읽는다 — 첫 줄이 통째로 빠졌을 때 되살리는 데 쓴다 (v1.27) */
+  /* 표의 한 띠만 다시 읽어 첫 줄을 되살린다 — 단어 상자로 끊긴 쉼표숫자를 잇고, 배율·이진화를 바꿔 가며 읽는다 (v1.27 · v1.28) */
+  async function pfOcrBandRows(rd, cols, date, yTop, yBot, sc, otsu) {
+    const H = +(rd && rd.H) || 0;
+    let r = null;
+    try {
+      const url = pfOcrPrep(rd.img, { y0: Math.max(0, yTop) / H, y1: Math.min(1, yBot / H), otsu: otsu !== false, scale: sc || 3 });
+      r = await pfOcrRec(url, true);
+    } catch (e) { return []; }
+    const out = [];
+    const lines = (r && r.lines) || [];
+    const push = (txt) => {
+      const p = pfOcrDetailLine(txt);
+      const row = p ? pfOcrDetailRowOf(p.name, p.nums, cols, date) : null;
+      if (row) out.push(row);
+    };
+    if (lines.length) lines.forEach((li) => push(li.words && li.words.length ? pfOcrJoinToks(li.words, " ") : String(li.text || "")));
+    else String((r && r.text) || "").split(/\n/).forEach(push);
+    return out;
+  }
+  /* 이 줄이 이 칸에 필요한 값을 다 갖고 있는가 — 모자라면 띠를 다시 읽는다 */
+  function pfOcrRowShort(r, cols) {
+    if (!r) return true;
+    if (cols === "price") return !(r.buy > 0 && r.sell > 0);
+    if (cols === "qty") return !(r.qty > 0);
+    return !(r.qty > 0 && r.buy > 0 && r.sell > 0);
+  }
   async function pfOcrDetailBand(rd, cols, date, y0, y1, rows) {
     const H = +(rd && rd.H) || 0;
     if (!(rd && rd.img) || !(H > 0) || !(y1 - y0 > 8)) return [];
-    let txt = "";
-    try { txt = await pfOcrText(pfOcrPrep(rd.img, { y0: y0 / H, y1: y1 / H, otsu: true, scale: 3 })); }
-    catch (e) { return []; }
-    const out = [];
-    String(txt || "").split(/\n/).forEach((ln) => {
-      const p = pfOcrDetailLine(ln);
-      const row = p ? pfOcrDetailRowOf(p.name, p.nums, cols, date) : null;
-      if (row) out.push(row);
-    });
+    /* 띠는 좁아서 이진화·배율에 따라 읽힘이 출렁인다 — 한 번에 안 되면 다르게 읽어 본다 (v1.28)
+       글자 높이에 견줘 3배가 넘으면 줄 찾기가 깨고, 여백이 조금만 달라도 결과가 바뀐다 */
+    const pad = Math.max(2, Math.round(H * 0.001));
+    const top = Math.max(0, y0 - pad), bot = Math.min(H, y1 + pad);
+    const tries = [[y0, y1, 3, true], [top, bot, 2, true], [top, bot, 2, false], [top, bot, 4, false]];
     const map = pfOcrNameIndex();
+    let out = [];
+    for (let i = 0; i < tries.length; i++) {
+      const t = tries[i];
+      if (!(t[1] - t[0] > 8)) continue;
+      const got = await pfOcrBandRows(rd, cols, date, t[0], t[1], t[2], t[3]);
+      got.forEach((g) => { if (!out.some((o) => pfOcrSameName(o.name, g.name, map))) out.push(g); });
+      if (out.length && !out.every((r) => pfOcrRowShort(r, cols))) break;
+    }
     return out.filter((r) => !(rows || []).some((x) => pfOcrSameName(x.name, r.name, map)));
   }
   /* 첫 줄 되살리기 — 머리글 아래 ~ 지금 첫 줄 위를 한 번 더 읽는다 (v1.27) */
