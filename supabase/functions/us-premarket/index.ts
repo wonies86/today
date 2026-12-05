@@ -9,8 +9,8 @@
        2) 없으면 미국 동부 시각으로 계산한다 — 04:00~09:30 프리장, 09:30~16:00 정규장,
           16:00~20:00 애프터, 그 밖은 마감. 선물(FUTURE)은 일~금 거의 24시간, 환율은 주중 24시간.
    · 가격 선택
-       PRE  → preMarketPrice → (차트 마지막 체결가) → regularMarketPrice
-       POST → postMarketPrice → (차트 마지막 체결가) → regularMarketPrice
+       PRE  → preMarketPrice → (45분 안에 찍힌 차트 마지막 체결가) → regularMarketPrice
+       POST → postMarketPrice → (45분 안에 찍힌 차트 마지막 체결가) → regularMarketPrice
        그 밖 → regularMarketPrice → fulldayPrice → 차트 마지막 체결가
      등락률은 chartPreviousClose(없으면 previousClose) 대비 %.
    · 실패해도 200 + { ok:false } 로 답한다 — 화면은 조용히 data.json 마감값으로 폴백한다
@@ -134,15 +134,16 @@ function stateOf(meta: Record<string, unknown>, now: Date): string {
 }
 
 /* ---------- 가격 · 등락률 ---------- */
-function lastBarPrice(result: Record<string, unknown>): number | null {
+function lastBar(result: Record<string, unknown>): { p: number; ts: number } | null {
   try {
     const q = ((result?.indicators as Record<string, unknown>)?.quote as unknown[])?.[0] as
       | Record<string, unknown>
       | undefined;
     const closes = (q?.close as unknown[]) ?? [];
+    const stamps = (result?.timestamp as unknown[]) ?? [];
     for (let i = closes.length - 1; i >= 0; i--) {
       const v = numOf(closes[i]);
-      if (v != null) return v;
+      if (v != null) return { p: v, ts: numOf(stamps[i]) ?? 0 };
     }
   } catch (_e) { /* 무시 */ }
   return null;
@@ -155,13 +156,16 @@ function quoteOf(result: Record<string, unknown>, now: Date): Quote {
   const pre = numOf(meta.preMarketPrice);
   const post = numOf(meta.postMarketPrice);
   const full = numOf(meta.fulldayPrice);
-  const lastBar = lastBarPrice(result);
+  const bar = lastBar(result);
+  /* 45분 넘게 안 움직인 마지막 체결가는 '지금' 가격이 아니다 — 세션이 막 바뀌었을 때
+     어제 시간외 종가가 오늘 프리장 값처럼 보이는 것을 막는다 */
+  const fresh = bar && bar.ts && (now.getTime() / 1000 - bar.ts) <= 45 * 60 ? bar.p : null;
   const prevClose = numOf(meta.chartPreviousClose) ?? numOf(meta.previousClose);
 
   let price: number | null;
-  if (state === "PRE") price = pre ?? lastBar ?? rm ?? full;
-  else if (state === "POST") price = post ?? lastBar ?? rm ?? full;
-  else price = rm ?? full ?? lastBar;
+  if (state === "PRE") price = pre ?? fresh ?? rm ?? full;
+  else if (state === "POST") price = post ?? fresh ?? rm ?? full;
+  else price = rm ?? full ?? fresh;
 
   const pct = price != null && prevClose != null && prevClose !== 0
     ? round2((price / prevClose - 1) * 100)
