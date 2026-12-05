@@ -27,14 +27,17 @@
     /* 숨은 탭 공개 — 탭마다 다르다.
        · 조건식: 브라우저는 좌측 로고 5연타(kr_scan_revealed_v1, 창 닫으면 사라짐),
          앱(APK)은 쿠폰 권한(allow_scanner). 5연타도 조건식만 연다.
-       · 진단 · 스레드: 관리자만 — 관리자 확인(admin.html 과 같은 암호, ?admin=1 로 연다)이 세우는
+       · 스레드: 관리자만 — 관리자 확인(admin.html 과 같은 암호, ?admin=1 로 연다)이 세우는
          kr_admin_mode_v1 이 있을 때만 탭·화면이 나온다(2026-12-05 사용자 요청)
-       (2026-11-28 숨은 탭 · 2026-11-29 쿠폰별 권한 · 2026-12-05 진단 신설·스레드 관리자 전용) */
-    var allowSc = false, allowTh = false, allowDg = false, appP = null;
+       · 진단: 2026-12-05 사용자 요청으로 전체 무료 공개 — 쿠폰·관리자 확인 없이 누구나
+         상단 5탭(리포트 | 심플 | 상세 | 진단 | 내 종목)에서 바로 연다. 관리자 플래그는
+         이제 스레드(와 data-scan 6탭 배치)에만 쓴다.
+       (2026-11-28 숨은 탭 · 2026-11-29 쿠폰별 권한 · 2026-12-05 진단 신설·스레드 관리자 전용 · 진단 전체 공개) */
+    var allowSc = false, allowTh = false, allowDg = true, appP = null;
     var admOn = false;
     try { admOn = sessionStorage.getItem("kr_admin_mode_v1") === "1"; } catch (eA) { admOn = false; }
     if (admOn) document.documentElement.setAttribute("data-admin", "on");
-    allowTh = admOn; allowDg = admOn;   /* 진단·스레드는 관리자 전용 */
+    allowTh = admOn; allowDg = true;   /* 스레드는 관리자 전용 · 진단은 전체 공개 */
     try {
       if (window.TodayApp && typeof TodayApp.getPerms === "function") {
         var rawP = TodayApp.getPerms();
@@ -43,13 +46,13 @@
     } catch (e4) { appP = null; }
     if (appP && appP.isApp) {
       window.__TODAY_APP_PERMS__ = { isApp: true, scanner: !!appP.scanner, threads: !!appP.threads };
-      allowSc = !!appP.scanner; allowTh = admOn; allowDg = admOn;   /* 진단·스레드는 앱 쿠폰 권한과 무관하게 관리자만 */
+      allowSc = !!appP.scanner; allowTh = admOn; allowDg = true;   /* 진단은 앱 쿠폰 권한·관리자 여부와 무관하게 공개 */
       /* 앱에서는 로고 5연타 공개를 쓰지 않는다 — 이전 세션의 브라우저 공개 플래그를 지운다 */
       try { sessionStorage.removeItem("kr_scan_revealed_v1"); } catch (e5) { /* 무시 */ }
     } else {
       var scOn = false;
       try { scOn = sessionStorage.getItem("kr_scan_revealed_v1") === "1"; } catch (e2) { scOn = false; }
-      allowSc = scOn; allowTh = admOn; allowDg = admOn;   /* 5연타는 조건식만 · 진단·스레드는 관리자만 */
+      allowSc = scOn; allowTh = admOn; allowDg = true;   /* 5연타는 조건식만 · 스레드는 관리자만 · 진단은 공개 */
     }
     /* 「2026-11-30 v1.7」 앱 첫 진입 게이트 — 쿠폰·3일 무료체험 전에는
        핵심 영역(상세 · 내 종목 · 관찰 5선 · 수급 시나리오)을 잠근다.
@@ -127,17 +130,18 @@
       permOn[fk] = authed && (typeof pv === "boolean" ? pv : true);   /* 필드가 없는 구버전 응답은 true */
       de.setAttribute("data-perm-" + fk, permOn[fk] ? "on" : "off");
     }
-    /* 숨은 탭 — 조건식은 이용권 권한(또는 5연타), 진단·스레드는 관리자만 */
+    /* 숨은 탭 — 조건식은 이용권 권한(또는 5연타), 스레드는 관리자만 · 진단은 늘 공개 */
     if (authed) {
-      allowSc = !!permOn.scanner; allowTh = admOn; allowDg = admOn;
+      allowSc = !!permOn.scanner; allowTh = admOn; allowDg = true;
       if (!isAppAcc) { try { sessionStorage.removeItem("kr_scan_revealed_v1"); } catch (e6) { /* 무시 */ } }
     }
     if (allowSc) de.setAttribute("data-allow-scanner", "on");
     if (allowTh) de.setAttribute("data-allow-threads", "on");
     if (allowDg) de.setAttribute("data-allow-diagnosis", "on");
-    if (allowSc || allowTh || allowDg) de.setAttribute("data-scan", "on");
-    /* 못 여는 탭이면 심플로 — ?tab=diagnosis · ?tab=threads 로 들어와도 관리자가 아니면 열리지 않는다 */
-    if ((m === "scanner" && !allowSc) || (m === "threads" && !allowTh) || (m === "diagnosis" && !allowDg)) m = "simple";
+    /* data-scan 은 숨은 탭(조건식·스레드)까지 나온 6탭 세션의 좁은 화면 배치용 — 진단은 5탭이라 여기 넣지 않는다 */
+    if (allowSc || allowTh) de.setAttribute("data-scan", "on");
+    /* 못 여는 탭이면 심플로 — ?tab=scanner · ?tab=threads 로 들어와도 권한이 없으면 열리지 않는다(진단은 누구나) */
+    if ((m === "scanner" && !allowSc) || (m === "threads" && !allowTh)) m = "simple";
     document.documentElement.setAttribute("data-mode",
       m === "report" || m === "detail" || m === "diagnosis" || m === "scanner" || m === "threads" || m === "portfolio"
         ? m : "simple");
@@ -2838,12 +2842,11 @@
     box-shadow:inset 0 0 0 1px var(--line-3), 0 1px 2px rgba(16,24,40,.08);
   }
   .mode-toggle button:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
-  /* 숨은 탭 — 조건식은 권한이 있을 때만, 진단·스레드는 관리자(data-admin)일 때만 버튼이 나온다 */
+  /* 숨은 탭 — 조건식은 권한이 있을 때만, 스레드는 관리자(data-admin)일 때만 버튼이 나온다.
+     `진단`은 2026-12-05 전체 무료 공개 — 관리자·쿠폰과 무관하게 늘 보인다 */
   html:not([data-allow-scanner="on"]) .mode-toggle button[data-mode="scanner"],
   html:not([data-allow-threads="on"]) .mode-toggle button[data-mode="threads"],
-  html:not([data-allow-diagnosis="on"]) .mode-toggle button[data-mode="diagnosis"],
-  html:not([data-admin="on"]) .mode-toggle button[data-mode="threads"],
-  html:not([data-admin="on"]) .mode-toggle button[data-mode="diagnosis"]{display:none}
+  html:not([data-admin="on"]) .mode-toggle button[data-mode="threads"]{display:none}
 
   /* 모드별 표시 — 첫 페인트부터 깜빡임 없이 (html[data-mode] + hidden 둘 다 사용)
      리포트 | 심플 | 상세 | 진단 | 조건식 | 내 종목 — 한 번에 하나만 보인다 */
@@ -2873,11 +2876,10 @@
   html[data-mode="threads"] #viewScanner,
   html[data-mode="threads"] #viewPortfolio{display:none !important}
   html:not([data-mode="threads"]) #viewThreads{display:none !important}
-  /* 권한 없는 숨은 탭 뷰는 어떤 경로(?tab=·저장값)로도 그리지 않는다 — 진단·스레드는 관리자만 */
+  /* 권한 없는 숨은 탭 뷰는 어떤 경로(?tab=·저장값)로도 그리지 않는다 — 스레드는 관리자만
+     (`진단`은 전체 공개라 여기서 가리지 않는다) */
   html:not([data-allow-threads="on"]) #viewThreads{display:none !important}
   html:not([data-admin="on"]) #viewThreads{display:none !important}
-  html:not([data-allow-diagnosis="on"]) #viewDiagnosis{display:none !important}
-  html:not([data-admin="on"]) #viewDiagnosis{display:none !important}
   html:not([data-allow-scanner="on"]) #viewScanner{display:none !important}
   /* 세션 탭은 지수·세션·섹터를 다루는 심플·상세에만 — 리포트·진단은 자체 머리를 쓴다 */
   body.mode-simple .topbar .tabs,body.mode-scanner .topbar .tabs,body.mode-report .topbar .tabs,body.mode-diagnosis .topbar .tabs,body.mode-threads .topbar .tabs{display:none}
@@ -5573,6 +5575,12 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   .dx-exb:hover{border-color:var(--violet);color:var(--violet)}
   .dx-exb:active{transform:scale(.96)}
   .dx-exb.on{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}
+  /* 빠른 예시 — 4종목(당일 관찰 5선)이 360px 폰에서도 한 줄에 들어가게 간격만 좁힌다 */
+  @media (max-width:400px){
+    .dx-ex{gap:3px}
+    .dx-ex-k{font-size:8px}
+    .dx-exb{padding:2px 6px;font-size:9.5px;letter-spacing:-.03em}
+  }
   .dx-msg{margin:7px 0 0;font-size:10px;font-weight:750;color:var(--mute);line-height:1.45}
   .dx-msg b{color:var(--ink)}
 
@@ -5805,7 +5813,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
        ① 전일 미장 강세 섹터(캡쳐 버튼) ② 하루 세 구간 이슈 리포트 장전→정규장→애프터
        · 심플·상세 맨 위에 늘 떠 있던 이슈 배너는 여기로 옮겼다(2026-11-28) -->
   <main id="viewReport" aria-label="리포트" hidden>
-    <!-- 📈 진단 바로가기 — 관리자 · 18:00~20:00 진단 모드 시간대에만 1줄로 (리포트 화면을 밀지 않게) -->
+    <!-- 📈 진단 바로가기 — 18:00~20:00 진단 모드 시간대에만 1줄로 (리포트 화면을 밀지 않게 · 전체 공개 2026-12-05) -->
     <button type="button" class="dx-jump" id="dxJump" hidden>
       <span class="ic" aria-hidden="true">📈</span>
       <span>18~20시 <b>미장↔국장 종목 진단</b> 열기</span>
@@ -5826,13 +5834,13 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
     <section class="issuebar" id="issueBar" aria-label="시장 핵심 이슈" aria-live="polite" hidden></section>
   </main>
 
-  <!-- ======================= 📈 진단 뷰 (상단 `진단` 탭 · 관리자 전용) ======================= -->
+  <!-- ======================= 📈 진단 뷰 (상단 `진단` 탭 · 전체 공개) ======================= -->
   <main id="viewDiagnosis" aria-label="진단" hidden>
       <!-- ======================= 📈 진단 — US ↔ KR 종목 진단 (상단 `진단` 탭) =======================
            · 18:00~20:00 = 미장 프리장 + NXT 애프터마켓이 같이 열려 있는 창
            · 미장 재료 → 국장 수급을 대조해 보유·종배 종목의 20시 전 판단을 3줄로
            · 지금은 data.json 룰 기반(키 없이 동작) · 추후 Gemini Edge Function만 붙이면 확장
-           · 관리자 전용 탭 — <html data-admin="on"> 일 때만 나온다(일반 화면에는 탭도 배지도 없다) -->
+           · 2026-12-05 전체 공개 — 쿠폰·관리자와 무관하게 누구나 연다(잠금 분기 없음) -->
       <section class="dx" id="dxCard" aria-labelledby="dxTitle">
         <div class="dx-head">
           <span class="dx-tag" aria-hidden="true">US</span>
@@ -5868,13 +5876,8 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
             <button type="button" class="dx-posb" data-pos="entry" aria-pressed="false">종배 진입</button>
             <button type="button" class="dx-posb" data-pos="add" aria-pressed="false">추매 고민</button>
           </div>
-          <div class="dx-ex" id="dxEx" aria-label="빠른 예시">
-            <span class="dx-ex-k">빠른 예시</span>
-            <button type="button" class="dx-exb" data-q="지니언스">지니언스</button>
-            <button type="button" class="dx-exb" data-q="엑시콘">엑시콘</button>
-            <button type="button" class="dx-exb" data-q="삼성전자">삼성전자</button>
-            <button type="button" class="dx-exb" data-q="SK하이닉스">SK하이닉스</button>
-          </div>
+          <!-- 빠른 예시 — 당일 관찰 5선(없으면 대표·수급 상위) 상위 4종목으로 스크립트가 동적 생성한다 -->
+          <div class="dx-ex" id="dxEx" aria-label="빠른 예시"></div>
           <p class="dx-msg" id="dxMsg" hidden></p>
         </form>
 
@@ -6582,7 +6585,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.29 · 2026.12.05<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.30 · 2026.12.05<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -16884,7 +16887,7 @@ const REPORT_DATA = [
        · `🔒 다시 잠그기`면 복호화 세션·공개 플래그를 함께 지우고 심플로 돌아간다
      ========================================================================== */
   const MODE_ORDER = ["report", "simple", "detail", "diagnosis", "scanner", "threads", "portfolio"];
-  const HIDDEN_MODES = ["scanner", "threads", "diagnosis"];   /* 진단·스레드는 관리자만 */
+  const HIDDEN_MODES = ["scanner", "threads"];   /* 조건식·스레드는 숨은 탭 — 진단은 전체 공개(2026-12-05) */
   const SCAN_REVEAL_KEY = "kr_scan_revealed_v1";
 
   /* 앱(APK) 세션인가 — MainActivity 가 첫 페인트 전에 넘겨 주는 쿠폰 권한을 보관한다 */
@@ -16895,7 +16898,7 @@ const REPORT_DATA = [
 
   function isAppSession() { return !!appPerms(); }
 
-  /* 관리자 모드 — 진단·스레드 탭은 이 플래그(data-admin) 하나로만 열린다(관리자 확인 뒤 세워진다) */
+  /* 관리자 모드 — `스레드` 탭은 이 플래그(data-admin) 하나로만 열린다(관리자 확인 뒤 세워진다) */
   function adminMode() { return document.documentElement.getAttribute("data-admin") === "on"; }
 
   /* 웹 브라우저에서 유효한 이용권을 쓰는 중인가 — 이때는 쿠폰의 6종 권한만이 잠금을 정한다 */
@@ -16909,13 +16912,12 @@ const REPORT_DATA = [
   function allowFor(mode) {
     if (mode === "scanner") return document.documentElement.getAttribute("data-allow-scanner") === "on";
     if (mode === "threads") return adminMode() && document.documentElement.getAttribute("data-allow-threads") === "on";
-    if (mode === "diagnosis") return adminMode() && document.documentElement.getAttribute("data-allow-diagnosis") === "on";
-    return true;
+    return true;   /* 진단은 누구나 — 관리자·쿠폰 조건 없음 */
   }
 
   function modeAllowed(mode) { return HIDDEN_MODES.indexOf(mode) < 0 || allowFor(mode); }
 
-  /* 5연타는 조건식만 여닫는다 — 진단·스레드는 관리자 플래그라 여기에 섞지 않는다 */
+  /* 5연타는 조건식만 여닫는다 — 스레드는 관리자 플래그라 여기에 섞지 않는다 */
   function scanRevealed() { return allowFor("scanner"); }
 
   function scanRevealSet(on) {
@@ -16925,14 +16927,14 @@ const REPORT_DATA = [
       if (on) sessionStorage.setItem(SCAN_REVEAL_KEY, "1");
       else sessionStorage.removeItem(SCAN_REVEAL_KEY);
     } catch (e) { /* 저장 실패해도 이번 화면에서는 동작 */ }
-    /* 브라우저 5연타는 조건식만 연다 — 진단·스레드는 관리자 확인(data-admin)만이 연다 */
+    /* 브라우저 5연타는 조건식만 연다 — 스레드는 관리자 확인(data-admin)만이 연다 */
     const h = document.documentElement;
     if (on) {
       h.setAttribute("data-allow-scanner", "on");
       h.setAttribute("data-scan", "on");
     } else {
       h.removeAttribute("data-allow-scanner");
-      if (h.getAttribute("data-allow-threads") !== "on" && h.getAttribute("data-allow-diagnosis") !== "on") h.removeAttribute("data-scan");
+      if (h.getAttribute("data-allow-threads") !== "on") h.removeAttribute("data-scan");
     }
   }
 
@@ -16941,12 +16943,12 @@ const REPORT_DATA = [
      · 페이지가 다 그려진 뒤 MainActivity 가 한 번 더 부른다(같은 값이라 화면 변화 없음) */
   window.applyAppPerms = function (p) {
     if (!p || !p.isApp) return;   /* 브라우저에서는 아무 것도 바꾸지 않는다 */
-    const as = !!p.scanner, at = adminMode();   /* 진단·스레드는 관리자만 — 앱 쿠폰의 threads 권한은 쓰지 않는다 */
+    const as = !!p.scanner, at = adminMode();   /* 스레드는 관리자만 — 앱 쿠폰의 threads 권한은 쓰지 않는다 */
     window.__TODAY_APP_PERMS__ = { isApp: true, scanner: as, threads: at };
     const h = document.documentElement;
     if (as) h.setAttribute("data-allow-scanner", "on"); else h.removeAttribute("data-allow-scanner");
     if (at) h.setAttribute("data-allow-threads", "on"); else h.removeAttribute("data-allow-threads");
-    if (at) h.setAttribute("data-allow-diagnosis", "on"); else h.removeAttribute("data-allow-diagnosis");
+    h.setAttribute("data-allow-diagnosis", "on");   /* 진단은 전체 공개 */
     if (as || at) h.setAttribute("data-scan", "on"); else h.removeAttribute("data-scan");
     /* 6종 모델에도 같이 반영 — 나머지 4종은 접근 상태(onTodayAccessChanged)가 맞춘다 */
     h.setAttribute("data-perm-scanner", as ? "on" : "off");
@@ -16954,7 +16956,7 @@ const REPORT_DATA = [
     try { sessionStorage.removeItem(SCAN_REVEAL_KEY); } catch (e) { /* 무시 */ }
     /* 권한이 빠진 탭에 머물러 있으면 심플로 내린다 */
     if (dashMode === "scanner" && !as) setMode("simple");
-    else if ((dashMode === "threads" || dashMode === "diagnosis") && !at) setMode("simple");
+    else if (dashMode === "threads" && !at) setMode("simple");
     if (SCAN_LOCK.open && !scanRevealed()) scanForget();
     paintPerms();
   };
@@ -18265,12 +18267,12 @@ const REPORT_DATA = [
       const on = authed && (typeof v === "boolean" ? v : true);
       h.setAttribute("data-perm-" + f, on ? "on" : "off");
     });
-    /* 숨은 탭 — 이용권이 있으면 그 쿠폰 권한만이 연다. 미인증 브라우저의 로고 5연타 상태는 건드리지 않는다 */
+    /* 숨은 탭 — 이용권이 있으면 그 쿠폰 권한만이 연다. 미인증 브라우저의 로고 5연타 상태는 건드리지 않는다
+       (진단은 이용권·관리자와 무관하게 늘 공개 — data-scan 은 6탭 배치용이라 여기에 쓰지 않는다) */
     if (authed) {
-      const sc = permAllowed("scanner"), th = adminMode();   /* 진단·스레드는 이용권 권한과 무관하게 관리자만 */
+      const sc = permAllowed("scanner"), th = adminMode();   /* 스레드는 이용권 권한과 무관하게 관리자만 */
       if (sc) h.setAttribute("data-allow-scanner", "on"); else h.removeAttribute("data-allow-scanner");
       if (th) h.setAttribute("data-allow-threads", "on"); else h.removeAttribute("data-allow-threads");
-      if (th) h.setAttribute("data-allow-diagnosis", "on"); else h.removeAttribute("data-allow-diagnosis");
       if (sc || th) h.setAttribute("data-scan", "on"); else h.removeAttribute("data-scan");
     }
     paintPerms();
@@ -24886,7 +24888,7 @@ const REPORT_DATA = [
       if (rState.date && !REPORT_DATA.some((r) => r.date === rState.date)) pendingRestore = rState;
     }
     /* 저장된 보기(기본 심플)로 첫 화면을 그리고, http(s)면 data.json 최신본으로 이어서 교체
-       · ?tab=scanner 같은 옛 주소로 들어와도 공개 전이면 normMode 가 심플(4탭)로 떨어뜨린다 */
+       · ?tab=diagnosis 처럼 공개된 탭은 그대로 열리고, ?tab=scanner 같은 숨은 탭은 normMode 가 심플로 떨어뜨린다 */
     let boot = readMode();
     try {
       const q = new URLSearchParams(location.search).get("tab");
@@ -24931,8 +24933,8 @@ const REPORT_DATA = [
    · 데이터는 화면이 이미 쓰는 리포트(data.json / REPORT_DATA)를 그대로 받는다 —
      여기서 따로 data.json 을 받지 않는다(같은 날짜를 두 번 받지 않게).
    · 일봉(윗꼬리)만 charts.json 을 1회 lazy-fetch (브라우저 캐시 재사용).
-   · 관리자 전용 탭이다 — <html data-admin="on"> 일 때만 탭·화면이 나온다(머리 스크립트가 판정).
-     관리자 확인(?admin=1) 뒤에는 잠금 없이 검색·내 상황·체크·액션 전부 바로 동작한다.
+   · 2026-12-05 부터 전체 공개 탭이다 — 관리자 확인·쿠폰 없이 누구나 열고 검색·내 상황·체크·액션을 바로 쓴다.
+     (그 전에는 <html data-admin="on"> 관리자 전용이였다)
    · 표기는 사실 구분을 지킨다 — 프리장 실시간 연동 전(미장 마감 기준), 예시값은 '예시'.
    ========================================================================== */
 (function () {
@@ -24943,6 +24945,7 @@ const REPORT_DATA = [
   var $ = function (id) { return document.getElementById(id); };
   var D = null, STOCKS = {}, ORDER = [], SECTOR = {}, USX = {}, NASD = null, SPX = null, SOX = null;
   var FX = null, NVDA = null, NV = null, cur = null, pos = "hold";
+  var autoCur = null;   /* 진단 화면이 스스로 골라 둔 종목 — 사용자가 고른 종목과 구분한다 */
   var CH = { data: null, p: null };
   var chartTried = {};   /* 일봉을 한 번 물어본 종목 — 없으면 다시 묻지 않는다(무한 재그리기 방지) */
 
@@ -25001,8 +25004,7 @@ const REPORT_DATA = [
     var m = String(dateStr || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
     return m ? Number(m[2]) + "/" + Number(m[3]) : "";
   }
-  /* 이 탭은 관리자 전용 — 판정은 <html data-admin> 하나 */
-  function adminNow() { return document.documentElement.getAttribute("data-admin") === "on"; }
+  /* 이 탭은 전체 공개 — 관리자 판정 없이 동작한다(2026-12-05) */
 
   /* ---------- data ---------- */
   function build() {
@@ -25596,7 +25598,7 @@ const REPORT_DATA = [
     if (!sh && !chartTried[s.name]) {
       chartTried[s.name] = 1;
       ensureCharts().then(function (ok) {
-        if (ok && cur === s.name && adminNow()) render(STOCKS[s.name]);
+        if (ok && cur === s.name) render(STOCKS[s.name]);
       });
     }
   }
@@ -25628,12 +25630,46 @@ const REPORT_DATA = [
     return hit;
   }
 
-  function run(q) {
+  /* 빠른 예시 — 그날 데이터에 맞춰 매번 새로 만든다.
+     순서: 관찰 5선(D.watchlist) → 대표 종목(D.featuredStocks) → 수급 상위(ORDER), 앞 4종목 */
+  function exNames() {
+    var out = [];
+    function add(n) {
+      if (n && STOCKS[n] && out.indexOf(n) < 0 && out.length < 4) out.push(n);
+    }
+    ((D && D.watchlist) || []).forEach(function (w) { add(w && w.name); });
+    if (out.length < 4) ((D && D.featuredStocks) || []).forEach(function (f) { add(f && f.name); });
+    if (out.length < 4) ORDER.forEach(function (n) { add(n); });
+    return out;
+  }
+  function paintExamples() {
+    var box = $("dxEx");
+    if (!box) return;
+    var names = exNames();
+    var html = '<span class="dx-ex-k">빠른 예시</span>';
+    names.forEach(function (n) {
+      html += '<button type="button" class="dx-exb" data-q="' + esc(n) + '">' + esc(n) + "</button>";
+    });
+    box.innerHTML = html;
+    var inp = $("dxInput");
+    if (inp && names.length) inp.setAttribute("placeholder", "종목명 · 코드 (예: " + names[0] + ")");
+    Array.prototype.forEach.call(box.querySelectorAll(".dx-exb"), function (b) {
+      b.addEventListener("click", function () {
+        var q = b.getAttribute("data-q");
+        if ($("dxInput")) $("dxInput").value = q;
+        run(q);
+      });
+    });
+    if (cur) markActive(cur);
+  }
+
+  function run(q, auto) {
     var s = find(q);
     var msg = $("dxMsg");
     if (msg) msg.hidden = true;
     if (!s) { renderEmpty(q); return; }
     cur = s.name;
+    autoCur = auto ? s.name : null;   /* 자동 선택이면 관찰 5선이 바뀔 때 따라간다 */
     render(s);
   }
   function setPos(p) {
@@ -25646,8 +25682,8 @@ const REPORT_DATA = [
     if (cur && STOCKS[cur]) render(STOCKS[cur]);
   }
 
-  /* 이용권 상태가 바뀌면(관리자 확인·해제) 화면만 다시 그린다 — 잠금 분기는 없다 */
-  function repaint() { if (cur && STOCKS[cur] && adminNow()) render(STOCKS[cur]); }
+  /* 리포트가 갱신되면 화면만 다시 그린다 */
+  function repaint() { if (cur && STOCKS[cur]) render(STOCKS[cur]); }
 
   /* ---------- clock / 바로가기 배너 ---------- */
   function tick() {
@@ -25662,7 +25698,7 @@ const REPORT_DATA = [
     var clock = $("dxClock");
     if (clock) clock.innerHTML = (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm + " 기준 · <b>" + left + "</b>";
     var jump = $("dxJump");
-    if (jump) jump.hidden = !(on && adminNow());
+    if (jump) jump.hidden = !on;
   }
 
   /* ---------- boot ---------- */
@@ -25672,13 +25708,6 @@ const REPORT_DATA = [
     var q = $("dxInput").value.trim();
     if (!q) { var m = $("dxMsg"); m.hidden = false; m.innerHTML = "종목명 또는 6자리 코드를 입력해 주세요."; return; }
     run(q);
-  });
-  Array.prototype.forEach.call(document.querySelectorAll(".dx-exb"), function (b) {
-    b.addEventListener("click", function () {
-      var q = b.getAttribute("data-q");
-      if ($("dxInput")) $("dxInput").value = q;
-      run(q);
-    });
   });
   Array.prototype.forEach.call(document.querySelectorAll(".dx-posb"), function (b) {
     b.addEventListener("click", function () { setPos(b.getAttribute("data-pos")); });
@@ -25697,7 +25726,7 @@ const REPORT_DATA = [
   });
   /* 실시간이 붙은 뒤에는 1분마다 갱신 — 미배포·실패 상태에서는 돌지 않는다 */
   setInterval(function () {
-    if (LIVE && adminNow() && diagVisible()) ensureLive(false);
+    if (LIVE && diagVisible()) ensureLive(false);
   }, 60000);
 
   tick();
@@ -25706,18 +25735,23 @@ const REPORT_DATA = [
   /* 메인 화면이 그릴 때마다(날짜·시세 갱신 포함) 현재 리포트로 다시 그린다 */
   window.__todayDiagRender = function (report) {
     if (!report || !card) return;
-    if (!adminNow()) return;      /* 관리자 전용 — 일반 화면에서는 데이터도 화면도 만들지 않는다 */
     var changed = D !== report;   /* 같은 날짜라도 60초 갱신이면 새 객체 — 시세를 다시 읽는다 */
     D = report;
-    if (changed) { build(); renderStrip(); if (cur && !STOCKS[cur]) cur = null; }
+    if (changed) {
+      build(); paintExamples(); renderStrip();
+      if (cur && !STOCKS[cur]) { cur = null; autoCur = null; }
+      /* 자동으로 골라 둔 종목은 그날 관찰 5선 1번이 바뀌면 따라간다(사용자가 고른 종목은 그대로) */
+      var exNow = exNames();
+      if (cur && cur === autoCur && exNow.length && exNow[0] !== cur) { cur = null; autoCur = null; }
+    }
     if (cur && STOCKS[cur]) render(STOCKS[cur]);
-    else run("지니언스");
+    else { var ex = exNames(); if (ex.length) run(ex[0], true); }
     maybeLive();     /* 진단 탭이 보일 때만 — 60초 캐시, 실패 뒤 30분 쉼 */
   };
   window.__todayDiagPaint = repaint;
 
   /* 메인 스크립트가 이미 그렸다면 한 번 더 그려 둔다(순서가 엇갈려도 화면이 비지 않게) */
-  if (adminNow() && typeof REPORT_DATA !== "undefined" && REPORT_DATA && REPORT_DATA.length) {
+  if (typeof REPORT_DATA !== "undefined" && REPORT_DATA && REPORT_DATA.length) {
     window.__todayDiagRender(REPORT_DATA[0]);
   }
 })();
@@ -25726,10 +25760,11 @@ const REPORT_DATA = [
 /* ============================================================================
    🔐 관리자 확인 — `스레드` 탭은 관리자만
    ----------------------------------------------------------------------------
-   · `진단`·`스레드` 탭과 그 화면은 <html data-admin="on"> 일 때만 나온다(머리 스크립트가 첫 페인트 전에 판정).
+   · `스레드` 탭과 그 화면은 <html data-admin="on"> 일 때만 나온다(머리 스크립트가 첫 페인트 전에 판정).
+     `진단`은 2026-12-05 전체 공개 — 관리자 확인과 무관하게 늘 보인다.
    · 관리자 판정은 기존 관리자 화면(admin.html)과 같은 암호·같은 RPC(admin_coupons 의 list)를 쓴다.
      이 파일에는 암호를 적지 않는다 — 확인된 사실만 sessionStorage(창을 닫으면 사라짐)에 둔다.
-   · 여는 길: 주소에 ?admin=1 또는 #admin → 관리자 암호 확인 → 이 탭 세션에서 두 탭이 열린다.
+   · 여는 길: 주소에 ?admin=1 또는 #admin → 관리자 암호 확인 → 이 탭 세션에서 스레드 탭이 열린다.
      일반 사용자가 ?tab=threads 로 들어와도 관리자가 아니면 심플로 떨어지고 탭 자체가 보이지 않는다.
    ========================================================================== */
 (function () {
@@ -25778,9 +25813,9 @@ const REPORT_DATA = [
     } else {
       HTML.removeAttribute("data-admin");
       HTML.removeAttribute("data-allow-threads");
-      HTML.removeAttribute("data-allow-diagnosis");
-      if (HTML.getAttribute("data-allow-scanner") !== "on") HTML.removeAttribute("data-scan");
-      if (HTML.getAttribute("data-mode") === "threads" || HTML.getAttribute("data-mode") === "diagnosis") {
+      HTML.setAttribute("data-allow-diagnosis", "on");   /* 진단은 전체 공개 — 해제해도 그대로 */
+      if (HTML.getAttribute("data-allow-scanner") !== "on" && HTML.getAttribute("data-allow-threads") !== "on") HTML.removeAttribute("data-scan");
+      if (HTML.getAttribute("data-mode") === "threads") {
         var rep = document.querySelector('#modeToggle [data-mode="report"]');
         if (rep) rep.click();
       }
