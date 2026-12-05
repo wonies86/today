@@ -25594,11 +25594,13 @@ const REPORT_DATA = [
     });
     markActive(s.name);
 
-    /* 일봉이 필요한 종목이면 charts.json을 한 번만 받아 와 윗꼬리를 채운다 */
-    if (!sh && !chartTried[s.name]) {
+    /* 일봉이 필요한 종목이면 charts.json을 한 번만 받아 와 윗꼬리를 채운다
+       · charts.json 은 15MB — 진단 탭을 열지 않은 사용자에게는 받지 않는다(2026-12-05 전체 공개 뒤
+         모든 방문자가 먼저 받게 되는 것을 막는다). 탭을 열면 그때 한 번 받고 그 뒤는 캐시·1회 제한. */
+    if (!sh && !chartTried[s.name] && diagVisible()) {
       chartTried[s.name] = 1;
       ensureCharts().then(function (ok) {
-        if (ok && cur === s.name) render(STOCKS[s.name]);
+        if (ok && cur === s.name && diagVisible()) render(STOCKS[s.name]);
       });
     }
   }
