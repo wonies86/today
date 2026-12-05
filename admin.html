@@ -2599,14 +2599,16 @@
     govPost(GOV.SET, { p_secret: CP.secret || "", p_key: "diag_visible", p_value: !!show })
       .then(function (j) {
         if (!j || j.ok !== true) throw new Error((j && j.message) || "저장하지 못했습니다.");
+        var known = DIAG.hasKey;   /* 읽기 함수가 diag_visible 을 돌려주는 상태였는가 */
         DIAG.visible = !!show;
-        DIAG.hasKey = true;
         DIAG.loaded = true;
         diagRender();
         diagMsg("");
-        cpToast(show
-          ? "진단 탭 전체 노출로 저장 — 사용자 화면에 바로 반영됩니다"
-          : "진단 탭 숨김으로 저장 — 일반 사용자 화면에서 사라집니다");
+        cpToast(!known
+          ? "DB에 저장했습니다 — 서버 읽기 함수(SQL 1회) 전이라 사용자 화면에는 아직 반영되지 않습니다"
+          : (show
+            ? "진단 탭 전체 노출로 저장 — 사용자 화면에 바로 반영됩니다"
+            : "진단 탭 숨김으로 저장 — 일반 사용자 화면에서 사라집니다"));
       })
       .catch(function (e) {
         diagRender();   /* 스위치를 서버 상태로 되돌린다 */
