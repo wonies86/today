@@ -611,6 +611,14 @@
   #cpApp .cp-gov-foot{margin:8px 0 0;font-size:8.5px;font-weight:650;line-height:1.55;color:var(--mute)}
   #cpApp .cp-gov-foot code{font-family:inherit;font-size:8px;font-weight:800;color:var(--violet)}
 
+  /* ---------- 🩺 진단 탭 노출 (app_settings.diag_visible) ---------- */
+  #cpApp .cp-diag-row{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:8px 9px 9px;border:1px solid var(--line-3);border-radius:9px;background:var(--bg-soft)}
+  #cpApp .cp-diag-row .cp-gov-nm{min-width:0;font-size:11px;font-weight:850}
+  #cpApp .cp-diag-note{margin:7px 0 0;padding:7px 8px;border:1px solid var(--amber);border-radius:8px;
+    background:var(--amber-soft);font-size:8.8px;font-weight:700;line-height:1.5;color:var(--ink-2)}
+  #cpApp .cp-diag-note code{font-family:inherit;font-size:8px;font-weight:800;color:var(--violet)}
+
   /* ---------- 라이트에서만 덮는 색 (다크 전용 rgba·흰 글자) ---------- */
   html[data-theme="light"] .cp-top{border-bottom-color:var(--line)}
   html[data-theme="light"] #cpApp .cp-gatego,
@@ -682,6 +690,7 @@
             <ul>
               <li><b>리포트 상단</b><span>미장 테마판 · 시황 요약</span></li>
               <li><b>심플 상단</b><span>지수 · 수급 요약 · 주도 섹터 점유율 막대·범례(종목 카드 없음)</span></li>
+              <li><b>🩺 진단 탭</b><span>아래 스위치로 전체 공개/숨김 — 숨기면 일반 사용자에게서 탭·화면·18~20시 바로가기가 사라짐</span></li>
             </ul>
           </div>
           <div class="cp-scope-col paid">
@@ -698,6 +707,27 @@
         </div>
         <p class="cp-scope-foot">발급 기본값은 <b>간밤 관련주 · 관찰5선 · 상세 · 내 종목</b> 4종 ON, <b>조건식 · 스레드</b> 2종 OFF 입니다.<br>
           발급한 뒤에도 아래 목록 카드의 권한 버튼으로 언제든 켜고 끌 수 있습니다.</p>
+      </section>
+
+      <!-- ============================ 🩺 진단 탭 노출 ============================
+           스위치 하나로 일반 사용자 화면의 `진단` 탭(상단 버튼 · 화면 · 18~20시 바로가기)을 감춘다.
+           · 저장 = Supabase app_settings.diag_visible (boolean, 기본 true = 노출)
+           · 관리자 모드(kr_admin_mode_v1)에서는 숨김 상태여도 테스트용으로 계속 보인다 -->
+      <section class="cp-card cp-gov" id="cpDiagCard" aria-labelledby="cpDiagTitle">
+        <h2 class="cp-card-h" id="cpDiagTitle">🩺 진단 탭 노출 <em>일반 사용자 화면 · 18~20시 미장↔국장</em></h2>
+        <p class="cp-gov-lead">끄면 쿠폰이 없는 <b>일반 사용자</b>에게서 상단 <b>진단</b> 탭·화면·<b>18~20시</b> 바로가기가 함께 사라집니다. 관리자 모드에서는 계속 보입니다.</p>
+        <div class="cp-gov-stat" id="cpDiagStat">설정 불러오는 중…</div>
+        <div class="cp-diag-row">
+          <span class="cp-gov-nm">🩺 진단 탭</span>
+          <label class="cp-perm cp-gov-sw" id="cpDiagLbl" title="진단 탭 전체 노출">
+            <input type="checkbox" id="cpDiagSw" checked aria-label="진단 탭 전체 노출">
+            <span class="cp-perm-box" aria-hidden="true"></span>
+            <span class="cp-perm-txt" id="cpDiagTxt">노출</span>
+          </label>
+        </div>
+        <p class="cp-diag-note" id="cpDiagNote" hidden></p>
+        <p class="cp-gov-msg" id="cpDiagMsg" role="status"></p>
+        <p class="cp-gov-foot">저장 <code>app_settings.diag_visible</code> · 기본값 <b>노출(true)</b> — 새로고침해도 유지됩니다</p>
       </section>
 
       <!-- ============================ 🎛️ 조건식 노출 관리 ============================
@@ -1287,6 +1317,7 @@
     if (lock) lock.hidden = !open;
     if (open && !CPU.tried && !CPU.busy) cpUsageLoad(CPU.days);
     if (open && !GOV.loaded && !GOV.busy) govLoad();
+    if (open && !DIAG.loaded && !DIAG.busy) diagLoad();
   }
 
   function cpGateErr(text) {
@@ -1596,6 +1627,7 @@
     CP.f = "all";
     CPU.data = null; CPU.tried = false; CPU.busy = false; CPU.hash = ""; CPU.hashFor = null;
     GOV.hidden = []; GOV.loaded = false; GOV.stats = null; GOV.busy = false;
+    DIAG.visible = true; DIAG.hasKey = false; DIAG.loaded = false; DIAG.busy = false; DIAG.saving = false;
     try { sessionStorage.removeItem(GOV.PWKEY); } catch (e) { /* 무시 */ }
     cpUsageMsg("확인 중…");
     try { sessionStorage.removeItem(CP.SKEY); } catch (e) { /* 무시 */ }
@@ -2500,6 +2532,90 @@
       .then(function () { GOV.saving = false; });
   }
 
+  /* ---------------- 🩺 진단 탭 노출 (app_settings.diag_visible) ----------------
+     · true(기본) = 상단 `진단` 탭 전체 공개 · false = 일반 사용자 화면에서 숨김
+       (index.html 이 탭 버튼 · #viewDiagnosis · 18~20시 바로가기 · ?tab=diagnosis 를 함께 감춘다)
+     · 저장은 admin_set_app_setting(p_secret, 'diag_visible', true|false) 한 줄 — 즉시 반영된다.
+     · 관리자 모드에서는 숨김 상태여도 테스트용으로 계속 보인다.
+     ================================================================================ */
+  var DIAG = { visible: true, hasKey: false, loaded: false, busy: false, saving: false };
+
+  function diagMsg(text, err) {
+    var el = $("#cpDiagMsg");
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = "cp-gov-msg" + (err ? " err" : "");
+  }
+
+  function diagRender() {
+    var sw = $("#cpDiagSw"), txt = $("#cpDiagTxt"), lbl = $("#cpDiagLbl");
+    var st = $("#cpDiagStat"), note = $("#cpDiagNote");
+    if (sw) sw.checked = !!DIAG.visible;
+    if (txt) txt.textContent = DIAG.visible ? "노출" : "숨김";
+    if (lbl) lbl.title = DIAG.visible
+      ? "노출 — 일반 사용자도 진단 탭을 봅니다"
+      : "숨김 — 일반 사용자 화면에서 가려지고 관리자 모드에서만 보입니다";
+    if (note) {
+      note.hidden = DIAG.hasKey;   /* 키가 등록되기 전에는 SQL 1회를 안내 */
+      if (!DIAG.hasKey) note.innerHTML = "서버 설정에 <code>diag_visible</code> 값이 아직 없습니다 — " +
+        "Supabase SQL Editor 에서 <code>supabase/diag_visibility.sql</code> 을 1회 실행하면 이 스위치가 사용자 화면에 반영됩니다. " +
+        "그 전에는 기본값 <b>노출</b>입니다.";
+    }
+    if (!st) return;
+    if (!DIAG.loaded) { st.textContent = "설정 불러오는 중…"; return; }
+    st.innerHTML = DIAG.visible
+      ? "지금 <b>전체 노출</b> — 쿠폰 없는 사용자도 상단 `진단` 탭을 봅니다." +
+        "<span>끄면 일반 사용자에게서 탭·화면·18~20시 바로가기가 함께 사라집니다.</span>"
+      : "지금 <b>숨김</b> — 일반 사용자 화면에서 진단 탭이 보이지 않습니다." +
+        "<span>관리자 모드(kr_admin_mode_v1)에서는 테스트용으로 계속 보입니다.</span>";
+  }
+
+  function diagLoad(force) {
+    if (!CP.secret) return Promise.resolve(false);
+    if (DIAG.loaded && !force) return Promise.resolve(true);
+    if (DIAG.busy) return Promise.resolve(false);
+    DIAG.busy = true;
+    return govPost(GOV.GET, {})
+      .then(function (j) {
+        if (!j || j.ok === false) throw new Error("empty");
+        DIAG.hasKey = typeof j.diag_visible === "boolean";
+        DIAG.visible = DIAG.hasKey ? j.diag_visible : true;   /* 미등록 = 기본 노출 */
+        DIAG.loaded = true;
+        diagRender();
+        return true;
+      })
+      .catch(function () {
+        var st = $("#cpDiagStat");
+        if (st) st.textContent = "설정을 불러오지 못했습니다 — 잠시 뒤 다시 시도해 주세요.";
+        return false;
+      })
+      .then(function (r) { DIAG.busy = false; return r; });
+  }
+
+  /* 스위치 저장 — 관리자 암호(CP.secret)로 admin_set_app_setting 을 부른다 */
+  function diagSave(show) {
+    if (DIAG.saving) { diagRender(); return; }
+    DIAG.saving = true;
+    govPost(GOV.SET, { p_secret: CP.secret || "", p_key: "diag_visible", p_value: !!show })
+      .then(function (j) {
+        if (!j || j.ok !== true) throw new Error((j && j.message) || "저장하지 못했습니다.");
+        DIAG.visible = !!show;
+        DIAG.hasKey = true;
+        DIAG.loaded = true;
+        diagRender();
+        diagMsg("");
+        cpToast(show
+          ? "진단 탭 전체 노출로 저장 — 사용자 화면에 바로 반영됩니다"
+          : "진단 탭 숨김으로 저장 — 일반 사용자 화면에서 사라집니다");
+      })
+      .catch(function (e) {
+        diagRender();   /* 스위치를 서버 상태로 되돌린다 */
+        diagMsg((e && e.message) || "저장하지 못했습니다.", true);
+        cpToast((e && e.message) || "저장하지 못했습니다.");
+      })
+      .then(function () { DIAG.saving = false; });
+  }
+
   /* -- 성적표 계산: data.json(암호문) → charts.json 일봉 → D+1 종가 채점 -- */
   function govB64(b64) {
     var s = atob(b64), u = new Uint8Array(s.length);
@@ -2678,6 +2794,8 @@
     }
     var btn = $("#cpGovCalc");
     if (btn) btn.addEventListener("click", govRun);
+    var diagSw = $("#cpDiagSw");
+    if (diagSw) diagSw.addEventListener("change", function () { diagSave(diagSw.checked); });
     var pw = $("#cpGovPw");
     if (pw) {
       pw.addEventListener("keydown", function (e) {

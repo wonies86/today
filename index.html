@@ -32,12 +32,18 @@
        · 진단: 2026-12-05 사용자 요청으로 전체 무료 공개 — 쿠폰·관리자 확인 없이 누구나
          상단 5탭(리포트 | 심플 | 상세 | 진단 | 내 종목)에서 바로 연다. 관리자 플래그는
          이제 스레드(와 data-scan 6탭 배치)에만 쓴다.
-       (2026-11-28 숨은 탭 · 2026-11-29 쿠폰별 권한 · 2026-12-05 진단 신설·스레드 관리자 전용 · 진단 전체 공개) */
+       · 진단 노출은 admin.html `🩺 진단 탭 노출` 스위치(app_settings.diag_visible)가 정한다(v1.31).
+         숨김이면 일반 사용자에게 탭·화면·18~20시 바로가기가 모두 사라지고, 관리자 모드에서는 테스트용으로 계속 보인다.
+         첫 페인트 깜빡임을 막으려고 마지막으로 확인한 값을 localStorage(kr_diag_visible_v1)에 두고 먼저 쓴다.
+       (2026-11-28 숨은 탭 · 2026-11-29 쿠폰별 권한 · 2026-12-05 진단 신설·스레드 관리자 전용 · 진단 전체 공개 · 진단 노출 스위치) */
     var allowSc = false, allowTh = false, allowDg = true, appP = null;
     var admOn = false;
     try { admOn = sessionStorage.getItem("kr_admin_mode_v1") === "1"; } catch (eA) { admOn = false; }
     if (admOn) document.documentElement.setAttribute("data-admin", "on");
-    allowTh = admOn; allowDg = true;   /* 스레드는 관리자 전용 · 진단은 전체 공개 */
+    /* 진단 노출 캐시 — 값이 없거나 "1" 이면 노출(기본), "0" 이면 숨김 */
+    var diagOn = true;
+    try { diagOn = localStorage.getItem("kr_diag_visible_v1") !== "0"; } catch (eDg) { diagOn = true; }
+    allowTh = admOn; allowDg = admOn || diagOn;   /* 스레드·진단 숨김은 관리자 모드에서만 무시된다 */
     try {
       if (window.TodayApp && typeof TodayApp.getPerms === "function") {
         var rawP = TodayApp.getPerms();
@@ -46,13 +52,13 @@
     } catch (e4) { appP = null; }
     if (appP && appP.isApp) {
       window.__TODAY_APP_PERMS__ = { isApp: true, scanner: !!appP.scanner, threads: !!appP.threads };
-      allowSc = !!appP.scanner; allowTh = admOn; allowDg = true;   /* 진단은 앱 쿠폰 권한·관리자 여부와 무관하게 공개 */
+      allowSc = !!appP.scanner; allowTh = admOn; allowDg = admOn || diagOn;   /* 진단은 앱 쿠폰 권한과 무관 · 숨김 설정은 따른다 */
       /* 앱에서는 로고 5연타 공개를 쓰지 않는다 — 이전 세션의 브라우저 공개 플래그를 지운다 */
       try { sessionStorage.removeItem("kr_scan_revealed_v1"); } catch (e5) { /* 무시 */ }
     } else {
       var scOn = false;
       try { scOn = sessionStorage.getItem("kr_scan_revealed_v1") === "1"; } catch (e2) { scOn = false; }
-      allowSc = scOn; allowTh = admOn; allowDg = true;   /* 5연타는 조건식만 · 스레드는 관리자만 · 진단은 공개 */
+      allowSc = scOn; allowTh = admOn; allowDg = admOn || diagOn;   /* 5연타는 조건식만 · 스레드는 관리자만 · 진단은 설정대로 */
     }
     /* 「2026-11-30 v1.7」 앱 첫 진입 게이트 — 쿠폰·3일 무료체험 전에는
        핵심 영역(상세 · 내 종목 · 관찰 5선 · 수급 시나리오)을 잠근다.
@@ -130,18 +136,18 @@
       permOn[fk] = authed && (typeof pv === "boolean" ? pv : true);   /* 필드가 없는 구버전 응답은 true */
       de.setAttribute("data-perm-" + fk, permOn[fk] ? "on" : "off");
     }
-    /* 숨은 탭 — 조건식은 이용권 권한(또는 5연타), 스레드는 관리자만 · 진단은 늘 공개 */
+    /* 숨은 탭 — 조건식은 이용권 권한(또는 5연타), 스레드는 관리자만 · 진단은 설정대로 */
     if (authed) {
-      allowSc = !!permOn.scanner; allowTh = admOn; allowDg = true;
+      allowSc = !!permOn.scanner; allowTh = admOn; allowDg = admOn || diagOn;
       if (!isAppAcc) { try { sessionStorage.removeItem("kr_scan_revealed_v1"); } catch (e6) { /* 무시 */ } }
     }
     if (allowSc) de.setAttribute("data-allow-scanner", "on");
     if (allowTh) de.setAttribute("data-allow-threads", "on");
-    if (allowDg) de.setAttribute("data-allow-diagnosis", "on");
+    if (allowDg) de.setAttribute("data-allow-diagnosis", "on"); else de.removeAttribute("data-allow-diagnosis");
     /* data-scan 은 숨은 탭(조건식·스레드)까지 나온 6탭 세션의 좁은 화면 배치용 — 진단은 5탭이라 여기 넣지 않는다 */
     if (allowSc || allowTh) de.setAttribute("data-scan", "on");
-    /* 못 여는 탭이면 심플로 — ?tab=scanner · ?tab=threads 로 들어와도 권한이 없으면 열리지 않는다(진단은 누구나) */
-    if ((m === "scanner" && !allowSc) || (m === "threads" && !allowTh)) m = "simple";
+    /* 못 여는 탭이면 심플로 — ?tab=scanner·threads·diagnosis 로 들어와도 권한·설정이 없으면 열리지 않는다 */
+    if ((m === "scanner" && !allowSc) || (m === "threads" && !allowTh) || (m === "diagnosis" && !allowDg)) m = "simple";
     document.documentElement.setAttribute("data-mode",
       m === "report" || m === "detail" || m === "diagnosis" || m === "scanner" || m === "threads" || m === "portfolio"
         ? m : "simple");
@@ -2843,10 +2849,12 @@
   }
   .mode-toggle button:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
   /* 숨은 탭 — 조건식은 권한이 있을 때만, 스레드는 관리자(data-admin)일 때만 버튼이 나온다.
-     `진단`은 2026-12-05 전체 무료 공개 — 관리자·쿠폰과 무관하게 늘 보인다 */
+     `진단`은 기본 전체 공개지만 admin.html `🩺 진단 탭 노출` 스위치를 끄면 일반 사용자에게서 사라진다
+     (관리자 모드는 data-allow-diagnosis 를 세워 두므로 계속 보인다) */
   html:not([data-allow-scanner="on"]) .mode-toggle button[data-mode="scanner"],
   html:not([data-allow-threads="on"]) .mode-toggle button[data-mode="threads"],
-  html:not([data-admin="on"]) .mode-toggle button[data-mode="threads"]{display:none}
+  html:not([data-admin="on"]) .mode-toggle button[data-mode="threads"],
+  html:not([data-allow-diagnosis="on"]) .mode-toggle button[data-mode="diagnosis"]{display:none}
 
   /* 모드별 표시 — 첫 페인트부터 깜빡임 없이 (html[data-mode] + hidden 둘 다 사용)
      리포트 | 심플 | 상세 | 진단 | 조건식 | 내 종목 — 한 번에 하나만 보인다 */
@@ -2881,6 +2889,9 @@
   html:not([data-allow-threads="on"]) #viewThreads{display:none !important}
   html:not([data-admin="on"]) #viewThreads{display:none !important}
   html:not([data-allow-scanner="on"]) #viewScanner{display:none !important}
+  /* 진단 숨김 — 탭뿐 아니라 화면·바로가기 배너까지 모든 경로에서 가린다 */
+  html:not([data-allow-diagnosis="on"]) #viewDiagnosis,
+  html:not([data-allow-diagnosis="on"]) #dxJump{display:none !important}
   /* 세션 탭은 지수·세션·섹터를 다루는 심플·상세에만 — 리포트·진단은 자체 머리를 쓴다 */
   body.mode-simple .topbar .tabs,body.mode-scanner .topbar .tabs,body.mode-report .topbar .tabs,body.mode-diagnosis .topbar .tabs,body.mode-threads .topbar .tabs{display:none}
   body.mode-simple .wrap,body.mode-scanner .wrap,body.mode-report .wrap{padding-bottom:0}
@@ -6585,7 +6596,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.30 · 2026.12.05<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.31 · 2026.12.05<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -16887,7 +16898,7 @@ const REPORT_DATA = [
        · `🔒 다시 잠그기`면 복호화 세션·공개 플래그를 함께 지우고 심플로 돌아간다
      ========================================================================== */
   const MODE_ORDER = ["report", "simple", "detail", "diagnosis", "scanner", "threads", "portfolio"];
-  const HIDDEN_MODES = ["scanner", "threads"];   /* 조건식·스레드는 숨은 탭 — 진단은 전체 공개(2026-12-05) */
+  const HIDDEN_MODES = ["diagnosis", "scanner", "threads"];   /* 진단은 설정(기본 노출)·조건식·스레드는 숨은 탭 */
   const SCAN_REVEAL_KEY = "kr_scan_revealed_v1";
 
   /* 앱(APK) 세션인가 — MainActivity 가 첫 페인트 전에 넘겨 주는 쿠폰 권한을 보관한다 */
@@ -16910,9 +16921,10 @@ const REPORT_DATA = [
   /* 탭별 공개 여부 — 실제 기준은 <html> 의 data-allow-scanner / data-allow-threads 다.
      머리 스크립트(브라우저 5연타 · 앱 쿠폰 권한)가 첫 페인트 전에 세우고, 아래에서 갱신한다 */
   function allowFor(mode) {
+    if (mode === "diagnosis") return document.documentElement.getAttribute("data-allow-diagnosis") === "on";
     if (mode === "scanner") return document.documentElement.getAttribute("data-allow-scanner") === "on";
     if (mode === "threads") return adminMode() && document.documentElement.getAttribute("data-allow-threads") === "on";
-    return true;   /* 진단은 누구나 — 관리자·쿠폰 조건 없음 */
+    return true;
   }
 
   function modeAllowed(mode) { return HIDDEN_MODES.indexOf(mode) < 0 || allowFor(mode); }
@@ -16948,7 +16960,7 @@ const REPORT_DATA = [
     const h = document.documentElement;
     if (as) h.setAttribute("data-allow-scanner", "on"); else h.removeAttribute("data-allow-scanner");
     if (at) h.setAttribute("data-allow-threads", "on"); else h.removeAttribute("data-allow-threads");
-    h.setAttribute("data-allow-diagnosis", "on");   /* 진단은 전체 공개 */
+    /* 진단은 앱·쿠폰과 무관 — 설정(캐시·관리자 모드)을 그대로 둔다 */
     if (as || at) h.setAttribute("data-scan", "on"); else h.removeAttribute("data-scan");
     /* 6종 모델에도 같이 반영 — 나머지 4종은 접근 상태(onTodayAccessChanged)가 맞춘다 */
     h.setAttribute("data-perm-scanner", as ? "on" : "off");
@@ -19095,6 +19107,7 @@ const REPORT_DATA = [
     scanSetRpc()
       .then((j) => {
         if (!j || j.ok === false) return;
+        diagSetApply(j.diag_visible);   /* 🩺 진단 탭 노출 — 조건식 숨김과 같은 RPC 응답 */
         if (!scanSetApply(j.hidden_scanners)) return;
         /* 이미 그려 둔 조건식 탭(포착 종목·성적표·검증 픽)이 있으면 숨김을 반영해 다시 그린다 */
         try { renderScanner(findReport(activeDate)); } catch (e) { /* 무시 */ }
@@ -19105,6 +19118,36 @@ const REPORT_DATA = [
 
   function scanHidden(id) {
     return !!id && SCAN_SET.hidden.indexOf(String(id)) >= 0;
+  }
+
+  /* ---------------- 🩺 진단 탭 노출 (Supabase app_settings.diag_visible) --------------
+     · admin.html `🩺 진단 탭 노출` 스위치가 저장한 diag_visible(boolean, 기본 true)을 읽어
+       일반 사용자 화면에서 `진단` 탭·#viewDiagnosis·18~20시 바로가기·?tab=diagnosis 를 감춘다.
+     · 첫 페인트는 localStorage 캐시(kr_diag_visible_v1)로 이미 맞춰 두고(깜빡임 없음),
+       서버 최신값이 오면 그 값으로 다시 맞춘다.
+     · 관리자 모드(kr_admin_mode_v1)면 숨김 상태여도 테스트용으로 계속 보인다(머리 스크립트와 같은 규칙).
+     · 서버에 값이 아직 없으면(구버전 get_app_settings) 기본값 `노출`을 유지한다.
+     ========================================================================== */
+  const DIAG_VIS_KEY = "kr_diag_visible_v1";
+
+  function diagAllowed() {
+    return document.documentElement.getAttribute("data-allow-diagnosis") === "on";
+  }
+
+  function diagSetApply(v) {
+    if (typeof v !== "boolean") return;   /* 미등록 — 기본 노출 그대로 */
+    const h = document.documentElement;
+    const on = v || adminMode();
+    const was = diagAllowed();
+    try { localStorage.setItem(DIAG_VIS_KEY, v ? "1" : "0"); } catch (e) { /* 저장소를 못 쓰는 환경 */ }
+    if (on) h.setAttribute("data-allow-diagnosis", "on"); else h.removeAttribute("data-allow-diagnosis");
+    if (!on && dashMode === "diagnosis") setMode("report");   /* 보던 화면이 사라지면 리포트로 */
+    if (on && !was) {
+      /* 캐시가 낡아 ?tab=diagnosis 가 심플로 떨어졌던 경우 — 서버가 열어 주면 그 의도를 살린다 */
+      let q = "";
+      try { q = new URLSearchParams(location.search).get("tab") || ""; } catch (e) { q = ""; }
+      if (q === "diagnosis" && dashMode !== "diagnosis") setMode("diagnosis");
+    }
   }
 
   const SCANNER = { id: null, saved: null, loaded: false, K: "kr_scan_pick_v1" };
@@ -25245,7 +25288,8 @@ const REPORT_DATA = [
   }
   function diagVisible() {
     var v = $("viewDiagnosis");
-    return !v || !v.hidden;
+    return !v || (!v.hidden &&
+      document.documentElement.getAttribute("data-allow-diagnosis") === "on");   /* 숨김 설정이면 차트·실시간도 쉰다 */
   }
   function ensureLive(force) {
     if (LIVE && !force && Date.now() - LIVE.at < LIVE_TTL) { paintLive(); return Promise.resolve(LIVE); }
@@ -25700,7 +25744,7 @@ const REPORT_DATA = [
     var clock = $("dxClock");
     if (clock) clock.innerHTML = (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm + " 기준 · <b>" + left + "</b>";
     var jump = $("dxJump");
-    if (jump) jump.hidden = !on;
+    if (jump) jump.hidden = !on || document.documentElement.getAttribute("data-allow-diagnosis") !== "on";
   }
 
   /* ---------- boot ---------- */
@@ -25815,11 +25859,18 @@ const REPORT_DATA = [
     } else {
       HTML.removeAttribute("data-admin");
       HTML.removeAttribute("data-allow-threads");
-      HTML.setAttribute("data-allow-diagnosis", "on");   /* 진단은 전체 공개 — 해제해도 그대로 */
+      /* 진단은 설정대로 — 관리자 모드였을 때만 강제로 열려 있었다(캐시 "0" 이면 숨김 유지) */
+      var dv = "1";
+      try { dv = localStorage.getItem("kr_diag_visible_v1") || "1"; } catch (eDv) { dv = "1"; }
+      if (dv === "0") HTML.removeAttribute("data-allow-diagnosis");
+      else HTML.setAttribute("data-allow-diagnosis", "on");
       if (HTML.getAttribute("data-allow-scanner") !== "on" && HTML.getAttribute("data-allow-threads") !== "on") HTML.removeAttribute("data-scan");
       if (HTML.getAttribute("data-mode") === "threads") {
         var rep = document.querySelector('#modeToggle [data-mode="report"]');
         if (rep) rep.click();
+      } else if (HTML.getAttribute("data-mode") === "diagnosis" && dv === "0") {
+        var rp2 = document.querySelector('#modeToggle [data-mode="report"]');
+        if (rp2) rp2.click();
       }
     }
     if (offBtn) offBtn.hidden = !on;
