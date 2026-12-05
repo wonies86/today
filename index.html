@@ -5513,10 +5513,25 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   .dx-leftch b{font-weight:900;color:var(--ink)}
 
   /* ---- 프리장 스냅샷 스트립 ---- */
-  .dx-striphead{display:flex;align-items:baseline;gap:5px;padding:8px 12px 0 15px;flex-wrap:wrap}
+  .dx-striphead{display:flex;align-items:center;gap:4px 5px;padding:8px 12px 0 15px;flex-wrap:wrap}
   .dx-striphead b{font-size:9.5px;font-weight:900;letter-spacing:-.02em;color:var(--ink-2)}
-  .dx-striphead span{font-size:8.5px;font-weight:750;color:var(--mute);margin-left:auto;
+  .dx-striphead #dxStripAsOf{font-size:8.5px;font-weight:750;color:var(--mute);margin-left:auto;
     white-space:nowrap;letter-spacing:-.02em}
+  /* 실시간 연동 상태 · ↻ 새로고침 (Supabase Edge Function us-premarket) */
+  .dx-livestate{flex:0 0 auto;font-size:8.5px;font-weight:900;letter-spacing:-.02em;color:var(--mute);
+    padding:1px 6px;border-radius:999px;border:1px solid var(--line-2);background:var(--bg-soft);
+    white-space:nowrap}
+  .dx-livestate[data-live="PRE"],.dx-livestate[data-live="REG"],.dx-livestate[data-live="POST"]{
+    color:var(--up);border-color:var(--line-3);background:var(--up-soft)}
+  .dx-live-btn{flex:0 0 auto;padding:1px 7px;border-radius:999px;border:1px solid var(--line-3);
+    background:var(--bg-soft);color:var(--ink-2);font-family:inherit;font-size:8.5px;font-weight:900;
+    letter-spacing:-.02em;white-space:nowrap;cursor:pointer}
+  .dx-live-btn:hover{border-color:var(--violet);color:var(--ink)}
+  .dx-live-btn.on{border-color:var(--violet);color:var(--violet);background:var(--violet-soft)}
+  .dx-live-btn[aria-busy="true"]{opacity:.62}
+  .dx-tg.up{background:var(--up-soft);color:var(--up)}
+  .dx-lv{font-style:normal;margin-left:4px;padding:0 4px;border-radius:4px;font-size:7px;
+    font-weight:900;color:var(--up);background:var(--up-soft);letter-spacing:0;vertical-align:1px}
   .dx-strip{display:flex;gap:5px;overflow-x:auto;padding:6px 10px 8px 15px;
     scrollbar-width:none;-webkit-overflow-scrolling:touch;
     -webkit-mask-image:linear-gradient(90deg,#000 0,#000 88%,rgba(0,0,0,.15) 100%);
@@ -5832,6 +5847,8 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
 
         <div class="dx-striphead">
           <b>미장 프리장 스냅샷</b>
+          <span class="dx-livestate" id="dxLiveState" data-live="off">마감 기준 · 연동 대기</span>
+          <button type="button" class="dx-live-btn" id="dxLiveBtn" aria-label="실시간 프리장 시세 새로고침" title="실시간 프리장 시세 새로고침">↻ 실시간</button>
           <span id="dxStripAsOf">마감 · 실시간 연동 전</span>
         </div>
         <div class="dx-strip" id="dxStrip" role="list" aria-label="미장 핵심 지표"></div>
@@ -25114,6 +25131,158 @@ const REPORT_DATA = [
     };
   }
 
+  /* ---------- 실시간 프리장 시세 (Supabase Edge Function us-premarket) ----------
+     · 60초 캐시 · 실패하면 조용히 data.json 마감값으로 폴백한다(화면에 오류 문구 없음).
+     · 실패 뒤 자동 재시도는 30분 쉼 — 미배포 상태에서 매분 404 를 쌓지 않게. ↻ 버튼은 언제나 다시 묻는다.
+     · 여기서 받은 심볼은 고정 목록이다(엣지 함수 SYMBOLS 와 같다) — 업종별로 묶어 업종 평균을 낸다. */
+  var SB = {
+    base: "https://ngvvnsmtfjllqqbmuwyl.supabase.co",
+    key: "sb_publishable_9VDRtG7mC3uiBX3QrT0ISA_biYbt_J2"
+  };
+  var LIVE = null;        /* { at, fetchedAt, state, quotes: {sym:{price,pct,prevClose,state}} } */
+  var LIVE_P = null;      /* 진행 중 요청 */
+  var LIVE_FAIL = 0;      /* 마지막 실패 시각 */
+  var LIVE_TTL = 60000;   /* 60초 캐시 */
+  var LIVE_RETRY = 30 * 60000;
+
+  var LIVE_GROUPS = {
+    security: { label: "보안", pctSyms: ["PANW", "CRWD", "FTNT"], peers: ["PANW", "CRWD", "FTNT"] },
+    quantum: { label: "양자", pctSyms: ["IONQ", "QBTS"], peers: ["IONQ", "QBTS"] },
+    sox: { label: "SOX(반도체)", pctSyms: ["SOXX"], peers: ["MU", "NVDA"] },
+    semi: { label: "반도체·장비", pctSyms: ["AVGO", "TSM", "ASML", "MU", "NVDA"], peers: ["MU", "NVDA"] },
+    power: { label: "전력·냉각", pctSyms: ["GEV", "ETN", "VRT"], peers: ["GEV", "ETN", "VRT"] },
+    health: { label: "헬스케어", pctSyms: ["LLY", "UNH"], peers: ["LLY", "UNH"] },
+    hyper: { label: "하이퍼스케일러", pctSyms: ["MSFT", "GOOGL", "AMZN"], peers: ["MSFT", "GOOGL", "AMZN"] },
+    consume: { label: "소비·2차전지", pctSyms: ["TSLA", "COST"], peers: ["TSLA", "COST"] }
+  };
+  var LIVE_STRIP = [
+    { k: "나스닥 선물", sym: "NQ=F" },
+    { k: "S&P 선물", sym: "ES=F" },
+    { k: "반도체 SOXX", sym: "SOXX" },
+    { k: "엔비디아", sym: "NVDA" },
+    { k: "SOXL", sym: "SOXL" },
+    { k: "원/달러", sym: "USDKRW=X", won: true }
+  ];
+
+  function liveQuote(sym) { return LIVE && LIVE.quotes ? LIVE.quotes[sym] : null; }
+  function livePctOf(sym) {
+    var q = liveQuote(sym);
+    return q && q.pct != null ? Number(q.pct) : null;
+  }
+  function liveWord() {
+    var st = LIVE && LIVE.state;
+    return st === "PRE" ? "프리장" : st === "REG" ? "정규장" : st === "POST" ? "애프터" : "마감";
+  }
+  function stateWord(st) {
+    return st === "PRE" ? "프리장" : st === "REG" ? "정규장" : st === "POST" ? "애프터" : "마감";
+  }
+  function liveLabel() {
+    if (LIVE_P) return "실시간 조회 중…";
+    if (!LIVE) return "마감 기준 · 연동 대기";
+    if (LIVE.state === "PRE") return "프리장 실시간";
+    if (LIVE.state === "REG") return "정규장 실시간";
+    if (LIVE.state === "POST") return "애프터 실시간";
+    return "마감 기준";
+  }
+  /* 업종 그룹 — 화면의 업종 이름과 미장 심볼을 잇는다 */
+  function liveGroupFor(ref, s) {
+    if (!LIVE) return null;
+    var t = [ref && ref.key, ref && ref.label, s && s.sector, s && s.wl && s.wl.sector,
+      s && s.feat && s.feat.sector].join(" ");
+    if (/양자|quantum/i.test(t)) return LIVE_GROUPS.quantum;
+    if (/보안|소프트웨어|pqc|암호/i.test(t)) return LIVE_GROUPS.security;
+    if (/SOX/i.test(t)) return LIVE_GROUPS.sox;
+    if (/반도체|장비|파운드리|AI ?칩|메모리|전자부품/.test(t)) return LIVE_GROUPS.semi;
+    if (/전력|냉각|원전|전기장비/.test(t)) return LIVE_GROUPS.power;
+    if (/헬스|바이오|제약/.test(t)) return LIVE_GROUPS.health;
+    if (/하이퍼|클라우드|서버|인터넷|IT서비스/.test(t)) return LIVE_GROUPS.hyper;
+    if (/소비|음식료|자동차|2차전지|유통|화장품/.test(t)) return LIVE_GROUPS.consume;
+    return null;
+  }
+  function groupPct(g) {
+    if (!g) return null;
+    var sum = 0, n = 0;
+    g.pctSyms.forEach(function (t) {
+      var v = livePctOf(t);
+      if (v != null) { sum += v; n++; }
+    });
+    return n ? sum / n : null;
+  }
+  function normLiveState(label, quotes) {
+    var s = String(label || "");
+    if (/프리/.test(s)) return "PRE";
+    if (/정규/.test(s)) return "REG";
+    if (/애프터|시간외/.test(s)) return "POST";
+    if (/마감|휴장/.test(s)) return "CLOSED";
+    var c = {}, best = null, n = 0;
+    Object.keys(quotes || {}).forEach(function (k) {
+      var st = String((quotes[k] || {}).state || "");
+      c[st] = (c[st] || 0) + 1;
+    });
+    Object.keys(c).forEach(function (k) { if (c[k] > n) { n = c[k]; best = k; } });
+    return (best === "PRE" || best === "REG" || best === "POST") ? best : "CLOSED";
+  }
+  function kstHhmm(d) {
+    var t = new Date(d.getTime() + (d.getTimezoneOffset() + 540) * 60000);
+    return (t.getHours() < 10 ? "0" : "") + t.getHours() + ":" + (t.getMinutes() < 10 ? "0" : "") + t.getMinutes();
+  }
+  /* 상태 배지·버튼·기준시각만 갱신 — 스트립 본문은 renderStrip 이 그린다 */
+  function paintLive() {
+    var btn = $("dxLiveBtn"), st = $("dxLiveState"), asof = $("dxStripAsOf");
+    if (btn) {
+      btn.setAttribute("aria-busy", LIVE_P ? "true" : "false");
+      btn.classList.toggle("on", !!LIVE);
+    }
+    if (st) {
+      st.textContent = liveLabel();
+      st.setAttribute("data-live", LIVE ? String(LIVE.state || "OK") : "off");
+    }
+    if (asof) {
+      asof.textContent = LIVE ? kstHhmm(new Date(LIVE.at)) + " KST 갱신" : stripNote();
+    }
+  }
+  function diagVisible() {
+    var v = $("viewDiagnosis");
+    return !v || !v.hidden;
+  }
+  function ensureLive(force) {
+    if (LIVE && !force && Date.now() - LIVE.at < LIVE_TTL) { paintLive(); return Promise.resolve(LIVE); }
+    if (LIVE_P) return LIVE_P;
+    if (!force && LIVE_FAIL && Date.now() - LIVE_FAIL < LIVE_RETRY) { paintLive(); return Promise.resolve(null); }
+    var url = SB.base + "/functions/v1/us-premarket";
+    LIVE_P = fetch(url, {
+      method: "GET",
+      cache: "no-store",
+      headers: { "apikey": SB.key, "Authorization": "Bearer " + SB.key }
+    }).then(function (r) {
+      return r && r.ok ? r.json() : null;
+    }).then(function (j) {
+      if (!j || j.ok !== true || !j.quotes || !Object.keys(j.quotes).length) throw new Error("no-live");
+      LIVE = {
+        at: Date.now(),
+        fetchedAt: j.fetchedAt || "",
+        state: normLiveState(j.sessionLabel, j.quotes),
+        quotes: j.quotes
+      };
+      LIVE_FAIL = 0;
+      return LIVE;
+    }).catch(function () {
+      LIVE_FAIL = Date.now();
+      return null;
+    }).then(function (v) {
+      LIVE_P = null;
+      paintLive();
+      if (v) { renderStrip(); if (cur && STOCKS[cur]) render(STOCKS[cur]); }
+      return v;
+    });
+    paintLive();
+    return LIVE_P;
+  }
+  function maybeLive() {
+    if (!diagVisible()) return;   /* 다른 탭을 보고 있으면 부르지 않는다 */
+    ensureLive(false);
+  }
+
   /* ---------- US reference ---------- */
   var SECMAP = {
     "반도체": "SOX", "전자장비": "파운드리·장비", "소프트웨어": "보안·양자암호",
@@ -25123,13 +25292,19 @@ const REPORT_DATA = [
   function usRef(s) {
     var blob = [s.sector, s.wl && s.wl.sector, s.wl && s.wl.why, s.feat && s.feat.reason]
       .join(" ").toLowerCase();
+    var base;
     if (/보안|pqc|양자|암호/.test(blob) && USX["보안·양자암호"]) {
-      return { key: "보안·양자암호", label: "보안·양자암호", pct: USX["보안·양자암호"].avgPct };
+      base = { key: "보안·양자암호", label: "보안·양자암호", pct: USX["보안·양자암호"].avgPct };
+    } else {
+      var key = SECMAP[s.sector];
+      if (key === "SOX") base = { key: "SOX", label: "SOX(반도체)", pct: SOX ? SOX.pct : null };
+      else if (key && USX[key]) base = { key: key, label: key, pct: USX[key].avgPct };
+      else base = { key: null, label: "나스닥", pct: NASD ? NASD.chg : null };
     }
-    var key = SECMAP[s.sector];
-    if (key === "SOX") return { key: "SOX", label: "SOX(반도체)", pct: SOX ? SOX.pct : null };
-    if (key && USX[key]) return { key: key, label: key, pct: USX[key].avgPct };
-    return { key: null, label: "나스닥", pct: NASD ? NASD.chg : null };
+    /* 실시간 시세가 있으면 같은 업종의 프리장·시간외 평균을 먼저 쓴다 */
+    var g = liveGroupFor(base, s), lp = groupPct(g);
+    if (g && lp != null) return { key: base.key, label: g.label, pct: lp, live: true, group: g };
+    return base;
   }
   function usPctOf(ticker) {
     var found = null;
@@ -25140,11 +25315,19 @@ const REPORT_DATA = [
   }
   function peersOf(us) {
     var list;
-    if (us.key === "보안·양자암호") list = ["CRWD", "NET"];
+    if (us.live && us.group) list = us.group.peers.slice();
+    else if (us.key === "보안·양자암호") list = ["CRWD", "NET"];
     else if (us.key === "SOX") list = ["MU", "NVDA"];
     else if (us.key && USX[us.key]) list = (USX[us.key].stocks || []).slice(0, 2).map(function (x) { return x.ticker; });
     else return [];
-    return list.map(function (t) { return { t: t, y: usPctOf(t), pre: (PRE[t] == null ? null : PRE[t]) }; });
+    return list.map(function (t) {
+      var lv = livePctOf(t);
+      return {
+        t: t,
+        y: usPctOf(t),
+        pre: lv != null ? lv : (us.live ? null : (PRE[t] == null ? null : PRE[t]))
+      };
+    });
   }
 
   /* ---------- heat ---------- */
@@ -25223,9 +25406,11 @@ const REPORT_DATA = [
     }
     items.push({ t: "일봉 윗꼬리 · 단기 과열", tag: tag1, body: body1 });
 
-    /* ② 미 동종 섹터 프리장 */
+    /* ② 미 동종 섹터 프리장 — 실시간 시세가 붙으면 그 세션(프리장/애프터)으로 표기한다 */
     var peers = peersOf(us);
     var hasPre = peers.some(function (p) { return p.pre != null; });
+    var allPre = hasPre && peers.every(function (p) { return p.pre != null; });
+    var ses = us.live ? liveWord() : "프리장";
     var chips = peers.map(function (p) {
       if (p.pre != null) {
         return '<span class="dx-pc">' + p.t + ' <b class="' + cls(p.pre) + '">' + pct(p.pre) + "</b>" +
@@ -25235,12 +25420,13 @@ const REPORT_DATA = [
     }).join("");
     var read;
     if (!hasPre) read = "프리장 시세 연동 전 — 어제 종가 기준으로만 봅니다";
-    else if (peers.every(function (p) { return p.pre < 0; }) && peers.every(function (p) { return p.y > 5; }))
-      read = "어제 <b>+" + Math.min.apply(null, peers.map(function (p) { return p.y; })).toFixed(0) + "%대</b> 급등분에 차익 매물 — 프리장은 숨고르기";
-    else if (peers.every(function (p) { return p.pre > 0; })) read = "프리장에서도 강세 이어짐";
-    else read = "프리장 혼조 — 방향 확인 중";
+    else if (allPre && peers.every(function (p) { return p.pre < 0; }) && peers.every(function (p) { return p.y != null && p.y > 5; }))
+      read = "어제 <b>+" + Math.min.apply(null, peers.map(function (p) { return p.y; })).toFixed(0) + "%대</b> 급등분에 차익 매물 — " + ses + "은 숨고르기";
+    else if (allPre && peers.every(function (p) { return p.pre > 0; })) read = ses + "에서도 강세 이어짐";
+    else read = ses + " 혼조 — 방향 확인 중";
     items.push({
-      t: "미 동종 섹터 프리장", tag: hasPre ? { t: "예시", tone: "ghost" } : { t: "연동 전", tone: "slate" },
+      t: "미 동종 섹터 " + ses,
+      tag: (us.live && hasPre) ? { t: "실시간", tone: "up" } : (hasPre ? { t: "예시", tone: "ghost" } : { t: "연동 전", tone: "slate" }),
       body: chips + '<em class="dx-pr">' + read + "</em>"
     });
 
@@ -25300,12 +25486,28 @@ const REPORT_DATA = [
     var host = $("dxStrip");
     if (!host) return;
     var items = [];
-    if (NASD) items.push({ k: "나스닥", v: num2(numOf(NASD.value)), d: NASD.chg, n: stripNote() });
-    if (SPX) items.push({ k: "S&P500", v: num2(numOf(SPX.value)), d: SPX.chg, n: stripNote() });
-    if (SOX && SOX.pct != null) items.push({ k: "반도체 SOX", v: SOX.value || "—", d: SOX.pct, n: "반도체" });
-    if (NVDA) items.push({ k: "엔비디아", v: NV || "—", d: NVDA.pct, n: "AI 칩·설계" });
-    if (SOX && SOX.pct != null) items.push({ k: "SOXL", v: "≈" + pct(SOX.pct * 3), d: null, n: "SOX 3배 환산", dTxt: "3배 레버리지" });
-    if (FX) items.push({ k: "원/달러", v: num2(FX.v) + "원", d: FX.d, n: "서울 종가" });
+    if (LIVE) {
+      /* 실시간 — 엣지 함수가 돌려준 실제 가격/등락률 */
+      LIVE_STRIP.forEach(function (x) {
+        var q = liveQuote(x.sym);
+        if (!q || q.price == null) return;
+        items.push({
+          k: x.k,
+          v: num2(numOf(q.price)) + (x.won ? "원" : ""),
+          d: q.pct,
+          n: stateWord(q.state)
+        });
+      });
+    }
+    if (!items.length) {
+      /* 폴백 — data.json 마감 기준 */
+      if (NASD) items.push({ k: "나스닥", v: num2(numOf(NASD.value)), d: NASD.chg, n: stripNote() });
+      if (SPX) items.push({ k: "S&P500", v: num2(numOf(SPX.value)), d: SPX.chg, n: stripNote() });
+      if (SOX && SOX.pct != null) items.push({ k: "반도체 SOX", v: SOX.value || "—", d: SOX.pct, n: "반도체" });
+      if (NVDA) items.push({ k: "엔비디아", v: NV || "—", d: NVDA.pct, n: "AI 칩·설계" });
+      if (SOX && SOX.pct != null) items.push({ k: "SOXL", v: "≈" + pct(SOX.pct * 3), d: null, n: "SOX 3배 환산", dTxt: "3배 레버리지" });
+      if (FX) items.push({ k: "원/달러", v: num2(FX.v) + "원", d: FX.d, n: "서울 종가" });
+    }
 
     host.innerHTML = items.map(function (x) {
       var tint = (x.d == null) ? "" : (x.d >= 1.5 ? "hot" : x.d <= -1.5 ? "cool" : "");
@@ -25315,8 +25517,7 @@ const REPORT_DATA = [
         (x.d != null ? '<span class="d ' + cls(x.d) + '">' + pct(x.d) + "</span>" : '<span class="d flat">' + esc(x.dTxt || "—") + "</span>") +
         '<span class="n">' + esc(x.n) + "</span></div>";
     }).join("");
-    var asof = $("dxStripAsOf");
-    if (asof) asof.textContent = stripNote() + " 기준 · 프리장 실시간 연동 전";
+    paintLive();   /* 상태 배지 · 기준시각도 같이 맞춘다 */
   }
 
   function barRow(label, v, isUs, maxAbs) {
@@ -25336,7 +25537,7 @@ const REPORT_DATA = [
     var sub = [turnTxt, rsiTxt].filter(Boolean).join(" · ") || "회전 데이터 없음";
 
     var axis = '<div class="dx-axes">' +
-      '<div class="dx-ax"><span class="k">미장 재료</span><span class="v ' + cls(us.pct) + '">' + pct(us.pct) + "</span>" +
+      '<div class="dx-ax"><span class="k">미장 재료' + (us.live ? '<i class="dx-lv">실시간</i>' : '') + '</span><span class="v ' + cls(us.pct) + '">' + pct(us.pct) + "</span>" +
       '<span class="s">' + esc(us.label) + "</span></div>" +
       '<div class="dx-ax"><span class="k">국장 업종</span><span class="v ' + cls(krT) + '">' + pct(krT) + "</span>" +
       '<span class="s">' + esc(s.sector || "—") + " 대금가중</span></div>" +
@@ -25345,7 +25546,8 @@ const REPORT_DATA = [
 
     var maxAbs = Math.max(Math.abs(us.pct || 0), Math.abs(krT || 0), 4) * 1.06;
     var diff = (us.pct != null && krT != null) ? (krT - us.pct) : null;
-    var link = '<div class="dx-link"><div class="dx-lh">미장 ↔ 국장 온도 <i>막대는 업종 평균</i></div>' +
+    var link = '<div class="dx-link"><div class="dx-lh">미장 ↔ 국장 온도 <i>' +
+      (us.live ? "미장 실시간 · 국장 업종 평균" : "막대는 업종 평균") + '</i></div>' +
       (us.pct != null ? barRow("미 " + us.label, us.pct, true, maxAbs) : "") +
       (krT != null ? barRow("국 " + (s.sector || "업종"), krT, false, maxAbs) : "") +
       '<p class="dx-lnote">' + (diff == null ? "국장 업종 데이터가 없습니다." :
@@ -25487,6 +25689,17 @@ const REPORT_DATA = [
     if (t) t.click();
   });
 
+  /* ↻ 실시간 — 언제나 다시 묻는다(캐시·실패 쉼을 건너뛰고) */
+  var liveBtn = $("dxLiveBtn");
+  if (liveBtn) liveBtn.addEventListener("click", function () {
+    LIVE_FAIL = 0;
+    ensureLive(true);
+  });
+  /* 실시간이 붙은 뒤에는 1분마다 갱신 — 미배포·실패 상태에서는 돌지 않는다 */
+  setInterval(function () {
+    if (LIVE && adminNow() && diagVisible()) ensureLive(false);
+  }, 60000);
+
   tick();
   setInterval(tick, 30000);
 
@@ -25499,6 +25712,7 @@ const REPORT_DATA = [
     if (changed) { build(); renderStrip(); if (cur && !STOCKS[cur]) cur = null; }
     if (cur && STOCKS[cur]) render(STOCKS[cur]);
     else run("지니언스");
+    maybeLive();     /* 진단 탭이 보일 때만 — 60초 캐시, 실패 뒤 30분 쉼 */
   };
   window.__todayDiagPaint = repaint;
 
