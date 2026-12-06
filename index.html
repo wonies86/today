@@ -37,6 +37,8 @@
          첫 페인트 깜빡임을 막으려고 마지막으로 확인한 값을 localStorage(kr_diag_visible_v1)에 두고 먼저 쓴다.
        · 2026-12-06 v1.32 — 진단 탭 `빠른 예시` 종목 버튼 영역 제거. 무료 탭에 관찰 5선 등
          종목명이 버튼·예시 문구·입력창 예시로 노출되지 않는다(종목은 사용자가 직접 검색).
+       · 2026-12-06 v1.33 — 화면 문구에서 내부 파일명(data.json·charts.json)을 걷어냈다.
+         안내문은 '실측 데이터 기준'·'포착 기록 × 일봉 실측값'처럼 쓰고, fetch 경로·주석은 그대로 둔다.
        (2026-11-28 숨은 탭 · 2026-11-29 쿠폰별 권한 · 2026-12-05 진단 신설·스레드 관리자 전용 · 진단 전체 공개 · 진단 노출 스위치) */
     var allowSc = false, allowTh = false, allowDg = true, appP = null;
     var admOn = false;
@@ -6018,7 +6020,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
     <div class="sechead">
       <span class="no">03</span>
       <h2 id="h-lab">전수 데이터</h2>
-      <p>data.json 실측 · 추정 없음 · 종목을 누르면 차트 분석</p>
+      <p>실측 데이터 기준 · 추정 없음 · 종목을 누르면 차트 분석</p>
     </div>
     <nav class="lab-tabs" id="labTabs" role="tablist" aria-label="전수 데이터 보기">
       <button type="button" role="tab" data-lab="value" aria-selected="true">거래대금 300억↑</button>
@@ -6212,7 +6214,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
           <p class="t3-empty" id="sFeatEmpty" hidden>이 날짜엔 특징주 기록이 없습니다 — ✨ 특징주는 <b>12/2</b>부터 쌓입니다.</p>
           <ol class="feat-list" id="sFeatList"></ol>
           <button type="button" class="feat-more" id="sFeatMore" aria-expanded="false" aria-controls="sFeatList" hidden></button>
-          <p class="feat-foot" id="sFeatFoot">시세·거래대금 data.json 실측 · 매수 추천 아님</p>
+          <p class="feat-foot" id="sFeatFoot">시세·거래대금 실측 데이터 기준 · 매수 추천 아님</p>
         </div>
 
         <!-- ② 👀 관찰 5선 — allow_watchlist -->
@@ -6586,7 +6588,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.32 · 2026.12.06<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.33 · 2026.12.06<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -6815,7 +6817,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
     <button type="button" class="ta-x" id="scxGuideClose" aria-label="채점 기준표 닫기">✕</button>
   </div>
   <div class="scx-dbody" id="scxGuideBody"></div>
-  <div class="scx-dfoot">data.json 스캔 기록 × charts.json 일봉 실측값만으로 화면에서 계산합니다 · 추정·보정 없음</div>
+  <div class="scx-dfoot">포착 기록 × 일봉 실측값만으로 화면에서 계산합니다 · 추정·보정 없음</div>
 </dialog>
 
 <!-- ======================= ＋ 내 조건 추가 (폼) =======================
@@ -11297,14 +11299,14 @@ const REPORT_DATA = [
     const newest = REPORT_DATA[0] && REPORT_DATA[0].date;
     if (!chartsOf(report)) {
       if (CHARTS.byDate) {
-        return "지난 날짜 기록(data.json " + esc(report.date || "") + ")에는 일봉 차트를 함께 저장하지 않습니다. " +
+        return "지난 날짜 기록(" + esc(report.date || "") + ")에는 일봉 차트를 함께 저장하지 않습니다. " +
           "차트는 최신 날짜 항목에만 들어 있어, " + esc(newest || "최신 날짜") + " 화면에서 볼 수 있습니다. " +
           "숫자를 추정해 그리지 않습니다.";
       }
-      return "이 화면(" + esc(report.date || "") + ")에 쓸 일봉 차트(charts.json)를 불러오지 못했습니다. " +
+      return "이 화면(" + esc(report.date || "") + ")에 쓸 일봉 차트를 불러오지 못했습니다. " +
         "보통은 그 날짜 이하 가장 최근 거래일 일봉으로 자동 표시됩니다. 숫자를 추정해 그리지 않습니다.";
     }
-    return "이 종목의 일봉 기록이 data.json에 없습니다(신규상장·거래정지 등). " +
+    return "이 종목의 일봉 기록이 없습니다(신규상장·거래정지 등). " +
       "숫자를 추정해 그리지 않고 비워 둡니다.";
   }
 
@@ -12001,7 +12003,7 @@ const REPORT_DATA = [
         "</div>" +
         '<div class="tsn-rows">' + r1 + r2 + r3 + r4 + r5 + "</div>" +
         '<p class="tsn-note">모달의 실측값(지표 스냅샷 · 지지·저항 · 일봉 120개 · 지수 등락)만으로 계산한 공부용 프레임입니다. ' +
-          "기록이 없는 값은 추정하지 않고 대기로 둡니다. ⑤ 사유는 data.json 의 why·투자자 뉴스 수집분만 인용합니다. 매수·매도 추천 아닙니다.</p>" +
+          "기록이 없는 값은 추정하지 않고 대기로 둡니다. ⑤ 사유는 기록된 why·투자자 뉴스 수집분만 인용합니다. 매수·매도 추천 아닙니다.</p>" +
       "</div>";
   }
 
@@ -12018,7 +12020,7 @@ const REPORT_DATA = [
     let h = irBoxHTML(w, report) +
       '<div class="ta-price"><b>' + esc(price) + "</b>" +
         (w.chg == null || isNaN(w.chg) ? "" : '<span class="chg ' + dir(w.chg) + '">' + pct(w.chg) + "</span>") + "</div>" +
-      '<div class="ta-basis">' + esc(report.priceBasis || "") + " · data.json 기록값</div>" +
+      '<div class="ta-basis">' + esc(report.priceBasis || "") + " · 실측 기록값</div>" +
       (chips.length ? '<div class="ta-chips">' + chips.join("") + "</div>" : "");
 
     if (st) {
@@ -12031,11 +12033,11 @@ const REPORT_DATA = [
 
     h += '<div class="ta-sec">' +
       '<div class="ta-sec-head"><span class="ta-bar"></span><h4>왜 움직였나</h4>' +
-        '<span class="ta-tag">data.json 기록</span></div>' +
+        '<span class="ta-tag">실측 기록</span></div>' +
       (w.why
         ? '<p class="ta-para sum" data-sum>' + sumInner(esc(w.why), esc(sumOf(w, "why"))) + "</p>"
         : '<p class="ta-para">이 종목은 관찰 5선·주도 섹터 카드에 수기 분석이 없습니다. ' +
-          "수급·재료 문장은 data.json에 기록된 곳만 보여주고, 없는 사유는 만들지 않습니다.</p>") +
+          "수급·재료 문장은 기록된 곳만 보여주고, 없는 사유는 만들지 않습니다.</p>") +
       "</div>";
 
     if (st) {
@@ -12686,7 +12688,7 @@ const REPORT_DATA = [
       taLegendHTML(A, got.view) +
       (key === "full" ? "" : taExpertButtonHTML() +
         taFactsHTML(A, w) +
-        '<p class="ta-note">출처: 네이버 금융 일봉 ' + got.data.dates.length + "거래일(charts.json 일봉) · 마지막 봉 " +
+        '<p class="ta-note">출처: 네이버 금융 일봉 ' + got.data.dates.length + "거래일(일봉 실측) · 마지막 봉 " +
           esc(tvDay(A.lastDate)) + " · 이동평균은 종가 기준 5·20·60일선(봉이 쌓인 지점부터)이고 거래량은 같은 날 실측값입니다. 차트: " +
           '<a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener noreferrer">' +
           "TradingView Lightweight Charts™</a> v" + LWC_VERSION + " (핀치 확대, 드래그 이동, 십자선 시·고·저·종).</p>");
@@ -13535,7 +13537,7 @@ const REPORT_DATA = [
       "지지·저항은 피벗 고점·저점을 2.5% 이내로 묶은 가격대이며, 조건을 못 채운 박스는 그리지 않습니다.",
       { size: F.foot - 0.8, weight: 600, fill: "#8a8574" });
     s += txT(mo ? 8 : 34, L.footY + (mo ? 21 : 31),
-      "출처: 네이버 금융 일봉 " + data.bars.length + "거래일(charts.json 일봉) · 마지막 봉 " + tvDay(A.lastDate) +
+      "출처: 네이버 금융 일봉 " + data.bars.length + "거래일(일봉 실측) · 마지막 봉 " + tvDay(A.lastDate) +
       (A.rs ? " · RS 기준 " + A.rs.name : "") + " · 계산: 시루 대시보드",
       { size: F.foot - 0.8, weight: 600, fill: "#8a8574" });
     s += "</g></svg>";
@@ -16179,7 +16181,7 @@ const REPORT_DATA = [
     } else if (d1 === null) {
       d1h = "";              /* 상세 탭이 아니면 계산하지 않는다(탭을 열 때 채워진다) */
     } else if (d1.noidx || d1.nodata || d1.pending) {
-      d1h = '<p class="rec-mut">' + (d1.noidx ? "일봉(charts.json)을 불러오면 D+1을 채웁니다"
+      d1h = '<p class="rec-mut">' + (d1.noidx ? "일봉을 불러오면 D+1을 채웁니다"
         : d1.pending ? "D+1 대기 — 다음 거래일 종가가 나오면 자동으로 채워집니다"
           : "차트에 이 날짜 일봉이 없어 D+1을 계산하지 못했습니다") + "</p>";
     } else {
@@ -16222,7 +16224,7 @@ const REPORT_DATA = [
             : '<span class="rec-tls hold">—</span>')) + tag + "</div>" + lead + "</li>";
     }).join("");
     return fl + '<ol class="rec-tl">' + rows + "</ol>" +
-      '<p class="rec-note">주도 섹터 = data.json 점유율 1위(그 블록이 없는 날은 정규장 카드 1번) · ' +
+      '<p class="rec-note">주도 섹터 = 점유율 1위(그 블록이 없는 날은 정규장 카드 1번) · ' +
       "교체/유지는 직전 기록일과 비교 · D+1은 다음 거래일 종가가 나오면 자동으로 채워집니다</p>";
   }
 
@@ -16553,7 +16555,7 @@ const REPORT_DATA = [
       '<button type="button" class="xchip" data-expert-stock="' + esc(it.name) + '" ' +
         'aria-label="' + esc(it.name) + ' 전문가 분석 차트 열기"><b>' + esc(it.name) + "</b>" +
         '<i class="' + sDir(it.chg) + '">' + sPct(it.chg) + "</i><em>🎯 " + esc(it.tag) + "</em></button>").join("") +
-      '<p class="lab-note">추세·패턴·지지저항 4단계·VOL·RS 리포트가 바로 열립니다 · 일봉은 charts.json 실측값</p>';
+      '<p class="lab-note">추세·패턴·지지저항 4단계·VOL·RS 리포트가 바로 열립니다 · 일봉은 실측값</p>';
   }
 
   /* ---------------- 하단 안내 ---------------- */
@@ -16862,7 +16864,7 @@ const REPORT_DATA = [
       btn.textContent = SFEAT.open ? "접기 (" + FEAT_TOP + "종목만)" : "더보기 (전체 " + items.length + "종목)";
       btn.setAttribute("aria-expanded", String(!!SFEAT.open));
     }
-    if (foot) foot.textContent = "시세·거래대금 data.json 실측 · 매수 추천 아님";
+    if (foot) foot.textContent = "시세·거래대금 실측 데이터 기준 · 매수 추천 아님";
   }
 
   function renderSimple(report) {
@@ -20373,7 +20375,7 @@ const REPORT_DATA = [
     if (!host) return;
     const data = scoreCompute();
     if (!data) {
-      host.innerHTML = '<p class="scx-empty">일봉(charts.json)을 불러오는 중입니다…</p>';
+      host.innerHTML = '<p class="scx-empty">일봉을 불러오는 중입니다…</p>';
       ensureCharts().then((ok) => { if (ok && SCAN_VIEW.mode === "score") renderScore(); });
       return;
     }
@@ -20416,7 +20418,7 @@ const REPORT_DATA = [
     if (!host) return;
     const data = scoreCompute();
     if (!data) {
-      host.innerHTML = '<p class="scx-empty">일봉(charts.json)을 불러오는 중입니다…</p>';
+      host.innerHTML = '<p class="scx-empty">일봉을 불러오는 중입니다…</p>';
       ensureCharts().then((ok) => { if (ok && SCAN_VIEW.mode === "verify") renderVerify(); });
       return;
     }
@@ -20499,7 +20501,7 @@ const REPORT_DATA = [
             "거래일 안에 고가가 익절가(+" + rule.tp + "%)에 닿으면 익절, 저가가 손절가(−" + rule.sl +
             "%)에 닿으면 손절, 둘 다 아니면 " + rule.days + "일째 종가 (같은 날 겹치면 손절 먼저). "
           : "D+1 = <b>포착일 정규장 종가(15:35 마감)</b> → <b>다음 거래일 정규장 종가</b> 등락률 (0% 초과 = 승). ") +
-        "기준가는 조건식이 잡은 시점 가격이 아니라 charts.json 그날 정규장 종가입니다" +
+        "기준가는 조건식이 잡은 시점 가격이 아니라 그날 정규장 종가입니다" +
         (t.fallback ? "(그날 일봉이 없는 " + t.fallback + "건만 포착가로 대체)" : "") + ". " +
         "각 픽의 `매수 15:35 종가 → 매도 …` 줄은 수익률 계산에 실제로 쓴 봉의 시각·가격이고, " +
         "익절·손절은 일봉 고가·저가로만 판정해 장중 어느 시각에 닿았는지는 적지 않습니다. " +
@@ -20796,7 +20798,7 @@ const REPORT_DATA = [
         empty.hidden = false;
         empty.textContent = scannerListRaw(report).length
           ? "지금은 관리자가 숨긴 조건식뿐이라 여기에 보여 줄 조건식이 없습니다."
-          : "조건식 스캔은 data.json 최신 거래일 항목에만 있습니다. " +
+          : "조건식 스캔은 최신 거래일 기록에만 있습니다. " +
             "상단 날짜를 최근 거래일로 바꾸면 보입니다.";
       }
       $("#scNote").textContent = "";
@@ -21748,12 +21750,12 @@ const REPORT_DATA = [
     if (cnt) cnt.textContent = judged.length ? judged.length + (unknown ? " + 미판정 " + unknown : "") : String(unknown);
     if (!PF.jr.length) {
       box.innerHTML = '<div class="pf-empty">매매 일지에 기록이 쌓이면 <b>그날 주도 섹터와 자동 대조</b>합니다<br>' +
-        "매수일 기준 · data.json 에 기록된 날짜만 판정합니다</div>";
+        "매수일 기준 · 수집 데이터에 기록된 날짜만 판정합니다</div>";
       return;
     }
     if (!judged.length) {
-      box.innerHTML = '<div class="pf-empty">대조할 날짜가 data.json 에 없습니다<br>' +
-        "data.json 에 기록된 날짜(최근 영업일)의 매매부터 자동으로 매칭됩니다</div>";
+      box.innerHTML = '<div class="pf-empty">대조할 날짜의 수집 기록이 없습니다<br>' +
+        "수집 데이터에 기록된 날짜(최근 영업일)의 매매부터 자동으로 매칭됩니다</div>";
       return;
     }
     const agg = (list) => {
@@ -21790,11 +21792,11 @@ const REPORT_DATA = [
             : diff < 0 ? "비주도 매매가 평균 <b>+" + Math.abs(diff).toFixed(2) + "%p</b> 앞섰습니다"
               : "두 쪽 평균이 같았습니다")
           : "한쪽 기록이 적어 비교는 기록이 더 쌓인 뒤에 의미가 있습니다") +
-        (unknown ? " · 미판정 " + unknown + "건(그날 data.json 기록 없음)" : "") + "</p>" +
+        (unknown ? " · 미판정 " + unknown + "건(그날 수집 기록 없음)" : "") + "</p>" +
       '<ul class="pf-rev-list">' + li + "</ul>" +
       (rows.length > listRows.length
         ? '<p class="pf-rev-note">최근 ' + listRows.length + "건만 표시 · 전체 " + rows.length + "건</p>" : "") +
-      '<p class="pf-rev-note">기준 = <b>매수일</b> 그날 data.json 주도 섹터(점유율 1위) · ' +
+      '<p class="pf-rev-note">기준 = <b>매수일</b> 그날 주도 섹터(점유율 1위) · ' +
         "섹터 종목·업종명·업종↔테마 대응표로 판정 · 수익률은 세후(수수료·거래세 반영)" +
         (PF.cfg.mask ? " · 금액 가림" : "") + "</p>";
   }
