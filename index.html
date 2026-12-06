@@ -5660,7 +5660,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   .dx-callw{margin:3px 0 0;font-size:8px;font-weight:750;color:var(--mute);letter-spacing:-.02em;line-height:1.4}
 
   /* 지지 · 저항 — 실측값 */
-  .dx-lv{padding:8px 10px 0}
+  .dx-lvbox{padding:8px 10px 0}
   .dx-lvh{display:flex;align-items:baseline;gap:4px;font-size:8.5px;font-weight:850;color:var(--mute);
     letter-spacing:-.02em;margin-bottom:3px}
   .dx-lvh i{font-style:normal;margin-left:auto;font-size:8px;font-weight:750;opacity:.85}
@@ -25961,7 +25961,7 @@ const REPORT_DATA = [
       lvBody = '<p class="dx-lvn">' + (CH.data ? "일봉 데이터 없음 — 지지·저항 숫자를 만들지 않습니다." : "일봉 불러오는 중…") + "</p>";
     }
     var lvTag = lv ? lv.src : (CH.data ? "일봉 없음" : "불러오는 중");
-    var lvHTML = '<div class="dx-lv"><div class="dx-lvh">지지 · 저항 <i>' + esc(lvTag) + "</i></div>" + lvBody + "</div>";
+    var lvHTML = '<div class="dx-lvbox"><div class="dx-lvh">지지 · 저항 <i>' + esc(lvTag) + "</i></div>" + lvBody + "</div>";
 
     var html = '<div class="dx-res" id="dxRes">' +
       '<div class="dx-rh"><div class="dx-rh-main">' +
