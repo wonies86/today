@@ -35,6 +35,8 @@
        · 진단 노출은 admin.html `🩺 진단 탭 노출` 스위치(app_settings.diag_visible)가 정한다(v1.31).
          숨김이면 일반 사용자에게 탭·화면·18~20시 바로가기가 모두 사라지고, 관리자 모드에서는 테스트용으로 계속 보인다.
          첫 페인트 깜빡임을 막으려고 마지막으로 확인한 값을 localStorage(kr_diag_visible_v1)에 두고 먼저 쓴다.
+       · 2026-12-06 v1.32 — 진단 탭 `빠른 예시` 종목 버튼 영역 제거. 무료 탭에 관찰 5선 등
+         종목명이 버튼·예시 문구·입력창 예시로 노출되지 않는다(종목은 사용자가 직접 검색).
        (2026-11-28 숨은 탭 · 2026-11-29 쿠폰별 권한 · 2026-12-05 진단 신설·스레드 관리자 전용 · 진단 전체 공개 · 진단 노출 스위치) */
     var allowSc = false, allowTh = false, allowDg = true, appP = null;
     var admOn = false;
@@ -5580,18 +5582,8 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   .dx-go:focus-visible{outline:2px solid var(--violet-2);outline-offset:2px}
   .dx-ex{display:flex;align-items:center;gap:4px;margin-top:7px;flex-wrap:wrap}
   .dx-ex-k{font-size:8.5px;font-weight:850;color:var(--mute);letter-spacing:-.02em}
-  .dx-exb{padding:2px 8px;border-radius:999px;border:1px solid var(--line-3);background:var(--card);
-    color:var(--ink-2);font-family:inherit;font-size:10px;font-weight:800;letter-spacing:-.02em;
-    cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s,color .15s}
-  .dx-exb:hover{border-color:var(--violet);color:var(--violet)}
-  .dx-exb:active{transform:scale(.96)}
-  .dx-exb.on{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}
-  /* 빠른 예시 — 4종목(당일 관찰 5선)이 360px 폰에서도 한 줄에 들어가게 간격만 좁힌다 */
-  @media (max-width:400px){
-    .dx-ex{gap:3px}
-    .dx-ex-k{font-size:8px}
-    .dx-exb{padding:2px 6px;font-size:9.5px;letter-spacing:-.03em}
-  }
+  /* 2026-12-06 v1.32 — 진단 탭 '빠른 예시' 종목 버튼 영역 제거(무료 탭에 유료·고정 종목명 노출 금지).
+     .dx-ex / .dx-ex-k 는 '내 상황'(#dxPos) 줄이 그대로 쓰므로 남긴다. */
   .dx-msg{margin:7px 0 0;font-size:10px;font-weight:750;color:var(--mute);line-height:1.45}
   .dx-msg b{color:var(--ink)}
 
@@ -5877,7 +5869,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
             <label class="dx-field">
               <span class="ic" aria-hidden="true">🔍</span>
               <input class="dx-input" id="dxInput" type="search" enterkeyhint="search"
-                     placeholder="종목명 · 코드 (예: 지니언스)" aria-label="진단할 종목">
+                     placeholder="종목명 또는 코드 입력" aria-label="진단할 종목">
             </label>
             <button class="dx-go" id="dxGo" type="submit">진단하기</button>
           </div>
@@ -5887,8 +5879,6 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
             <button type="button" class="dx-posb" data-pos="entry" aria-pressed="false">종배 진입</button>
             <button type="button" class="dx-posb" data-pos="add" aria-pressed="false">추매 고민</button>
           </div>
-          <!-- 빠른 예시 — 당일 관찰 5선(없으면 대표·수급 상위) 상위 4종목으로 스크립트가 동적 생성한다 -->
-          <div class="dx-ex" id="dxEx" aria-label="빠른 예시"></div>
           <p class="dx-msg" id="dxMsg" hidden></p>
         </form>
 
@@ -6596,7 +6586,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.31 · 2026.12.05<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.32 · 2026.12.06<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -24987,8 +24977,7 @@ const REPORT_DATA = [
 
   var $ = function (id) { return document.getElementById(id); };
   var D = null, STOCKS = {}, ORDER = [], SECTOR = {}, USX = {}, NASD = null, SPX = null, SOX = null;
-  var FX = null, NVDA = null, NV = null, cur = null, pos = "hold";
-  var autoCur = null;   /* 진단 화면이 스스로 골라 둔 종목 — 사용자가 고른 종목과 구분한다 */
+  var FX = null, NVDA = null, NV = null, cur = null, pos = "hold", noHit = false;
   var CH = { data: null, p: null };
   var chartTried = {};   /* 일봉을 한 번 물어본 종목 — 없으면 다시 묻지 않는다(무한 재그리기 방지) */
 
@@ -25636,7 +25625,7 @@ const REPORT_DATA = [
         if (cnt) cnt.textContent = n + "/3";
       });
     });
-    markActive(s.name);
+    noHit = false;
 
     /* 일봉이 필요한 종목이면 charts.json을 한 번만 받아 와 윗꼬리를 채운다
        · charts.json 은 15MB — 진단 탭을 열지 않은 사용자에게는 받지 않는다(2026-12-05 전체 공개 뒤
@@ -25649,15 +25638,21 @@ const REPORT_DATA = [
     }
   }
 
-  function markActive(name) {
-    Array.prototype.forEach.call(document.querySelectorAll(".dx-exb"), function (b) {
-      b.classList.toggle("on", b.getAttribute("data-q") === name);
-    });
+  /* 빈 화면 안내 — 종목을 미리 골라 두지 않는다(유료·고정 종목명 노출 금지).
+     · 탭을 처음 열었을 때, 그리고 데이터가 갱신돼 다시 그릴 때만 안내를 채운다.
+     · 사용자가 검색해 카드를 띄웠거나 "찾지 못했습니다"가 떠 있으면 건드리지 않는다. */
+  function idle() {
+    var out = $("dxOut");
+    if (!out || noHit || cur) return;
+    if (out.querySelector("#dxIdle")) return;
+    out.innerHTML = '<div class="dx-empty" id="dxIdle"><b>진단할 종목을 검색해 주세요</b>' +
+      "종목명 또는 6자리 코드를 넣으면 미장 ↔ 국장 진단 카드가 나옵니다</div>";
   }
 
   function renderEmpty(q) {
+    noHit = true;
     $("dxOut").innerHTML = '<div class="dx-empty"><b>"' + esc(q) + '" 종목을 찾지 못했습니다</b>' +
-      "이름 또는 6자리 코드로 다시 입력해 주세요 · 예: 지니언스, 263860</div>";
+      "이름 또는 6자리 코드로 다시 입력해 주세요</div>";
   }
 
   function find(q) {
@@ -25676,46 +25671,12 @@ const REPORT_DATA = [
     return hit;
   }
 
-  /* 빠른 예시 — 그날 데이터에 맞춰 매번 새로 만든다.
-     순서: 관찰 5선(D.watchlist) → 대표 종목(D.featuredStocks) → 수급 상위(ORDER), 앞 4종목 */
-  function exNames() {
-    var out = [];
-    function add(n) {
-      if (n && STOCKS[n] && out.indexOf(n) < 0 && out.length < 4) out.push(n);
-    }
-    ((D && D.watchlist) || []).forEach(function (w) { add(w && w.name); });
-    if (out.length < 4) ((D && D.featuredStocks) || []).forEach(function (f) { add(f && f.name); });
-    if (out.length < 4) ORDER.forEach(function (n) { add(n); });
-    return out;
-  }
-  function paintExamples() {
-    var box = $("dxEx");
-    if (!box) return;
-    var names = exNames();
-    var html = '<span class="dx-ex-k">빠른 예시</span>';
-    names.forEach(function (n) {
-      html += '<button type="button" class="dx-exb" data-q="' + esc(n) + '">' + esc(n) + "</button>";
-    });
-    box.innerHTML = html;
-    var inp = $("dxInput");
-    if (inp && names.length) inp.setAttribute("placeholder", "종목명 · 코드 (예: " + names[0] + ")");
-    Array.prototype.forEach.call(box.querySelectorAll(".dx-exb"), function (b) {
-      b.addEventListener("click", function () {
-        var q = b.getAttribute("data-q");
-        if ($("dxInput")) $("dxInput").value = q;
-        run(q);
-      });
-    });
-    if (cur) markActive(cur);
-  }
-
-  function run(q, auto) {
+  function run(q) {
     var s = find(q);
     var msg = $("dxMsg");
     if (msg) msg.hidden = true;
     if (!s) { renderEmpty(q); return; }
     cur = s.name;
-    autoCur = auto ? s.name : null;   /* 자동 선택이면 관찰 5선이 바뀔 때 따라간다 */
     render(s);
   }
   function setPos(p) {
@@ -25784,14 +25745,12 @@ const REPORT_DATA = [
     var changed = D !== report;   /* 같은 날짜라도 60초 갱신이면 새 객체 — 시세를 다시 읽는다 */
     D = report;
     if (changed) {
-      build(); paintExamples(); renderStrip();
-      if (cur && !STOCKS[cur]) { cur = null; autoCur = null; }
-      /* 자동으로 골라 둔 종목은 그날 관찰 5선 1번이 바뀌면 따라간다(사용자가 고른 종목은 그대로) */
-      var exNow = exNames();
-      if (cur && cur === autoCur && exNow.length && exNow[0] !== cur) { cur = null; autoCur = null; }
+      build(); renderStrip();
+      if (cur && !STOCKS[cur]) { cur = null; }
     }
+    /* 종목은 사용자가 검색해야 뜬다 — 화면이 스스로 종목을 골라 채우지 않는다(v1.32) */
     if (cur && STOCKS[cur]) render(STOCKS[cur]);
-    else { var ex = exNames(); if (ex.length) run(ex[0], true); }
+    else idle();
     maybeLive();     /* 진단 탭이 보일 때만 — 60초 캐시, 실패 뒤 30분 쉼 */
   };
   window.__todayDiagPaint = repaint;
