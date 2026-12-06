@@ -25347,7 +25347,8 @@ const REPORT_DATA = [
   }
   function tokenOf(v) {
     if (!v) return null;
-    var t = String(v).split("·")[0].replace(/\([^)]*\)/g, "").trim();
+    /* 괄호 설명을 먼저 떼어 낸 뒤 '·' 로 자른다 — '33,600원(오늘 고가·상한가)'가 중간에서 끊기지 않게 */
+    var t = String(v).replace(/\([^)]*\)/g, "").split("·")[0].trim();
     return t || null;
   }
   function levelsOf(s) {
@@ -25927,7 +25928,7 @@ const REPORT_DATA = [
       (krT != null ? barRow("국 " + (s.sector || "업종"), krT, false, maxAbs) : "") +
       '<p class="dx-lnote">' + (diff == null ? "국장 업종 데이터가 없습니다." :
         "국장이 미장보다 <b>" + Math.abs(diff).toFixed(2) + "%p</b> " + (diff > 0 ? "위" : "아래") +
-        (Math.abs(diff) >= 8
+        (Math.abs(diff) >= 5
           ? (diff > 0 ? " — 재료가 이미 반영된 자리, 추격은 늦습니다." : " — 재료가 업종에 반영되지 않은 자리입니다.")
           : " — 아직 격차가 크지 않습니다.")) + "</p></div>";
 
