@@ -279,7 +279,6 @@
   #cpApp .cp-usage > summary::-webkit-details-marker{display:none}
   #cpApp .cp-usage > summary:focus-visible{outline:2px solid var(--violet);outline-offset:-2px}
   #cpApp .cp-usage[open] > summary{border-bottom:1px solid var(--line-2)}
-  #cpApp .cp-usage-now{margin-left:auto;font-size:9px;font-weight:800;color:var(--mute);font-variant-numeric:tabular-nums}
   #cpApp .cp-usagechev{flex:0 0 auto;width:6px;height:6px;margin:-3px 3px 0 0;border-right:2px solid var(--mute);
     border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .18s ease}
   #cpApp .cp-usage[open] .cp-usagechev{transform:rotate(225deg)}
@@ -630,28 +629,179 @@
   html[data-theme="light"] #cpApp .cp-perm-box{background:#c8d2e1}
   html[data-theme="light"] #cpApp .cp-perm-box::after{background:#fff;box-shadow:0 0 0 1px rgba(16,24,40,.14)}
   html[data-theme="light"] #cpApp .cp-toast{background:rgba(16,24,40,.94);color:#f8fafc;box-shadow:0 8px 22px rgba(16,24,40,.3)}
+
+  /* ============================================================
+     v1.36 · 상단 5탭 (📌 범위 · 🧵 스레드 · 🎛️ 노출관리 · 🎟️ 쿠폰 · 📊 추이)
+     · 360px 폰에서도 가로 스크롤 없이 다섯 칸이 한 줄에 들어가는 고정 그리드
+     · 탭바는 .cp-top 안에 있어 잠금/테마 버튼과 함께 상단에 붙어 있다
+     ============================================================ */
+  .cp-top{display:block}
+  .cp-toprow{display:flex;align-items:center;gap:8px}
+  .cp-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:8px 0 0;padding:3px;
+    background:var(--bg-soft);border:1px solid var(--line-2);border-radius:12px}
+  #cpMgmt [data-cp-pane].cp-off{display:none !important}
+  .cp-tabs[hidden]{display:none !important}
+  .cp-tab{appearance:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    min-width:0;height:41px;padding:2px 1px;border:1px solid transparent;border-radius:9px;background:transparent;
+    font-family:inherit;color:var(--mute);cursor:pointer;-webkit-tap-highlight-color:transparent;
+    transition:background .15s ease,color .15s ease,border-color .15s ease}
+  .cp-tab .ic{font-size:12.5px;line-height:1;font-style:normal}
+  .cp-tab .lb{max-width:100%;font-size:8.5px;font-weight:850;letter-spacing:-.03em;line-height:1.2;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cp-tab:hover{color:var(--ink-2);background:var(--card)}
+  .cp-tab:active{transform:scale(.97)}
+  .cp-tab[aria-selected="true"]{color:var(--ink);background:var(--card);border-color:var(--line-3);
+    box-shadow:var(--shadow)}
+  .cp-tab[aria-selected="true"] .ic{filter:none}
+  .cp-tab[aria-selected="true"] .lb{color:var(--violet)}
+  .cp-tab:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
+  .cp-tabs.has-new .cp-tab[data-cp-tab="threads"] .ic{position:relative}
+  @media (min-width:560px){
+    .cp-tab{height:38px;flex-direction:row;gap:5px;padding:0 6px}
+    .cp-tab .lb{font-size:10px;letter-spacing:-.02em}
+  }
+  /* PC — 폭을 조금 넓혀 카드 안 표·목록이 답답하지 않게 (모바일 레이아웃은 그대로) */
+  @media (min-width:820px){
+    .cp-shell{max-width:820px}
+    #cpApp .cp-scope-cols{gap:10px}
+  }
+
+  /* ---------- 🧵 스레드 (index.html 관리자 스레드 탭과 같은 글·같은 순서) ---------- */
+  #cpApp .cp-usage-scope{margin:0 0 9px;font-size:9px;font-weight:700;line-height:1.5;color:var(--mute);word-break:keep-all}
+  #cpApp .cp-usage-scope b{font-weight:850;color:var(--ink-2)}
+  #cpApp .cp-usage-h{margin:0 0 5px;display:flex;align-items:center;gap:5px}
+  #cpApp .cp-usage-h em{font-style:normal;font-size:8.5px;font-weight:800;color:var(--violet);
+    background:var(--violet-soft);border:1px solid var(--line-3);border-radius:999px;padding:1px 6px}
+  #cpApp .cp-usage-scope + .cp-usagetop{margin-top:0}
+  #cpApp .cp-th-lead{margin:4px 0 0;font-size:9.5px;font-weight:650;line-height:1.5;color:var(--mute);word-break:keep-all}
+  #cpApp .cp-th-top{display:flex;align-items:flex-end;gap:6px;margin:9px 0 0}
+  #cpApp .cp-th-datewrap{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+  #cpApp .cp-th-datewrap > span{font-size:8.5px;font-weight:800;letter-spacing:-.01em;color:var(--mute)}
+  #cpApp .cp-th-date{width:100%;height:34px;padding:0 8px;border:1px solid var(--line-3);border-radius:9px;
+    background:var(--bg-soft);color:var(--ink);font-family:inherit;font-size:11.5px;font-weight:750;
+    letter-spacing:-.02em;font-variant-numeric:tabular-nums;outline:none;cursor:pointer}
+  #cpApp .cp-th-date:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(167,139,250,.16)}
+  #cpApp .cp-refresh.cp-th-reload{flex:0 0 auto;height:34px}
+  #cpApp .cp-th-stat{margin:8px 0 0;font-size:9px;font-weight:700;line-height:1.5;color:var(--mute);word-break:keep-all}
+  #cpApp .cp-th-stat b{font-weight:850;color:var(--ink-2)}
+  #cpApp .cp-th-stat.cp-th-err{color:var(--rose)}
+  #cpApp .cp-th-list{display:flex;flex-direction:column;gap:8px;margin:8px 0 0}
+  #cpApp .cp-thcard{min-width:0;padding:9px 10px 10px;border:1px solid var(--line-3);border-radius:12px;background:var(--bg-soft)}
+  #cpApp .cp-thcard.wait{opacity:.72}
+  #cpApp .cp-thhead{display:flex;align-items:center;gap:5px;min-width:0}
+  #cpApp .cp-thno{flex:0 0 auto;width:16px;height:16px;border-radius:50%;background:var(--violet-soft);
+    border:1px solid var(--violet);color:var(--violet);font-size:8.5px;font-weight:900;line-height:14px;text-align:center}
+  #cpApp .cp-thtitle{flex:0 0 auto;font-size:11.5px;font-weight:850;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+  #cpApp .cp-thhint{flex:0 0 auto;font-size:8px;font-weight:700;color:var(--mute);white-space:nowrap}
+  #cpApp .cp-thlen{margin-left:auto;flex:0 0 auto;font-size:8.5px;font-weight:850;letter-spacing:-.01em;
+    color:var(--green);font-variant-numeric:tabular-nums;white-space:nowrap}
+  #cpApp .cp-thlen.warn{color:var(--amber)}
+  #cpApp .cp-thlen.over{color:var(--rose)}
+  #cpApp .cp-thlen.none{color:var(--mute);font-weight:750}
+  #cpApp .cp-thcopy{flex:0 0 auto;border:1px solid var(--line-3);border-radius:999px;background:var(--card);
+    color:var(--violet);font-family:inherit;font-size:9px;font-weight:850;line-height:1.4;padding:2.5px 8px;
+    cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+  #cpApp .cp-thcopy:hover{border-color:var(--violet)}
+  #cpApp .cp-thcopy:active{transform:translateY(1px)}
+  #cpApp .cp-thcopy.ok{background:var(--green);border-color:var(--green);color:#08210f}
+  #cpApp .cp-thcopy[disabled]{opacity:.45;cursor:default}
+  html[data-theme="light"] #cpApp .cp-thcopy.ok{color:#fff}
+  #cpApp .cp-thbody{margin:8px 0 0;font-size:11px;font-weight:600;line-height:1.62;letter-spacing:-.01em;
+    color:var(--ink-2);white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+  #cpApp .cp-thbody.wait{color:var(--mute);font-weight:700}
+  #cpApp .cp-thhk{margin:8px 0 0;padding:7px 8px 8px;border:1px solid var(--violet);border-radius:10px;
+    background:var(--violet-soft)}
+  #cpApp .cp-thhkhead{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:9px;font-weight:850;
+    letter-spacing:-.01em;color:var(--violet)}
+  #cpApp .cp-thhkcount{font-size:7.5px;font-weight:800;border:1px solid var(--line-3);border-radius:999px;
+    padding:0 5px;color:var(--mute);background:var(--card)}
+  #cpApp .cp-thhkrow{display:flex;align-items:flex-start;gap:5px;margin:5px 0 0;padding-top:5px;border-top:1px solid var(--line-2)}
+  #cpApp .cp-thhkrow.first{margin-top:4px;padding-top:0;border-top:0}
+  #cpApp .cp-thhkpick{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent}
+  #cpApp .cp-thhkpick input{width:12px;height:12px;margin:0;accent-color:var(--violet);cursor:pointer}
+  #cpApp .cp-thhklab{font-size:8.5px;font-weight:850;letter-spacing:-.01em;color:var(--violet);white-space:nowrap}
+  #cpApp .cp-thhklab.q{color:var(--teal)}
+  #cpApp .cp-thhktxt{flex:1 1 auto;min-width:0;font-size:10px;font-weight:700;line-height:1.5;
+    color:var(--ink-2);word-break:keep-all;overflow-wrap:anywhere;cursor:pointer}
+  #cpApp .cp-thhkcopy{padding:1px 6px;font-size:8.5px}
+  #cpApp .cp-thhkfoot{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:7px 0 0;padding-top:6px;
+    border-top:1px solid var(--line-3)}
+  #cpApp .cp-thhknote{flex:1 1 100%;min-width:0;font-size:8.5px;font-weight:700;line-height:1.4;color:var(--mute)}
+  #cpApp .cp-thhksel,#cpApp .cp-thhkall{flex:1 1 auto;min-width:0;border-radius:9px;font-family:inherit;font-size:9.5px;
+    font-weight:850;letter-spacing:-.02em;line-height:1.4;padding:5px 7px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #cpApp .cp-thhksel{border:1px solid var(--violet);background:var(--card);color:var(--violet)}
+  #cpApp .cp-thhksel:hover{background:var(--bg-soft)}
+  #cpApp .cp-thhksel.ok{border-color:var(--green);background:var(--green);color:#08210f}
+  html[data-theme="light"] #cpApp .cp-thhksel.ok{color:#fff}
+  #cpApp .cp-thhksel[disabled]{opacity:.45;cursor:default}
+  #cpApp .cp-thhkall{border:1px solid var(--violet);background:var(--violet);color:#141022}
+  #cpApp .cp-thhkall:hover{filter:brightness(1.06)}
+  #cpApp .cp-thhkall.ok{background:var(--green);border-color:var(--green);color:#08210f}
+  html[data-theme="light"] #cpApp .cp-thhkall{color:#fff}
+  html[data-theme="light"] #cpApp .cp-thhkall.ok{color:#fff}
+  #cpApp .cp-thbot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0;padding-top:9px;
+    border-top:1px solid var(--line-2)}
+  #cpApp .cp-thall{border:0;border-radius:10px;background:var(--violet);color:#141022;font-family:inherit;
+    font-size:11px;font-weight:850;letter-spacing:-.02em;padding:8px 12px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent}
+  html[data-theme="light"] #cpApp .cp-thall{color:#fff}
+  #cpApp .cp-thall:hover{filter:brightness(1.06)}
+  #cpApp .cp-thall:active{transform:translateY(1px)}
+  #cpApp .cp-thall:disabled{opacity:.5;cursor:default}
+  #cpApp .cp-thall.ok{background:var(--green)}
+  #cpApp .cp-thbnote{flex:1 1 130px;min-width:0;font-size:8.5px;font-weight:700;line-height:1.45;color:var(--mute);word-break:keep-all}
 </style>
 </head>
 <body>
 <div class="cp-shell">
 
   <header class="cp-top">
-    <div class="cp-brand">
-      <span class="cp-brandico" aria-hidden="true">🎫</span>
-      <span class="cp-brandtxt">오늘의 국장 · 쿠폰 관리자</span>
+    <div class="cp-toprow">
+      <div class="cp-brand">
+        <span class="cp-brandico" aria-hidden="true">🎫</span>
+        <span class="cp-brandtxt">오늘의 국장 · 쿠폰 관리자</span>
+      </div>
+      <button type="button" class="cp-themebtn" id="cpThemeBtn" aria-pressed="true"
+              aria-label="주간(라이트) 모드로 전환" title="주간(라이트) 모드">
+        <svg class="ic ic-moon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"
+             stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.4 14.3A8.6 8.6 0 1 1 9.7 3.6a7 7 0 0 0 10.7 10.7z"/>
+        </svg>
+        <svg class="ic ic-sun" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"
+             stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/>
+        </svg>
+      </button>
+      <button type="button" class="cp-lockbtn" id="cpLockBtn" hidden title="관리자 암호를 지우고 잠급니다">🔒 잠그기</button>
     </div>
-    <button type="button" class="cp-themebtn" id="cpThemeBtn" aria-pressed="true"
-            aria-label="주간(라이트) 모드로 전환" title="주간(라이트) 모드">
-      <svg class="ic ic-moon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"
-           stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M20.4 14.3A8.6 8.6 0 1 1 9.7 3.6a7 7 0 0 0 10.7 10.7z"/>
-      </svg>
-      <svg class="ic ic-sun" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"
-           stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/>
-      </svg>
-    </button>
-    <button type="button" class="cp-lockbtn" id="cpLockBtn" hidden title="관리자 암호를 지우고 잠급니다">🔒 잠그기</button>
+
+    <!-- ======================= 상단 5탭 =======================
+         순서 고정: 1 📌 범위 · 2 🧵 스레드 · 3 🎛️ 노출관리 · 4 🎟️ 쿠폰 · 5 📊 추이
+         암호를 통과한 뒤에만 보인다 (잠그면 탭바도 함께 숨김) -->
+    <nav class="cp-tabs" id="cpTabs" role="tablist" aria-label="관리자 화면 선택" hidden>
+      <button type="button" class="cp-tab" role="tab" data-cp-tab="scope" aria-selected="true"
+              aria-controls="cpApp" title="무료 공개 vs 유료 잠금 범위 · 버전 히스토리">
+        <span class="ic" aria-hidden="true">📌</span><span class="lb">범위</span>
+      </button>
+      <button type="button" class="cp-tab" role="tab" data-cp-tab="threads" aria-selected="false"
+              aria-controls="cpApp" title="스레드 관점 5분할 게시 글 · 훅 복사">
+        <span class="ic" aria-hidden="true">🧵</span><span class="lb">스레드</span>
+      </button>
+      <button type="button" class="cp-tab" role="tab" data-cp-tab="gov" aria-selected="false"
+              aria-controls="cpApp" title="진단 탭 · 조건식 6종 노출 관리">
+        <span class="ic" aria-hidden="true">🎛️</span><span class="lb">노출관리</span>
+      </button>
+      <button type="button" class="cp-tab" role="tab" data-cp-tab="coupon" aria-selected="false"
+              aria-controls="cpApp" title="쿠폰 발급 · 발급 목록">
+        <span class="ic" aria-hidden="true">🎟️</span><span class="lb">쿠폰</span>
+      </button>
+      <button type="button" class="cp-tab" role="tab" data-cp-tab="usage" aria-selected="false"
+              aria-controls="cpApp" title="웹·앱 전체 사용 추이 (7·14·30일)">
+        <span class="ic" aria-hidden="true">📊</span><span class="lb">추이</span>
+      </button>
+    </nav>
   </header>
 
   <main id="cpApp" aria-label="쿠폰 관리자">
@@ -673,14 +823,14 @@
 
     <div class="cp-body" id="cpMgmt" hidden>
       <div class="cp-head">
-        <span class="cp-eyebrow">쿠폰 관리</span>
-        <h1 class="cp-h1">발급 · 관리</h1>
+        <span class="cp-eyebrow" id="cpEye">관리자</span>
+        <h1 class="cp-h1" id="cpH1">무료 / 유료 범위</h1>
       </div>
-      <p class="cp-note" id="cpNote">첫 사용부터 기간이 흐르고, 기기 수를 넘으면 새 기기에서 막힙니다</p>
+      <p class="cp-note" id="cpNote" data-cp-pane="coupon">첫 사용부터 기간이 흐르고, 기기 수를 넘으면 새 기기에서 막힙니다</p>
 
       <!-- ============================ 📌 무료 공개 vs 유료 잠금 범위 ============================
            운영자가 화면별로 어디까지 무료인지 헷갈리지 않게 한 카드에 고정한다 -->
-      <section class="cp-scope" aria-labelledby="cpScopeTitle">
+      <section class="cp-scope" data-cp-pane="scope" aria-labelledby="cpScopeTitle">
         <h2 class="cp-scope-h" id="cpScopeTitle">📌 무료 공개 vs 유료 잠금 범위 <em>쿠폰 없이 보이는 화면</em></h2>
         <p class="cp-scope-lead">아래 <b>기본 무료</b>는 쿠폰이 없어도 늘 보이고, <b>유료 권한 6종</b>은 그 쿠폰에 켜 둔 기능만 열립니다.<br>
           <b>심플</b> = 30초 결론·체크(지수·수급·점유율 막대·관찰 5선·시나리오) · <b>상세</b> = 전수 데이터·종목 발굴·차트</p>
@@ -709,11 +859,33 @@
           발급한 뒤에도 아래 목록 카드의 권한 버튼으로 언제든 켜고 끌 수 있습니다.</p>
       </section>
 
+      <!-- ============================ 🧵 스레드 (index.html 관리자 전용 탭 통합 · v1.36) ============================
+           · data.json?_v= 를 읽어 최신 거래일(또는 고른 날짜)의 threads 를 5관점으로 그린다
+           · pre / krxAm(옛 krx) / krxPm / aft / next · Hooks·Question 으로 훅·댓글질문 체크 복사
+           · 관리자 암호를 통과한 뒤에만 불러온다(index.html 의 ?admin=1 스레드 모드는 그대로 둠) -->
+      <section class="cp-card cp-th" id="cpThreads" data-cp-pane="threads" aria-labelledby="cpThTitle">
+        <h2 class="cp-card-h" id="cpThTitle">🧵 스레드 관점 <em>5분할 게시 글 · 460자 이하</em></h2>
+        <p class="cp-th-lead">1. 장전 · 2. 장중 오전 · 3. 장중 오후 · 4. 애프터 · 5. 내일 생각 — 카드마다 글자수와 <b>🔥 훅·댓글질문</b> 선택 복사가 있습니다.</p>
+        <div class="cp-th-top">
+          <label class="cp-th-datewrap" for="cpThDate">
+            <span>날짜</span>
+            <select class="cp-th-date" id="cpThDate" aria-label="스레드를 볼 날짜"></select>
+          </label>
+          <button type="button" class="cp-refresh cp-th-reload" id="cpThReload">🔄</button>
+        </div>
+        <p class="cp-th-stat" id="cpThStat">불러오는 중…</p>
+        <div class="cp-th-list" id="cpThList"></div>
+        <div class="cp-thbot">
+          <button type="button" class="cp-thall" id="cpThCopyAll">📋 5관점 전체 복사</button>
+          <span class="cp-thbnote">지금 체크된 훅·질문 기준 · 관점 이름을 한 줄로 넣어 복사합니다</span>
+        </div>
+      </section>
+
       <!-- ============================ 🩺 진단 탭 노출 ============================
            스위치 하나로 일반 사용자 화면의 `진단` 탭(상단 버튼 · 화면 · 18~20시 바로가기)을 감춘다.
            · 저장 = Supabase app_settings.diag_visible (boolean, 기본 true = 노출)
            · 관리자 모드(kr_admin_mode_v1)에서는 숨김 상태여도 테스트용으로 계속 보인다 -->
-      <section class="cp-card cp-gov" id="cpDiagCard" aria-labelledby="cpDiagTitle">
+      <section class="cp-card cp-gov" id="cpDiagCard" data-cp-pane="gov" aria-labelledby="cpDiagTitle">
         <h2 class="cp-card-h" id="cpDiagTitle">🩺 진단 탭 노출 <em>일반 사용자 화면 · 18~20시 미장↔국장</em></h2>
         <p class="cp-gov-lead">끄면 쿠폰이 없는 <b>일반 사용자</b>에게서 상단 <b>진단</b> 탭·화면·<b>18~20시</b> 바로가기가 함께 사라집니다. 관리자 모드에서는 계속 보입니다.</p>
         <div class="cp-gov-stat" id="cpDiagStat">설정 불러오는 중…</div>
@@ -736,7 +908,7 @@
            · 성적표는 이 브라우저에서 계산 — data.json 스캔 기록을 `조건식 비밀번호`로 풀고
              charts.json 일봉으로 D+1 종가 채점(포착일 종가 → 다음 거래일 종가)
            · 3개월(90일) 표본이 모자라면 `집계 중 (N일)`, 차면 승률 55% 미만에 `숨김 권장` -->
-      <section class="cp-card cp-gov" id="cpGov" aria-labelledby="cpGovTitle">
+      <section class="cp-card cp-gov" id="cpGov" data-cp-pane="gov" aria-labelledby="cpGovTitle">
         <h2 class="cp-card-h" id="cpGovTitle">🎛️ 조건식 노출 관리 <em>유료 화면 · 포착 · 성적표 · 검증 픽</em></h2>
         <p class="cp-gov-lead">숨긴 조건식은 스캔·채점을 그대로 돌되 <b>유료 화면에서만</b> 가립니다 — 언제든 다시 켤 수 있습니다.</p>
         <div class="cp-gov-stat" id="cpGovStat">설정 불러오는 중…</div>
@@ -753,7 +925,7 @@
         <p class="cp-gov-foot">배지·스위치는 이 관리자 화면에만 있고 사용자 화면에는 아무 표시도 나가지 않습니다 · 저장 <code>app_settings.hidden_scanners</code></p>
       </section>
 
-      <section class="cp-card" aria-labelledby="cpNewTitle">
+      <section class="cp-card" data-cp-pane="coupon" aria-labelledby="cpNewTitle">
         <h2 class="cp-card-h" id="cpNewTitle">새 쿠폰</h2>
         <form id="cpForm" autocomplete="off" novalidate>
           <label class="cp-field">
@@ -851,19 +1023,17 @@
         </form>
       </section>
 
-      <!-- ============================ 📊 사용 추이 ============================
-           Supabase admin_usage_stats(p_admin_pw_hash, p_days) 로 쿠폰 앱·웹 방문·탭 열람·체험 클릭을 본다 -->
-      <details class="cp-usage" id="cpUsage" open>
-        <summary>
-          <span aria-hidden="true">📊</span>
-          <span>사용 추이</span>
-          <span class="cp-usage-now" id="cpUsageNow">7일</span>
-          <span class="cp-usagechev" aria-hidden="true"></span>
-        </summary>
+      <!-- ============================ 📊 사용 추이 (5번 탭) ============================
+           Supabase admin_usage_stats(p_admin_pw_hash, p_days) 로 쿠폰 앱·웹 방문·탭 열람·체험 클릭을 본다
+           · 쿠폰별 추이(admin_coupon_usage)와 헷갈리지 않게 전체 집계임을 위에 한 줄로 적는다 -->
+      <section class="cp-usage" id="cpUsage" data-cp-pane="usage" aria-labelledby="cpUsageTitle">
         <div class="cp-usagebody">
+          <h2 class="cp-card-h cp-usage-h" id="cpUsageTitle">📊 사용 추이 <em>7 · 14 · 30일</em></h2>
+          <p class="cp-usage-scope">🌐 <b>웹·앱 전체 방문자 집계(무료 포함)</b> — 쿠폰별 접속은 🎟️ 쿠폰 탭 카드의 <b>📊 추이</b></p>
           <div class="cp-usagetop">
             <div class="cp-seg" role="group" aria-label="사용 추이 조회 기간">
               <button type="button" class="cp-segbtn" data-cp-udays="7" aria-pressed="true">7일</button>
+              <button type="button" class="cp-segbtn" data-cp-udays="14" aria-pressed="false">14일</button>
               <button type="button" class="cp-segbtn" data-cp-udays="30" aria-pressed="false">30일</button>
             </div>
             <button type="button" class="cp-refresh" id="cpUsageRefresh">🔄 새로고침</button>
@@ -872,13 +1042,13 @@
             <p class="cp-usage-msg">확인 중…</p>
           </div>
         </div>
-      </details>
+      </section>
 
-      <div class="cp-listhead">
+      <div class="cp-listhead" data-cp-pane="coupon">
         <h2>발급 목록</h2><span class="n" id="cpCount">—</span>
         <button type="button" class="cp-refresh" id="cpRefresh">🔄 새로고침</button>
       </div>
-      <div class="cp-tools">
+      <div class="cp-tools" data-cp-pane="coupon">
         <div class="cp-search">
           <span class="cp-searchico" aria-hidden="true">🔍</span>
           <input class="cp-searchinp" id="cpSearch" type="search" placeholder="코드 또는 이름 검색..."
@@ -894,26 +1064,41 @@
           <button type="button" class="cp-fchip" data-cp-filter="perm" aria-pressed="false">조건식·스레드</button>
         </div>
       </div>
-      <div class="cp-list" id="cpList"></div>
-      <p class="cp-empty" id="cpEmpty" hidden>아직 발급한 쿠폰이 없어요.<br>위에서 첫 쿠폰을 만들어 보세요.</p>
-      <p class="cp-empty" id="cpNoMatch" hidden>검색 조건에 맞는 쿠폰이 없습니다.<br>
+      <div class="cp-list" id="cpList" data-cp-pane="coupon"></div>
+      <p class="cp-empty" id="cpEmpty" data-cp-pane="coupon" hidden>아직 발급한 쿠폰이 없어요.<br>위에서 첫 쿠폰을 만들어 보세요.</p>
+      <p class="cp-empty" id="cpNoMatch" data-cp-pane="coupon" hidden>검색 조건에 맞는 쿠폰이 없습니다.<br>
         <button type="button" class="cp-emptyact" id="cpNoMatchReset">조건 초기화</button></p>
-      <p class="cp-fine">기기 수를 넘으면 새 기기에서는 쿠폰이 막힙니다 · <b>기기초기화</b>는 그 쿠폰의 기기 목록을 비웁니다<br>
+      <p class="cp-fine" data-cp-pane="coupon">기기 수를 넘으면 새 기기에서는 쿠폰이 막힙니다 · <b>기기초기화</b>는 그 쿠폰의 기기 목록을 비웁니다<br>
         카드의 <b>권한 버튼 6개</b>는 그 쿠폰으로 인증한 화면에 바로 반영됩니다 — 앱은 다음 확인부터, 웹은 새로고침하면 적용됩니다</p>
 
       <!-- ============================ 📦 버전 업데이트 히스토리 ============================
            관리자 암호로 열린 이 화면에서만 보인다 (공개 index.html 에는 버전 글자만 남긴다) -->
-      <details class="cp-hist" id="cpHist">
+      <details class="cp-hist" id="cpHist" data-cp-pane="scope">
         <summary>
           <span class="cp-histico" aria-hidden="true">📦</span>
           <span>버전 업데이트 히스토리</span>
-          <span class="cp-histnow">v1.34 · APK v1.0.8</span>
+          <span class="cp-histnow">v1.36 · APK v1.0.8</span>
           <span class="cp-histchev" aria-hidden="true"></span>
         </summary>
         <div class="cp-histbody">
           <h3 class="cp-histsub">웹 대시보드 <span>wonies86.github.io/today</span></h3>
           <ol class="cp-histlist">
             <li class="cp-histitem cur">
+              <div class="cp-histv"><b>v1.36</b><i>2026.12.07</i></div>
+              <ul>
+                <li><b>admin.html 5탭 분리</b> — <b>📌 범위 · 🧵 스레드 · 🎛️ 노출관리 · 🎟️ 쿠폰 · 📊 추이</b>를 상단 고정 탭바 하나로 나눈다. 360px 폰에서도 가로 스크롤 없이 다섯 칸이 한 줄</li>
+                <li>index.html 관리자 <b>스레드</b> 탭을 admin.html 로 통합 — <b>날짜 선택</b>, <b>5관점 본문</b>, <b>글자수(460자 이하)</b>, <b>🔥 훅·댓글질문 체크 선택 복사</b>, <b>5관점 전체 복사</b> (index.html 의 <code>?admin=1</code> 스레드 모드는 그대로)</li>
+                <li>추이 탭에 <b>14일</b> 추가 · 「<b>웹·앱 전체 방문자 집계(무료 포함)</b>」 한 줄 안내 · <code>CP_TAB_NAME</code> 에 <b>진단·특징주·랭킹·관련 기사</b> 추가</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.35</b><i>2026.12.07</i></div>
+              <ul>
+                <li>전일 항목이 <b>휴장일(주말·공휴일)</b>이면 지수 트립·장전 브리핑의 <b>전일 종가</b> 라벨을 그 항목의 <b>기준 거래일</b>로 바꾼다 — 12/5(토) 뒤 12/7 화면의 <b>12/5 정규장 종가</b> → <b>12/4</b>(숫자는 그대로)</li>
+                <li><b>특징주</b> 빈 안내 문구를 날짜 중립으로 — 날짜 '12/2부터' 대신 <b>그날 리포트가 반영되면 채워집니다</b></li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
               <div class="cp-histv"><b>v1.34</b><i>2026.12.06</i></div>
               <ul>
                 <li><b>지난 날짜 관찰 5선</b> 카드는 <b>정규장 마감 종가</b>(<code>krxClose</code>/<code>krxChg</code>)를 먼저 보여 준다 — 정규장 뒤 자동 갱신이 <b>NXT 애프터 값</b>으로 덮어도 15:30 확정 종가로 읽힌다</li>
@@ -1501,16 +1686,60 @@
     return CP.secret;
   }
 
+  /* =======================================================================
+     상단 5탭 — 한 화면에 한 가지만 보인다 (v1.36)
+     · 같은 data-cp-pane 값을 가진 요소를 한꺼번에 보이거나 감춘다
+       (버전 히스토리처럼 한 탭 안의 카드가 DOM 에서 떨어져 있어도 함께 보인다)
+     · 숨김은 hidden 속성이 아니라 .cp-off 클래스로 한다 — cpEmpty 처럼
+       자기 hidden 상태를 따로 가진 안내를 탭 전환이 건드리지 않게
+     · 탭을 처음 열 때 그 탭의 데이터만 불러온다(첫 진입 가볍게)
+     ======================================================================= */
+  var TAB_ORDER = ["scope", "threads", "gov", "coupon", "usage"];
+  var TAB_INFO = {
+    scope:   { eyebrow: "관리자",   h: "무료 / 유료 범위" },
+    threads: { eyebrow: "스레드",   h: "5분할 게시 글" },
+    gov:     { eyebrow: "노출관리", h: "진단 탭 · 조건식 노출" },
+    coupon:  { eyebrow: "쿠폰 관리", h: "발급 · 관리" },
+    usage:   { eyebrow: "사용 추이", h: "웹·앱 전체 방문" }
+  };
+  var TAB_KEY = "today_admin_tab";
+  var TAB = { key: "scope" };
+
+  function cpTabSet(key) {
+    if (TAB_ORDER.indexOf(key) < 0) key = "scope";
+    TAB.key = key;
+    Array.prototype.forEach.call(document.querySelectorAll("#cpTabs .cp-tab"), function (b) {
+      var on = b.getAttribute("data-cp-tab") === key;
+      b.setAttribute("aria-selected", String(on));
+      b.setAttribute("tabindex", on ? "0" : "-1");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#cpMgmt [data-cp-pane]"), function (el) {
+      var on = el.getAttribute("data-cp-pane") === key;
+      if (on) el.classList.remove("cp-off"); else el.classList.add("cp-off");
+    });
+    var info = TAB_INFO[key] || TAB_INFO.scope;
+    var eye = $("#cpEye"), h1 = $("#cpH1");
+    if (eye) eye.textContent = info.eyebrow;
+    if (h1) h1.textContent = info.h;
+    try { sessionStorage.setItem(TAB_KEY, key); } catch (e) { /* 무시 */ }
+    if (!CP.secret) return;
+    if (key === "usage" && !CPU.tried && !CPU.busy) cpUsageLoad(CPU.days);
+    if (key === "gov") {
+      if (!GOV.loaded && !GOV.busy) govLoad();
+      if (!DIAG.loaded && !DIAG.busy) diagLoad();
+    }
+    if (key === "threads" && !THD.tried && !THD.busy) thLoad();
+  }
+
   function cpView() {
-    var gate = $("#cpGate"), mgmt = $("#cpMgmt"), lock = $("#cpLockBtn");
+    var gate = $("#cpGate"), mgmt = $("#cpMgmt"), lock = $("#cpLockBtn"), tabs = $("#cpTabs");
     if (!gate || !mgmt) return;
     var open = !!CP.secret;
     gate.hidden = open;
     mgmt.hidden = !open;
     if (lock) lock.hidden = !open;
-    if (open && !CPU.tried && !CPU.busy) cpUsageLoad(CPU.days);
-    if (open && !GOV.loaded && !GOV.busy) govLoad();
-    if (open && !DIAG.loaded && !DIAG.busy) diagLoad();
+    if (tabs) tabs.hidden = !open;
+    if (open) cpTabSet(TAB.key);
   }
 
   function cpGateErr(text) {
@@ -1821,6 +2050,11 @@
     CPU.data = null; CPU.tried = false; CPU.busy = false; CPU.hash = ""; CPU.hashFor = null;
     GOV.hidden = []; GOV.loaded = false; GOV.stats = null; GOV.busy = false;
     DIAG.visible = true; DIAG.hasKey = false; DIAG.loaded = false; DIAG.busy = false; DIAG.saving = false;
+    THD.reps = null; THD.tried = false; THD.busy = false; THD.sel = {}; THD.q = {};
+    var thBox = $("#cpThList");
+    if (thBox) thBox.innerHTML = "";
+    var thStat = $("#cpThStat");
+    if (thStat) thStat.textContent = "탭을 열면 최신 거래일 스레드를 불러옵니다";
     try { sessionStorage.removeItem(GOV.PWKEY); } catch (e) { /* 무시 */ }
     cpUsageMsg("확인 중…");
     try { sessionStorage.removeItem(CP.SKEY); } catch (e) { /* 무시 */ }
@@ -2224,8 +2458,9 @@
 
   var CP_TAB_NAME = {
     report: "리포트", simple: "심플 시황", detail: "상세", portfolio: "내 종목",
-    scanner: "조건식", threads: "스레드", watchlist: "관찰 5선", rotation: "수급 시나리오",
-    coupons: "쿠폰", home: "홈", pre: "장전", after: "애프터"
+    diagnosis: "진단", featured: "특징주", scanner: "조건식", threads: "스레드",
+    watchlist: "관찰 5선", rotation: "수급 시나리오", rank: "상승 랭킹", news: "관련 기사",
+    overnight: "간밤 관련주", lab: "실험 탭", coupons: "쿠폰", home: "홈", pre: "장전", after: "애프터"
   };
 
   function cpUsageMsg(text) {
@@ -2310,8 +2545,6 @@
     var appV = parseInt(s.app_visits, 10) || 0;
     var appPct = tv ? Math.round(appV * 100 / tv) : 0;
     var webPct = tv ? 100 - appPct : 0;
-    var now = $("#cpUsageNow");
-    if (now) now.textContent = days + "일";
 
     var cell = function (k, v, sub, extra) {
       return '<div class="cp-ustat"><span class="cp-ustat-k">' + esc(k) + "</span>" +
@@ -3003,6 +3236,415 @@
     }
   }
 
+  /* =======================================================================
+     🧵 스레드 — index.html 관리자 `스레드` 타입(5분할 게시 글)을 이 화면으로 통합 (v1.36)
+     · data.json?_v= 로 리포트를 읽고, 날짜를 고르면 그 날 threads 를 그린다
+     · pre / krxAm(옛 krx) / krxPm / aft / next · <key>Hooks·<key>Question(또는 <key>HookBox)
+     · 글자수는 공백·줄바꿈 포함 길이 — 목표 460자 이하, 500자 넘으면 붉게
+     · 관리자 암호를 통과한 뒤(cpTabSet 이 CP.secret 확인)에만 불러온다
+     ======================================================================= */
+  var TH_PARTS = [
+    { key: "pre", no: "1", label: "장전", hint: "07:00" },
+    { key: "krxAm", no: "2", label: "장중 오전", hint: "09:05", legacy: "krx" },
+    { key: "krxPm", no: "3", label: "장중 오후", hint: "13:05" },
+    { key: "aft", no: "4", label: "애프터", hint: "15:35 마감" },
+    { key: "next", no: "5", label: "내일 생각", hint: "20:05 NXT" }
+  ];
+  var TH_LIMIT = 460, TH_HARD = 500, TH_HOOK_MAX = 4;
+  var THD = { reps: null, date: "", tried: false, busy: false, sel: {}, q: {} };
+
+  /* strings 또는 줄 배열 모두 받는다 — 스레드는 줄바꿈을 그대로 살린다 */
+  function thText(v) {
+    if (Array.isArray(v)) return v.map(function (x) { return String(x); }).join("\n\n");
+    return typeof v === "string" ? v : "";
+  }
+
+  /* 구간 하나의 글 — 새 키가 비었고 옛 키(legacy)가 있으며 새 키 자체가 없을 때만 대체분 */
+  function thPartText(th, part) {
+    var t = th || {};
+    var own = thText(t[part.key]).replace(/\s+$/, "");
+    if (own) return own;
+    if (part.legacy && t[part.key] == null) return thText(t[part.legacy]).replace(/\s+$/, "");
+    return "";
+  }
+
+  function thHookData(th, key) {
+    var t = th || {}, k = key || "pre";
+    var alt = (t[k + "HookBox"] && typeof t[k + "HookBox"] === "object") ? t[k + "HookBox"] : {};
+    var raw = t[k + "Hooks"] != null ? t[k + "Hooks"] : alt.hooks;
+    if (typeof raw === "string") raw = raw.split(/\r?\n/);
+    if (!Array.isArray(raw)) raw = [];
+    var pick = function (v) {
+      return String(v && typeof v === "object" ? (v.text || v.hook || v.line || "") : (v == null ? "" : v))
+        .replace(/\s+/g, " ").trim();
+    };
+    var hooks = raw.map(pick).filter(Boolean).slice(0, TH_HOOK_MAX);
+    var q = t[k + "Question"] != null ? t[k + "Question"] : alt.question;
+    if (Array.isArray(q)) q = q[0];
+    return { hooks: hooks, question: q == null ? "" : String(q).replace(/\s+/g, " ").trim() };
+  }
+
+  /* 고른 훅 — 저장값을 훅 개수에 맞춰 정리(없을 때만 기본 [0]) */
+  function thHookSelOf(key, n) {
+    var s = THD.sel[key];
+    if (!Array.isArray(s)) s = n > 0 ? [0] : [];
+    var out = [];
+    s.forEach(function (v) {
+      var i = Number(v);
+      if (Number.isInteger(i) && i >= 0 && i < n && out.indexOf(i) < 0) out.push(i);
+    });
+    out.sort(function (a, b) { return a - b; });
+    if (out.length) THD.sel[key] = out;
+    return out;
+  }
+
+  /* 댓글 질문 체크 — 저장값이 없으면 기본 체크 */
+  function thQOn(key, hasQ) {
+    if (!hasQ) return false;
+    var v = THD.q[key];
+    return typeof v === "boolean" ? v : true;
+  }
+
+  function thHookLabel(sel) {
+    var s = (sel || []).slice();
+    return s.length ? "훅 " + s.map(function (i) { return i + 1; }).join("·") : "";
+  }
+
+  function thCombo(hk, sel, bodyName, withQ) {
+    var p = [], lab = thHookLabel(sel);
+    if (lab) p.push(lab);
+    if (bodyName) p.push(bodyName);
+    if (withQ && hk.question) p.push("댓글 질문");
+    return p;
+  }
+
+  function thHookNote(hk, sel, bodyName, withQ) {
+    var p = thCombo(hk, sel, bodyName, withQ);
+    if (!p.length) return "복사할 내용 없음";
+    return p.length > 1 ? p.join(" + ") + "을 한 번에" : p[0] + "만";
+  }
+
+  function thHookSelBtnLabel(hk, sel, withQ) {
+    if ((sel || []).length) return (withQ && hk.question) ? "📋 선택 훅·질문 복사" : "📋 선택 훅만 복사";
+    return withQ && hk.question ? "📋 질문만 복사" : "📋 선택 훅·질문 복사";
+  }
+
+  function thHookSelText(hk, sel, withQ) {
+    var hooks = (sel || []).map(function (i) { return hk.hooks[i]; }).filter(Boolean).join("\n");
+    var q = withQ && hk.question ? hk.question : "";
+    if (hooks && q) return hooks + "\n\n" + q;
+    return hooks || q;
+  }
+
+  function thHookAllText(hk, sel, bodyText, withQ) {
+    var parts = [], hooks = thHookSelText(hk, sel, false);
+    if (hooks) parts.push(hooks);
+    if (bodyText) parts.push(bodyText);
+    if (withQ && hk.question) parts.push(hk.question);
+    return parts.join("\n\n");
+  }
+
+  function thHookHTML(th, key, bodyName, hasBody) {
+    var hk = thHookData(th, key);
+    if (!hk.hooks.length && !hk.question) return "";
+    var sel = thHookSelOf(key, hk.hooks.length);
+    var qOn = thQOn(key, !!hk.question);
+    var uid = "cpThHk_" + key + "_";
+    var h = '<div class="cp-thhk" data-th-hook="' + esc(key) + '">' +
+      '<div class="cp-thhkhead"><span>🔥 오늘의 훅 &amp; 댓글 질문</span>' +
+      (hk.hooks.length > 1 ? '<span class="cp-thhkcount">훅 ' + hk.hooks.length + "개 · 중복 선택</span>" : "") +
+      "</div>";
+    hk.hooks.forEach(function (line, i) {
+      h += '<div class="cp-thhkrow' + (i === 0 ? " first" : "") + '">' +
+        '<label class="cp-thhkpick" for="' + uid + i + '">' +
+          '<input type="checkbox" id="' + uid + i + '" name="cpThHookSel" value="' + i + '"' +
+            (sel.indexOf(i) >= 0 ? " checked" : "") + ">" +
+          '<span class="cp-thhklab">훅 ' + (i + 1) + "</span>" +
+        "</label>" +
+        '<button type="button" class="cp-thcopy cp-thhkcopy" data-copy-hook="' + i + '" aria-label="훅 ' + (i + 1) + ' 복사">📋</button>' +
+        '<label class="cp-thhktxt" for="' + uid + i + '">' + esc(line) + "</label>" +
+      "</div>";
+    });
+    if (hk.question) {
+      var qPick = hk.hooks.length
+        ? '<label class="cp-thhkpick" for="' + uid + 'q">' +
+            '<input type="checkbox" id="' + uid + 'q" name="cpThQSel" value="1"' + (qOn ? " checked" : "") + ">" +
+            '<span class="cp-thhklab q">댓글 질문</span></label>'
+        : '<span class="cp-thhkpick"><span class="cp-thhklab q">댓글 질문</span></span>';
+      h += '<div class="cp-thhkrow' + (hk.hooks.length ? "" : " first") + '">' + qPick +
+        '<button type="button" class="cp-thcopy cp-thhkcopy" data-copy-question="1" aria-label="댓글 질문 복사">📋</button>' +
+        '<label class="cp-thhktxt"' + (hk.hooks.length ? ' for="' + uid + 'q"' : "") + ">" + esc(hk.question) + "</label>" +
+      "</div>";
+    }
+    h += '<div class="cp-thhkfoot">' +
+      '<span class="cp-thhknote" data-th-hooknote>' + esc(thHookNote(hk, sel, hasBody ? bodyName : "", qOn)) + "</span>" +
+      '<button type="button" class="cp-thhksel" data-copy-hooksel="1"' + (sel.length || qOn ? "" : " disabled") + ">" +
+        thHookSelBtnLabel(hk, sel, qOn) + "</button>" +
+      '<button type="button" class="cp-thhkall" data-copy-hookall="1">📋 훅+본문+질문</button>' +
+    "</div></div>";
+    return h;
+  }
+
+  function thLenInfo(text) {
+    var n = (text || "").length;
+    if (!n) return { n: 0, cls: "none", label: "비어 있음" };
+    if (n > TH_HARD) return { n: n, cls: "over", label: n + " / " + TH_LIMIT };
+    if (n > TH_LIMIT) return { n: n, cls: "warn", label: n + " / " + TH_LIMIT };
+    return { n: n, cls: "", label: n + " / " + TH_LIMIT };
+  }
+
+  function thWeekday(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+    if (!m) return "";
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    return "일월화수목금토".charAt(d.getUTCDay());
+  }
+
+  function thRep() {
+    var reps = THD.reps || [];
+    if (!reps.length) return null;
+    var pick = null;
+    reps.forEach(function (r) { if (r && r.date === THD.date) pick = r; });
+    return pick || reps[0];
+  }
+
+  function thRender() {
+    var list = $("#cpThList"), stat = $("#cpThStat"), btn = $("#cpThCopyAll");
+    if (!list) return;
+    var rep = thRep();
+    if (!rep) {
+      list.innerHTML = '<p class="cp-th-stat">스레드 기록을 찾지 못했습니다 — data.json 을 확인해 주세요.</p>';
+      if (stat) stat.textContent = "";
+      if (btn) btn.disabled = true;
+      return;
+    }
+    var th = rep.threads || {};
+    var written = 0;
+    list.innerHTML = TH_PARTS.map(function (p) {
+      var text = thPartText(th, p);
+      if (text) written++;
+      var len = thLenInfo(text);
+      var ready = !!text;
+      return '<article class="cp-thcard' + (ready ? "" : " wait") + '" data-thread="' + p.key + '">' +
+        '<header class="cp-thhead">' +
+          '<span class="cp-thno">' + p.no + "</span>" +
+          '<span class="cp-thtitle">' + esc(p.label) + "</span>" +
+          '<span class="cp-thhint">' + esc(p.hint) + "</span>" +
+          '<span class="cp-thlen ' + len.cls + '" title="공백·줄바꿈 포함 · 목표 ' + TH_LIMIT + '자 이하">' + esc(len.label) + "</span>" +
+          '<button type="button" class="cp-thcopy" data-copy-thread="' + p.key + '"' + (ready ? "" : " disabled") + ">복사</button>" +
+        "</header>" +
+        thHookHTML(th, p.key, p.label + " 본문", ready) +
+        (ready
+          ? '<p class="cp-thbody">' + esc(text) + "</p>"
+          : '<p class="cp-thbody wait">업데이트 대기 중</p>') +
+      "</article>";
+    }).join("");
+    var d = rep.date || "";
+    if (stat) {
+      stat.innerHTML = "<b>" + esc(d) + (d ? " (" + thWeekday(d) + ")" : "") + "</b> · 5관점 중 <b>" + written + "개 작성</b>" +
+        " · 글자수는 공백·줄바꿈 포함 · 목표 " + TH_LIMIT + "자 이하";
+    }
+    if (btn) btn.disabled = !written;
+  }
+
+  function thFillDates() {
+    var sel = $("#cpThDate");
+    if (!sel) return;
+    var reps = THD.reps || [];
+    sel.innerHTML = reps.map(function (r) {
+      var d = r.date;
+      var tag = r.shortLabel || d.slice(5).replace("-", "/");
+      return '<option value="' + esc(d) + '">' + esc(d + " (" + thWeekday(d) + ") · " + tag) + "</option>";
+    }).join("");
+    var has = false;
+    reps.forEach(function (r) { if (r.date === THD.date) has = true; });
+    if (!has) THD.date = reps.length ? reps[0].date : "";
+    sel.value = THD.date;
+  }
+
+  function thMsg(text, err) {
+    var st = $("#cpThStat");
+    if (!st) return;
+    st.textContent = text || "";
+    st.className = "cp-th-stat" + (err ? " cp-th-err" : "");
+  }
+
+  function thLoad(force) {
+    var box = $("#cpThList");
+    if (THD.busy) return;
+    if (THD.reps && !force) { thRender(); return; }
+    THD.busy = true;
+    THD.tried = true;
+    thMsg("스레드를 불러오는 중…");
+    if (force && box) box.innerHTML = "";
+    fetch("./data.json?_v=" + Date.now(), { cache: "no-store" }).then(function (r) {
+      if (!r || !r.ok) throw new Error("http");
+      return r.json();
+    }).then(function (d) {
+      THD.busy = false;
+      var arr = Array.isArray(d) ? d : [];
+      var reps = arr.filter(function (r) {
+        return r && typeof r.date === "string" && r.threads && typeof r.threads === "object";
+      }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+      THD.reps = reps;
+      thFillDates();
+      thRender();
+    }).catch(function () {
+      THD.busy = false;
+      THD.reps = null;
+      thMsg("스레드를 불러오지 못했습니다 — 잠시 뒤 🔄 로 다시 시도해 주세요.", true);
+      if (box) box.innerHTML = "";
+      var b = $("#cpThCopyAll");
+      if (b) b.disabled = true;
+    });
+  }
+
+  /* 복사 결과 — 잠시 버튼 글자를 바꾸고 토스트로 알린다 */
+  function thFeedback(btn, msg, ok) {
+    if (btn && btn.tagName === "BUTTON") {
+      var label = btn.getAttribute("data-label") || btn.textContent;
+      btn.setAttribute("data-label", label);
+      btn.textContent = ok ? "✓ 복사됨" : "복사 실패";
+      btn.classList.toggle("ok", !!ok);
+      clearTimeout(btn._cpT);
+      btn._cpT = setTimeout(function () {
+        btn.textContent = label;
+        btn.classList.remove("ok");
+      }, 1500);
+    }
+    cpToast(ok ? (msg || "복사했습니다") : "복사하지 못했습니다 — 길게 눌러 선택해 주세요");
+  }
+
+  function thCopyAll() {
+    var rep = thRep();
+    if (!rep) return;
+    var th = rep.threads || {};
+    var blocks = [];
+    TH_PARTS.forEach(function (p) {
+      var body = thPartText(th, p);
+      var hk = thHookData(th, p.key);
+      var sel = thHookSelOf(p.key, hk.hooks.length);
+      var qOn = thQOn(p.key, !!hk.question);
+      var text = thHookAllText(hk, sel, body, qOn);
+      if (!text) return;
+      blocks.push("[" + p.no + ". " + p.label + "]\n" + text);
+    });
+    if (!blocks.length) return;
+    copyPlainText(blocks.join("\n\n\n")).then(function (ok) {
+      thFeedback($("#cpThCopyAll"), ok ? "5관점 " + blocks.length + "개를 한 번에 복사했습니다" : "", ok);
+    });
+  }
+
+  /* 스레드 카드 클릭 — 훅·질문·본문 복사를 한 곳에서 처리 */
+  function thClick(e) {
+    var el = e.target;
+    if (!el || !el.closest) return;
+    var card = el.closest("[data-thread]");
+    if (!card) return;
+    var key = card.getAttribute("data-thread");
+    var rep = thRep();
+    var th = (rep && rep.threads) || {};
+    var part = TH_PARTS.filter(function (p) { return p.key === key; })[0];
+    if (!part) return;
+
+    var selBtn = el.closest("[data-copy-hooksel]");
+    if (selBtn) {
+      var hk0 = thHookData(th, key);
+      var sel0 = thHookSelOf(key, hk0.hooks.length);
+      var q0 = thQOn(key, !!hk0.question);
+      var t0 = thHookSelText(hk0, sel0, q0);
+      if (!t0) return;
+      var combo0 = thCombo(hk0, sel0, "", q0);
+      copyPlainText(t0).then(function (ok) {
+        thFeedback(selBtn, ok ? combo0.join(" + ") + "을 복사했습니다" : "", ok);
+      });
+      return;
+    }
+
+    var allBtn = el.closest("[data-copy-hookall]");
+    if (allBtn) {
+      var body0 = thPartText(th, part);
+      var hk1 = thHookData(th, key);
+      var sel1 = thHookSelOf(key, hk1.hooks.length);
+      var q1 = thQOn(key, !!hk1.question);
+      var t1 = thHookAllText(hk1, sel1, body0, q1);
+      if (!t1) return;
+      var combo1 = thCombo(hk1, sel1, body0 ? part.label + " 본문" : "", q1);
+      copyPlainText(t1).then(function (ok) {
+        thFeedback(allBtn, ok ? combo1.join(" + ") + "을 복사했습니다" : "", ok);
+      });
+      return;
+    }
+
+    var hookBtn = el.closest("[data-copy-hook]");
+    if (hookBtn) {
+      var i = Number(hookBtn.getAttribute("data-copy-hook")) || 0;
+      var hook = thHookData(th, key).hooks[i];
+      if (!hook) return;
+      copyPlainText(hook).then(function (ok) {
+        thFeedback(hookBtn, ok ? "훅 " + (i + 1) + "를 복사했습니다" : "", ok);
+      });
+      return;
+    }
+
+    var qBtn = el.closest("[data-copy-question]");
+    if (qBtn) {
+      var q = thHookData(th, key).question;
+      if (!q) return;
+      copyPlainText(q).then(function (ok) {
+        thFeedback(qBtn, ok ? "댓글 질문을 복사했습니다" : "", ok);
+      });
+      return;
+    }
+
+    var btn = el.closest("[data-copy-thread]");
+    if (!btn || btn.disabled) return;
+    var text = thPartText(th, part);
+    if (!text) return;
+    copyPlainText(text).then(function (ok) {
+      thFeedback(btn, ok ? part.no + ". " + part.label + " 본문을 복사했습니다" : "", ok);
+    });
+  }
+
+  /* 훅·질문 체크 — 관점별로 고른 것을 기억하고 안내·버튼을 바로 바꾼다 */
+  function thChange(e) {
+    var el = e.target;
+    if (!el || !el.closest) return;
+    var hookIn = el.closest('input[name="cpThHookSel"]');
+    var qIn = el.closest('input[name="cpThQSel"]');
+    if (!hookIn && !qIn) return;
+    var box = el.closest(".cp-thhk");
+    var card = el.closest("[data-thread]");
+    if (!box || !card) return;
+    var key = card.getAttribute("data-thread");
+    var rep = thRep();
+    var th = (rep && rep.threads) || {};
+    var part = TH_PARTS.filter(function (p) { return p.key === key; })[0];
+    if (!part) return;
+    var hk = thHookData(th, key);
+    if (hookIn) {
+      var i = Number(hookIn.getAttribute("value"));
+      var sel = thHookSelOf(key, hk.hooks.length).filter(function (x) { return x !== i; });
+      if (hookIn.checked) sel.push(i);
+      sel.sort(function (a, b) { return a - b; });
+      THD.sel[key] = sel;
+    } else {
+      THD.q[key] = !!qIn.checked;
+    }
+    var nowSel = thHookSelOf(key, hk.hooks.length);
+    var qOn = thQOn(key, !!hk.question);
+    var note = box.querySelector("[data-th-hooknote]");
+    var body = thPartText(th, part);
+    if (note) note.textContent = thHookNote(hk, nowSel, body ? part.label + " 본문" : "", qOn);
+    var selBtn = box.querySelector("[data-copy-hooksel]");
+    if (selBtn) {
+      var lab = thHookSelBtnLabel(hk, nowSel, qOn);
+      selBtn.setAttribute("data-label", lab);
+      if (!selBtn.classList.contains("ok")) selBtn.textContent = lab;
+      selBtn.disabled = !nowSel.length && !qOn;
+    }
+  }
+
   function wire() {
     wireTheme();
     govWire();
@@ -3068,7 +3710,39 @@
       cpChipsSync(kind);
     });
 
-    /* 📊 사용 추이 — 7일/30일 전환 · 새로고침 · 펼칠 때 처음 한 번 */
+    /* 상단 5탭 — 누르면 그 탭만 보이고, ←/→ 로도 옮길 수 있다 (v1.36) */
+    var tabBtns = Array.prototype.slice.call(document.querySelectorAll("#cpTabs .cp-tab"));
+    tabBtns.forEach(function (b) {
+      b.addEventListener("click", function () { cpTabSet(b.getAttribute("data-cp-tab")); });
+      b.addEventListener("keydown", function (e) {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        e.preventDefault();
+        var i = tabBtns.indexOf(b);
+        var n = tabBtns.length;
+        var next = tabBtns[(i + (e.key === "ArrowRight" ? 1 : n - 1)) % n];
+        if (!next) return;
+        cpTabSet(next.getAttribute("data-cp-tab"));
+        try { next.focus(); } catch (e2) { /* 무시 */ }
+      });
+    });
+
+    /* 🧵 스레드 — 날짜 선택 · 새로고침 · 카드 복사 · 훅·질문 체크 · 전체 복사 */
+    var thDate = $("#cpThDate");
+    if (thDate) thDate.addEventListener("change", function () {
+      THD.date = thDate.value;
+      thRender();
+    });
+    var thReload = $("#cpThReload");
+    if (thReload) thReload.addEventListener("click", function () { thLoad(true); });
+    var thList = $("#cpThList");
+    if (thList) {
+      thList.addEventListener("click", thClick);
+      thList.addEventListener("change", thChange);
+    }
+    var thAll = $("#cpThCopyAll");
+    if (thAll) thAll.addEventListener("click", thCopyAll);
+
+    /* 📊 사용 추이 — 7·14·30일 전환 · 새로고침 (탭을 처음 열 때 한 번 불러온다) */
     var usageRefresh = $("#cpUsageRefresh");
     if (usageRefresh) usageRefresh.addEventListener("click", function () { cpUsageLoad(CPU.days); });
     Array.prototype.forEach.call(document.querySelectorAll("#cpApp [data-cp-udays]"), function (b) {
@@ -3079,10 +3753,6 @@
         });
         cpUsageLoad(d);
       });
-    });
-    var usageBox = $("#cpUsage");
-    if (usageBox) usageBox.addEventListener("toggle", function () {
-      if (usageBox.open && CP.secret && !CPU.data && !CPU.busy) cpUsageLoad(CPU.days);
     });
 
     var list = $("#cpList");
@@ -3157,7 +3827,10 @@
       edlg.addEventListener("close", function () { CED.code = null; CED.busy = false; CED.seq++; });
     }
 
-    /* 이 탭 세션에 남아 있는 암호가 있으면 바로 목록으로 */
+    /* 이 탭 세션에 남아 있는 암호가 있으면 바로 목록으로 — 마지막에 보던 탭도 이어서 */
+    var savedTab = "";
+    try { savedTab = sessionStorage.getItem(TAB_KEY) || ""; } catch (e3) { savedTab = ""; }
+    if (TAB_ORDER.indexOf(savedTab) >= 0) TAB.key = savedTab;
     cpSecretRestore();
     cpView();
     if (CP.secret) cpLoad();

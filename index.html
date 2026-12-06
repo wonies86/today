@@ -48,6 +48,9 @@
          '전일 종가' 라벨을 그 항목에 적힌 기준 거래일로 바꾼다. 12/5(토) 휴장 뒤 12/7 화면에
          '12/5 정규장 종가'가 뜨던 표기를 '12/4 정규장 종가'로 바로잡는다(숫자는 그대로).
          특징주 빈 안내 문구도 '12/2부터 쌓입니다' 대신 '그날 리포트가 반영되면 채워집니다'로 바꿨다.
+       · 2026-12-07 v1.36 — 관리자 화면(admin.html)만 정리했다. 상단 5탭(📌 범위 · 🧵 스레드 ·
+         🎛️ 노출관리 · 🎟️ 쿠폰 · 📊 추이)으로 나누고, 여기(?admin=1)의 관리자 스레드 화면을
+         admin.html 스레드 탭으로 옮겼다. 이 파일(공개 화면)의 코드와 동작은 v1.35 그대로다.
        (2026-11-28 숨은 탭 · 2026-11-29 쿠폰별 권한 · 2026-12-05 진단 신설·스레드 관리자 전용 · 진단 전체 공개 · 진단 노출 스위치) */
     var allowSc = false, allowTh = false, allowDg = true, appP = null;
     var admOn = false;
@@ -6604,7 +6607,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.35 · 2026.12.07<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.36 · 2026.12.07<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
