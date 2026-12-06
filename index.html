@@ -42,6 +42,8 @@
        · 2026-12-06 v1.34 — 지난 날짜 관찰 5선 카드는 정규장 마감 종가(krxClose/krxChg)를 먼저 보여 주고,
          카드마다 지금 숫자의 기준('15:30 정규장 마감 기준' / '20:00 NXT 마감 시세 기준')을 작게 적는다.
          정규장 뒤 갱신이 만든 애프터 값이 '정규장 마감' 숫자처럼 읽히던 혼동을 없앤다.
+         휴장일(12/5 토)은 최신 항목이어도 같은 규칙 — '2026-12-04 정규장 종가 기준' 아래
+         애프터 값(엑스게이트 31,650원) 대신 정규장 종가(31,700원)를 보여 준다.
        (2026-11-28 숨은 탭 · 2026-11-29 쿠폰별 권한 · 2026-12-05 진단 신설·스레드 관리자 전용 · 진단 전체 공개 · 진단 노출 스위치) */
     var allowSc = false, allowTh = false, allowDg = true, appP = null;
     var admOn = false;
@@ -10658,17 +10660,24 @@ const REPORT_DATA = [
        화면이 말하는 '정규장 마감'과 숫자가 어긋나 값이 덮인 것처럼 읽힌다(12/2 대원전선).
      · 숫자 옆에 그 숫자의 기준을 작게 적는다 — '15:30 정규장 마감 기준' /
        '20:00 NXT 마감 시세 기준' 처럼 data.json 의 priceBasis 를 그대로 쓴다.
+     · 휴장일(12/5 토)은 최신 항목이어도 그날 정규장 시세가 없다. 카드 숫자를 NXT 애프터 값으로
+       두면 '2026-12-04 정규장 종가 기준' 문구 아래 31,650원(애프터)이 떠 기준과 숫자가 어긋난다.
+       휴장일이면 최신 항목이라도 krxClose/krxChg(직전 정규장 종가)를 먼저 보여 준다.
      · krx 값이 없는 날은 price/chg 그대로 — 없는 값을 만들지 않는다. */
   function watchQuote(report, w) {
     const latest = REPORT_DATA[0];
     const isLatest = !!(latest && report && report.date === latest.date);
-    const hasKrx = !isLatest && w && w.krxClose != null && String(w.krxClose).trim() !== "" &&
+    const closedDay = !!(report && (String(report.marketState || "").indexOf("휴장") >= 0 ||
+      report.marketClosed === true));
+    const hasKrx = (!isLatest || closedDay) && w && w.krxClose != null && String(w.krxClose).trim() !== "" &&
       w.krxChg != null && w.krxChg !== "" && !isNaN(Number(w.krxChg));
     const basis = String((report && report.priceBasis) || "").trim();
     if (hasKrx) {
       return { price: String(w.krxClose) + "원",
                priceNum: Number(String(w.krxClose).replace(/[^0-9.]/g, "")) || null,
-               chg: w.krxChg, basis: "15:30 정규장 마감 기준", krx: true };
+               chg: w.krxChg,
+               basis: closedDay ? (basis || "정규장 종가 기준") : "15:30 정규장 마감 기준",
+               krx: true };
     }
     return { price: w && w.price ? String(w.price) + "원" : ((w && w.turnover) || ""),
              priceNum: Number(String((w && w.price) || "").replace(/[^0-9.]/g, "")) || null,
