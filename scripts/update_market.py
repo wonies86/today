@@ -5167,6 +5167,30 @@ def build_new_entry(now, kospi, kosdaq, trends, industries, industry_stocks,
     }
 
 
+def written_after_close(entry):
+    """그 항목이 정규장 마감(15:30) 뒤에 쓰였는지 — updatedAt 의 시각으로 본다.
+
+    · 정규장이 끝난 뒤의 자동 갱신(15:3x~ · 20:xx NXT 마감)은 애프터 시세를 싣는다. 그때
+      관찰 5선의 정규장 시·고·저·종가(day)와 정규장 종가(krxClose/krxChg)까지 덮으면
+      12/2 대원전선처럼 정규장 상한가 11,020원(+29.95%)이 애프터 10,820원(+27.59%)으로
+      바뀐 채 남는다(2026-12-03 제보 · 2026-12-06 수정).
+    · 장전(06~08시)·장중에 쓰인 항목은 아직 확정 전이므로 False — 새 값을 쓴다.
+    """
+    if not isinstance(entry, dict):
+        return False
+    gen = entry.get("updatedAt")
+    if not gen:
+        return False
+    try:
+        at = datetime.fromisoformat(str(gen))
+    except ValueError:
+        return False
+    if at.tzinfo is None:
+        at = at.replace(tzinfo=KST)
+    at = at.astimezone(KST)
+    return at.hour * 60 + at.minute >= PM_END_MIN
+
+
 def merge_entry(new, old):
     """기존 날짜 항목의 서사는 보존하고 숫자만 새 값으로."""
     out = {k: v for k, v in new.items() if not k.startswith("_")}
@@ -5210,6 +5234,22 @@ def merge_entry(new, old):
         keep = {w.get("name"): w for w in (old.get("watchlist") or []) if isinstance(w, dict)}
         for w in (out.get("watchlist") or []):
             src = keep.get(w.get("name"))
+            if not src:
+                continue
+            for f in ("day", "krxClose", "krxChg"):
+                if src.get(f) is not None:
+                    w[f] = src[f]
+
+    # 정규장 마감 뒤에 쓰인 항목은 애프터 갱신이 와도 정규장 확정값을 지킨다.
+    #   · 위 블록은 애프터 결산(mode="full")이 이미 들어온 경우에만 돌아서, 20:50 자동 갱신이
+    #     먼저 돌면 15:40 정규장 종가가 NXT 값으로 덮였다(12/2 관찰 5선 종가 문제).
+    #   · 지키는 것은 확정된 정규장 값(day·krxClose·krxChg)뿐 — 가격(price)·등락률(chg)은
+    #     애프터 시세로 두고 priceBasis 가 기준을 말한다.
+    if written_after_close(old):
+        closed_keep = {w.get("name"): w for w in (old.get("watchlist") or [])
+                       if isinstance(w, dict)}
+        for w in (out.get("watchlist") or []):
+            src = closed_keep.get(w.get("name"))
             if not src:
                 continue
             for f in ("day", "krxClose", "krxChg"):

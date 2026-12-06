@@ -907,13 +907,181 @@
         <summary>
           <span class="cp-histico" aria-hidden="true">📦</span>
           <span>버전 업데이트 히스토리</span>
-          <span class="cp-histnow">v1.10 · APK v1.0.6</span>
+          <span class="cp-histnow">v1.33 · APK v1.0.8</span>
           <span class="cp-histchev" aria-hidden="true"></span>
         </summary>
         <div class="cp-histbody">
           <h3 class="cp-histsub">웹 대시보드 <span>wonies86.github.io/today</span></h3>
           <ol class="cp-histlist">
             <li class="cp-histitem cur">
+              <div class="cp-histv"><b>v1.33</b><i>2026.12.06</i></div>
+              <ul>
+                <li>화면 문구에서 내부 파일명(<code>data.json</code>·<code>charts.json</code>)을 걱어낸다 — <b>전수 데이터</b>·<b>특징주 하단</b>은 <b>실측 데이터 기준</b>, <b>채점 기준표</b>는 <b>포착 기록 × 일봉 실측값</b></li>
+                <li><b>전문가 분석</b>·<b>일봉 출저 안내</b>·<b>매매일지 대조(수집 데이터)</b> 문구도 같은 기준으로 정리 · 불러오는 경로와 주석은 그대로(동작 변화 없음)</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.32</b><i>2026.12.06</i></div>
+              <ul>
+                <li><b>진단</b> 탭의 <b>빠른 예시</b> 종목 버튼 영역을 완전히 제거 — 무료 탭에 <b>관찰 5선</b> 등 유료·고정 종목명이 뜨지 않는다</li>
+                <li>진단 첫 화면은 <b>종목을 검색해 주세요</b> 안내만 — 검색·자동완성·내 상황·진단 카드·실시간 프리장 연동은 그대로</li>
+                <li>검색 입력창 안내문에서 고정 종목명(<b>지니언스</b>) 제거 · 화면이 스스로 종목을 골라 채우지 않는다</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.31</b><i>2026.12.05</i></div>
+              <ul>
+                <li>admin <b>🩺 진단 탭 노출</b> 스위치 — 값 하나(<code>app_settings.diag_visible</code>)로 쿠폰 없는 <b>일반 사용자</b>에게서 상단 <b>진단</b> 탭·화면·<b>18~20시</b> 바로가기를 함께 숨긴다(관리자 모드에서는 테스트용으로 계속 보임)</li>
+                <li>첫 페인트 깜빡임 방지 — 마지막으로 확인한 값을 <code>kr_diag_visible_v1</code>에 두고 먼저 그린다 · 기본값 <b>노출(true)</b></li>
+                <li>서버 읽기 함수에 <code>diag_visible</code> 키가 아직 없을 때 <b>저장해도 사용자 화면에 반영되지 않는다</b>는 것을 토스트로 정확히 알림</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.30</b><i>2026.12.05</i></div>
+              <ul>
+                <li><b>진단</b> 탭 <b>전체 무료 공개</b> — 관리자 게이트를 풀어 상단 5탭(<b>리포트 | 심플 | 상세 | 진단 | 내 종목</b>)에서 누구나 연다</li>
+                <li>진단의 <b>빠른 예시</b>가 그날 <b>관찰 5선 상위 4종목</b>으로 자동 연결(고정 목록 → 동적)</li>
+                <li>일봉(<code>charts.json</code>)은 <b>진단 탭을 열었을 때만</b> 받는다 — 전체 공개로 모든 방문자가 먼저 내려받지 않게</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.29</b><i>2026.12.05</i></div>
+              <ul>
+                <li>진단 탭 <b>실시간 프리장</b> 연동 — Supabase Edge Function <code>us-premarket</code> 값으로 표시(<b>60초 캐시</b>·호출 실패 시 기존 값 폴백)</li>
+                <li><b>45분 지난 체결가</b>는 프리장 값으로 쓰지 않는다 — 세션 전환 때 전일 체결가가 프리장으로 잘못 찍히는 것 방지</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.28</b><i>2026.12.04</i></div>
+              <ul>
+                <li>캡처 OCR — <b>천단위 쉼표</b>가 공백·점으로 끊겨 두 토큰이 된 숫자를 다시 잇는다(<code>243 531.25</code> → <b>243,531.25</b>)</li>
+                <li>실현손익 상세 <b>첫 줄 띠 다시 읽기</b> 보강 — 띠만 다시 읽고, 배율·이진화를 바꿔 가며 재인식</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.27</b><i>2026.12.04</i></div>
+              <ul>
+                <li>실현손익 상세(체결합) <b>첫 줄 누락</b> 복구 · <b>가격 밀림</b>(순번 매칭) 방지</li>
+                <li>머리글 한쪽이 깨져도 나머지 글자로 <b>매입가·매도체결가</b> 열을 알아본다 · 두 장의 줄 수가 다르면 짧은 쪽 첫 줄을 한 번 더 읽어 되살린다</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.26</b><i>2026.12.04</i></div>
+              <ul>
+                <li><b>급등후 눌림목</b>을 골랐을 때만 보이는 <b>💡 눌림목 타점 체크</b> 3단계 — ① 급등일 대비 거래량 급감 → ② 고점 -4~-8% · 5·10·20일선 지지 → ③ 120봉 80~90%면 매물 부담↓ 최적</li>
+                <li>조건식 카드에 <b>120봉 구간 배지</b> — 종목명 옆에 급등일로부터 며칠 지났는지와 120봉 위치를 한 줄로</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.25</b><i>2026.12.04</i></div>
+              <ul>
+                <li>실현손익 상세 <b>체결합</b>(평균매입가·평균매도가) OCR 지원 — 열 이름을 읽어 <b>체결별</b>과 자동으로 구분한다</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.24</b><i>2026.12.04</i></div>
+              <ul>
+                <li>심플 첫 탭을 <b>✨ 특징주</b>로 고정 — <b>관찰 5선</b> 권한이 있어도 특징주가 먼저 열린다</li>
+                <li><b>📋 검증 픽</b> <b>전체</b> 보기에서 같은 날·같은 종목 중복 픽을 <b>1줄</b>로 합치고 건 조건식 배지(<code>추세 · 종배 · 5선</code>)를 붙인다</li>
+                <li>조건식별 <b>맞춤 필터</b> — 주도섹터·등락률·고점이탈·눌림목 주도섹터 이력, <b>주도돌파 상위 7종목</b></li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.23</b><i>2026.12.04</i></div>
+              <ul>
+                <li><b>실현손익 상세(체결별)</b>를 <b>2장</b>(수량 쪽 · 매입가 쪽)으로 나눠 OCR — 열 이름으로 좌우를 자동 판별</li>
+                <li>매매일 <b>날짜 선택</b> — 표 위 날짜를 자동으로 채우고, 직접 고른 날짜가 있으면 그쪽을 따른다</li>
+                <li>캡처 등록 때 <b>매매사유는 비워</b> 둔다(합산 여부는 미리보기 태그로만)</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.22</b><i>2026.12.04</i></div>
+              <ul>
+                <li>스레드 <b>🔥 훅·댓글 질문</b>에 <b>질문 체크박스</b> — 빼고 싶은 질문은 해제하고 <b>선택한 훅·질문만</b> 함께 복사</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.21</b><i>2026.12.03</i></div>
+              <ul>
+                <li>심플을 <b>✨ 특징주 | 👀 관찰 5선 | 🔄 시나리오</b> 한 컨테이너 <b>3탭</b>으로 통합 — 무료·체험잠금은 특징주가 기본, <b>관찰 5선</b> 권한이 있으면 관찰 5선이 기본, 잠긴 탭은 <b>🔒</b></li>
+                <li>특징주 종목명 옆 <b>[속한 섹터]·[핵심 사유]</b> 배지, 관찰 5선 행에 <b>섹터 배지</b></li>
+                <li>검증 픽·성적표에 <b>매수 12/02 15:35 종가 → 매도 12/03 15:35 종가</b>처럼 <b>매수 → 매도 기준 시각</b>을 함께 표기</li>
+                <li>날짜를 옮겨도 보던 탭 유지(기본 탭은 첫 진입에만 권한으로 결정) · 특징주 기록 없는 날짜는 탭 글자를 흐리게</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.20</b><i>2026.12.03</i></div>
+              <ul>
+                <li>심플에 <b>💬 오늘의 한마디(유동성 체온)</b> — 지수 등락 대신 <b>2,000억↑ 종목 수</b>와 유동성 체급(활황·보통·얇은 장)을 먼저 읽게 한다</li>
+                <li><b>✨ 오늘의 특징주</b> — 종목·등락률·거래대금에 <b>1줄 사유</b>와 <b>더보기</b>(최대 12종목), 2,000억↑는 앰버 강조</li>
+                <li>특징주 기록이 없는 날(12/2 이전)은 <b>과거 관찰 5선 폴백 없이</b> 섹션을 숨긴다 — 무료 카드에 유료 데이터가 섞이지 않게</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.19</b><i>2026.12.03</i></div>
+              <ul>
+                <li>관찰 5선 <b>안전장치</b> — <b>⚠️ 추격주의</b>(당일 +7%·3거래일 +15%), 카드 하단 <b>지지/이탈(-3%)</b> 1줄 바, 고점 대비 -4% 경고</li>
+                <li>종목 팝업 <b>🛡️ 진입·리스크 진단</b> 박스 — 시가 갭·윗꼬리·120봉 위치·지지선·이탈선을 한 계산으로(화면마다 숫자가 달라지지 않게)</li>
+                <li>복기 3종 — <b>📅 주도테마 캘린더</b> · <b>🏃 테마 바통터치</b> · <b>📊 내 매매 × 주도섹터 대조 복기</b></li>
+                <li>조건식 <b>⏱ 포착 시각</b> 배지 — 성적표 카드·검증 픽 행에 포착 시각 표기</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.18</b><i>2026.12.03</i></div>
+              <ul>
+                <li>스레드 <b>5개 관점 모두</b>에 <b>🔥 훅</b> 박스 — 중복 선택 체크박스로 고른 훅만 복사</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.17</b><i>2026.12.03</i></div>
+              <ul>
+                <li>스레드 <b>1. 장전</b> 카드에 <b>🔥 훅·댓글 질문</b> 박스 추가 — 훅과 댓글 질문을 한 번에 복사</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.16</b><i>2026.12.02</i></div>
+              <ul>
+                <li>종목별 <b>미니 위치 바</b> — 최근 <b>120봉</b> 고가·저가 범위 안 현재가 위치와 <b>당일</b> 저가~고가 위치, 90% 이상은 강조색</li>
+                <li>조건식 <b>충족 게이지</b> — 5칸 충족 비율, <b>주도돌파</b>는 점수 막대</li>
+                <li>고저가가 없는 종목은 <b>빈 바를 그리지 않는다</b> · 390px 카드에서 넘치지 않게 한 줄 유지</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.15</b><i>2026.12.02</i></div>
+              <ul>
+                <li>admin <b>🎛️ 조건식 노출 관리</b> — 6종을 스위치로 <b>숨김/노출</b>, 숨겨도 스캔·채점은 그대로 돌고 <b>유료 화면에서만</b> 가린다(저장 <code>app_settings.hidden_scanners</code>)</li>
+                <li><b>📊 3개월(90일) 성적표</b> 집계 — 스캔 기록을 조건식 비밀번호로 풀어 D+1 종가 채점, 표본이 모자라면 <b>집계 중(N일)</b></li>
+                <li>승률 <b>55% 미만이면 ⚠️ 55% 미만 · 숨김 권장</b>, 55% 이상이면 ✅ 배지 — 배지·스위치는 관리자 화면에만 보인다</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.14</b><i>2026.12.02</i></div>
+              <ul>
+                <li>캡처 OCR <b>첫 줄 오인식</b> 수정(코세스 → <b>비나텍</b>) · 이름 유사도(자모 한 글자 차이) 퍼지매칭 보정</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.13</b><i>2026.12.02</i></div>
+              <ul>
+                <li>매매일지 OCR <b>같은 날·같은 종목 합산</b> 옵션(기본 ON) — 수량 합·수량 가중평균 매입가/매도가, <b>N건 합산</b> 배지, 끄면 분할 체결 원본 줄로</li>
+                <li><b>보유 종목(키움 국내잔고)</b> 캡처 등록 — 종목명·매입가 파싱, 총매입÷매입가로 수량 역산, 이미 보유 중이면 추매 합산</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.12</b><i>2026.12.02</i></div>
+              <ul>
+                <li>캡처 OCR <b>종목명 깨짐</b> 대응 — 깨진 줄의 단일 셀을 <b>3배 확대</b>해 다시 읽는다</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.11</b><i>2026.12.01</i></div>
+              <ul>
+                <li><b>기능별 유료 권한 6종</b> — <b>간밤 관련주 · 관찰5선·시나리오 · 상세 · 내 종목 · 조건식 · 스레드</b>를 쿠폰 권한으로 따로 잠근다(<code>data-perm-*</code>를 첫 페인트 전에 확정)</li>
+                <li>무료는 <b>리포트 상단(미장 테마판·시황 요약)</b>·<b>심플 상단(지수·수급·주도 섹터 점유율)</b>만 — 미인증·만료는 6종 모두 잠금</li>
+                <li>앱도 나머지 4종 권한을 서버에서 확인해 적용 · 같은 날 <b>🧭 간밤 테마 재료 → 국내 관련주</b> 카드, <b>심플(결론) / 상세(전수)</b> 역할 분리, 상단 <b>🔍 종목 검색</b>(결과 클릭 시 종목 정보 팝업 먼저)</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
               <div class="cp-histv"><b>v1.10</b><i>2026.11.30</i></div>
               <ul>
                 <li><b>조건식</b> 탭 상단을 <b>3칸</b>으로 분리 — <b>포착 종목 | 📊 성적표 | 📋 검증 픽</b> (390px 폰에서도 한 줄)</li>
@@ -1023,6 +1191,20 @@
           <h3 class="cp-histsub">안드로이드 APK <span>com.wonies.today</span></h3>
           <ol class="cp-histlist">
             <li class="cp-histitem cur">
+              <div class="cp-histv"><b>v1.0.8</b><i>2026.12.02</i></div>
+              <ul>
+                <li>WebView <b>사진 선택</b>(<code>onShowFileChooser</code>) 지원 — <b>📷 캡처 등록</b>에서 갤러리가 열리고, 취소해도 다음 클릭이 먹통이 되지 않는다</li>
+                <li class="meta">asset 74,273 bytes · <code>sha256 27edb5d7…</code> · release v1.0.8(이전 v1.0.7 태그 삭제)</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
+              <div class="cp-histv"><b>v1.0.7</b><i>2026.11.30</i></div>
+              <ul>
+                <li><b>1탭 인앱 업데이트</b> — 「지금 받기」를 누르면 앱 전용 폴더로 받아 <b>시스템 설치 확인창</b>이 바로 뜬다(알 수 없는 앱 미허용이면 설정으로 보내고 복귀 시 이어받기)</li>
+                <li class="meta">build 14:40 · 74,273 bytes · <code>md5 cc5a2d30…</code></li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
               <div class="cp-histv"><b>v1.0.6</b><i>2026.11.30</i></div>
               <ul>
                 <li>브리지 <code>getDeviceId()</code> 추가 — 웹(v1.8)이 기기 쿠폰 ID(<b>ANDROID_ID</b>)를 받아 <code>get_market_data</code> RPC 로 핵심 데이터를 받는다</li>
