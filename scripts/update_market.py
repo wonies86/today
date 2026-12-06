@@ -1431,8 +1431,12 @@ def pre_market_update(now):
 
     by_date = {d.get("date"): d for d in old_data if d.get("date")}
     data = [by_date[k] for k in sorted(by_date, reverse=True)][:MAX_DATES]
+    # 2026-12-07 — 진단 탭이 장전(08:00~08:50)에 직전 거래일 전수 시세를 쓸 수 있게
+    #   가장 최근 다른 날짜 **하루치 allStocks 만** 남긴다(나머지는 종전대로 버린다).
+    keep_all = next((d.get("date") for d in data
+                     if d is not old_entry and d.get("allStocks")), None)
     for d in data:
-        if d is not old_entry:
+        if d is not old_entry and d.get("date") != keep_all:
             d.pop("allStocks", None)
             d.pop("charts", None)
     scrub_scan_plaintext(data)
@@ -6023,9 +6027,12 @@ def main(argv):
     by_date = {d.get("date"): d for d in old_data if d.get("date")}
     by_date[date_str] = entry
     data = [by_date[k] for k in sorted(by_date, reverse=True)][:MAX_DATES]
-    # 전 종목 시세 인덱스는 최신 날짜에만 — 지난 날짜 항목은 용량 관리를 위해 비운다
+    # 전 종목 시세 인덱스는 최신 날짜 + 직전 하루치만 — 나머지는 용량 관리를 위해 비운다
+    #   (직전 하루치는 다음 날 아침 진단 탭의 장전 폴백이 쓴다 · 2026-12-07)
+    keep_all = next((d.get("date") for d in data
+                     if d is not entry and d.get("date") != date_str and d.get("allStocks")), None)
     for d in data:
-        if d is not entry and d.get("date") != date_str:
+        if d is not entry and d.get("date") != date_str and d.get("date") != keep_all:
             d.pop("allStocks", None)
             d.pop("charts", None)
             d.pop("investorStreak", None)
