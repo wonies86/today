@@ -39,6 +39,9 @@
          종목명이 버튼·예시 문구·입력창 예시로 노출되지 않는다(종목은 사용자가 직접 검색).
        · 2026-12-06 v1.33 — 화면 문구에서 내부 파일명(data.json·charts.json)을 걷어냈다.
          안내문은 '실측 데이터 기준'·'포착 기록 × 일봉 실측값'처럼 쓰고, fetch 경로·주석은 그대로 둔다.
+       · 2026-12-06 v1.34 — 지난 날짜 관찰 5선 카드는 정규장 마감 종가(krxClose/krxChg)를 먼저 보여 주고,
+         카드마다 지금 숫자의 기준('15:30 정규장 마감 기준' / '20:00 NXT 마감 시세 기준')을 작게 적는다.
+         정규장 뒤 갱신이 만든 애프터 값이 '정규장 마감' 숫자처럼 읽히던 혼동을 없앤다.
        (2026-11-28 숨은 탭 · 2026-11-29 쿠폰별 권한 · 2026-12-05 진단 신설·스레드 관리자 전용 · 진단 전체 공개 · 진단 노출 스위치) */
     var allowSc = false, allowTh = false, allowDg = true, appP = null;
     var admOn = false;
@@ -1102,6 +1105,8 @@
   }
   .pick-meta{display:flex;flex-wrap:wrap;gap:2px 7px;font-size:9.5px;color:var(--mute);font-weight:650;font-variant-numeric:tabular-nums}
   .pick-meta b{color:var(--ink-2);font-weight:750}
+  /* v1.34 — 카드 시세 기준(정규장 마감 / NXT 애프터 마감) 한 줄 */
+  .pick-basis{flex:1 0 100%;display:block;font-size:9px;font-weight:600;color:#9aa4b8;letter-spacing:-.01em}
   .pick-chg{
     flex:0 0 auto;
     font-size:14px;
@@ -2724,6 +2729,11 @@
 #viewSimple .wr-mc{
   display:block;margin-top:1px;font-size:9px;font-weight:650;color:var(--mute);
   font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+/* v1.34 — 카드 시세 기준(15:30 정규장 마감 / 20:00 NXT 마감) — 시총 줄 아래 한 줄 */
+#viewSimple .wr-basis{
+  display:block;margin-top:1px;font-size:8.5px;font-weight:600;color:#9aa4b8;letter-spacing:-.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis
 }
 #viewSimple .watch li.has-why .wr{
   padding-bottom:1px
@@ -6588,7 +6598,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.33 · 2026.12.06<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.34 · 2026.12.06<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -10642,6 +10652,29 @@ const REPORT_DATA = [
     });
   }
 
+  /* ---------------- 카드 시세 기준 (v1.34) ----------------
+     · 지난 날짜(!isLatest) 카드에 정규장 종가(krxClose/krxChg)가 있으면 그 값을 먼저 보여 준다.
+       정규장 마감(15:30) 뒤의 자동 갱신은 price/chg 가 NXT 애프터 시세라, 그대로 그리면
+       화면이 말하는 '정규장 마감'과 숫자가 어긋나 값이 덮인 것처럼 읽힌다(12/2 대원전선).
+     · 숫자 옆에 그 숫자의 기준을 작게 적는다 — '15:30 정규장 마감 기준' /
+       '20:00 NXT 마감 시세 기준' 처럼 data.json 의 priceBasis 를 그대로 쓴다.
+     · krx 값이 없는 날은 price/chg 그대로 — 없는 값을 만들지 않는다. */
+  function watchQuote(report, w) {
+    const latest = REPORT_DATA[0];
+    const isLatest = !!(latest && report && report.date === latest.date);
+    const hasKrx = !isLatest && w && w.krxClose != null && String(w.krxClose).trim() !== "" &&
+      w.krxChg != null && w.krxChg !== "" && !isNaN(Number(w.krxChg));
+    const basis = String((report && report.priceBasis) || "").trim();
+    if (hasKrx) {
+      return { price: String(w.krxClose) + "원",
+               priceNum: Number(String(w.krxClose).replace(/[^0-9.]/g, "")) || null,
+               chg: w.krxChg, basis: "15:30 정규장 마감 기준", krx: true };
+    }
+    return { price: w && w.price ? String(w.price) + "원" : ((w && w.turnover) || ""),
+             priceNum: Number(String((w && w.price) || "").replace(/[^0-9.]/g, "")) || null,
+             chg: w && w.chg, basis: basis, krx: false };
+  }
+
   function renderWatchlist(report) {
     paintWatchMeta(report);
     const box = $("#watchList");
@@ -10649,10 +10682,11 @@ const REPORT_DATA = [
     (report.watchlist || []).forEach((w) => {
       const pat = patOf(w);
       const card = el("article", "pick");
+      const q = watchQuote(report, w);
       card.setAttribute("role", "button");
       card.setAttribute("tabindex", "0");
       card.setAttribute("aria-haspopup", "dialog");
-      card.setAttribute("aria-label", w.name + " 차트 기술적 분석 보기 · " + pct(w.chg) +
+      card.setAttribute("aria-label", w.name + " 차트 기술적 분석 보기 · " + pct(q.chg) +
         (pat ? " · 종가배팅 " + pat.label : ""));
       const mc = watchMc(w, report);
       let h =
@@ -10665,16 +10699,17 @@ const REPORT_DATA = [
               "<span>" + esc(w.turnoverRank || "") + "</span>" +
               (mc ? '<span>시총 <b>' + esc(mc.mc == null ? "—" : domMcapText(mc.mc)) +
                 '</b> · 회전율 <b>' + esc(mc.tp == null ? "—" : domTurnText(mc.tp)) + "</b></span>" : "") +
+              (q.basis ? '<span class="pick-basis">' + esc(q.basis) + "</span>" : "") +
             "</span>" +
           "</span>" +
-          '<span class="pick-chg ' + dir(w.chg) + '">' + pct(w.chg) + "</span>" +
+          '<span class="pick-chg ' + dir(q.chg) + '">' + pct(q.chg) + "</span>" +
         "</span>";
       /* 종가배팅 패턴 배지 — 카드 상단, 한 줄 폭에 맞춤 */
       if (pat) h += patBadge(pat, "pick-pat");
       /* 선정 이유 — 기본 1줄, 누르면 부연설명 펼침 */
       if (w.why) h += '<span class="pick-why sum" data-sum>' + sumInner(esc(w.why), esc(sumOf(w, "why"))) + "</span>";
       /* 미니 위치 바 — 120봉·당일을 두 줄로 (charts.json 고저가 있는 종목만) */
-      h += miniBarsHTML(report, w.ticker, w.price, { col: true });
+      h += miniBarsHTML(report, w.ticker, q.priceNum || w.price, { col: true });
       /* 🛡️ 진입 안전장치 — ⚠️ 추격주의 · 지지/이탈(-3%) (2026-12-03) */
       h += irBarHTML(report, w, { tag: "span", cls: "pick-risk" });
       h += '<span class="pick-foot">' +
@@ -15816,6 +15851,7 @@ const REPORT_DATA = [
     paintWatchMeta(report);
     box.innerHTML = (report.watchlist || []).map((w, i) => {
       const pat = patOf(w);
+      const q = watchQuote(report, w);
       /* 종가배팅 패턴 배지·가격·등락이 한 줄에 다 있으면 이름이 너무 짧아진다 —
          둘 다 있는 종목은 수급 배지를 아래 설명 줄 맨 앞으로 내린다(정보는 그대로) */
       const stb = streakBadgeHTML(report, w.name, w.ticker, 1);
@@ -15829,11 +15865,12 @@ const REPORT_DATA = [
             '<span class="wr-top"><span class="wr-name">' + esc(w.name) + "</span>" +
               (inline ? stb : "") +
               (pat ? patBadge(pat, "wr-pat") : "") +
-              '<span class="wr-price">' + esc(w.price ? w.price + "원" : (w.turnover || "")) + "</span>" +
-              '<span class="wr-chg ' + sDir(w.chg) + '">' + sPct(w.chg) + "</span></span>" +
+              '<span class="wr-price">' + esc(q.price) + "</span>" +
+              '<span class="wr-chg ' + sDir(q.chg) + '">' + sPct(q.chg) + "</span></span>" +
             (mc || w.sector ? '<span class="wr-mc">' +
               (w.sector ? '<b class="wr-sec" title="속한 섹터">' + esc(String(w.sector)) + "</b>" : "") +
               (mc ? esc(mc.text) : "") + "</span>" : "") +
+            (q.basis ? '<span class="wr-basis">' + esc(q.basis) + "</span>" : "") +
           "</span>" +
           '<span class="wr-go" aria-hidden="true">›</span>' +
         "</button>" +
@@ -15842,7 +15879,7 @@ const REPORT_DATA = [
           (!inline && stb ? '<span class="wr-stb-lead">' + stb + "</span>" : "") +
           sumInner(esc(w.why), esc(sumOf(w, "why"))) + "</div>" : "") +
         /* 미니 위치 바 — 120봉·당일 (charts.json 고저가 있는 종목만) */
-        miniBarsHTML(report, w.ticker, w.price, { cls: "mbar-simple" }) +
+        miniBarsHTML(report, w.ticker, q.priceNum || w.price, { cls: "mbar-simple" }) +
         /* 🛡️ 1줄 안전장치 — ⚠️ 추격주의 · 지지/이탈(-3%) (2026-12-03) */
         irBarHTML(report, w, { cls: "wr-risk" }) +
       "</li>";

@@ -5246,6 +5246,13 @@ def merge_entry(new, old):
     #   · 지키는 것은 확정된 정규장 값(day·krxClose·krxChg)뿐 — 가격(price)·등락률(chg)은
     #     애프터 시세로 두고 priceBasis 가 기준을 말한다.
     if written_after_close(old):
+        #   · 같은 확정값이 하나 더 있다 — 주도 섹터 점유율(sectorDominance)과 거래대금·회전율(turnover).
+        #     화면·문구는 "점유율은 정규장 마감 집계"라고 말하는데, 20:50 갱신이 +2%↑ 종목 유니버스를
+        #     애프터 시세로 다시 세면 정규장 1위 섹터가 뒤집힌다(12/2 반도체 56% → 전력기기 25.4%).
+        #     sectorDominance 안의 turnover(시총 대비 회전율)도 이 블록째로 지킨다(2026-12-06 v1.34).
+        for f in ("sectorDominance", "turnover"):
+            if old.get(f) is not None:
+                out[f] = old[f]
         closed_keep = {w.get("name"): w for w in (old.get("watchlist") or [])
                        if isinstance(w, dict)}
         for w in (out.get("watchlist") or []):

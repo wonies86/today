@@ -907,13 +907,22 @@
         <summary>
           <span class="cp-histico" aria-hidden="true">📦</span>
           <span>버전 업데이트 히스토리</span>
-          <span class="cp-histnow">v1.33 · APK v1.0.8</span>
+          <span class="cp-histnow">v1.34 · APK v1.0.8</span>
           <span class="cp-histchev" aria-hidden="true"></span>
         </summary>
         <div class="cp-histbody">
           <h3 class="cp-histsub">웹 대시보드 <span>wonies86.github.io/today</span></h3>
           <ol class="cp-histlist">
             <li class="cp-histitem cur">
+              <div class="cp-histv"><b>v1.34</b><i>2026.12.06</i></div>
+              <ul>
+                <li><b>지난 날짜 관찰 5선</b> 카드는 <b>정규장 마감 종가</b>(<code>krxClose</code>/<code>krxChg</code>)를 먼저 보여 준다 — 정규장 뒤 자동 갱신이 <b>NXT 애프터 값</b>으로 덮어도 15:30 확정 종가로 읽힌다</li>
+                <li>카드마다 지금 숫자의 기준을 작게 표기 — <b>15:30 정규장 마감 기준</b> / <b>20:00 NXT 마감 시세 기준</b>(<code>priceBasis</code>) · 최신 날짜·애프터 기준도 함께 적어 혼동 제거</li>
+                <li>자동 갱신이 정규장 마감 뒤에 <b>주도 섹터 점유율</b>(<code>sectorDominance</code>)·<b>회전율</b>(<code>turnover</code>)을 애프터 재계산으로 덮지 않게 보존 — 12/2처럼 1위 섹터가 뒤집히지 않는다</li>
+                <li>과거 <b>12/1~12/4</b> 관찰 5선의 <code>day</code>·<code>krxClose</code>·<code>krxChg</code>를 그 날 <b>15:3x~15:5x 정규장 확정 스냅샷</b>으로 복원(예: 12/2 대원전선 <b>11,020원 +29.95%</b>)</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
               <div class="cp-histv"><b>v1.33</b><i>2026.12.06</i></div>
               <ul>
                 <li>화면 문구에서 내부 파일명(<code>data.json</code>·<code>charts.json</code>)을 걱어낸다 — <b>전수 데이터</b>·<b>특징주 하단</b>은 <b>실측 데이터 기준</b>, <b>채점 기준표</b>는 <b>포착 기록 × 일봉 실측값</b></li>
