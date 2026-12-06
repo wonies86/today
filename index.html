@@ -47,6 +47,7 @@
        · 2026-12-07 v1.35 — 전일 항목이 휴장일(주말·공휴일)이면 지수 스트립·장전 브리핑의
          '전일 종가' 라벨을 그 항목에 적힌 기준 거래일로 바꾼다. 12/5(토) 휴장 뒤 12/7 화면에
          '12/5 정규장 종가'가 뜨던 표기를 '12/4 정규장 종가'로 바로잡는다(숫자는 그대로).
+         특징주 빈 안내 문구도 '12/2부터 쌓입니다' 대신 '그날 리포트가 반영되면 채워집니다'로 바꿨다.
        (2026-11-28 숨은 탭 · 2026-11-29 쿠폰별 권한 · 2026-12-05 진단 신설·스레드 관리자 전용 · 진단 전체 공개 · 진단 노출 스위치) */
     var allowSc = false, allowTh = false, allowDg = true, appP = null;
     var admOn = false;
@@ -6226,7 +6227,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
         <div class="t3-panel" id="sT3-feat" role="tabpanel" aria-labelledby="sT3b-feat">
           <p class="t3-desc">오늘 돈 몰리고 급등한 상위 종목과 1줄 상승 사유 (스냅샷 기준)</p>
           <p class="t3-meta" id="sFeatMeta"></p>
-          <p class="t3-empty" id="sFeatEmpty" hidden>이 날짜엔 특징주 기록이 없습니다 — ✨ 특징주는 <b>12/2</b>부터 쌓입니다.</p>
+          <p class="t3-empty" id="sFeatEmpty" hidden>이 날짜엔 특징주 기록이 아직 없습니다 — 그날 리포트가 반영되면 채워집니다.</p>
           <ol class="feat-list" id="sFeatList"></ol>
           <button type="button" class="feat-more" id="sFeatMore" aria-expanded="false" aria-controls="sFeatList" hidden></button>
           <p class="feat-foot" id="sFeatFoot">시세·거래대금 실측 데이터 기준 · 매수 추천 아님</p>
