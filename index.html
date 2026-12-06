@@ -51,6 +51,12 @@
        · 2026-12-07 v1.36 — 관리자 화면(admin.html)만 정리했다. 상단 5탭(📌 범위 · 🧵 스레드 ·
          🎛️ 노출관리 · 🎟️ 쿠폰 · 📊 추이)으로 나누고, 여기(?admin=1)의 관리자 스레드 화면을
          admin.html 스레드 탭으로 옮겼다. 이 파일(공개 화면)의 코드와 동작은 v1.35 그대로다.
+       · 2026-12-07 v1.37 — `진단` 탭을 '지금 살까·버틸까·손절할까' 행동 판정 전용으로 고도화.
+         (1) 오늘 allStocks 가 빈 장전(08:30)에 '종목을 찾지 못했습니다'가 뜨던 문제 — 마지막으로
+         채워진 거래일로 폴백하고 '12/4 종가 기준'을 헤더·푸터·가격 옆에 적는다.
+         (2) 시간대(장전·장중·장후·NXT·야간)별 문구 + 미장 역풍(-2%↓)/순풍(+1.5%↑) 반영.
+         (3) 카드 상단에 포지션(보유 중·종배 진입·추매 고민)별 판정 배지와 1줄 결론.
+         (4) 지지·저항은 리포트 기술 지표 → 없으면 일봉 5일 저점·20일 고점 실측(추정 숫자 금지).
        (2026-11-28 숨은 탭 · 2026-11-29 쿠폰별 권한 · 2026-12-05 진단 신설·스레드 관리자 전용 · 진단 전체 공개 · 진단 노출 스위치) */
     var allowSc = false, allowTh = false, allowDg = true, appP = null;
     var admOn = false;
@@ -5636,6 +5642,41 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
     color:var(--ink-2);letter-spacing:-.02em;border-bottom:1px dashed var(--line-3)}
   .dx-verdict b{font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
 
+  /* 2026-12-07 v1.37 — 행동 판정 배지 · 1줄 결론(카드 상단) */
+  .dx-call{margin:0;padding:9px 10px 8px;border-bottom:1px dashed var(--line-3);
+    background:linear-gradient(135deg,rgba(139,92,246,.12),transparent 70%)}
+  .dx-call.up{background:linear-gradient(135deg,var(--up-soft),transparent 72%)}
+  .dx-call.down{background:linear-gradient(135deg,var(--down-soft),transparent 72%)}
+  .dx-call.amber{background:linear-gradient(135deg,var(--amber-soft),transparent 72%)}
+  .dx-callh{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .dx-callpos{padding:1px 6px;border-radius:5px;background:var(--violet);color:#fff;
+    font-size:8px;font-weight:900;letter-spacing:-.02em;white-space:nowrap}
+  .dx-callq{font-size:9px;font-weight:800;color:var(--mute);letter-spacing:-.02em}
+  .dx-callv{margin-left:auto;font-size:12.5px;font-weight:900;letter-spacing:-.04em;color:var(--slate);
+    font-variant-numeric:tabular-nums}
+  .dx-callv.up{color:var(--up)}.dx-callv.down{color:var(--down)}.dx-callv.amber{color:var(--amber)}
+  .dx-calll{margin:5px 0 0;font-size:10.5px;font-weight:750;color:var(--ink-2);line-height:1.5;letter-spacing:-.02em}
+  .dx-calll b{font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+  .dx-callw{margin:3px 0 0;font-size:8px;font-weight:750;color:var(--mute);letter-spacing:-.02em;line-height:1.4}
+
+  /* 지지 · 저항 — 실측값 */
+  .dx-lv{padding:8px 10px 0}
+  .dx-lvh{display:flex;align-items:baseline;gap:4px;font-size:8.5px;font-weight:850;color:var(--mute);
+    letter-spacing:-.02em;margin-bottom:3px}
+  .dx-lvh i{font-style:normal;margin-left:auto;font-size:8px;font-weight:750;opacity:.85}
+  .dx-lvr{display:flex;align-items:baseline;gap:5px;padding:1px 0}
+  .dx-lvr .k{flex:0 0 auto;padding:0 4px;border-radius:4px;font-size:7.5px;font-weight:900;letter-spacing:-.02em}
+  .dx-lvr .k.sup{background:var(--up-soft);color:var(--up)}
+  .dx-lvr .k.res{background:var(--down-soft);color:var(--down)}
+  .dx-lvr .v{min-width:0;font-size:9.5px;font-weight:800;color:var(--ink-2);line-height:1.4;letter-spacing:-.02em}
+  .dx-lvn{margin:3px 0 0;font-size:8.5px;font-weight:700;color:var(--mute);line-height:1.45;letter-spacing:-.02em}
+  .dx-bs{display:block;font-style:normal;font-size:7.5px;font-weight:850;color:var(--mute);letter-spacing:-.02em}
+  .dx-bsnt{display:inline-block;margin-top:2px;padding:1px 5px;border-radius:5px;
+    background:var(--amber-soft);color:var(--amber);font-size:7.5px;font-weight:850}
+  .dx-when{margin-left:auto;font-size:7.5px;font-weight:800;color:var(--violet);letter-spacing:-.02em}
+  .dx-scope{margin:7px 0 0;font-size:8.5px;font-weight:700;color:var(--mute);line-height:1.45;letter-spacing:-.02em}
+  .dx-scope b{color:var(--ink-2);font-weight:850}
+
   /* 3축 */
   .dx-axes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:8px 10px 0}
   .dx-ax{min-width:0;padding:5px 6px;border-radius:9px;border:1px solid var(--line-2);background:var(--card)}
@@ -5871,8 +5912,8 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
           <div class="dx-head-main">
             <h2 class="dx-title" id="dxTitle">미장 ↔ 국장 종목 진단</h2>
             <p class="dx-sub">
-              <span class="dx-live"><span class="dx-dot" aria-hidden="true"></span><span id="dxMode">18:00~20:00 진단 모드</span></span>
-              <span class="dx-leftch" id="dxClock">— · NXT 마감까지 —</span>
+              <span class="dx-live"><span class="dx-dot" aria-hidden="true"></span><span id="dxMode">장전 · 08:00~09:00</span></span>
+              <span class="dx-leftch" id="dxClock">— · 장 시작까지 —</span>
             </p>
           </div>
         </div>
@@ -5900,6 +5941,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
             <button type="button" class="dx-posb" data-pos="entry" aria-pressed="false">종배 진입</button>
             <button type="button" class="dx-posb" data-pos="add" aria-pressed="false">추매 고민</button>
           </div>
+          <p class="dx-scope"><b>지금 살까 · 버틸까 · 손절할까</b> 판정 전용 — 시세·차트·뉴스는 상단 <b>🔍 종목 검색</b>에서 봅니다</p>
           <p class="dx-msg" id="dxMsg" hidden></p>
         </form>
 
@@ -6607,7 +6649,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.36 · 2026.12.07<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.37 · 2026.12.07<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -25045,6 +25087,8 @@ const REPORT_DATA = [
   var FX = null, NVDA = null, NV = null, cur = null, pos = "hold", noHit = false;
   var CH = { data: null, p: null };
   var chartTried = {};   /* 일봉을 한 번 물어본 종목 — 없으면 다시 묻지 않는다(무한 재그리기 방지) */
+  var SRC = null;        /* STOCKS 를 채운 리포트 — 오늘 allStocks 가 비면 직전 거래일로 폴백(v1.37) */
+  var BASIS = "";        /* 그 시세의 기준 — '12/4 종가 기준'. 오늘 시세로 오인되지 않게 헤더·푸터에 적는다 */
 
   /* 프리장 예시값 — 사용자 시안 요청에 실린 값. 실연결 전까지는 '예시'로 표시한다 */
   var PRE = { CRWD: -3.62, NET: -2.07 };
@@ -25101,13 +25145,65 @@ const REPORT_DATA = [
     var m = String(dateStr || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
     return m ? Number(m[2]) + "/" + Number(m[3]) : "";
   }
+  /* 그 항목의 숫자가 어느 날 기준인가 — priceBasis/asOf 에 적힌 날짜(12/4)를 읽는다 */
+  function basisDate(day) {
+    var txt = String((day && (day.priceBasis || day.asOf)) || "");
+    var m = txt.match(/(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return Number(m[2]) + "/" + Number(m[3]);
+    m = txt.match(/(\d{1,2})\/(\d{1,2})/);
+    if (m) return Number(m[1]) + "/" + Number(m[2]);
+    return null;
+  }
+  function basisOf(day) {
+    var bd = basisDate(day) || mmdd(day && day.date);
+    return bd ? bd + " 종가 기준" : "직전 거래일 종가 기준";
+  }
+  /* 지금이 어느 장인가 — 장전/장중/장후/NXT/야간(v1.37) */
+  function kstNow() {
+    var now = new Date();
+    return new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000);
+  }
+  function sessionOf() {
+    var d = kstNow(), m = d.getHours() * 60 + d.getMinutes(), w = d.getDay();
+    var wk = (w === 0 || w === 6);
+    if (m >= 480 && m < 540) return { k: "pre", label: "장전", time: "08:00~09:00", wk: wk };
+    if (m >= 540 && m < 930) return { k: "reg", label: "장중", time: "09:00~15:30", wk: wk };
+    if (m >= 930 && m < 1080) return { k: "post", label: "장후", time: "15:30~18:00", wk: wk };
+    if (m >= 1080 && m < 1200) return { k: "nxt", label: "NXT 진단", time: "18:00~20:00", wk: wk };
+    return { k: "night", label: "야간", time: "20:00~08:00", wk: wk };
+  }
   /* 이 탭은 전체 공개 — 관리자 판정 없이 동작한다(2026-12-05) */
 
   /* ---------- data ---------- */
   function build() {
     STOCKS = {}; ORDER = []; SECTOR = {}; USX = {};
     NASD = null; SPX = null; SOX = null; FX = null; NVDA = null; NV = null;
-    var all = D.allStocks || [];
+    SRC = D; BASIS = "";
+
+    /* ① 시세 — 오늘 allStocks 가 아직 비어 있으면(장전) 마지막으로 채워진 거래일을 쓴다.
+       · 12/7 08:30 장전처럼 오늘 allStocks 가 빈 날 '종목을 찾지 못했습니다'가 뜨던 문제(v1.37).
+       · 숫자는 그 거래일 종가이므로 BASIS 에 '12/4 종가 기준'처럼 남긴다(오늘 시세로 오인 금지). */
+    var all = (D.allStocks && D.allStocks.length) ? D.allStocks : null;
+    if (!all) {
+      var rows = (typeof REPORT_DATA !== "undefined" && REPORT_DATA) ? REPORT_DATA : [];
+      var ref = null;
+      var upto = String(D.date || "9999-99-99");
+      for (var ri = 0; ri < rows.length; ri++) {
+        var it = rows[ri];
+        if (!it || !it.allStocks || !it.allStocks.length) continue;
+        if (String(it.date) > upto) continue;   /* 과거 날짜를 볼 때 뒤 날짜 숫자를 끌어오지 않는다 */
+        if (!ref || String(it.date) > String(ref.date)) ref = it;
+      }
+      if (ref) { all = ref.allStocks; SRC = ref; } else all = [];
+    }
+    if (SRC !== D) {
+      BASIS = basisOf(SRC);
+    } else {
+      /* 휴장일 항목(12/5 토)은 숫자가 직전 거래일 종가 — 기준 거래일을 적는다 */
+      var bd = basisDate(D);
+      BASIS = (bd && bd !== mmdd(D.date)) ? bd + " 종가 기준" : "";
+    }
+
     all.forEach(function (a) {
       var s = {
         code: a[0], name: a[1], market: a[2], price: a[3], chg: a[4],
@@ -25115,7 +25211,8 @@ const REPORT_DATA = [
       };
       STOCKS[s.name] = s; ORDER.push(s.name);
     });
-    (D.watchlist || []).forEach(function (w) {
+    var WL = (D.watchlist && D.watchlist.length) ? D.watchlist : ((SRC && SRC.watchlist) || []);
+    WL.forEach(function (w) {
       var s = STOCKS[w.name];
       if (!s) { s = STOCKS[w.name] = { name: w.name, code: w.ticker, market: w.market, sector: w.sector }; ORDER.push(w.name); }
       s.wl = w;
@@ -25123,7 +25220,8 @@ const REPORT_DATA = [
       if (s.chg == null) s.chg = w.chg;
       if (!s.sector) s.sector = w.sector;
     });
-    (D.featuredStocks || []).forEach(function (f) {
+    var FEAT = (D.featuredStocks && D.featuredStocks.length) ? D.featuredStocks : ((SRC && SRC.featuredStocks) || []);
+    FEAT.forEach(function (f) {
       var s = STOCKS[f.name];
       if (!s) { s = STOCKS[f.name] = { name: f.name, code: f.code, market: f.market, sector: f.sector }; ORDER.push(f.name); }
       s.feat = f;
@@ -25141,8 +25239,10 @@ const REPORT_DATA = [
       var o = SECTOR[k]; o.avg = o.v ? o.w / o.v : null;
     });
 
-    ((D.usMarket && D.usMarket.sectors) || []).forEach(function (x) { USX[x.name] = x; });
-    ((D.usMarket && D.usMarket.indices) || []).forEach(function (x) {
+    var UM = D.usMarket || (SRC && SRC !== D ? SRC.usMarket : null) || null;
+    var OT = D.overnightThemes || (SRC && SRC !== D ? SRC.overnightThemes : null) || null;
+    ((UM && UM.sectors) || []).forEach(function (x) { USX[x.name] = x; });
+    ((UM && UM.indices) || []).forEach(function (x) {
       if (/나스닥/.test(x.name)) NASD = x;
       if (/S&P/.test(x.name)) SPX = x;
       if (/SOX|반도체/.test(x.name)) SOX = { pct: x.chg, value: x.value };
@@ -25151,7 +25251,7 @@ const REPORT_DATA = [
       (USX["AI 칩·설계"].stocks || []).forEach(function (t) { if (t.ticker === "NVDA") NVDA = t; });
     }
     /* 엔비디아 현재가 — 간밤 테마 재료의 미국 반응 칩에서 가져온다 */
-    ((D.overnightThemes && D.overnightThemes.items) || []).forEach(function (it) {
+    ((OT && OT.items) || []).forEach(function (it) {
       (it.us || []).forEach(function (x) { if (!NV && /NVDA/.test(String(x.k))) NV = x.s; });
     });
     if (!SOX) SOX = { pct: null, value: null };
@@ -25164,7 +25264,8 @@ const REPORT_DATA = [
     if (m) FX = { v: Number(m[1].replace(/,/g, "")), d: m[2] ? Number(m[2]) : null };
   }
 
-  /* 일봉 — 관찰 종목은 리포트 안에, 나머지는 charts.json 1회 로드(브라우저 캐시)로 채운다 */
+  /* 일봉 — 관심 종목은 리포트 안에, 나머지는 charts.json 1회 로드(브라우저 캐시)로 채운다.
+     · 기준 날짜는 화면에 싣고 있는 리포트(SRC) — 장전 폴백이면 그 거래일(12/4) 일봉이다. */
   function ensureCharts() {
     if (CH.data) return Promise.resolve(CH.data);
     if (CH.p) return CH.p;
@@ -25186,17 +25287,24 @@ const REPORT_DATA = [
     })().then(function (d) { CH.p = null; return d; });
     return CH.p;
   }
-  function chartBar(s) {
-    if (!CH.data || !s.code) return null;
+  function chartDay() {
+    if (!CH.data) return null;
+    var want = (SRC && SRC.date) || D.date;
+    if (want && CH.data[want]) return CH.data[want];
     var day = null;
-    if (D.date && CH.data[D.date]) day = CH.data[D.date];
-    else {
-      var ks = Object.keys(CH.data).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k); }).sort();
-      for (var i = 0; i < ks.length; i++) if (ks[i] <= (D.date || "9999")) day = CH.data[ks[i]];
-    }
-    if (!day || !day.stocks || !day.stocks[s.code]) return null;
+    var ks = Object.keys(CH.data).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k); }).sort();
+    for (var i = 0; i < ks.length; i++) if (ks[i] <= (want || "9999")) day = CH.data[ks[i]];
+    return day;
+  }
+  function chartBars(s) {
+    var day = chartDay();
+    if (!day || !day.stocks || !s.code) return null;
     var arr = day.stocks[s.code];
-    if (!arr || arr.length < 2) return null;
+    return (arr && arr.length >= 2) ? arr : null;
+  }
+  function chartBar(s) {
+    var arr = chartBars(s);
+    if (!arr) return null;
     var last = arr[arr.length - 1], prev = arr[arr.length - 2];
     return { open: last[0], high: last[1], low: last[2], close: last[3], prevClose: prev ? prev[3] : null };
   }
@@ -25227,6 +25335,43 @@ const REPORT_DATA = [
       fromHigh: (close / lv.high - 1) * 100,
       peak: prev ? (lv.high / prev - 1) * 100 : null,
       closePct: prev ? (close / prev - 1) * 100 : null
+    };
+  }
+
+  /* ---------- 지지 · 저항 (실측 데이터만) ----------
+     · 리포트 기술 지표(s.wl.technical.support/resistance)가 있으면 그 문장을 그대로 쓴다.
+     · 없으면 일봉에서 최근 5거래일 저점(단기 지지·손절 기준)과 20거래일 고점(1차 저항)을 계산한다.
+     · 일봉도 없으면 null — 추정 숫자를 만들지 않고 화면에는 '일봉 데이터 없음'을 적는다. */
+  function firstNum(txt) {
+    var m = String(txt == null ? "" : txt).match(/([\d][\d,]{2,})/);
+    return m ? numOf(m[1]) : null;
+  }
+  function tokenOf(v) {
+    if (!v) return null;
+    var t = String(v).split("·")[0].replace(/\([^)]*\)/g, "").trim();
+    return t || null;
+  }
+  function levelsOf(s) {
+    var tech = (s.wl && s.wl.technical) || {};
+    if (tech.support || tech.resistance) {
+      return {
+        sup: tech.support ? String(tech.support) : null,
+        res: tech.resistance ? String(tech.resistance) : null,
+        src: "리포트 기술 지표",
+        low: null, high: null
+      };
+    }
+    var arr = chartBars(s);
+    if (!arr || arr.length < 5) return null;
+    var n5 = arr.slice(-5), n20 = arr.slice(-20);
+    var lo = null, hi = null;
+    n5.forEach(function (b) { if (b[2] != null && (lo == null || b[2] < lo)) lo = b[2]; });
+    n20.forEach(function (b) { if (b[1] != null && (hi == null || b[1] > hi)) hi = b[1]; });
+    if (lo == null && hi == null) return null;
+    return {
+      sup: lo == null ? null : num(lo) + "원(5일 저점)",
+      res: hi == null ? null : num(hi) + "원(" + Math.min(20, arr.length) + "일 고점)",
+      low: lo, high: hi, src: "일봉 " + Math.min(20, arr.length) + "거래일 실측"
     };
   }
 
@@ -25389,6 +25534,21 @@ const REPORT_DATA = [
     "IT서비스": "하이퍼스케일러", "통신장비": "보안·양자암호", "제약": "헬스케어·바이오",
     "헬스케어": "헬스케어·바이오", "자동차": "소비재·음식료"
   };
+  /* 리포트의 미장 업종 이름과 data.json 섹터 키가 다를 때 실제 키를 찾는다(v1.37) */
+  var SECALIAS = {
+    "보안·양자암호": ["보안", "양자컴퓨팅"],
+    "파운드리·장비": ["반도체 장비", "AI 칩·설계"],
+    "헬스케어·바이오": ["헬스케어·방어"],
+    "소비재·음식료": ["소비재·필수소비"],
+    "하이퍼스케일러": ["하이퍼스케일러", "클라우드·서버"]
+  };
+  function usSector(key) {
+    if (!key) return null;
+    if (USX[key]) return key;
+    var alt = SECALIAS[key] || [];
+    for (var i = 0; i < alt.length; i++) if (USX[alt[i]]) return alt[i];
+    return null;
+  }
   function usRef(s) {
     var blob = [s.sector, s.wl && s.wl.sector, s.wl && s.wl.why, s.feat && s.feat.reason]
       .join(" ").toLowerCase();
@@ -25396,13 +25556,16 @@ const REPORT_DATA = [
     if (/보안|pqc|양자|암호/.test(blob) && USX["보안·양자암호"]) {
       base = { key: "보안·양자암호", label: "보안·양자암호", pct: USX["보안·양자암호"].avgPct };
     } else {
-      var key = SECMAP[s.sector];
-      if (key === "SOX") base = { key: "SOX", label: "SOX(반도체)", pct: SOX ? SOX.pct : null };
-      else if (key && USX[key]) base = { key: key, label: key, pct: USX[key].avgPct };
+      var want = SECMAP[s.sector] || null;
+      var key = usSector(want);
+      if (want === "SOX") base = { key: "SOX", label: "SOX(반도체)", pct: SOX ? SOX.pct : null };
+      else if (key) base = { key: key, label: key, pct: USX[key].avgPct };
       else base = { key: null, label: "나스닥", pct: NASD ? NASD.chg : null };
     }
-    /* 실시간 시세가 있으면 같은 업종의 프리장·시간외 평균을 먼저 쓴다 */
-    var g = liveGroupFor(base, s), lp = groupPct(g);
+    /* 실시간 시세가 있으면 같은 업종의 프리장·시간외 평균을 먼저 쓴다.
+       · 미장이 닫힌(CLOSED) 때는 프리장 평균이 직전 마감값과 같으니 마감값을 그대로 쓴다(오인 방지) */
+    var g = (LIVE && LIVE.state !== "CLOSED") ? liveGroupFor(base, s) : null;
+    var lp = groupPct(g);
     if (g && lp != null) return { key: base.key, label: g.label, pct: lp, live: true, group: g };
     return base;
   }
@@ -25470,7 +25633,12 @@ const REPORT_DATA = [
     };
     if (u > 0 && k > 0) return {
       tag: "순풍", tone: "up",
-      line: "미 " + us.label + " " + uTxt + " · 국장 " + esc(secName) + " " + tTxt + " — 재료와 수급이 같은 방향입니다."
+      line: "미 " + us.label + " " + uTxt + " · 국장 " + esc(secName) + " " + tTxt +
+        (u >= 1.5 ? " — 순풍, 지지 확인 뒤 분할." : " — 재료와 수급이 같은 방향입니다.")
+    };
+    if (u <= -2 && k > 0) return {
+      tag: "역풍 버팀", tone: "amber",
+      line: "미 " + us.label + " " + uTxt + " 역풍인데 국장 " + esc(secName) + j + tTxt + " — 재료 없이 버티는 자리, 종배·추매는 보수적으로."
     };
     if (u < 0 && k > 0) return {
       tag: "수급 단독", tone: "amber",
@@ -25547,28 +25715,132 @@ const REPORT_DATA = [
       }).join("") + "</div>";
   }
 
-  /* ---------- 내 상황 액션 ---------- */
-  function actionOf(s, hz, sh) {
-    var sup = (s.wl && s.wl.technical && s.wl.technical.support) ? String(s.wl.technical.support) : null;
+  /* ---------- 내 상황 액션 ----------
+     · 시간대(장전/장중/장후/NXT/야간)와 미장 방향(역풍 -2%↓ / 순풍 +1.5%↑)을 같이 본다(v1.37).
+       아직 열지도 않은 시간대 문구('오늘 밤 NXT …')를 아침 장전에 내지 않는다. */
+  function actionOf(s, us, hz, sh, sess, lv) {
+    var level = tokenOf(lv && lv.sup);
+    var sup = level ? level + " 지지" : "5일 저점 지지";
     var overheat = (hz.pct >= 40) || (sh && sh.fromHigh <= -8);
-    if (pos === "add") {
-      return overheat
-        ? "NXT 야간장 추매는 비추천 — 기존 물량 보수적 유지 후 다음 거래일 시초가 눌림 확인"
-        : "추매는 서두르지 않기 — " + (sup ? sup.split("·")[0] + " 지지 확인 뒤 " : "지지 확인 뒤 ") + "다음 거래일 시초가에서 분할";
-    }
+    var head = (us.pct != null && us.pct <= -2);
+    var tail = (us.pct != null && us.pct >= 1.5);
+    var wind = "미 " + us.label + " " + ps1(us.pct);
+    var k = (sess && sess.k) || "night";
+
     if (pos === "entry") {
-      return overheat
-        ? "오늘 밤 진입은 비추천 — 다음 거래일 시초가 눌림에서 분할 진입"
-        : "NXT 마감 전 소액 분할 — " + (sup ? sup.split("·")[0] + " 이탈이면 관망" : "지지 이탈이면 관망");
+      if (k === "pre") {
+        if (head) return wind + " 역풍 — 시초가 갭 확인 전 진입 보류, 눌림 뒤 분할";
+        if (overheat) return "시초가 급등 추격 금지 — 갭 열리면 관망, 눌림 확인 뒤 분할";
+        return "시초가 갭·눌림 확인 뒤 대응 — " + sup + " 위에서만 소액 분할" +
+          (tail ? " (미 " + us.label + " " + ps1(us.pct) + " 순풍)" : "");
+      }
+      if (k === "reg") {
+        if (overheat) return "지금 추격 금지 — " + sup + " 확인 뒤 분할, 이탈이면 관망";
+        if (head) return wind + " 역풍 — 지금 진입 보류, " + sup + " 확인 뒤 분할";
+        return "눌림 분할 — " + sup + " 위에서만, 이탈이면 관망";
+      }
+      if (k === "post") {
+        if (head || overheat) return "종가 확인 전 진입 보류 — 다음 거래일 시초가 눌림에서 분할";
+        return "종가가 " + sup + " 위면 소액 분할, 아래면 관망";
+      }
+      if (k === "nxt") {
+        if (overheat) return "오늘 밤 NXT 진입은 비추천 — 다음 거래일 시초가 눌림에서 분할";
+        if (head) return wind + " 역풍 — NXT 진입 보류, 다음 거래일 시초 확인";
+        return "NXT 마감 전 소액 분할 — " + sup + " 이탈이면 관망";
+      }
+      return "야간 거래는 얇습니다 — 다음 거래일 시초가 갭·눌림 확인 뒤 분할";
     }
-    return overheat
-      ? "추가 매수 없이 보유 — " + (sup ? sup.split("·")[0] + " 유지 여부만 확인" : "지지 유지 여부만 확인") + ", 이탈 시 다음 거래일 시초까지 관망"
-      : "보유 유지 — 20:00 공시와 밤 미장 마감 방향만 확인";
+
+    if (pos === "add") {
+      if (k === "pre") {
+        if (head) return wind + " 역풍 — 추매 없이 지지 이탈이면 일부 정리 검토";
+        if (overheat) return "추매 금지 — 시초가 갭이 열리면 오히려 일부 정리 검토";
+        return "시초가 눌림에서만 소액 추매 — " + sup + " 위에서 분할";
+      }
+      if (k === "reg") {
+        if (overheat) return "추매 없음 — 지금은 눌림을 기다립니다 (" + sup + " 확인)";
+        if (head) return wind + " 역풍 — 추매 보류, " + sup + " 확인 뒤 분할";
+        return sup + " 확인 뒤 소액 추매, 이탈이면 보류";
+      }
+      if (k === "post") {
+        if (head || overheat) return "추매 보류 — 종가와 내일 시초가 확인 뒤 판단";
+        return "종가가 " + sup + " 위면 소액 추매, 아래면 보류";
+      }
+      if (k === "nxt") {
+        if (overheat) return "NXT 야간장 추매는 비추천 — 기존 물량 보수적 유지 후 다음 거래일 시초가 눌림 확인";
+        if (head) return wind + " 역풍 — NXT 추매 보류, 다음 거래일 시초 확인";
+        return "추매는 서두르지 않기 — " + sup + " 확인 뒤 다음 거래일 시초가에서 분할";
+      }
+      return "야간엔 추매하지 않습니다 — 다음 거래일 시초가 확인";
+    }
+
+    if (k === "pre") {
+      if (head) return "시초 갭 하방이면 " + sup + " 유지 여부부터 확인 — " + wind + " 역풍";
+      if (overheat) return "시초가 갭 상방이면 일부 익절 검토 — 추가 매수는 없음";
+      return "시초가 갭 확인 — " + sup + " 위면 그대로 유지";
+    }
+    if (k === "reg") {
+      if (overheat) return "추가 매수 없이 보유 — " + sup + " 유지 여부만 확인, 이탈이면 관망";
+      if (head) return "추가 매수 없이 보유 — " + wind + " 역풍, " + sup + " 지켜보기";
+      return "보유 유지 — " + sup + " 위면 그대로, 이탈이면 일부 정리";
+    }
+    if (k === "post") {
+      if (overheat) return "일부 익절 검토 — 종가가 " + sup + " 위면 나머지는 보유";
+      if (head) return "보유 유지 — 추가 매수 없이 밤 미장 방향만 확인";
+      return "보유 유지 — 종가 " + sup + " 위 확인, 밤 미장 방향만 보기";
+    }
+    if (k === "nxt") {
+      if (overheat) return "추가 매수 없이 보유 — " + sup + " 유지 여부만 확인, 이탈 시 다음 거래일 시초까지 관망";
+      return "보유 유지 — 20:00 공시와 밤 미장 마감 방향만 확인";
+    }
+    return "야간은 판단하지 않습니다 — 다음 거래일 시초가와 미장 마감 확인";
   }
-  function actionNote(s, us, krT, sh) {
+
+  /* ---------- 행동 판정 배지·1줄 결론 (카드 상단) ----------
+     · 상단 `종목 검색`(시세·차트·뉴스)과 달리 여기는 '지금 살까/버틸까/손절할까'만 답한다.
+     · 과열·미장 방향·5일 저점 이탈을 같이 보고 결론을 하나로 떨어뜨린다. */
+  function callOf(us, hz, sh, lv, s) {
+    var overheat = (hz.pct >= 40) || (sh && sh.fromHigh <= -8);
+    var head = (us.pct != null && us.pct <= -2);
+    var tail = (us.pct != null && us.pct >= 1.5);
+    var floor = lv ? (lv.low != null ? lv.low : firstNum(lv.sup)) : null;
+    var price = (s && s.price != null) ? Number(s.price) : null;
+    var broken = (floor != null && price != null && price < floor);
+    var q = pos === "hold" ? "지금 버틸까?" : pos === "entry" ? "지금 살까?" : "더 살까?";
+    var lvTxt = floor != null ? num(floor) + "원" : null;
+
+    if (pos === "entry") {
+      if (broken) return { q: q, a: "진입 관망", tone: "down", line: (lvTxt || "5일 저점") + " 아래 — 지지가 깨진 자리에 새로 사지 않습니다." };
+      if (head) return { q: q, a: "진입 보류", tone: "amber", line: "미 " + esc(us.label) + " " + pct(us.pct) + " 역풍 — 지지 확인 전 종배는 보류." };
+      if (overheat) return { q: q, a: "추격 금지", tone: "amber", line: "과열권(회전 " + p1(hz.pct) + ") — 눌림에서만 분할, 추격 없음." };
+      if (tail) return { q: q, a: "분할 진입", tone: "up", line: "미 " + esc(us.label) + " " + pct(us.pct) + " 순풍 — 지지 확인 뒤 분할." };
+      return { q: q, a: "눌림 대기", tone: "slate", line: "재료는 중립 — " + (lvTxt || "5일 저점") + " 확인 뒤 분할." };
+    }
+    if (pos === "add") {
+      if (broken) return { q: q, a: "추매 금지", tone: "down", line: (lvTxt || "5일 저점") + " 아래 — 추가 매수 대신 기존 물량 손절선부터." };
+      if (head) return { q: q, a: "추매 보류", tone: "amber", line: "미 " + esc(us.label) + " " + pct(us.pct) + " 역풍 — 추가 매수는 보류." };
+      if (overheat) return { q: q, a: "추매 보류", tone: "amber", line: "과열권(회전 " + p1(hz.pct) + ") — 추가 매수 없이 기존 물량만." };
+      if (tail) return { q: q, a: "분할 추매", tone: "up", line: "미 " + esc(us.label) + " " + pct(us.pct) + " 순풍 — " + (lvTxt || "지지") + " 확인 뒤 분할." };
+      return { q: q, a: "추매 신중", tone: "slate", line: "재료는 중립 — " + (lvTxt || "5일 저점") + " 확인 뒤 소액으로." };
+    }
+    if (broken) return { q: q, a: "손절 검토", tone: "down", line: (lvTxt || "5일 저점") + " 아래 — 손절 기준을 먼저 정합니다." };
+    if (overheat && (head || hz.pct >= 40)) return { q: q, a: "일부 정리", tone: "amber", line: "과열 + " + (head ? "미장 역풍" : "회전 과열") + " — 절반 익절 뒤 나머지는 지지 확인." };
+    if (head) return { q: q, a: "버틴다", tone: "amber", line: "미 " + esc(us.label) + " " + pct(us.pct) + " 역풍 — 추가 매수 없이 " + (lvTxt || "지지") + "만 확인." };
+    if (tail) return { q: q, a: "버틴다", tone: "up", line: "미 " + esc(us.label) + " " + pct(us.pct) + " 순풍 — 지지 위면 그대로." };
+    return { q: q, a: "버틴다", tone: "slate", line: "재료·수급 모두 중립 — " + (lvTxt || "지지") + " 위면 그대로." };
+  }
+  /* 판정 근거 1줄 — 지어내지 않고 화면 숫자만 나열한다 */
+  function whyOf(us, hz, sh) {
     var bits = [];
-    if (s.wl && s.wl.technical && s.wl.technical.support) bits.push("지지 " + String(s.wl.technical.support).split("·")[0]);
-    if (s.wl && s.wl.technical && s.wl.technical.resistance) bits.push("저항 " + String(s.wl.technical.resistance).split("·")[0]);
+    if (us.pct != null) bits.push("미 " + esc(us.label) + " " + ps1(us.pct));
+    if (hz.pct != null) bits.push("회전 " + p1(hz.pct));
+    if (sh) bits.push("고가 대비 " + ps1(sh.fromHigh));
+    return bits.join(" · ");
+  }
+  function actionNote(s, us, krT, sh, lv) {
+    var bits = [];
+    if (lv && lv.sup) bits.push("지지 " + tokenOf(lv.sup));
+    if (lv && lv.res) bits.push("저항 " + tokenOf(lv.res));
     if (!bits.length) {
       if (sh) bits.push("오늘 고가 " + num(sh.high) + "원 · " + sh.basis + " " + num(sh.close) + "원");
       if (s.value) bits.push("대금 " + eok(s.value));
@@ -25631,6 +25903,7 @@ const REPORT_DATA = [
   function render(stock) {
     var s = stock, us = usRef(s), krT = SECTOR[s.sector] ? SECTOR[s.sector].avg : null;
     var hz = heatOf(s), vd = verdictOf(s, us, krT), sh = shadowOf(s);
+    var lv = levelsOf(s), sess = sessionOf(), ck = callOf(us, hz, sh, lv, s);
     var chgCls = cls(s.chg);
     var turnTxt = (hz.pct != null) ? "회전 " + p1(hz.pct) : "";
     var rsiTxt = hz.rsi ? "RSI " + hz.rsi : "";
@@ -25658,21 +25931,53 @@ const REPORT_DATA = [
 
     var meta = (s.wl && s.wl.sector && String(s.wl.sector).indexOf(s.sector) === 0) ? s.wl.sector : s.sector;
     var meta2 = (s.wl && s.wl.sector && String(s.wl.sector).indexOf(s.sector) !== 0 && s.wl.sector !== s.sector) ? " · " + s.wl.sector : "";
+    var asOfTxt = String(D.asOf || "").replace(/^[\d-]+ /, "").replace(" 기준", "");
+    var basisTxt = BASIS || ((asOfTxt || "16:50") + " 기준");
+    var basShort = BASIS ? BASIS.replace(" 기준", "") : "";
+
+    /* 상단 행동 판정 — 포지션에 맞춘 배지 + 1줄 결론(먼저 눈에 들어오게) */
+    var callHTML = '<div class="dx-call ' + ck.tone + '">' +
+      '<div class="dx-callh"><span class="dx-callpos">' + POSNAME[pos] + "</span>" +
+      '<span class="dx-callq">' + esc(ck.q) + "</span>" +
+      '<b class="dx-callv ' + ck.tone + '">' + esc(ck.a) + "</b></div>" +
+      '<p class="dx-calll">' + ck.line + "</p>" +
+      '<p class="dx-callw">' + whyOf(us, hz, sh) + "</p></div>";
+
+    /* 지지·저항 — 실측값만. 일봉이 없으면 숫자를 만들지 않는다 */
+    var lvBody;
+    if (lv) {
+      var lo = (lv.low != null) ? lv.low : firstNum(lv.sup);
+      var hi = (lv.high != null) ? lv.high : firstNum(lv.res);
+      var px = (s.price != null && !isNaN(Number(s.price))) ? Number(s.price) : null;
+      var dist = [];
+      if (px && lo) dist.push("지지까지 " + ps1((lo / px - 1) * 100));
+      if (px && hi) dist.push("저항까지 " + ps1((hi / px - 1) * 100));
+      lvBody = (lv.sup ? '<div class="dx-lvr"><span class="k sup">지지</span><span class="v">' + esc(lv.sup) + "</span></div>" : "") +
+        (lv.res ? '<div class="dx-lvr"><span class="k res">저항</span><span class="v">' + esc(lv.res) + "</span></div>" : "") +
+        (dist.length ? '<p class="dx-lvn">' + esc(dist.join(" · ")) + "</p>" : "");
+    } else {
+      lvBody = '<p class="dx-lvn">' + (CH.data ? "일봉 데이터 없음 — 지지·저항 숫자를 만들지 않습니다." : "일봉 불러오는 중…") + "</p>";
+    }
+    var lvTag = lv ? lv.src : (CH.data ? "일봉 없음" : "불러오는 중");
+    var lvHTML = '<div class="dx-lv"><div class="dx-lvh">지지 · 저항 <i>' + esc(lvTag) + "</i></div>" + lvBody + "</div>";
 
     var html = '<div class="dx-res" id="dxRes">' +
       '<div class="dx-rh"><div class="dx-rh-main">' +
       '<p class="dx-rn">' + esc(s.name) + "<span>" + esc(s.code) + " · " + esc(s.market) + "</span></p>" +
-      '<p class="dx-rmeta">' + esc(meta) + esc(meta2) + " · " +
-      esc(String(D.asOf || "16:50").replace(/^[\d-]+ /, "").replace(" 기준", "")) + " 기준</p></div>" +
-      '<div class="dx-rp"><b>' + num(s.price) + "</b><em class=\"" + chgCls + "\">" + pct(s.chg) + "</em></div>" +
+      '<p class="dx-rmeta">' + esc(meta) + esc(meta2) + " · " + esc(basisTxt) + "</p></div>" +
+      '<div class="dx-rp"><b>' + num(s.price) + "</b><em class=\"" + chgCls + "\">" + pct(s.chg) + "</em>" +
+      (basShort ? '<i class="dx-bs">' + esc(basShort) + "</i>" : "") + "</div>" +
       '<span class="dx-vb ' + vd.tone + '">' + vd.tag + "</span></div>" +
+      callHTML +
       '<p class="dx-verdict">' + vd.line + "</p>" +
-      axis + link +
+      axis + link + lvHTML +
       pracHTML(s, us, hz, sh) +
-      '<div class="dx-act"><div class="dx-ah"><span class="dx-ak">내 상황</span><b>' + POSNAME[pos] + "</b></div>" +
-      '<p class="dx-ab">' + esc(actionOf(s, hz, sh)) + "</p>" +
-      '<p class="dx-an">' + esc(actionNote(s, us, krT, sh)) + "</p></div>" +
-      '<p class="dx-foot"><b>' + esc(String(D.asOf || "").replace(/^[\d-]+ /, "").replace(" 기준", "")) + " 시세</b> · 룰 기반 진단(투자 추천 아님)" +
+      '<div class="dx-act"><div class="dx-ah"><span class="dx-ak">내 상황</span><b>' + POSNAME[pos] + "</b>" +
+      '<span class="dx-when">' + esc(sess.label) + " · " + esc(sess.time) + "</span></div>" +
+      '<p class="dx-ab">' + esc(actionOf(s, us, hz, sh, sess, lv)) + "</p>" +
+      '<p class="dx-an">' + esc(actionNote(s, us, krT, sh, lv)) + "</p></div>" +
+      '<p class="dx-foot"><b>' + esc(basisTxt) + "</b> · 룰 기반 진단(투자 추천 아님)" +
+      (BASIS ? '<br><span class="dx-bsnt">오늘 시세가 아니라 ' + esc(basShort) + " 숫자입니다</span>" : "") +
       '<br><span class="dx-ai">✦ Gemini API 연동 시 종목 뉴스·공시까지 문장 진단으로 확장</span></p>' +
       "</div>";
 
@@ -25692,10 +25997,10 @@ const REPORT_DATA = [
     });
     noHit = false;
 
-    /* 일봉이 필요한 종목이면 charts.json을 한 번만 받아 와 윗꼬리를 채운다
+    /* 일봉이 필요한 종목(윗꼬리·지지·저항)이면 charts.json을 한 번만 받아 와 채운다
        · charts.json 은 15MB — 진단 탭을 열지 않은 사용자에게는 받지 않는다(2026-12-05 전체 공개 뒤
          모든 방문자가 먼저 받게 되는 것을 막는다). 탭을 열면 그때 한 번 받고 그 뒤는 캐시·1회 제한. */
-    if (!sh && !chartTried[s.name] && diagVisible()) {
+    if ((!sh || !lv) && !chartTried[s.name] && diagVisible()) {
       chartTried[s.name] = 1;
       ensureCharts().then(function (ok) {
         if (ok && cur === s.name && diagVisible()) render(STOCKS[s.name]);
@@ -25711,13 +26016,14 @@ const REPORT_DATA = [
     if (!out || noHit || cur) return;
     if (out.querySelector("#dxIdle")) return;
     out.innerHTML = '<div class="dx-empty" id="dxIdle"><b>진단할 종목을 검색해 주세요</b>' +
-      "종목명 또는 6자리 코드를 넣으면 미장 ↔ 국장 진단 카드가 나옵니다</div>";
+      "종목명 또는 6자리 코드를 넣으면 지금 살까·버틸까·손절할까 판정 카드가 나옵니다</div>";
   }
 
   function renderEmpty(q) {
     noHit = true;
-    $("dxOut").innerHTML = '<div class="dx-empty"><b>"' + esc(q) + '" 종목을 찾지 못했습니다</b>' +
-      "이름 또는 6자리 코드로 다시 입력해 주세요</div>";
+    $("dxOut").innerHTML = ORDER.length
+      ? '<div class="dx-empty"><b>"' + esc(q) + '" 종목을 찾지 못했습니다</b>이름 또는 6자리 코드로 다시 입력해 주세요</div>'
+      : '<div class="dx-empty"><b>시세 데이터를 아직 싣지 못했습니다</b>장전이라 전 거래일 자료도 없습니다 — 잠시 뒤 다시 열어 주세요</div>';
   }
 
   function find(q) {
@@ -25757,18 +26063,32 @@ const REPORT_DATA = [
   /* 리포트가 갱신되면 화면만 다시 그린다 */
   function repaint() { if (cur && STOCKS[cur]) render(STOCKS[cur]); }
 
-  /* ---------- clock / 바로가기 배너 ---------- */
+  /* ---------- clock / 바로가기 배너 ----------
+     · 2026-12-07 v1.37 — 시계를 '18:00까지' 한 가지에서 장 구간(장전·장중·장후·NXT·야간)으로 바꿨다.
+       아침 08:30에 'NXT 마감까지 9시간'이 뜨던 문구를 시간대에 맞게 고친다. */
+  function dur(mins) {
+    var h = Math.floor(mins / 60), m = mins % 60;
+    if (h && m) return h + "시간 " + m + "분";
+    if (h) return h + "시간";
+    return m + "분";
+  }
   function tick() {
-    var now = new Date();
-    var kst = new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000);
-    var hh = kst.getHours(), mm = kst.getMinutes(), mins = hh * 60 + mm;
+    var d = kstNow();
+    var hh = d.getHours(), mm = d.getMinutes(), mins = hh * 60 + mm;
+    var sess = sessionOf();
+    var marks = [[480, "장전 시작"], [540, "장 시작"], [930, "정규장 마감"], [1080, "NXT 진단"], [1200, "NXT 마감"]];
     var left, on = mins >= 1080 && mins < 1200;
-    if (on) left = "NXT 마감까지 " + Math.floor((1200 - mins) / 60) + "시간 " + ((1200 - mins) % 60) + "분";
-    else if (mins < 1080) left = "진단 모드 시작까지 " + Math.floor((1080 - mins) / 60) + "시간 " + ((1080 - mins) % 60) + "분";
-    else left = "진단 모드 종료 · 다음 18:00";
-    left = left.replace("1시간 0분", "1시간").replace("0시간 ", "");
+    if (sess.wk) {
+      left = "휴장 — 다음 거래일 09:00 개장";
+    } else {
+      var next = null;
+      for (var i = 0; i < marks.length; i++) if (marks[i][0] > mins) { next = marks[i]; break; }
+      left = next ? next[1] + "까지 " + dur(next[0] - mins) : "장전 시작까지 " + dur(1440 - mins + 480);
+    }
     var clock = $("dxClock");
     if (clock) clock.innerHTML = (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm + " 기준 · <b>" + left + "</b>";
+    var mode = $("dxMode");
+    if (mode) mode.textContent = sess.label + " · " + sess.time;
     var jump = $("dxJump");
     if (jump) jump.hidden = !on || document.documentElement.getAttribute("data-allow-diagnosis") !== "on";
   }

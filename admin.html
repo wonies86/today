@@ -1077,13 +1077,24 @@
         <summary>
           <span class="cp-histico" aria-hidden="true">📦</span>
           <span>버전 업데이트 히스토리</span>
-          <span class="cp-histnow">v1.36 · APK v1.0.8</span>
+          <span class="cp-histnow">v1.37 · APK v1.0.8</span>
           <span class="cp-histchev" aria-hidden="true"></span>
         </summary>
         <div class="cp-histbody">
           <h3 class="cp-histsub">웹 대시보드 <span>wonies86.github.io/today</span></h3>
           <ol class="cp-histlist">
             <li class="cp-histitem cur">
+              <div class="cp-histv"><b>v1.37</b><i>2026.12.07</i></div>
+              <ul>
+                <li><b>장전에 종목이 안 찾아지던 버그</b> — 08:30처럼 오늘 전수 시세가 아직 빈 때 <b>마지막으로 채워진 거래일(12/4)</b>로 폴백한다. 카드의 헤더·가격 옆·하단에 <b>12/4 종가 기준</b>을 적어 오늘 시세로 오인되지 않게 함</li>
+                <li><b>행동 판정 전용</b>으로 성격을 분명히 — 카드 상단에 <b>보유 중 · 종배 진입 · 추매 고민</b>별 <b>판정 배지와 1줄 결론</b>(버틴다·일부 정리·손절 검토·분할 진입·진입 보류·추매 금지 …), 근거 숫자 1줄</li>
+                <li><b>시간대 구분</b> — 장전(08~09) · 장중(09~15:30) · 장후(15:30~18) · NXT(18~20) · 야간(20~08)에 맞는 문구. 아침 장전에 '오늘 밤 NXT 진입 비추천'이 뜨지 않고 <b>시초가 갭·눌림 확인 뒤 대응</b>으로 나온다. 상단 시계도 '장 시작까지 25분'처럼 구간 기준</li>
+                <li><b>미장 방향 반영</b> — 같은 업종의 <b>역풍(-2%↓)</b>이면 종배·추매를 보수적으로 보류, <b>순풍(+1.5%↑)</b>이면 지지 확인 뒤 분할. 미장이 닫혀 있으면(CLOSED) 프리장 평균 대신 마감값을 쓴다</li>
+                <li><b>지지·저항 가격 라인</b> — 관찰 종목은 리포트 기술 지표, 나머지는 일봉 <b>최근 5거래일 저점</b>(단기 지지·손절)과 <b>20거래일 고점</b>(1차 저항)을 원 단위 실측으로. 일봉이 없으면 <b>일봉 데이터 없음</b>(추정 숫자 없음)</li>
+                <li>상단 <b>🔍 종목 검색</b>(시세·차트·뉴스)과 겹치지 않게 '판정 전용' 안내 한 줄을 검색줄 아래에 둠</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
               <div class="cp-histv"><b>v1.36</b><i>2026.12.07</i></div>
               <ul>
                 <li><b>admin.html 5탭 분리</b> — <b>📌 범위 · 🧵 스레드 · 🎛️ 노출관리 · 🎟️ 쿠폰 · 📊 추이</b>를 상단 고정 탭바 하나로 나눈다. 360px 폰에서도 가로 스크롤 없이 다섯 칸이 한 줄</li>
