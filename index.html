@@ -25090,8 +25090,7 @@ const REPORT_DATA = [
   var SRC = null;        /* STOCKS 를 채운 리포트 — 오늘 allStocks 가 비면 직전 거래일로 폴백(v1.37) */
   var BASIS = "";        /* 그 시세의 기준 — '12/4 종가 기준'. 오늘 시세로 오인되지 않게 헤더·푸터에 적는다 */
 
-  /* 프리장 예시값 — 사용자 시안 요청에 실린 값. 실연결 전까지는 '예시'로 표시한다 */
-  var PRE = { CRWD: -3.62, NET: -2.07 };
+  /* 프리장 예시값은 2026-12-07 v1.37 에서 없어졌다 — 실시간 연동 뒤에는 지어낸 숫자를 쓰지 않는다 */
   var POSNAME = { hold: "보유 중", entry: "종배 진입", add: "추매 고민" };
 
   /* ---------- helpers ---------- */
@@ -25413,6 +25412,13 @@ const REPORT_DATA = [
     var q = liveQuote(sym);
     return q && q.pct != null ? Number(q.pct) : null;
   }
+  /* 실시간 평균에 넣어도 되는 값 — 미장이 닫힌(CLOSED) 종목의 직전 종가 등락은 '실시간'이 아니다 */
+  function livePctNow(sym) {
+    var q = liveQuote(sym);
+    if (!q || q.pct == null) return null;
+    if (String(q.state || "").toUpperCase() === "CLOSED") return null;
+    return Number(q.pct);
+  }
   function liveWord() {
     var st = LIVE && LIVE.state;
     return st === "PRE" ? "프리장" : st === "REG" ? "정규장" : st === "POST" ? "애프터" : "마감";
@@ -25447,7 +25453,7 @@ const REPORT_DATA = [
     if (!g) return null;
     var sum = 0, n = 0;
     g.pctSyms.forEach(function (t) {
-      var v = livePctOf(t);
+      var v = livePctNow(t);
       if (v != null) { sum += v; n++; }
     });
     return n ? sum / n : null;
@@ -25584,12 +25590,8 @@ const REPORT_DATA = [
     else if (us.key && USX[us.key]) list = (USX[us.key].stocks || []).slice(0, 2).map(function (x) { return x.ticker; });
     else return [];
     return list.map(function (t) {
-      var lv = livePctOf(t);
-      return {
-        t: t,
-        y: usPctOf(t),
-        pre: lv != null ? lv : (us.live ? null : (PRE[t] == null ? null : PRE[t]))
-      };
+      var lv = livePctNow(t);
+      return { t: t, y: usPctOf(t), pre: lv != null ? lv : null };
     });
   }
 
