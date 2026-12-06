@@ -25827,7 +25827,7 @@ const REPORT_DATA = [
       return { q: q, a: "추매 신중", tone: "slate", line: "재료는 중립 — " + (lvTxt || "5일 저점") + " 확인 뒤 소액으로." };
     }
     if (broken) return { q: q, a: "손절 검토", tone: "down", line: (lvTxt || "5일 저점") + " 아래 — 손절 기준을 먼저 정합니다." };
-    if (overheat && (head || hz.pct >= 40)) return { q: q, a: "일부 정리", tone: "amber", line: "과열 + " + (head ? "미장 역풍" : "회전 과열") + " — 절반 익절 뒤 나머지는 지지 확인." };
+    if (overheat && (head || hz.pct >= 40)) return { q: q, a: "일부 정리", tone: "amber", line: (head ? "과열 + 미장 역풍" : "회전 과열(" + p1(hz.pct) + ")") + " — 절반 익절 뒤 나머지는 지지 확인." };
     if (head) return { q: q, a: "버틴다", tone: "amber", line: "미 " + esc(us.label) + " " + pct(us.pct) + " 역풍 — 추가 매수 없이 " + (lvTxt || "지지") + "만 확인." };
     if (tail) return { q: q, a: "버틴다", tone: "up", line: "미 " + esc(us.label) + " " + pct(us.pct) + " 순풍 — 지지 위면 그대로." };
     return { q: q, a: "버틴다", tone: "slate", line: "재료·수급 모두 중립 — " + (lvTxt || "지지") + " 위면 그대로." };
