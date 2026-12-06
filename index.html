@@ -44,6 +44,9 @@
          정규장 뒤 갱신이 만든 애프터 값이 '정규장 마감' 숫자처럼 읽히던 혼동을 없앤다.
          휴장일(12/5 토)은 최신 항목이어도 같은 규칙 — '2026-12-04 정규장 종가 기준' 아래
          애프터 값(엑스게이트 31,650원) 대신 정규장 종가(31,700원)를 보여 준다.
+       · 2026-12-07 v1.35 — 전일 항목이 휴장일(주말·공휴일)이면 지수 스트립·장전 브리핑의
+         '전일 종가' 라벨을 그 항목에 적힌 기준 거래일로 바꾼다. 12/5(토) 휴장 뒤 12/7 화면에
+         '12/5 정규장 종가'가 뜨던 표기를 '12/4 정규장 종가'로 바로잡는다(숫자는 그대로).
        (2026-11-28 숨은 탭 · 2026-11-29 쿠폰별 권한 · 2026-12-05 진단 신설·스레드 관리자 전용 · 진단 전체 공개 · 진단 노출 스위치) */
     var allowSc = false, allowTh = false, allowDg = true, appP = null;
     var admOn = false;
@@ -6600,7 +6603,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.34 · 2026.12.06<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.35 · 2026.12.07<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -14309,7 +14312,7 @@ const REPORT_DATA = [
     const krx = (report.sessions || []).find((x) => x.key === "krx");
     const aft = (report.sessions || []).find((x) => x.key === "aft");
     box.innerHTML = cell(idx("코스피")) + cell(idx("코스닥")) +
-      '<div class="strip-foot"><span>' + esc(prev ? (prev.shortLabel || prev.date) + " 정규장 종가" : report.stamp || "") + "</span>" +
+      '<div class="strip-foot"><span>' + esc(prev ? prevLabelOf(prev) + " 정규장 종가" : report.stamp || "") + "</span>" +
         '<span>· 수급 단위 억 원</span>' +
         (prev ? "" : krx ? "<span>· 정규장 " + esc(krx.window || "") + "</span>" : "") +
         (prev ? "" : aft ? "<span>· 애프터 " + esc(aft.window || "") + "</span>" : "") +
@@ -15403,6 +15406,16 @@ const REPORT_DATA = [
     return i >= 0 ? (REPORT_DATA[i + 1] || null) : null;
   };
 
+  /* 전일 항목이 휴장(주말·공휴일)이면 그 항목에 적힌 기준 거래일 라벨을 쓴다 —
+     휴장일에는 정규장 종가가 없는데 '12/5 정규장 종가'처럼 표기되던 문제(2026-12-07) */
+  const prevLabelOf = (p) => {
+    if (!p) return "";
+    const label = p.shortLabel || p.date || "";
+    if (String(p.marketState || "") !== "휴장") return label;
+    const m = String(p.indicatorBasis || "").match(/(\d{4})-(\d{2})-(\d{2})/);
+    return m ? Number(m[2]) + "/" + Number(m[3]) : label;
+  };
+
   /* 장전 카드 stats 중 해외·야간 지표만 (야간선물·NDF·환율·미국 증시) */
   const PRE_KEYS = /야간|선물|환율|NDF|달러|엔|유로|미국|나스닥|다우|반도체지수|VIX/i;
 
@@ -15434,7 +15447,7 @@ const REPORT_DATA = [
 
     return '<section class="sb" aria-label="장전 브리핑">' +
       '<div class="sb-head"><h3 class="sb-h">🌅 장전 브리핑</h3>' +
-        '<span class="sb-sub">' + esc(prev ? (prev.shortLabel || prev.date) + " 종가 이후 · 야간선물/환율" : "야간선물/환율") + "</span></div>" +
+        '<span class="sb-sub">' + esc(prev ? prevLabelOf(prev) + " 종가 이후 · 야간선물/환율" : "야간선물/환율") + "</span></div>" +
       statRows + scn +
       '<p class="sb-foot">야간선물·환율은 장전 세션 카드에 기록된 값입니다. 수급 순환 전문은 아래 ‘오늘 핵심 · 수급 시나리오’.</p>' +
     "</section>";
