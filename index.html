@@ -25198,9 +25198,10 @@ const REPORT_DATA = [
     if (SRC !== D) {
       BASIS = basisOf(SRC);
     } else {
-      /* 휴장일 항목(12/5 토)은 숫자가 직전 거래일 종가 — 기준 거래일을 적는다 */
+      /* 휴장일 항목(12/5 토)만 숫자가 직전 거래일 종가 — 거래일 항목은 지금 시세 그대로다 */
       var bd = basisDate(D);
-      BASIS = (bd && bd !== mmdd(D.date)) ? bd + " 종가 기준" : "";
+      var holiday = /휴장/.test(String(D.marketState || ""));
+      BASIS = (holiday && bd && bd !== mmdd(D.date)) ? bd + " 종가 기준" : "";
     }
 
     all.forEach(function (a) {
