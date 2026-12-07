@@ -1,0 +1,76 @@
+name: 키움 세부 수급 동기화 (관리자 전용)
+
+# admin.html `📊 세부 수급` 탭의 원본을 만든다.
+#   · 키움 REST(au10001 · ka10059 · ka10065)로 관찰 5선 + 특징주의
+#     투신 · 사모 · 연기금 · 금투 · 외국인 순매수를 받아 Supabase `kiwoom_flow` 에만 저장한다.
+#   · 공개 data.json · index.html · market_days 는 건드리지 않는다(유저 화면 미노출).
+#   · 키는 Repository secrets KIWOOM_APP_KEY / KIWOOM_APP_SECRET 에서만 읽는다.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test = 토큰·ka10059·ka10065 1회만 확인(저장 안 함) / sync = 전체 수집·저장"
+        type: choice
+        options: [test, sync]
+        default: sync
+      codes:
+        description: "쉼표로 구분한 종목코드 (비우면 관찰 5선 + 특징주)"
+        type: string
+        default: ""
+      days:
+        description: "합계 일수 (기본 5)"
+        type: string
+        default: "5"
+  schedule:
+    # 장중 매시 5분 (09:05~15:05 KST) — 월~금
+    - cron: "5 0-6 * * 1-5"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kiwoom-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 저장소 체크아웃
+        uses: actions/checkout@v4
+
+      - name: 파이썬 문법 확인
+        run: python3 -m py_compile scripts/kiwoom_sync.py
+
+      - name: 키움 REST 수집
+        env:
+          TZ: Asia/Seoul
+          KIWOOM_APP_KEY: ${{ secrets.KIWOOM_APP_KEY }}
+          KIWOOM_APP_SECRET: ${{ secrets.KIWOOM_APP_SECRET }}
+          SUPABASE_URL: https://ngvvnsmtfjllqqbmuwyl.supabase.co
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          set -o pipefail
+          MODE="${{ github.event.inputs.mode }}"
+          CODES="${{ github.event.inputs.codes }}"
+          DAYS="${{ github.event.inputs.days }}"
+          if [ -z "$MODE" ]; then MODE="sync"; fi
+          if [ -z "$DAYS" ]; then DAYS="5"; fi
+
+          ARGS=(--days "$DAYS")
+          if [ -n "$CODES" ]; then ARGS+=(--codes "$CODES"); fi
+          if [ "$MODE" = "test" ]; then ARGS+=(--test); fi
+
+          echo "실행: python3 scripts/kiwoom_sync.py ${ARGS[*]}"
+          python3 scripts/kiwoom_sync.py "${ARGS[@]}"
+
+      - name: 요약
+        if: always()
+        run: |
+          {
+            echo "### 키움 세부 수급"
+            echo "- 모드: ${{ github.event.inputs.mode || 'schedule(sync)' }}"
+            echo "- 시각: $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M:%S') KST"
+            echo "- 결과: ${{ job.status }}"
+          } >> "$GITHUB_STEP_SUMMARY"
