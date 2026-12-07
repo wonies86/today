@@ -919,12 +919,17 @@ def watch_lookup(url, key, app_key, app_secret, *, interval=1.5, once=False):
     print("실시간 조회 큐 감시 시작 — %s · %.1fs 간격 · 최근 %d거래일" % (url, interval, LOOKUP_DAYS))
     last_clean = 0.0
     idle = 0
+    fails = 0
     while True:
         try:
             rows = sb_get(url, key, "kiwoom_lookup?select=id,code,name,created_at&status=eq.pending"
                                        "&order=id.asc&limit=4") or []
+            fails = 0
         except KiwoomError as e:
-            print("::warning::조회 큐를 읽지 못했습니다 — %s" % e)
+            fails += 1
+            if fails in (1, 5, 20):
+                print("::warning::조회 큐를 읽지 못했습니다 — %s%s" % (
+                    e, " (supabase/kiwoom_lookup.sql 을 실행했는지 확인)" if fails == 1 else ""))
             rows = []
 
         for row in rows:
@@ -970,7 +975,9 @@ def watch_lookup(url, key, app_key, app_secret, *, interval=1.5, once=False):
             idle += 1
             if idle % 240 == 0:              # 6분마다 한 줄 — 로그를 짧게 유지
                 print("  · 대기 중 — %s" % datetime.now(KST).strftime("%H:%M:%S"))
-        time.sleep(max(0.5, interval))
+        # 큐를 못 읽는 동안(SQL 미실행 등)은 간격을 늘려 로그가 쌓이지 않게 한다
+        delay = max(0.5, interval) if not fails else min(15.0, max(0.5, interval) * (2 ** min(fails, 4)))
+        time.sleep(delay)
 
 
 # ----------------------------------------------------------------------------- main
