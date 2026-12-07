@@ -40,13 +40,14 @@ ROWS = {
 
 
 class FakeHTTP:
-    def __init__(self, token_ok=True, stock_ok=True, ranking_ok=True):
+    def __init__(self, token_ok=True, stock_ok=True, ranking_ok=True, recent_ok=False):
         self.calls = []
         self.header_log = []
         self.saved = []
         self.token_ok = token_ok
         self.stock_ok = stock_ok
         self.ranking_ok = ranking_ok
+        self.recent_ok = recent_ok
 
     def __call__(self, url, method="GET", headers=None, body=None, timeout=20):
         self.calls.append((method, url, body))
@@ -66,6 +67,11 @@ class FakeHTTP:
                 return 201, {}, None
             if method == "DELETE":
                 return 204, {}, None
+            if "select=as_of" in url:
+                if self.recent_ok:
+                    from datetime import datetime, timezone
+                    return 200, {}, [{"as_of": datetime.now(timezone.utc).isoformat(), "status": "ok"}]
+                return 200, {}, []
             return 200, {}, []
         if "api.ipify.org" in url:
             return 200, {}, {"ip": "203.0.113.9"}
@@ -151,6 +157,13 @@ class KiwoomSyncTest(unittest.TestCase):
         # 첫 종목이 인증/IP 오류면 나머지는 부르지 않는다
         stkinfo_calls = [c for c in fake.calls if "/api/dostk/stkinfo" in c[1]]
         self.assertEqual(len(stkinfo_calls), 1)
+
+    def test_recent_ok_snapshot_is_not_overwritten_by_error(self):
+        fake = FakeHTTP(token_ok=False, recent_ok=True)
+        ks.http_json = fake
+        code = ks.main([])
+        self.assertEqual(code, 0)
+        self.assertEqual(fake.saved, [])
 
     def test_test_mode_does_not_save(self):
         fake = FakeHTTP()

@@ -361,6 +361,23 @@ def load_previous(url, key):
         return None
 
 
+def recent_ok_snapshot(url, key, minutes=30):
+    """최근 N분 안에 정상 동기화가 있었는지 — 다른 실행(고정 IP 서버)의 성공을 실패로 덮지 않는다."""
+    if not url or not key:
+        return False
+    try:
+        rows = sb_get(url, key, "kiwoom_flow?select=as_of,status&order=as_of.desc&limit=1")
+        if not rows or rows[0].get("status") != "ok":
+            return False
+        ts = str(rows[0].get("as_of") or "").replace("Z", "+00:00")
+        when = datetime.fromisoformat(ts)
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=timezone.utc)
+        return (datetime.now(timezone.utc) - when).total_seconds() < minutes * 60
+    except (KiwoomError, ValueError):
+        return False
+
+
 def _is_missing_table(e):
     msg = str(e)
     return any(x in msg for x in ("PGRST205", "Could not find the table", "42P01", "does not exist"))
@@ -593,6 +610,9 @@ def main(argv=None):
                         "warnings": ["토큰 발급 실패"]},
         }
         if not args.test and not args.no_save and sb_key:
+            if recent_ok_snapshot(sb_url, sb_key):
+                print("  · 최근 30분 안에 정상 동기화가 있어 이 실패를 저장하지 않습니다.")
+                return 0
             try:
                 save_snapshot(sb_url, sb_key, snapshot)
                 print("  · 실패 상태를 Supabase 에 기록했습니다.")
