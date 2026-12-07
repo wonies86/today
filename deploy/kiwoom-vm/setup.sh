@@ -84,7 +84,7 @@ cat > /etc/logrotate.d/kiwoom-sync <<'ROT'
 }
 ROT
 
-IP=$(curl -fsS --max-time 8 https://api.ipify.org || true)
+IP=$(curl -4 -fsS --max-time 8 https://api.ipify.org || true)
 
 echo
 echo "=============================================================="
