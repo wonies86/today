@@ -28,8 +28,10 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update -y -qq
 apt-get install -y -qq python3 ca-certificates curl
 
-# 로그 시각을 KST 로 읽기 쉽게 (스크립트 자체는 항상 KST 기준으로 계산한다)
-timedatectl set-timezone Asia/Seoul 2>/dev/null || true
+# 로그 시각을 KST 로 읽기 쉽게 (cron 도 이 시간대를 쓴다)
+if ! timedatectl set-timezone Asia/Seoul 2>/dev/null; then
+  echo "주의: 시간대를 Asia/Seoul 로 바꾸지 못했습니다. cron 시간(9~15시)을 확인하세요." >&2
+fi
 
 mkdir -p "$APP_DIR"
 curl -fsSL "$RAW" -o "$APP_DIR/kiwoom_sync.py"
@@ -66,8 +68,8 @@ cat > "$CRON_FILE" <<'CRON'
 SHELL=/bin/bash
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 MAILTO=""
-# 장중 매시 5분 KST (09:05~15:05) = UTC 00:05~06:05, 월~금
-5 0-6 * * 1-5 root . /etc/kiwoom-sync.env; /usr/bin/python3 /opt/kiwoom-sync/kiwoom_sync.py >> /var/log/kiwoom-sync.log 2>&1
+# 장중 매시 5분 KST (09:05~15:05), 월~금 — 이 서버 시간대는 위에서 Asia/Seoul 로 맞춘다
+5 9-15 * * 1-5 root . /etc/kiwoom-sync.env; /usr/bin/python3 /opt/kiwoom-sync/kiwoom_sync.py >> /var/log/kiwoom-sync.log 2>&1
 CRON
 chmod 644 "$CRON_FILE"
 
