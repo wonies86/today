@@ -30,6 +30,11 @@ alter table public.kiwoom_flow enable row level security;
 -- 정책을 만들지 않는다 = anon·authenticated 는 표를 직접 읽고 쓸 수 없다(RPC 만 가능).
 revoke all on public.kiwoom_flow from anon, authenticated;
 revoke all on sequence public.kiwoom_flow_id_seq from anon, authenticated;
+-- GitHub Actions(scripts/kiwoom_sync.py)는 service_role 키로만 INSERT 한다.
+-- (Supabase SQL Editor 에서 만든 표는 service_role 권한이 자동으로 붙지 않아 명시한다)
+grant usage on schema public to service_role;
+grant all on table public.kiwoom_flow to service_role;
+grant all on sequence public.kiwoom_flow_id_seq to service_role;
 
 -- 2) 관리자 읽기 RPC -------------------------------------------------------------
 -- p_admin_pw_hash = sha256(관리자 암호)의 hex (admin.html 의 cpSha256Hex)
