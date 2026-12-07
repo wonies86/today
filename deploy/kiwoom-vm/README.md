@@ -5,11 +5,12 @@
 그래서 **공인 IP가 고정된 작은 서버**에서 `scripts/kiwoom_sync.py`를 돌립니다.
 서버는 Supabase `kiwoom_flow`·`kiwoom_lookup` 에만 쓰고, `admin.html` `📊 세부 수급` 탭이 그 값을 읽습니다.
 
-서버에서 도는 두 가지 일 (v1.40):
+서버에서 도는 세 가지 일 (v1.41):
 
 | 무엇 | 언제 | 명령 | 결과 |
 | --- | --- | --- | --- |
 | 자동 수집 | 평일 **09:00~15:55 5분마다** + 08:05·18:05·20:05 | `kiwoom_sync.py` (cron) | `kiwoom_flow` 에 50종목 × 5일 스냅샷 |
+| 실시간 인기 | 같은 실행(5분마다) | `kiwoom_sync.py` (cron) | `kiwoom_hot_rank` 에 **ka00198 조회 순위 20종목** → 웹 심플 탭 `🏆 실시간 인기 종목`(전체 무료) |
 | 실시간 조회 | 관리자가 화면에서 조회를 누를 때 | `kiwoom_sync.py --watch-lookup` (systemd) | `kiwoom_lookup` 그 한 종목의 **20거래일** 표 |
 
 > 비용: Oracle Cloud **Always Free**면 0원. (Google Cloud e2-micro 무료 티어도 같은 방식)
@@ -22,12 +23,14 @@ Supabase SQL Editor에서 순서대로 실행합니다.
 
 1. `supabase/kiwoom_flow.sql` — 표 + `admin_kiwoom_flow` RPC (5분 자동 수집의 요약 표)
 2. `supabase/kiwoom_lookup.sql` — 표 + `admin_request_kiwoom_lookup` · `admin_get_kiwoom_lookup` RPC (실시간 조회)
+3. `supabase/kiwoom_hot_rank.sql` — 표 + **공개** `get_hot_rank` RPC (웹 심플 탭 `🏆 실시간 인기 종목`)
 
 확인:
 
 ```sql
 select count(*) from public.kiwoom_flow;
 select count(*) from public.kiwoom_lookup;
+select public.get_hot_rank();   -- 웹 카드가 읽는 마지막 한 벌(처음에는 empty)
 ```
 
 둘 다 오류 없이 0을 돌려주면 됩니다. (표를 만든 직후라면 `kiwoom_flow.sql` 의 `grant` 3줄을 다시 실행해도 됩니다)
@@ -146,4 +149,5 @@ curl -fsSL https://raw.githubusercontent.com/wonies86/today/main/deploy/kiwoom-v
 - `scripts/kiwoom_sync.py` — 수집·실시간 조회 본체 (표준 라이브러리만 사용)
 - `supabase/kiwoom_flow.sql` — 5분 자동 수집 표 + `admin_kiwoom_flow` RPC + service_role 권한
 - `supabase/kiwoom_lookup.sql` — 실시간 조회 큐 표 + 요청·조회 RPC + service_role 권한
+- `supabase/kiwoom_hot_rank.sql` — 실시간 인기(ka00198) 표 + 공개 `get_hot_rank` RPC + service_role 권한
 - `_tests/test_kiwoom_sync.py` — 네트워크 없이 도는 단위 테스트 (`python3 _tests/test_kiwoom_sync.py`)

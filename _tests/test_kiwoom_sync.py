@@ -38,16 +38,36 @@ ROWS = {
                  "fnnc_invt": "+5", "invtrt": "+9", "penfnd_etc": "+7", "samo_fund": "+8"},
 }
 
+# ka00198 실시간종목조회순위 응답 행 — 22행을 주어 20행 상한을 확인한다
+HOT_ROWS = [
+    {"stk_nm": "삼성전자", "stk_cd": "005930", "bigd_rank": "1", "rank_chg": "2",
+     "rank_chg_sign": "+", "past_curr_prc": "-74000", "base_comp_sign": "5",
+     "base_comp_chgr": "-1.20", "prev_base_sign": "2", "prev_base_chgr": "+0.40",
+     "dt": "20261207", "tm": "134512"},
+    {"stk_nm": "에코프로", "stk_cd": "086520", "bigd_rank": "2", "rank_chg": "",
+     "rank_chg_sign": "", "past_curr_prc": "+129500", "base_comp_sign": "1",
+     "base_comp_chgr": "+29.93", "prev_base_sign": "2", "prev_base_chgr": "+5.10",
+     "dt": "20261207", "tm": "134512"},
+] + [{"stk_nm": "종목%d" % i, "stk_cd": "%06d" % (200000 + i), "bigd_rank": str(i),
+      "rank_chg": "1", "rank_chg_sign": "-", "past_curr_prc": "+10000",
+      "base_comp_sign": "2", "base_comp_chgr": "+3.21",
+      "dt": "20261207", "tm": "134512"} for i in range(3, 23)]
+
 
 class FakeHTTP:
-    def __init__(self, token_ok=True, stock_ok=True, ranking_ok=True, recent_ok=False):
+    def __init__(self, token_ok=True, stock_ok=True, ranking_ok=True, recent_ok=False,
+                 hot_ok=True, hot_30_empty=False, hot_table_missing=False):
         self.calls = []
         self.header_log = []
         self.saved = []
+        self.hot_saved = []
         self.token_ok = token_ok
         self.stock_ok = stock_ok
         self.ranking_ok = ranking_ok
         self.recent_ok = recent_ok
+        self.hot_ok = hot_ok
+        self.hot_30_empty = hot_30_empty
+        self.hot_table_missing = hot_table_missing
 
     def __call__(self, url, method="GET", headers=None, body=None, timeout=20):
         self.calls.append((method, url, body))
@@ -61,6 +81,16 @@ class FakeHTTP:
                 "watchlist": [{"ticker": "005930", "name": "삼성전자", "market": "KOSPI", "rank": 1}],
                 "featuredStocks": [{"code": "000660", "name": "SK하이닉스", "theme": "반도체"}],
             }}]
+        if "/rest/v1/kiwoom_hot_rank" in url:
+            if method == "POST":
+                if self.hot_table_missing:
+                    return 404, {}, {"code": "PGRST205",
+                                     "message": "Could not find the table 'public.kiwoom_hot_rank' in the schema cache"}
+                self.hot_saved.append(body)
+                return 201, {}, None
+            if method == "DELETE":
+                return 204, {}, None
+            return 200, {}, []
         if "/rest/v1/kiwoom_flow" in url:
             if method == "POST":
                 self.saved.append(body)
@@ -78,6 +108,12 @@ class FakeHTTP:
         if url.rstrip("/") == "https://api.kiwoom.com":
             return 200, {"content-type": "application/json"}, {"ok": True}
         if "/api/dostk/stkinfo" in url:
+            api = (headers or {}).get("api-id")
+            if api == "ka00198":
+                if not self.hot_ok:
+                    return 200, {}, {"return_code": 8005, "return_msg": "IP 주소가 등록되지 않았습니다."}
+                rows = [] if (self.hot_30_empty and (body or {}).get("qry_tp") == "5") else HOT_ROWS
+                return 200, {}, {"item_inq_rank": rows, "return_code": 0}
             if not self.stock_ok:
                 return 200, {}, {"return_code": 8005, "return_msg": "IP 주소가 등록되지 않았습니다."}
             dt = (body or {}).get("dt")
@@ -154,8 +190,9 @@ class KiwoomSyncTest(unittest.TestCase):
         snap = fake.saved[0]
         self.assertEqual(snap["status"], "error")
         self.assertIn("IP", snap["error"])
-        # 첫 종목이 인증/IP 오류면 나머지는 부르지 않는다
-        stkinfo_calls = [c for c in fake.calls if "/api/dostk/stkinfo" in c[1]]
+        # 첫 종목이 인증/IP 오류면 나머지는 부르지 않는다 (ka00198 조회 순위는 별도 TR)
+        stkinfo_calls = [c for c in fake.calls
+                         if "/api/dostk/stkinfo" in c[1] and c[2] and "dt" in (c[2] or {})]
         self.assertEqual(len(stkinfo_calls), 1)
 
     def test_recent_ok_snapshot_is_not_overwritten_by_error(self):
@@ -171,8 +208,91 @@ class KiwoomSyncTest(unittest.TestCase):
         code = ks.main(["--test"])
         self.assertEqual(code, 0)
         self.assertEqual(fake.saved, [])
+        self.assertEqual(fake.hot_saved, [])
         # --test 는 토큰·ka10059·ka10065 를 모두 한 번씩 확인한다
         self.assertTrue(any("/api/dostk/rkinfo" in c[1] for c in fake.calls))
+        # 조회 순위(ka00198)도 같은 진단에서 한 번 확인한다
+        self.assertTrue(any(h.get("api-id") == "ka00198" for h in fake.header_log))
+
+
+# ---------------------------------------------------- 실시간 조회 순위 (v1.41)
+class HotRankTest(unittest.TestCase):
+    def setUp(self):
+        self._orig = ks.http_json
+        os.environ["KIWOOM_APP_KEY"] = "TESTKEY1234"
+        os.environ["KIWOOM_APP_SECRET"] = "TESTSECRET"
+        os.environ["SUPABASE_URL"] = "https://example.supabase.co"
+        os.environ["SUPABASE_SERVICE_KEY"] = "service-key"
+
+    def tearDown(self):
+        ks.http_json = self._orig
+
+    def test_hot_rank_parsed_and_saved(self):
+        fake = FakeHTTP()
+        ks.http_json = fake
+        self.assertEqual(ks.main([]), 0)
+        self.assertEqual(len(fake.hot_saved), 1)
+        row = fake.hot_saved[0]
+        self.assertEqual(row["qry_tp"], "5")
+        self.assertEqual(row["trade_date"], "2026-12-07")
+        self.assertEqual(row["tm"], "134512")
+        items = row["payload"]["items"]
+        self.assertEqual(len(items), 20)                 # 상위 20종목만 쌓는다
+        first = items[0]
+        self.assertEqual(first["rank"], 1)
+        self.assertEqual(first["code"], "005930")
+        self.assertEqual(first["name"], "삼성전자")
+        self.assertEqual(first["price"], 74000)         # past_curr_prc 부호는 '전일 대비 방향' → 절댓값
+        self.assertEqual(first["chgPct"], -1.2)
+        self.assertEqual(first["rankChg"], 2)
+        self.assertEqual(first["rankSign"], "+")
+        self.assertEqual(first["compSign"], "5")
+        self.assertEqual(items[1]["chgPct"], 29.93)     # '+29.93' → 29.93 (100으로 나누지 않는다)
+        self.assertEqual(items[1]["rankChg"], 0)        # 순위 변동 없음 = 빈값
+        self.assertEqual(items[1]["rankSign"], "")
+        # 저장 요청에는 브라우저 UA 를 쓰지 않는다(service 키)
+        save_h = [h for (m, u, _b), h in zip(fake.calls, fake.header_log)
+                  if "/rest/v1/kiwoom_hot_rank" in u and m == "POST"][0]
+        self.assertNotIn("Mozilla", save_h.get("User-Agent", ""))
+        # 3일 지난 줄 정리 요청도 함께 보낸다
+        self.assertTrue(any(m == "DELETE" and "/rest/v1/kiwoom_hot_rank" in u
+                            for m, u, _b in fake.calls))
+        # 기존 50종목 스냅샷도 그대로 저장된다
+        self.assertEqual(len(fake.saved), 1)
+
+    def test_hot_rank_30s_empty_falls_back_to_1min(self):
+        fake = FakeHTTP(hot_30_empty=True)
+        ks.http_json = fake
+        self.assertEqual(ks.main([]), 0)
+        asked = [b["qry_tp"] for (m, u, b) in fake.calls
+                 if "/api/dostk/stkinfo" in u and (b or {}).get("qry_tp")]
+        self.assertEqual(asked, ["5", "1"])
+        self.assertEqual(fake.hot_saved[0]["qry_tp"], "1")
+        self.assertEqual(len(fake.hot_saved[0]["payload"]["items"]), 20)
+
+    def test_hot_rank_missing_table_is_warning_only(self):
+        fake = FakeHTTP(hot_table_missing=True)
+        ks.http_json = fake
+        self.assertEqual(ks.main([]), 0)      # 표가 없어도 종목 수집은 성공
+        self.assertEqual(fake.hot_saved, [])
+        self.assertEqual(len(fake.saved), 1)
+
+    def test_hot_rank_failure_does_not_stop_collection(self):
+        fake = FakeHTTP(hot_ok=False)
+        ks.http_json = fake
+        self.assertEqual(ks.main([]), 0)
+        self.assertEqual(fake.hot_saved, [])
+        self.assertEqual(len(fake.saved), 1)
+
+    def test_parse_hot_item_edges(self):
+        it = ks.parse_hot_item({"stk_cd": "000660", "stk_nm": "SK하이닉스", "bigd_rank": "7"})
+        self.assertEqual(it["rank"], 7)
+        self.assertIsNone(it["price"])
+        self.assertIsNone(it["chgPct"])
+        self.assertEqual(it["rankChg"], 0)
+        self.assertEqual(ks.fnum("+29.93"), 29.93)
+        self.assertEqual(ks.fnum("-0.04"), -0.04)
+        self.assertIsNone(ks.fnum(""))
 
 
 # --------------------------------------------------------------- 실시간 조회 (v1.40)

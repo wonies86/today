@@ -1303,13 +1303,24 @@
         <summary>
           <span class="cp-histico" aria-hidden="true">📦</span>
           <span>버전 업데이트 히스토리</span>
-          <span class="cp-histnow">v1.40 · APK v1.0.8</span>
+          <span class="cp-histnow">v1.41 · APK v1.0.8</span>
           <span class="cp-histchev" aria-hidden="true"></span>
         </summary>
         <div class="cp-histbody">
           <h3 class="cp-histsub">웹 대시보드 <span>wonies86.github.io/today</span></h3>
           <ol class="cp-histlist">
             <li class="cp-histitem cur">
+              <div class="cp-histv"><b>v1.41</b><i>2026.12.07</i></div>
+              <ul>
+                <li><b>🏆 실시간 인기 종목 (키움 조회 순위)</b> — `✨ 심플` 탭에 <b>전체 무료 공개</b> 카드. 키움 <code>ka00198</code>(실시간종목조회순위, 30초 단위) <b>상위 20종목</b>을 고정 IP 서버가 5분마다 받아 Supabase <code>kiwoom_hot_rank</code> 에 쌓고, 화면은 <code>get_hot_rank</code> RPC 로 마지막 한 벌만 읽는다</li>
+                <li><b>섹터별 색 묶음</b> — 20종목을 <b>보안·양자 · 반도체 · IT·SI · 로봇 · 전력·원전 · 2차전지 · 바이오 · 지주·금융 · 기타</b> 9갈래로 묶어 갈래마다 고정 파스텔 색. 이름 사전 → 특징주 테마·업종 → 전수 시세 업종 순서로 정한다(안랩·지니언스가 '소프트웨어', 두산로보틱스가 '기계', 에코프로가 '화학'으로 빠지지 않게)</li>
+                <li><b>섹터 비율 막대 + 범례</b> — 카드 위 한 줄 막대로 20종목의 섹터 비중을 보여주고 바로 아래 <b>● 보안·양자 8 · ● 반도체 3 …</b> 개수 범례</li>
+                <li><b>2열 1~20위</b> — 왼쪽 1~10위 · 오른쪽 11~20위(390px 폰에서도 두 열). 종목명은 섹터 색 둥근 배지, 순위 밑에 변동(▲1 ▼2 -), 오른쪽은 <b>등락률 ↔ 거래대금</b> 토글(오늘 전수 시세에 거래대금이 있을 때만)</li>
+                <li>행을 누르면 상단 종목 검색과 같은 <b>종목 팝업</b>(차트·수급·뉴스) · 기준 시각은 키움이 준 <code>dt</code>/<code>tm</code>(<b>13:45 기준</b>) · 표가 없거나(SQL 미실행) 값이 비면 카드를 통째로 숨긴다</li>
+                <li>SQL 1회 더 필요 — <code>supabase/kiwoom_hot_rank.sql</code> · 서버는 <code>setup.sh --update</code> 한 줄(5분 크론이 함께 수집)</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
               <div class="cp-histv"><b>v1.40</b><i>2026.12.07</i></div>
               <ul>
                 <li><b>🔍 아무 종목 실시간 조회</b> — `📊 세부수급` 탭 맨 위에서 <b>종목명이나 6자리 코드</b>를 넣으면 <b>키움 HTS `[0796]` 과 같은 표</b>가 바로 뜬다. 맨 위 <b>누적(20거래일 합계)</b> 고정 행 + 그 아래 <b>일자 · 종가 · 대비 · 개인 · 외국인 · 기관계 · 금융투자 · 보험 · 투신 · 연기금등 · 사모펀드</b>(백만원, 양수 빨강·음수 파랑, 가로 스크롤)</li>

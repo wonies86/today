@@ -1,30 +1,35 @@
 #!/usr/bin/env python3
-"""키움 REST API → 관리자 전용 `📊 세부 수급` (v1.40)
+"""키움 REST API → `📊 세부 수급`(관리자) · `🏆 실시간 인기 종목`(공개) (v1.41)
 
-두 가지 일을 한다.
+세 가지 일을 한다.
 
 1) 자동 수집 — 관찰 5선 · 특징주 · 거래대금 상위 · 연속 수급 · 장중 순매수 상위에서
    최대 50종목을 골라 **투신 · 사모펀드 · 연기금등 · 금융투자 · 외국인** 순매수(백만원)를
    Supabase `kiwoom_flow` 에 쌓는다. cron 이 평일 5분마다 실행한다.
-2) 실시간 조회 — admin.html 의 `🔍 아무 종목 실시간 조회` 가 넣은 `kiwoom_lookup` 큐를
+2) 실시간 인기 — 같은 실행에서 **ka00198 실시간종목조회순위**(30초 단위, 20종목)를 받아
+   Supabase `kiwoom_hot_rank` 에 쌓는다. index.html `✨ 심플` 탭의
+   `🏆 실시간 인기 종목 (키움 조회 순위)` 카드가 `get_hot_rank` RPC 로 읽는다(전체 무료 공개).
+3) 실시간 조회 — admin.html 의 `🔍 아무 종목 실시간 조회` 가 넣은 `kiwoom_lookup` 큐를
    `--watch-lookup` 이 1.5초 간격으로 집어 **최근 20거래일** 투자자별 순매수를 채운다
    (키움 HTS `[0796] 투자자별 매매동향` 과 같은 표). systemd 상시 서비스로 돈다.
 
-    · 공개 data.json · index.html · market_days 에는 **아무것도 쓰지 않는다**.
+    · 공개 data.json · index.html · market_days 에는 **아무것도 쓰지 않는다**
+      (공개로 나가는 것은 `kiwoom_hot_rank` 의 조회 순위 하나뿐 — 개인 정보·수급 없음).
     · admin.html 은 `admin_kiwoom_flow` · `admin_get_kiwoom_lookup` RPC 로만 읽는다(관리자 해시).
     · 키는 환경변수 KIWOOM_APP_KEY / KIWOOM_APP_SECRET 에서만 읽고 로그에 남기지 않는다.
 
 사용
-    python3 scripts/kiwoom_sync.py                  # 50종목 수집 + Supabase 저장(5분 크론)
+    python3 scripts/kiwoom_sync.py                  # 50종목 + 조회 순위 수집·저장(5분 크론)
     python3 scripts/kiwoom_sync.py --watch-lookup   # 실시간 조회 큐 상시 처리(systemd)
     python3 scripts/kiwoom_sync.py --lookup 005930  # 한 종목 20거래일 표를 터미널에(저장 안 함)
-    python3 scripts/kiwoom_sync.py --test           # 토큰·ka10059·ka10065 1회씩, 저장 안 함
+    python3 scripts/kiwoom_sync.py --test           # 토큰·ka10059·ka10065·ka00198 1회씩, 저장 안 함
     python3 scripts/kiwoom_sync.py --codes 005930,000660 --no-save
 
 TR
     au10001  POST /oauth2/token                 토큰 (client_credentials)
     ka10059  POST /api/dostk/stkinfo            종목별투자자기관별 (일자별 20행, 금액: 백만원)
     ka10065  POST /api/dostk/rkinfo             장중투자자별매매상위 (잠정, 금액: 백만원)
+    ka00198  POST /api/dostk/stkinfo            실시간종목조회순위 (30초 단위, 20종목)
     ka10099  POST /api/dostk/stkinfo            종목정보 리스트 (종목명 → 코드, 캐시)
 
 주의 (키움 명세)
@@ -62,6 +67,9 @@ API_SLEEP = 0.25          # 키움 호출 간격(초) — 초당 5회 제한 준
 HTTP_TIMEOUT = 20
 KEEP_DAYS = 30            # Supabase 보관 기간
 MAX_TARGETS = 50          # 자동 수집 종목 상한
+HOT_QRY_TP = "5"          # ka00198 구분 — 5=30초 단위(비어 있으면 "1" 1분으로 한 번 더)
+HOT_TOP = 20              # 화면에 쌓는 조회 순위 종목 수
+HOT_KEEP_DAYS = 3         # 조회 순위 보관 기간(30초·5분마다 쌓이므로 짧게)
 TOP_ALLSTOCKS = 30        # allStocks(거래대금 상위)에서 가져올 종목 수
 TOP_STREAK = 10           # 기관·외인 연속 순매수 종목 수
 LOOKUP_DAYS = 20          # 실시간 조회 표의 거래일 수 (키움 [0796] 과 같게)
@@ -111,7 +119,7 @@ def http_json(url, method="GET", headers=None, body=None, timeout=HTTP_TIMEOUT):
     """(status, response_headers, parsed_json_or_text) — HTTP 오류도 본문을 돌려준다."""
     data = None
     hdrs = dict(headers or {})
-    hdrs.setdefault("User-Agent", "kiwoom-sync/1.39")
+    hdrs.setdefault("User-Agent", "kiwoom-sync/1.41")
     hdrs.setdefault("Accept", "application/json, text/plain, */*")
     if body is not None:
         data = json.dumps(body, ensure_ascii=False).encode("utf-8")
@@ -227,6 +235,25 @@ def num(v):
             return None
 
 
+_FLOAT_RE = re.compile(r"[^0-9+.\-]")
+
+
+def fnum(v):
+    """'+29.93' · '-1.20' 처럼 부호·소수점이 붙은 등락률 → float (실패하면 None)."""
+    if v is None:
+        return None
+    if isinstance(v, (int, float)):
+        return float(v)
+    s = str(v).strip()
+    if not s or s in ("-", "--"):
+        return None
+    s = _FLOAT_RE.sub("", s).replace("--", "-")
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
 def ymd(d):
     return d.strftime("%Y%m%d")
 
@@ -284,6 +311,106 @@ def stock_rows(token, code, dt, max_pages=4):
             break
         time.sleep(API_SLEEP)
     return out
+
+
+# ----------------------------------------------------------------------------- ka00198
+def parse_hot_item(r):
+    """ka00198 item_inq_rank 한 행 → 화면 필드.
+
+    · bigd_rank        — 순위(1부터). 순위 변동이 없으면 rank_chg 가 빈값이고 부호도 빈값이다.
+    · past_curr_prc    — 기준 시점 주가(부호 포함) → 절댓값
+    · base_comp_chgr   — 기준가 대비 등락률(%, 부호·소수 둘째 자리 포함, 예: '+29.93')
+    · base_comp_sign   — 1상한 2상승 3보합 4하한 5하락 (등락률이 0일 때 색을 정한다)
+    """
+    price = num(r.get("past_curr_prc"))
+    return {
+        "rank": num(r.get("bigd_rank")),
+        "code": str(r.get("stk_cd") or "").strip(),
+        "name": str(r.get("stk_nm") or "").strip(),
+        "rankChg": num(r.get("rank_chg")) or 0,
+        "rankSign": str(r.get("rank_chg_sign") or "").strip(),
+        "price": abs(price) if price is not None else None,
+        "compSign": str(r.get("base_comp_sign") or "").strip(),
+        "chgPct": fnum(r.get("base_comp_chgr")),
+        "dt": str(r.get("dt") or "").strip(),
+        "tm": str(r.get("tm") or "").strip(),
+    }
+
+
+def collect_hot_rank(token, qry_tp=HOT_QRY_TP):
+    """ka00198 — 실시간종목조회순위 상위 20종목. 30초(qry_tp=5)가 비면 1분(1)으로 한 번 더.
+
+    조회 순위는 "지금 사람들이 많이 찾아보는 종목"이다 — 수급·가격 데이터가 아니라 관심도다.
+    값이 비어도 실패가 아니다(휴장일·통계 지연) — 빈 목록을 그대로 돌려주고 저장에서 건너뛴다.
+    """
+    used = str(qry_tp or HOT_QRY_TP)
+    j, _h = kiwoom_call("ka00198", "/api/dostk/stkinfo", {"qry_tp": used}, token)
+    rows = [r for r in (j.get("item_inq_rank") or []) if isinstance(r, dict)]
+    if not rows and used != "1":
+        used = "1"
+        time.sleep(API_SLEEP)
+        j, _h = kiwoom_call("ka00198", "/api/dostk/stkinfo", {"qry_tp": used}, token)
+        rows = [r for r in (j.get("item_inq_rank") or []) if isinstance(r, dict)]
+
+    items = []
+    for r in rows:
+        it = parse_hot_item(r)
+        if it["code"] and it["name"]:
+            items.append(it)
+        if len(items) >= HOT_TOP:
+            break
+    first = items[0] if items else {}
+    # bigd_rank 가 비어 있으면 받은 순서를 순위로 쓴다
+    for i, it in enumerate(items, 1):
+        if not it.get("rank"):
+            it["rank"] = i
+    return {
+        "qryTp": used,
+        "dt": first.get("dt") or "",
+        "tm": first.get("tm") or "",
+        "items": items,
+    }
+
+
+def save_hot_rank(url, key, hot):
+    """kiwoom_hot_rank 에 한 줄 쌓고, 보관 기간(HOT_KEEP_DAYS)이 지난 줄을 지운다."""
+    dt = str(hot.get("dt") or "")
+    trade_date = "%s-%s-%s" % (dt[:4], dt[4:6], dt[6:8]) if len(dt) == 8 and dt.isdigit() else None
+    row = {
+        "as_of": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "qry_tp": hot.get("qryTp") or HOT_QRY_TP,
+        "trade_date": trade_date,
+        "tm": str(hot.get("tm") or ""),
+        "status": "ok",
+        "error": "",
+        "payload": {
+            "source": "kiwoom",
+            "qryTp": hot.get("qryTp") or HOT_QRY_TP,
+            "dt": dt,
+            "tm": str(hot.get("tm") or ""),
+            "syncedAt": datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S"),
+            "count": len(hot.get("items") or []),
+            "items": hot.get("items") or [],
+        },
+    }
+    status, _h, j = http_json(
+        url + "/rest/v1/kiwoom_hot_rank",
+        "POST",
+        dict(sb_headers(key), **{"Content-Type": "application/json", "Prefer": "return=minimal"}),
+        row,
+    )
+    if status not in (200, 201, 204):
+        raise KiwoomError("Supabase 저장 실패 (HTTP %s) %s" % (status, _msg_of(j)), stage="supabase")
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=HOT_KEEP_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    try:
+        http_json(
+            url + "/rest/v1/kiwoom_hot_rank?as_of=lt." + cutoff,
+            "DELETE",
+            dict(sb_headers(key), **{"Prefer": "return=minimal"}),
+        )
+    except KiwoomError:
+        pass
+    return True
 
 
 # ----------------------------------------------------------------------------- supabase
@@ -1085,6 +1212,41 @@ def main(argv=None):
             print("  · 조회 실패 — %s" % e)
             return 1
 
+    # 1-2) 실시간 종목 조회 순위(ka00198) — 공개 `🏆 실시간 인기 종목` 카드 (v1.41) ------
+    #   50종목 수집보다 먼저 받아 바로 저장한다 — 뒤에서 종목 수집이 실패해도 순위는 남는다.
+    hot = None
+    if args.test:
+        try:
+            hot = collect_hot_rank(token)
+            top = hot["items"][:3]
+            print("  · ka00198 조회 순위 %d종목 (qry_tp=%s · %s %s)" % (
+                len(hot["items"]), hot["qryTp"], hot["dt"] or "-", hot["tm"] or "-"))
+            if top:
+                print("    상위 %s" % ", ".join("%s위 %s %s" % (x["rank"], x["name"],
+                                                          ("%+.2f%%" % x["chgPct"]) if x.get("chgPct") is not None else "-") for x in top))
+        except KiwoomError as e:
+            print("  · ka00198 실패 — %s" % e)
+    else:
+        try:
+            hot = collect_hot_rank(token)
+            print("  · ka00198 조회 순위 %d종목 (qry_tp=%s · %s %s)" % (
+                len(hot["items"]), hot["qryTp"], hot["dt"] or "-", hot["tm"] or "-"))
+        except KiwoomError as e:
+            hot = None
+            print("::warning::ka00198 조회 순위를 받지 못했습니다 — %s" % e)
+        if hot and hot["items"] and not args.no_save and not args.dry_run and sb_key:
+            try:
+                save_hot_rank(sb_url, sb_key, hot)
+                print("  · Supabase kiwoom_hot_rank 저장 완료")
+            except KiwoomError as e:
+                if _is_missing_table(e):
+                    print("::warning::kiwoom_hot_rank 표가 없습니다 — supabase/kiwoom_hot_rank.sql 을 "
+                          "SQL Editor 에서 1회 실행해 주세요. (심플 탭 카드는 값이 없으면 숨김)")
+                else:
+                    print("::warning::%s" % e)
+        elif hot and not hot["items"]:
+            print("  · 조회 순위가 비어 있습니다(휴장·통계 지연) — 이번 회차는 저장하지 않습니다.")
+
     # 2) 종목 목록 ---------------------------------------------------------------
     codes_arg = [c.strip() for c in args.codes.split(",") if c.strip()]
     if args.test and not codes_arg:
@@ -1180,6 +1342,9 @@ def main(argv=None):
 
     print("  · 수집 결과 %d종목 OK · %d종목 실패 · 랭킹 %d종" % (ok_count, len(failed), len(rankings)))
     if args.dry_run:
+        if hot:
+            print("[ka00198 조회 순위]")
+            print(json.dumps(hot, ensure_ascii=False)[:2000])
         print(json.dumps(snapshot, ensure_ascii=False)[:4000])
         return 0 if ok_count else 1
 
