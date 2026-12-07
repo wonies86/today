@@ -9871,7 +9871,8 @@ const REPORT_DATA = [
     const ovAuthed = !trialLocked();
     const ovN = (it.stocks || []).length;
     const ovLock = lockNoteHTML("overnight", "ov",
-      "🔒 국내 관련주 " + (ovN || "") + "종목은 " + (ovAuthed ? "지금 이용권에 없습니다" : "무료체험 후"),
+      ovN ? "🔒 국내 관련주 " + ovN + "종목은 " + (ovAuthed ? "지금 이용권에 없습니다" : "무료체험 후")
+          : "🔒 국내 관련주는 " + (ovAuthed ? "지금 이용권에 없습니다" : "무료체험 후"),
       ovAuthed ? "이용권을 바꾸면 재료가 이어지는 종목까지 열립니다" : "미장 재료가 국내 어느 종목으로 이어지는지 3일 동안 무료로",
       "ov-tlock");
     return '<div class="ov-mat">' +

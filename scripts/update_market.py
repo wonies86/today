@@ -4269,6 +4269,9 @@ def _public_dominance(blk, drop=("sectors", "individual", "turnover")):
         out["sectors"] = [_public_sector(s) for s in blk["sectors"]]
     if isinstance(blk.get("individual"), dict):
         out["individual"] = _public_sector(blk["individual"])
+    if isinstance(blk.get("turnover"), dict):
+        # 회전율순 막대·범례는 무료 화면(심플)의 기준 전환 그대로 쓴다 — 종목 줄만 뺐다
+        out["turnover"] = _public_dominance(blk["turnover"])
     return out
 
 
@@ -4308,7 +4311,7 @@ def public_entry(entry):
         out["sectorDominance"] = _public_dominance(out["sectorDominance"])
     if isinstance(out.get("preMarket"), dict):
         out["preMarket"] = _public_dominance(
-            out["preMarket"], drop=("sectors", "individual", "turnover", "valueTop", "riseTop"))
+            out["preMarket"], drop=("sectors", "individual", "valueTop", "riseTop"))
     if isinstance(out.get("overnightThemes"), dict):
         out["overnightThemes"] = _public_overnight(out["overnightThemes"])
     out[PUBLIC_MARK] = True
