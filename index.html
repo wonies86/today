@@ -76,6 +76,9 @@
              오른쪽은 등락률 ↔ 거래대금 토글(오늘 전수 시세에 거래대금이 있을 때만).
          (4) 행을 누르면 상단 종목 검색과 같은 종목 팝업(#taDialog) · 기준 시각은 키움 dt/tm(`13:45 기준`).
              표가 없거나(SQL 미실행) 값이 비면 카드를 통째로 숨긴다 — 빈 카드·오류 문구 없음.
+       · 2026-12-08 v1.43 — `진단` 탭 검색창(#dxInput)에 상단 공통 검색과 같은 **연관 종목 자동완성**
+         드롭다운(#dxDrop)을 붙였다 — 이름·6자리 코드·섹터로 최대 10개(넘으면 안에서 스크롤),
+         행을 누르면 입력창에 종목명을 넣고 그 자리에서 진단까지 실행한다. 바깥 클릭·Esc 로 닫힌다.
        · 2026-12-08 v1.42 — admin.html `🧵 스레드` 탭이 Supabase `admin_get_threads` RPC(최근 14일)로
          스레드를 읽는다 — 공개 data.json 에 threads 가 빠진 뒤(v1.38) 비어 보이던 것을 복구.
          (이 페이지의 관리자 스레드 모드는 그대로)
@@ -5721,7 +5724,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
 
   /* ---- 입력 ---- */
   .dx-form{padding:8px 12px 9px 15px;border-top:1px solid var(--line-2)}
-  .dx-inbox{display:flex;align-items:center;gap:6px}
+  .dx-inbox{position:relative;display:flex;align-items:center;gap:6px}
   .dx-field{flex:1 1 auto;display:flex;align-items:center;gap:6px;min-width:0;
     padding:0 9px;height:34px;border-radius:10px;border:1px solid var(--line-3);background:var(--bg-soft)}
   .dx-field:focus-within{border-color:var(--violet);background:var(--card)}
@@ -5735,6 +5738,27 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
     -webkit-tap-highlight-color:transparent;transition:transform .12s ease,filter .15s ease}
   .dx-go:active{transform:scale(.96)}
   .dx-go:focus-visible{outline:2px solid var(--violet-2);outline-offset:2px}
+  /* ---- 연관 종목 자동완성 (v1.43) ----
+     · 입력 래퍼(.dx-inbox, position:relative) 기준으로 입력창 바로 아래에 겹쳐 뜬다 —
+       입력창·`진단하기` 버튼의 flex 줄은 건드리지 않아 360px 폰에서도 레이아웃이 그대로다.
+     · 행은 상단 공통 검색과 같은 .ts-row 모양을 그대로 쓴다(종목명 · 코드·섹터 · 현재가 · 등락률)
+     · 길면 안에서 스크롤, 최대 10개 */
+  .dx-drop{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;
+    display:flex;flex-direction:column;gap:1px;padding:4px;
+    max-height:min(52vh,340px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    background:var(--card);border:1px solid var(--line-3);border-radius:14px;
+    box-shadow:0 20px 44px -22px rgba(16,24,40,.55),0 2px 8px rgba(16,24,40,.08)}
+  .dx-drop[hidden]{display:none}
+  /* 드롭다운이 열린 동안만 카드 밖으로 넘치게 — .dx 의 overflow:hidden 에 잘리지 않게.
+     (카드 왼쪽 4px 색막대는 모서리를 따로 둥글게 해 클립을 풀어도 모양이 같다) */
+  .dx.dx-dropon{overflow:visible}
+  .dx.dx-dropon::before{border-radius:var(--radius) 0 0 var(--radius)}
+  .dx-drop .ts-nm{font-size:12px}
+  @media (max-width:430px){
+    .dx-drop .ts-nm{font-size:11.5px}
+    .dx-drop .ts-num b{font-size:11.5px}
+    .dx-drop .ts-num i,.dx-drop .ts-sub,.dx-drop .ts-tv{font-size:9px}
+  }
   .dx-ex{display:flex;align-items:center;gap:4px;margin-top:7px;flex-wrap:wrap}
   .dx-ex-k{font-size:8.5px;font-weight:850;color:var(--mute);letter-spacing:-.02em}
   /* 2026-12-06 v1.32 — 진단 탭 '빠른 예시' 종목 버튼 영역 제거(무료 탭에 유료·고정 종목명 노출 금지).
@@ -6141,9 +6165,13 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
             <label class="dx-field">
               <span class="ic" aria-hidden="true">🔍</span>
               <input class="dx-input" id="dxInput" type="search" enterkeyhint="search"
-                     placeholder="종목명 또는 코드 입력" aria-label="진단할 종목">
+                     placeholder="종목명 또는 코드 입력" aria-label="진단할 종목"
+                     autocomplete="off" autocorrect="off" spellcheck="false"
+                     aria-autocomplete="list" aria-controls="dxDrop" aria-expanded="false">
             </label>
             <button class="dx-go" id="dxGo" type="submit">진단하기</button>
+            <!-- 연관 종목 자동완성 — 1글자부터, 행을 누르면 그 자리에서 진단까지 (v1.43) -->
+            <div class="dx-drop" id="dxDrop" role="listbox" aria-label="진단할 종목 후보" hidden></div>
           </div>
           <div class="dx-ex" id="dxPos" role="group" aria-label="내 상황">
             <span class="dx-ex-k">내 상황</span>
@@ -6936,7 +6964,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.42 · 2026.12.08<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.43 · 2026.12.08<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -25598,7 +25626,7 @@ const REPORT_DATA = [
      ====================================================================== */
   const NOTICE_CLOSED_KEY = "kr_notice_closed_v1";
   const NOTICE = { cur: null };
-  const DASH_VER = "v1.42";
+  const DASH_VER = "v1.43";
 
   function noticeFingerprint(n) {
     const t = String((n && n.text) || "");
@@ -26880,6 +26908,163 @@ const REPORT_DATA = [
     if (cur && STOCKS[cur]) render(STOCKS[cur]);
   }
 
+  /* ---------- 연관 종목 자동완성 (v1.43) ----------
+     · 상단 공통 검색과 같은 규칙으로 STOCKS(이 진단이 쓰는 종목 색인)를 훑는다 —
+       이름 완전 일치 → 이름 앞부분 → 6자리 코드 → 이름 중간/코드 중간 → 섹터명(s.sector) 포함.
+       같은 점수면 거래대금(s.value) 큰 종목이 먼저, 그것도 같으면 이름이 짧은 쪽.
+     · 최대 10개, 넘으면 안에서 스크롤. 행을 누르면 입력창에 종목명을 넣고 그 자리에서 진단(run)까지.
+     · 바깥 클릭·Esc 로 닫힌다. */
+  var DC = { rows: [], act: -1, open: false };
+  var DC_MAX = 10;
+
+  function dcIdx() {
+    var out = [];
+    for (var i = 0; i < ORDER.length; i++) {
+      var s = STOCKS[ORDER[i]];
+      if (!s || !s.name) continue;
+      out.push({
+        s: s,
+        nk: String(s.name).toLowerCase().replace(/\s+/g, ""),
+        tk: String(s.code == null ? "" : s.code).toLowerCase().replace(/\s+/g, ""),
+        sk: String(s.sector == null ? "" : s.sector).toLowerCase().replace(/\s+/g, ""),
+        tv: numOf(s.value)
+      });
+    }
+    return out;
+  }
+
+  function dcHits(q) {
+    var raw = String(q == null ? "" : q).trim();
+    if (!raw) return { q: "", list: [], total: 0 };
+    var key = raw.toLowerCase().replace(/\s+/g, "");
+    var hits = [];
+    dcIdx().forEach(function (x) {
+      var sc = -1;
+      if (x.nk === key) sc = 100;
+      else if (x.nk.indexOf(key) === 0) sc = 84;
+      else if (x.tk && x.tk.indexOf(key) === 0) sc = 76;
+      else if (x.nk.indexOf(key) > 0) sc = 64;
+      else if (x.tk && x.tk.indexOf(key) > 0) sc = 56;
+      else if (key.length >= 2 && x.sk && x.sk.indexOf(key) >= 0) sc = 34;
+      if (sc < 0) return;
+      hits.push({ x: x, sc: sc });
+    });
+    hits.sort(function (a, b) {
+      return (b.sc - a.sc) || (b.x.tv - a.x.tv) || (a.x.s.name.length - b.x.s.name.length);
+    });
+    return { q: raw, list: hits.map(function (h) { return h.x.s; }), total: hits.length };
+  }
+
+  /* 한 줄 = 종목명 / 현재가 · 등락률 — 아래 줄에 코드 · 섹터 · 거래대금 (data.json 실측값만) */
+  function dcRowHTML(s) {
+    var chg = (s.chg == null || isNaN(Number(s.chg))) ? null : Number(s.chg);
+    var dir = chg == null ? "" : (chg > 0 ? "up" : (chg < 0 ? "down" : ""));
+    var px = (s.price == null || isNaN(Number(s.price))) ? "" : num(s.price);
+    var sub = [s.code, s.sector].filter(Boolean).join(" · ");
+    return '<button type="button" class="ts-row" role="option" data-dc-name="' + esc(s.name) + '">' +
+      '<span class="ts-nm">' + esc(s.name) + "</span>" +
+      '<span class="ts-num"><b class="' + dir + '">' + (px || "—") + "</b>" +
+        (chg == null ? "" : '<i class="' + dir + '">' + pct(chg) + "</i>") + "</span>" +
+      '<span class="ts-sub">' + esc(sub || "—") + "</span>" +
+      '<span class="ts-tv">' + (s.value ? "거래대금 " + eok(s.value) : "") + "</span>" +
+      "</button>";
+  }
+
+  function dcDraw() {
+    var input = $("dxInput"), drop = $("dxDrop"), card = $("dxCard");
+    if (!input || !drop) return;
+    if (!String(input.value).trim()) { dcClose(); return; }
+    var res = dcHits(input.value);
+    var list = res.list.slice(0, DC_MAX);
+    DC.rows = list;
+    DC.act = -1;
+    var h;
+    if (!list.length) {
+      h = '<p class="ts-none">' + esc(res.q) + " 검색 결과가 없어요<br>이름·종목코드·섹터로 다시 찾아보세요</p>";
+    } else {
+      h = list.map(dcRowHTML).join("");
+      if (res.total > list.length) {
+        h += '<p class="ts-more">상위 ' + list.length + "개 표시 · " + res.total +
+             "개 더 있어요 (검색어를 좁혀 보세요)</p>";
+      }
+    }
+    drop.innerHTML = h;
+    drop.hidden = false;
+    DC.open = true;
+    if (card) card.classList.add("dx-dropon");
+    input.setAttribute("aria-expanded", "true");
+  }
+
+  function dcMark() {
+    var drop = $("dxDrop");
+    if (!drop) return;
+    Array.prototype.forEach.call(drop.querySelectorAll(".ts-row"), function (row, i) {
+      row.classList.toggle("on", i === DC.act);
+    });
+    var on = drop.querySelector(".ts-row.on");
+    if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest" });
+  }
+
+  function dcClose() {
+    var drop = $("dxDrop"), input = $("dxInput"), card = $("dxCard");
+    if (drop) { drop.hidden = true; drop.innerHTML = ""; }
+    if (card) card.classList.remove("dx-dropon");
+    if (input) input.setAttribute("aria-expanded", "false");
+    DC.rows = [];
+    DC.act = -1;
+    DC.open = false;
+  }
+
+  /* 행 선택 — 입력창에 종목명을 넣고 드롭다운을 닫은 뒤 바로 진단한다(진단하기와 같은 길) */
+  function dcPick(name) {
+    var n = String(name || "").trim();
+    var input = $("dxInput");
+    if (input) input.value = n;
+    dcClose();
+    if (!n) return;
+    run(n);
+    if (input) { try { input.blur(); } catch (e) { /* 무시 */ } }   /* 폰 키보드를 내려 결과 카드를 보이게 */
+  }
+
+  function dcInit() {
+    var input = $("dxInput"), drop = $("dxDrop");
+    if (!input || !drop) return;
+    var timer = 0;
+    input.addEventListener("input", function () {
+      clearTimeout(timer);
+      timer = setTimeout(dcDraw, 70);
+    });
+    input.addEventListener("focus", function () { if (String(input.value).trim()) dcDraw(); });
+
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        if (DC.open) { e.preventDefault(); dcClose(); }
+        return;
+      }
+      if (!DC.open || !DC.rows.length) return;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        var n = DC.rows.length;
+        DC.act = e.key === "ArrowDown" ? (DC.act + 1) % n : (DC.act <= 0 ? n - 1 : DC.act - 1);
+        dcMark();
+      }
+    });
+
+    drop.addEventListener("click", function (e) {
+      var row = e.target.closest && e.target.closest("[data-dc-name]");
+      if (!row) return;
+      dcPick(row.getAttribute("data-dc-name"));
+    });
+
+    /* 바깥을 누르면 닫는다 — 입력 줄 안쪽 클릭은 그대로 둔다 */
+    document.addEventListener("click", function (e) {
+      if (!DC.open) return;
+      if (e.target.closest && e.target.closest("#dxInbox")) return;
+      dcClose();
+    });
+    window.addEventListener("pagehide", function () { dcClose(); });
+  }
+
   /* 리포트가 갱신되면 화면만 다시 그린다 */
   function repaint() { if (cur && STOCKS[cur]) render(STOCKS[cur]); }
 
@@ -26914,11 +27099,16 @@ const REPORT_DATA = [
   }
 
   /* ---------- boot ---------- */
+  dcInit();
   var form = $("dxForm");
   if (form) form.addEventListener("submit", function (e) {
     e.preventDefault();
+    /* 방향키로 고른 자동완성 행이 있으면 그 종목 — 없으면 입력값 그대로 */
+    var pick = (DC.open && DC.act >= 0 && DC.rows[DC.act]) ? DC.rows[DC.act] : null;
+    if (pick) { dcPick(pick.name); return; }
     var q = $("dxInput").value.trim();
     if (!q) { var m = $("dxMsg"); m.hidden = false; m.innerHTML = "종목명 또는 6자리 코드를 입력해 주세요."; return; }
+    dcClose();
     run(q);
   });
   Array.prototype.forEach.call(document.querySelectorAll(".dx-posb"), function (b) {
