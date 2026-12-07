@@ -667,13 +667,13 @@
   html[data-theme="light"] #cpApp .cp-toast{background:rgba(16,24,40,.94);color:#f8fafc;box-shadow:0 8px 22px rgba(16,24,40,.3)}
 
   /* ============================================================
-     v1.38 · 상단 6탭 (📌 범위 · 🧵 스레드 · 🎛️ 노출관리 · 📬 제보 · 🎟️ 쿠폰 · 📊 추이)
-     · 360px 폰에서도 가로 스크롤 없이 여섯 칸이 한 줄에 들어가는 고정 그리드
+     v1.39 · 상단 7탭 (📌 범위 · 🧵 스레드 · 🎛️ 노출관리 · 📬 제보 · 🎟️ 쿠폰 · 📊 추이 · 📊 세부수급)
+     · 360px 폰에서도 가로 스크롤 없이 일곱 칸이 한 줄에 들어가는 고정 그리드
      · 탭바는 .cp-top 안에 있어 잠금/테마 버튼과 함께 상단에 붙어 있다
      ============================================================ */
   .cp-top{display:block}
   .cp-toprow{display:flex;align-items:center;gap:8px}
-  .cp-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin:8px 0 0;padding:3px;
+  .cp-tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:8px 0 0;padding:3px;
     background:var(--bg-soft);border:1px solid var(--line-2);border-radius:12px}
   #cpMgmt [data-cp-pane].cp-off{display:none !important}
   .cp-tabs[hidden]{display:none !important}
@@ -788,6 +788,56 @@
   #cpApp .cp-thall:disabled{opacity:.5;cursor:default}
   #cpApp .cp-thall.ok{background:var(--green)}
   #cpApp .cp-thbnote{flex:1 1 130px;min-width:0;font-size:8.5px;font-weight:700;line-height:1.45;color:var(--mute);word-break:keep-all}
+
+  /* ============================================================
+     📊 세부 수급 — 키움 REST · 관리자 전용 (v1.39)
+     · 유저 화면에는 없고, admin_kiwoom_flow RPC 로만 읽는다
+     · 표는 이름 + 외국인·금투·투신·사모·연기금 5칸 (단위 억원)
+     ============================================================ */
+  #cpApp .cp-kw-lead{margin:-2px 0 0;font-size:9.5px;font-weight:650;line-height:1.55;color:var(--mute);word-break:keep-all}
+  #cpApp .cp-kw-lead b{font-weight:850;color:var(--ink-2)}
+  #cpApp .cp-kw-top{display:flex;align-items:center;gap:6px;margin:9px 0 0}
+  #cpApp .cp-kw-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;
+    font-size:8.5px;font-weight:850;letter-spacing:-.01em;border:1px solid var(--line-3);color:var(--mute);background:var(--bg-soft)}
+  #cpApp .cp-kw-badge.ok{color:var(--green);background:var(--green-soft);border-color:var(--green)}
+  #cpApp .cp-kw-badge.warn{color:var(--violet);background:var(--violet-soft);border-color:var(--violet)}
+  #cpApp .cp-kw-badge.err{color:var(--rose);background:var(--rose-soft);border-color:var(--rose)}
+  #cpApp .cp-kw-meta{margin:5px 0 0;font-size:8.5px;font-weight:700;line-height:1.5;color:var(--mute);font-variant-numeric:tabular-nums}
+  #cpApp .cp-kw-segwrap{display:flex;align-items:center;gap:6px;margin:9px 0 0}
+  #cpApp .cp-kw-run{margin-left:auto;padding:4px 8px;border:1px solid var(--line-3);border-radius:999px;
+    font-size:8.5px;font-weight:800;letter-spacing:-.01em;color:var(--ink-2);text-decoration:none;white-space:nowrap}
+  #cpApp .cp-kw-run:hover{background:var(--bg-soft);color:var(--ink)}
+  #cpApp .cp-kw-group{margin:11px 0 0}
+  #cpApp .cp-kw-gh{display:flex;align-items:baseline;gap:5px;margin:0 0 3px;font-size:9.5px;font-weight:850;color:var(--ink-2)}
+  #cpApp .cp-kw-gh em{font-style:normal;font-size:8px;font-weight:800;color:var(--mute)}
+  #cpApp .cp-kw-thead,#cpApp .cp-kw-row{display:grid;grid-template-columns:minmax(78px,1.55fr) repeat(5,minmax(37px,1fr));align-items:center;gap:2px}
+  #cpApp .cp-kw-thead{padding:0 6px 3px;font-size:7.5px;font-weight:800;color:var(--mute);text-align:right}
+  #cpApp .cp-kw-thead .n{text-align:left}
+  #cpApp .cp-kw-row{padding:5px 6px;border-top:1px solid var(--line-2)}
+  #cpApp .cp-kw-nm{min-width:0;display:flex;flex-direction:column;gap:1px}
+  #cpApp .cp-kw-nm b{font-size:9.5px;font-weight:850;letter-spacing:-.02em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #cpApp .cp-kw-nm span{font-size:7.5px;font-weight:750;color:var(--mute);font-variant-numeric:tabular-nums}
+  #cpApp .cp-kw-nm i{font-style:normal;font-size:7px;font-weight:850;color:var(--violet);background:var(--violet-soft);
+    border:1px solid var(--line-3);border-radius:999px;padding:0 4px;margin-left:3px}
+  #cpApp .cp-kw-v{text-align:right;font-size:9px;font-weight:800;letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  #cpApp .up{color:var(--rose)}
+  #cpApp .dn{color:var(--teal)}
+  #cpApp .zero{color:var(--mute)}
+  #cpApp .cp-kw-err{margin:9px 0 0;padding:8px 9px;border:1px solid var(--rose);border-radius:10px;background:var(--rose-soft);
+    font-size:9.5px;font-weight:700;line-height:1.55;color:var(--ink-2);word-break:keep-all}
+  #cpApp .cp-kw-err b{color:var(--rose)}
+  #cpApp .cp-kw-ranks{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:11px 0 0}
+  #cpApp .cp-kw-rank{min-width:0;padding:7px 8px 8px;background:var(--bg-soft);border:1px solid var(--line-2);border-radius:10px}
+  #cpApp .cp-kw-rank h3{margin:0 0 4px;font-size:9px;font-weight:850;letter-spacing:-.01em;color:var(--ink-2)}
+  #cpApp .cp-kw-rank ol{margin:0;padding:0;list-style:none}
+  #cpApp .cp-kw-rank li{display:grid;grid-template-columns:minmax(0,1fr) 30px 38px;align-items:center;gap:4px;padding:2px 0}
+  #cpApp .cp-kw-rank .nm{font-size:8.5px;font-weight:750;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #cpApp .cp-kw-rank .bar{height:4px;border-radius:999px;background:var(--line-2);overflow:hidden}
+  #cpApp .cp-kw-rank .bar i{display:block;height:100%;border-radius:999px;background:var(--violet);min-width:2px}
+  #cpApp .cp-kw-rank .v{text-align:right;font-size:8.5px;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap}
+  #cpApp .cp-kw-empty{margin:8px 0 0;font-size:9.5px;font-weight:700;line-height:1.55;color:var(--mute);word-break:keep-all}
+  @media (max-width:330px){#cpApp .cp-kw-ranks{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -813,8 +863,8 @@
       <button type="button" class="cp-lockbtn" id="cpLockBtn" hidden title="관리자 암호를 지우고 잠급니다">🔒 잠그기</button>
     </div>
 
-    <!-- ======================= 상단 5탭 =======================
-         순서 고정: 1 📌 범위 · 2 🧵 스레드 · 3 🎛️ 노출관리 · 4 🎟️ 쿠폰 · 5 📊 추이
+    <!-- ======================= 상단 7탭 =======================
+         순서 고정: 1 📌 범위 · 2 🧵 스레드 · 3 🎛️ 노출관리 · 4 📬 제보 · 5 🎟️ 쿠폰 · 6 📊 추이 · 7 📊 세부수급
          암호를 통과한 뒤에만 보인다 (잠그면 탭바도 함께 숨김) -->
     <nav class="cp-tabs" id="cpTabs" role="tablist" aria-label="관리자 화면 선택" hidden>
       <button type="button" class="cp-tab" role="tab" data-cp-tab="scope" aria-selected="true"
@@ -839,7 +889,11 @@
       </button>
       <button type="button" class="cp-tab" role="tab" data-cp-tab="usage" aria-selected="false"
               aria-controls="cpApp" title="웹·앱 전체 사용 추이 (7·14·30일)">
-        <span class="ic" aria-hidden="true">📊</span><span class="lb">추이</span>
+        <span class="ic" aria-hidden="true">📈</span><span class="lb">추이</span>
+      </button>
+      <button type="button" class="cp-tab" role="tab" data-cp-tab="kiwoom" aria-selected="false"
+              aria-controls="cpApp" title="키움 REST 세부 수급 — 관리자 전용 · 유저 화면 미노출">
+        <span class="ic" aria-hidden="true">📊</span><span class="lb">세부수급</span>
       </button>
     </nav>
   </header>
@@ -1136,6 +1190,33 @@
         </div>
       </section>
 
+      <!-- ============================ 📊 세부 수급 (7번 탭 · 관리자 전용, v1.39) ============================
+           키움 REST(ka10059·ka10065)로 받은 투신·사모·연기금·금투·외국인 순매수.
+           · 원본은 Supabase kiwoom_flow 에만 있고 admin_kiwoom_flow RPC(관리자 해시)로 읽는다
+           · 공개 data.json · index.html · market_days 에는 절대 쓰지 않는다 -->
+      <section class="cp-card cp-kw" id="cpKiwoom" data-cp-pane="kiwoom" aria-labelledby="cpKwTitle">
+        <h2 class="cp-card-h" id="cpKwTitle">📊 세부 수급 <em>키움 REST · 관리자 전용</em></h2>
+        <p class="cp-kw-lead">관찰 5선·특징주를 <b>투신 · 사모 · 연기금 · 금투 · 외국인</b>으로 나눠 봅니다. 유저 화면에는 나가지 않습니다.</p>
+        <div class="cp-kw-top">
+          <span class="cp-kw-badge" id="cpKwBadge">확인 중…</span>
+          <button type="button" class="cp-refresh" id="cpKwRefresh">🔄</button>
+        </div>
+        <p class="cp-kw-meta" id="cpKwMeta">마지막 동기화 확인 중…</p>
+        <div class="cp-kw-segwrap">
+          <div class="cp-seg" role="group" aria-label="세부 수급 기간">
+            <button type="button" class="cp-segbtn" data-cp-kwview="today" aria-pressed="true">당일</button>
+            <button type="button" class="cp-segbtn" data-cp-kwview="sum" aria-pressed="false">5일 합계</button>
+          </div>
+          <a class="cp-kw-run" href="https://github.com/wonies86/today/actions/workflows/kiwoom-sync.yml"
+             target="_blank" rel="noopener">▶ 지금 동기화</a>
+        </div>
+        <div id="cpKwBody">
+          <p class="cp-usage-msg">불러오는 중…</p>
+        </div>
+        <p class="cp-fine">단위 <b>억원</b>(키움 금액 백만원 ÷ 100) · <b>+</b> 순매수 / <b>−</b> 순매도 · 장중 랭킹은 잠정치<br>
+          사모펀드는 키움 장중 랭킹(ka10065)에 코드가 없어 <b>종목별 표에서만</b> 봅니다</p>
+      </section>
+
       <div class="cp-listhead" data-cp-pane="coupon">
         <h2>발급 목록</h2><span class="n" id="cpCount">—</span>
         <button type="button" class="cp-refresh" id="cpRefresh">🔄 새로고침</button>
@@ -1169,13 +1250,22 @@
         <summary>
           <span class="cp-histico" aria-hidden="true">📦</span>
           <span>버전 업데이트 히스토리</span>
-          <span class="cp-histnow">v1.38 · APK v1.0.8</span>
+          <span class="cp-histnow">v1.39 · APK v1.0.8</span>
           <span class="cp-histchev" aria-hidden="true"></span>
         </summary>
         <div class="cp-histbody">
           <h3 class="cp-histsub">웹 대시보드 <span>wonies86.github.io/today</span></h3>
           <ol class="cp-histlist">
             <li class="cp-histitem cur">
+              <div class="cp-histv"><b>v1.39</b><i>2026.12.07</i></div>
+              <ul>
+                <li><b>📊 세부 수급 탭 (관리자 전용)</b> — 키움 REST API로 관찰 5선·특징주의 <b>투신 · 사모 · 연기금 · 금투 · 외국인</b> 순매수를 <b>당일 / 5일 합계</b>(억원)로 본다. <b>유저 화면·공개 data.json 에는 나가지 않고</b> 관리자 암호를 통과한 이 화면에서만 열린다</li>
+                <li><b>장중 순매수 상위</b> — <code>ka10065</code> 잠정치로 <b>투신 · 연기금 · 금투 · 외국인</b>이 지금 가장 많이 담는 종목 TOP 5. 사모펀드는 이 TR에 코드가 없어 <b>종목별 표에서만</b> 본다</li>
+                <li><b>동기화 상태 배지</b> — 마지막 동기화 시각·기준일·종목 수, 실패 시 <b>IP 미등록·앱키 오류 안내</b>를 그대로 보여 준다. <b>▶ 지금 동기화</b>는 GitHub Actions 로 연결</li>
+                <li><b>자동 수집</b> — GitHub Actions <b>키움 세부 수급 동기화</b>가 장중 매시 5분(09:05~15:05)에 돌고, 결과는 Supabase <code>kiwoom_flow</code> 에만 쌓인다. 최초 1회 <code>supabase/kiwoom_flow.sql</code> 실행 필요</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
               <div class="cp-histv"><b>v1.38</b><i>2026.12.07</i></div>
               <ul>
                 <li><b>관찰 5선 한화면 캡처 위 날짜·시각</b> — 지금 시세 시각 대신 <b>관찰 5선이 마지막으로 바뀐 시점</b>(<code>watchlistAsOf</code>)을 그대로 적는다. 12/4 20:00 값인데 캡처에 오늘 날짜·지금 시각이 찍히던 문제 해결</li>
@@ -1799,21 +1889,22 @@
   }
 
   /* =======================================================================
-     상단 5탭 — 한 화면에 한 가지만 보인다 (v1.36)
+     상단 7탭 — 한 화면에 한 가지만 보인다 (v1.39)
      · 같은 data-cp-pane 값을 가진 요소를 한꺼번에 보이거나 감춘다
        (버전 히스토리처럼 한 탭 안의 카드가 DOM 에서 떨어져 있어도 함께 보인다)
      · 숨김은 hidden 속성이 아니라 .cp-off 클래스로 한다 — cpEmpty 처럼
        자기 hidden 상태를 따로 가진 안내를 탭 전환이 건드리지 않게
      · 탭을 처음 열 때 그 탭의 데이터만 불러온다(첫 진입 가볍게)
      ======================================================================= */
-  var TAB_ORDER = ["scope", "threads", "gov", "feedback", "coupon", "usage"];
+  var TAB_ORDER = ["scope", "threads", "gov", "feedback", "coupon", "usage", "kiwoom"];
   var TAB_INFO = {
     scope:   { eyebrow: "관리자",   h: "무료 / 유료 범위" },
     threads: { eyebrow: "스레드",   h: "5분할 게시 글" },
     gov:     { eyebrow: "노출관리", h: "진단 탭 · 조건식 노출" },
     feedback:{ eyebrow: "제보",     h: "제보함 · 공지 배너" },
     coupon:  { eyebrow: "쿠폰 관리", h: "발급 · 관리" },
-    usage:   { eyebrow: "사용 추이", h: "웹·앱 전체 방문" }
+    usage:   { eyebrow: "사용 추이", h: "웹·앱 전체 방문" },
+    kiwoom:  { eyebrow: "세부 수급", h: "키움 REST · 관리자 전용" }
   };
   var TAB_KEY = "today_admin_tab";
   var TAB = { key: "scope" };
@@ -1846,6 +1937,7 @@
       if (!FBADM.noticeLoaded) noticeLoad();
     }
     if (key === "threads" && !THD.tried && !THD.busy) thLoad();
+    if (key === "kiwoom" && !KW.tried && !KW.busy) kwLoad();
   }
 
   function cpView() {
@@ -2746,6 +2838,254 @@
       }
       return false;
     });
+  }
+
+  /* =======================================================================
+     📊 세부 수급 — Supabase admin_kiwoom_flow(sha256(관리자 암호)) · v1.39
+     · scripts/kiwoom_sync.py(GitHub Actions)가 키움 REST 로 받은 **마지막 스냅샷 하나**를 읽는다
+     · 키움 데이터는 kiwoom_flow 표에만 있고, 공개 data.json·index.html 과는 무관하다
+     · 표 단위: 억원 (키움 금액 백만원 ÷ 100) · + 순매수 / − 순매도
+     ======================================================================= */
+  var KW = {
+    RPC: "https://ngvvnsmtfjllqqbmuwyl.supabase.co/rest/v1/rpc/admin_kiwoom_flow",
+    tried: false,
+    busy: false,
+    view: "today",
+    res: null
+  };
+
+  function cpKwMsg(text) {
+    var box = $("#cpKwBody");
+    if (box) box.innerHTML = '<p class="cp-kw-empty">' + esc(text) + "</p>";
+  }
+
+  function cpKwBadge(cls, text) {
+    var b = $("#cpKwBadge");
+    if (!b) return;
+    b.className = "cp-kw-badge" + (cls ? " " + cls : "");
+    b.textContent = text;
+  }
+
+  /* 백만원 → 억원. 100억 이상은 정수, 그 아래는 소수 1자리 */
+  function cpKwAmt(v) {
+    if (v === null || v === undefined || isNaN(v)) return "—";
+    var e = v / 100;
+    var d = Math.abs(e) >= 100 ? 0 : 1;
+    var s;
+    try {
+      s = e.toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d });
+    } catch (err) { s = String(Math.round(e * 10) / 10); }
+    return (e > 0 ? "+" : "") + s;
+  }
+
+  function cpKwCls(v) {
+    if (v === null || v === undefined || isNaN(v) || Math.abs(v) < 0.05) return "zero";
+    return v > 0 ? "up" : "dn";
+  }
+
+  function cpKwDay(t) {
+    if (!t || !t.date) return "";
+    var p = String(t.date).split("-");
+    return p.length === 3 ? (parseInt(p[1], 10) + "/" + p[2]) : String(t.date);
+  }
+
+  function cpKwCells(t) {
+    var cols = [["frgn", "외국인"], ["fnnc", "금투"], ["invtrt", "투신"], ["samo", "사모"], ["penfnd", "연기금"]];
+    var html = "";
+    cols.forEach(function (c) {
+      var v = t ? t[c[0]] : null;
+      html += '<span class="cp-kw-v ' + cpKwCls(v) + '" title="' +
+        esc(c[1] + " " + cpKwAmt(v) + "억원") + '">' + esc(cpKwAmt(v)) + "</span>";
+    });
+    return html;
+  }
+
+  function cpKwHead() {
+    return '<div class="cp-kw-thead"><span class="n">종목</span><span>외국인</span><span>금투</span>' +
+      '<span>투신</span><span>사모</span><span>연기금</span></div>';
+  }
+
+  function cpKwRows(list, view) {
+    var html = "";
+    (list || []).forEach(function (s) {
+      var t = view === "sum" ? (s.sum || {}) : (s.today || {});
+      var chg = s.today && typeof s.today.chgPct === "number" ? s.today.chgPct : null;
+      var sub = esc(s.code || "");
+      if (chg !== null) {
+        sub += ' · <span class="' + (chg > 0 ? "up" : chg < 0 ? "dn" : "zero") + '">' +
+          (chg > 0 ? "+" : "") + chg.toFixed(2) + "%</span>";
+      }
+      if (view === "sum") sub += " · 5일 합계";
+      html += '<div class="cp-kw-row"><div class="cp-kw-nm"><b title="' + esc(s.name) + '">' +
+        esc(s.name) + (s.kind ? "<i>" + esc(s.kind) + "</i>" : "") + "</b><span>" + sub + "</span></div>" +
+        cpKwCells(t) + "</div>";
+    });
+    return html;
+  }
+
+  var KW_RANKS = [["invtrt", "투신"], ["penfnd", "연기금"], ["fnnc", "금투"], ["frgn", "외국인"]];
+
+  function cpKwRanks(rankings) {
+    var html = '<div class="cp-kw-ranks">';
+    KW_RANKS.forEach(function (r) {
+      var box = (rankings || {})[r[0]] || {};
+      var items = (box.items || []).slice().sort(function (a, b) { return (b.net || 0) - (a.net || 0); }).slice(0, 5);
+      var max = items.length ? Math.abs(items[0].net || 0) : 0;
+      html += '<div class="cp-kw-rank"><h3>' + esc(box.label || r[1]) + ' 순매수 상위</h3>';
+      if (!items.length) {
+        html += '<p class="cp-kw-empty">장중 랭킹 없음</p>';
+      } else {
+        html += "<ol>";
+        items.forEach(function (x) {
+          var w = max ? Math.max(3, Math.round(Math.abs(x.net || 0) / max * 100)) : 0;
+          html += '<li><span class="nm" title="' + esc(x.name) + '">' + esc(x.name) + '</span>' +
+            '<span class="bar"><i style="width:' + w + '%"></i></span>' +
+            '<span class="v ' + cpKwCls(x.net) + '">' + esc(cpKwAmt(x.net)) + "</span></li>";
+        });
+        html += "</ol>";
+      }
+      html += "</div>";
+    });
+    return html + "</div>";
+  }
+
+  function cpKwHint(msg) {
+    var m = String(msg || "");
+    if (/IP|아이피|허용|등록되지/.test(m)) {
+      return "키움 API 관리에서 GitHub Actions의 IP가 허용되지 않았습니다 — IP 제한을 해제(전체 허용)하거나 해당 IP를 등록해야 합니다.";
+    }
+    if (/토큰|앱키|인증|app ?key|secret/i.test(m)) {
+      return "KIWOOM_APP_KEY / KIWOOM_APP_SECRET 값과 API 사용 신청 상태를 확인해 주세요.";
+    }
+    return "";
+  }
+
+  function cpKwRender(res) {
+    var box = $("#cpKwBody");
+    if (!box) return;
+    KW.res = res;
+    if (!res || res.empty) {
+      cpKwBadge("warn", "기록 없음");
+      var mt0 = $("#cpKwMeta");
+      if (mt0) mt0.textContent = "아직 동기화된 스냅샷이 없습니다";
+      box.innerHTML = '<p class="cp-kw-empty">키움 동기화가 아직 한 번도 저장되지 않았습니다.<br>' +
+        'GitHub Actions에서 <b>키움 세부 수급 동기화</b>를 1회 실행하거나, 장중 매시 5분 자동 실행을 기다려 주세요.</p>';
+      return;
+    }
+    var d = res.data || {};
+    var st = res.status || "ok";
+    var badge = st === "ok" ? ["ok", "동기화 정상"] : st === "partial" ? ["warn", "일부 실패"] : ["err", "동기화 실패"];
+    cpKwBadge(badge[0], badge[1]);
+
+    var meta = [];
+    if (res.tradeDate) meta.push("기준일 " + String(res.tradeDate).replace(/-/g, "."));
+    if (res.asOf) meta.push("동기화 " + cpCouponKst(res.asOf) + " KST");
+    meta.push((d.stocks || []).length + "종목");
+    var mt = $("#cpKwMeta");
+    if (mt) mt.textContent = meta.join(" · ");
+
+    var html = "";
+    if (st !== "ok" && res.error) {
+      var hint = cpKwHint(res.error);
+      html += '<div class="cp-kw-err"><b>' + (st === "partial" ? "일부 종목 실패" : "키움 응답 오류") + '</b> — ' +
+        esc(res.error) + (hint ? "<br>" + esc(hint) : "") + "</div>";
+    }
+
+    var stocks = d.stocks || [];
+    if (!stocks.length) {
+      html += '<p class="cp-kw-empty">수집된 종목이 없습니다. 키움 응답과 종목 목록을 확인해 주세요.</p>';
+    } else {
+      var watch = stocks.filter(function (s) { return s.kind === "관찰"; });
+      var feat = stocks.filter(function (s) { return s.kind !== "관찰"; });
+      [["관찰 5선", watch], ["특징주", feat]].forEach(function (g) {
+        if (!g[1].length) return;
+        html += '<div class="cp-kw-group"><p class="cp-kw-gh">' + g[0] + ' <em>' + g[1].length + '종목</em></p>' +
+          cpKwHead() + cpKwRows(g[1], KW.view) + "</div>";
+      });
+    }
+
+    if (d.rankings && Object.keys(d.rankings).length) {
+      html += '<p class="cp-kw-gh" style="margin-top:12px">장중 순매수 상위 <em>ka10065 · 잠정</em></p>' + cpKwRanks(d.rankings);
+    }
+    if (d.failed && d.failed.length) {
+      html += '<p class="cp-fine">실패 종목: ' + esc(d.failed.slice(0, 6).map(function (f) {
+        return f.name || f.code;
+      }).join(", ")) + (d.failed.length > 6 ? " 외 " + (d.failed.length - 6) + "종목" : "") + "</p>";
+    }
+    box.innerHTML = html;
+  }
+
+  function kwLoad(force) {
+    if (!CP.secret) return Promise.resolve(false);
+    if (KW.busy && !force) return Promise.resolve(false);
+    KW.busy = true;
+    KW.tried = true;
+    cpKwBadge("", "확인 중");
+    cpKwMsg("세부 수급을 불러오는 중…");
+    var ready = (CPU.hash && CPU.hashFor === CP.secret)
+      ? Promise.resolve(CPU.hash)
+      : cpSha256Hex(CP.secret).then(function (h) { CPU.hash = h; CPU.hashFor = CP.secret; return h; });
+    return ready.then(function (hash) {
+      if (!hash) { var e0 = new Error("nohash"); e0.nohash = true; throw e0; }
+      return fetch(KW.RPC, {
+        method: "POST",
+        cache: "no-store",
+        headers: {
+          "apikey": CP.KEY,
+          "Authorization": "Bearer " + CP.KEY,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ p_admin_pw_hash: hash })
+      }).then(function (r) {
+        return r.text().then(function (t) {
+          var j = null;
+          try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; }
+          if (!r.ok) {
+            var err = new Error((j && (j.message || j.details)) || ("HTTP " + r.status));
+            err.status = r.status;
+            err.code = (j && j.code) || "";
+            throw err;
+          }
+          return j || {};
+        });
+      });
+    }).then(function (res) {
+      KW.busy = false;
+      if (res && res.ok) { cpKwRender(res); return true; }
+      if (res && res.reason === "unauthorized") {
+        cpKwBadge("err", "열 수 없음");
+        var mt = $("#cpKwMeta");
+        if (mt) mt.textContent = "관리자 암호가 DB 값과 다릅니다";
+        cpKwMsg("세부 수급을 열 수 없습니다 — DB app_secrets 의 admin_pin_hash 와 지금 암호가 다릅니다. 🔒 잠그고 다시 넣어 주세요.");
+        return false;
+      }
+      cpKwBadge("err", "불러오기 실패");
+      cpKwMsg((res && res.message) || "세부 수급을 불러오지 못했습니다.");
+      return false;
+    }).catch(function (err) {
+      KW.busy = false;
+      if (err && err.nohash) {
+        cpKwBadge("err", "보안 연결 필요");
+        cpKwMsg("이 브라우저에서는 세부 수급을 열 수 없습니다(보안 연결 필요).");
+        return false;
+      }
+      var code = (err && err.code) || "";
+      var st = err && err.status;
+      if (st === 404 || code === "PGRST202" || /PGRST202|Could not find the function/i.test(String(err && err.message))) {
+        cpKwBadge("warn", "SQL 준비 전");
+        var m2 = $("#cpKwMeta");
+        if (m2) m2.textContent = "Supabase에 kiwoom_flow 표·RPC가 없습니다";
+        cpKwMsg("세부 수급 표가 아직 준비되지 않았습니다 — Supabase SQL Editor에서 supabase/kiwoom_flow.sql 을 1회 실행해 주세요.");
+      } else {
+        cpKwBadge("err", "불러오기 실패");
+        cpKwMsg("세부 수급을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
+      }
+      return false;
+    });
+  }
+
+  function cpKwRedraw() {
+    if (KW.res) cpKwRender(KW.res);
   }
 
   /* =======================================================================
@@ -4129,6 +4469,19 @@
           o.setAttribute("aria-pressed", String(o === b));
         });
         cpUsageLoad(d);
+      });
+    });
+
+    /* 📊 세부 수급 — 새로고침 · 당일/5일 합계 전환 (탭을 처음 열 때 한 번 불러온다) */
+    var kwRefresh = $("#cpKwRefresh");
+    if (kwRefresh) kwRefresh.addEventListener("click", function () { kwLoad(true); });
+    Array.prototype.forEach.call(document.querySelectorAll("#cpApp [data-cp-kwview]"), function (b) {
+      b.addEventListener("click", function () {
+        KW.view = b.getAttribute("data-cp-kwview") === "sum" ? "sum" : "today";
+        Array.prototype.forEach.call(document.querySelectorAll("#cpApp [data-cp-kwview]"), function (o) {
+          o.setAttribute("aria-pressed", String(o === b));
+        });
+        cpKwRedraw();
       });
     });
 
