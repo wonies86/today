@@ -171,6 +171,8 @@ class KiwoomSyncTest(unittest.TestCase):
         code = ks.main(["--test"])
         self.assertEqual(code, 0)
         self.assertEqual(fake.saved, [])
+        # --test 는 토큰·ka10059·ka10065 를 모두 한 번씩 확인한다
+        self.assertTrue(any("/api/dostk/rkinfo" in c[1] for c in fake.calls))
 
 
 # --------------------------------------------------------------- 실시간 조회 (v1.40)

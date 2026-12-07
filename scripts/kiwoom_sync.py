@@ -1102,7 +1102,7 @@ def main(argv=None):
 
     # 3) 수집 -------------------------------------------------------------------
     # 장중 순매수 상위(ka10065)를 먼저 받아 그 종목도 수집 대상에 더한다 — 자금이 들어오는 자리를 따라간다.
-    rankings, rank_errors = ({}, {}) if args.test else collect_rankings(token)
+    rankings, rank_errors = (None, None) if args.test else collect_rankings(token)
     if not args.test:
         before = len(targets)
         targets = dedupe_targets(targets + ranking_targets(rankings))
