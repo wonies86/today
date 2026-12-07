@@ -92,7 +92,7 @@ def http_json(url, method="GET", headers=None, body=None, timeout=HTTP_TIMEOUT):
     """(status, response_headers, parsed_json_or_text) — HTTP 오류도 본문을 돌려준다."""
     data = None
     hdrs = dict(headers or {})
-    hdrs.setdefault("User-Agent", UA_DEFAULT)
+    hdrs.setdefault("User-Agent", "kiwoom-sync/1.39")
     hdrs.setdefault("Accept", "application/json, text/plain, */*")
     if body is not None:
         data = json.dumps(body, ensure_ascii=False).encode("utf-8")
@@ -133,7 +133,7 @@ def _msg_of(j):
 # ----------------------------------------------------------------------------- kiwoom
 def issue_token(app_key, app_secret, ua=None):
     """au10001 — 토큰. 실패하면 키움의 메시지를 그대로 담아 올린다."""
-    headers = {"Content-Type": "application/json;charset=UTF-8"}
+    headers = {"Content-Type": "application/json;charset=UTF-8", "User-Agent": ua or UA_DEFAULT}
     if ua:
         headers["User-Agent"] = ua
     status, rh, j = http_json(
@@ -162,6 +162,7 @@ def kiwoom_call(api_id, path, body, token, *, stage=""):
         "POST",
         {
             "Content-Type": "application/json;charset=UTF-8",
+            "User-Agent": UA_DEFAULT,
             "api-id": api_id,
             "authorization": "Bearer " + token,
         },

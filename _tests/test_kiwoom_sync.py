@@ -42,6 +42,7 @@ ROWS = {
 class FakeHTTP:
     def __init__(self, token_ok=True, stock_ok=True, ranking_ok=True):
         self.calls = []
+        self.header_log = []
         self.saved = []
         self.token_ok = token_ok
         self.stock_ok = stock_ok
@@ -49,6 +50,7 @@ class FakeHTTP:
 
     def __call__(self, url, method="GET", headers=None, body=None, timeout=20):
         self.calls.append((method, url, body))
+        self.header_log.append(headers or {})
         if url.endswith("/oauth2/token"):
             if not self.token_ok:
                 return 200, {}, {"return_code": 8005, "return_msg": "사용할 수 없는 앱키입니다."}
@@ -65,6 +67,8 @@ class FakeHTTP:
             if method == "DELETE":
                 return 204, {}, None
             return 200, {}, []
+        if "api.ipify.org" in url:
+            return 200, {}, {"ip": "203.0.113.9"}
         if url.rstrip("/") == "https://api.kiwoom.com":
             return 200, {"content-type": "application/json"}, {"ok": True}
         if "/api/dostk/stkinfo" in url:
@@ -120,6 +124,13 @@ class KiwoomSyncTest(unittest.TestCase):
         self.assertEqual(first["sum"]["invtrt"], 33)
         self.assertEqual(set(snap["payload"]["rankings"]), {"invtrt", "penfnd", "fnnc", "frgn"})
         self.assertEqual(snap["payload"]["rankings"]["invtrt"]["items"][0]["net"], 300)
+        # Supabase 저장 요청에는 브라우저 UA 를 쓰지 않는다(sb_secret 키가 401 로 거부된다)
+        save_h = [h for (m, u, _b), h in zip(fake.calls, fake.header_log)
+                  if "/rest/v1/kiwoom_flow" in u and m == "POST"][0]
+        self.assertNotIn("Mozilla", save_h.get("User-Agent", ""))
+        kiwoom_h = [h for (m, u, _b), h in zip(fake.calls, fake.header_log)
+                    if "/api/dostk/stkinfo" in u][0]
+        self.assertIn("Mozilla", kiwoom_h.get("User-Agent", ""))
 
     def test_token_failure_is_saved_as_error(self):
         fake = FakeHTTP(token_ok=False)
