@@ -173,5 +173,194 @@ class KiwoomSyncTest(unittest.TestCase):
         self.assertEqual(fake.saved, [])
 
 
+# --------------------------------------------------------------- 실시간 조회 (v1.40)
+import tempfile  # noqa: E402
+from datetime import date, datetime, timedelta, timezone  # noqa: E402
+
+
+def twenty_business_days(end=date(2026, 12, 7), n=20):
+    out, d = [], end
+    while len(out) < n:
+        if d.weekday() < 5:
+            out.append(d)
+        d -= timedelta(days=1)
+    return list(reversed(out))
+
+
+def twenty_rows():
+    """ka10059 응답 20행 — 키움처럼 최신 행이 앞에 오고, 현재가 부호는 '전일 대비 방향'."""
+    rows = []
+    for i, d in enumerate(twenty_business_days()):
+        up = i % 2 == 0
+        rows.append({
+            "dt": d.strftime("%Y%m%d"),
+            "cur_prc": ("+" if up else "-") + str(10000 + i * 100),
+            "pre_sig": "2" if up else "5",
+            "pred_pre": ("+" if up else "-") + "50",
+            "flu_rt": ("+" if up else "-") + "50",
+            "acc_trde_qty": "1000", "acc_trde_prica": "5000",
+            "ind_invsr": "-10", "frgnr_invsr": "+20", "orgn": "+30",
+            "fnnc_invt": "+5", "insrnc": "0", "invtrt": "+6", "etc_fnnc": "0",
+            "bank": "0", "penfnd_etc": "+7", "samo_fund": "+8",
+            "natn": "0", "etc_corp": "0", "natfor": "0",
+        })
+    return list(reversed(rows))
+
+
+LIST_JSON = {
+    "0": [{"code": "005930", "name": "삼성전자"}, {"code": "263860", "name": "지니언스"}],
+    "10": [{"code": "053300", "name": "한국정보인증"}, {"code": "000660", "name": "SK하이닉스"}],
+}
+
+
+class LookupFake:
+    """ka10099(종목목록) · ka10059(20행) · Supabase kiwoom_lookup GET/PATCH 를 흉내낸다."""
+
+    def __init__(self, pending=None, lookup_ok=True, token_ok=True):
+        self.pending = list(pending or [])
+        self.lookup_ok = lookup_ok
+        self.token_ok = token_ok
+        self.patches = []
+        self.token_calls = 0
+        self.list_calls = 0
+        self.stkinfo_calls = 0
+
+    def __call__(self, url, method="GET", headers=None, body=None, timeout=20):
+        if url.endswith("/oauth2/token"):
+            self.token_calls += 1
+            if not self.token_ok:
+                return 200, {}, {"return_code": 8005, "return_msg": "사용할 수 없는 앱키입니다."}
+            return 200, {}, {"token": "fake-token", "expires_dt": "20261209000000", "return_code": 0}
+        if "/rest/v1/kiwoom_lookup" in url:
+            if method == "PATCH":
+                self.patches.append(body)
+                return 204, {}, None
+            return 200, {}, self.pending
+        if "/api/dostk/stkinfo" in url:
+            api = (headers or {}).get("api-id")
+            if api == "ka10099":
+                self.list_calls += 1
+                return 200, {}, {"list": LIST_JSON.get((body or {}).get("mrkt_tp"), []),
+                                 "return_code": 0}
+            self.stkinfo_calls += 1
+            if not self.lookup_ok:
+                return 200, {}, {"return_code": 8005, "return_msg": "IP 주소가 등록되지 않았습니다."}
+            return 200, {}, {"stk_invsr_orgn": twenty_rows(), "return_code": 0}
+        raise AssertionError("예상하지 못한 URL: %s" % url)
+
+
+class KiwoomLookupTest(unittest.TestCase):
+    def setUp(self):
+        self._orig = ks.http_json
+        self.tmp = Path(tempfile.mkdtemp())
+        self._token_file, self._list_file = ks.TOKEN_FILE, ks.STOCKLIST_FILE
+        ks.TOKEN_FILE = self.tmp / "token.json"
+        ks.STOCKLIST_FILE = self.tmp / "stocklist.json"
+        ks._STOCK_LIST.update(at=0.0, rows=[])
+        os.environ["KIWOOM_APP_KEY"] = "TESTKEY1234"
+        os.environ["KIWOOM_APP_SECRET"] = "TESTSECRET"
+        os.environ["SUPABASE_URL"] = "https://example.supabase.co"
+        os.environ["SUPABASE_SERVICE_KEY"] = "service-key"
+
+    def tearDown(self):
+        ks.http_json = self._orig
+        ks.TOKEN_FILE, ks.STOCKLIST_FILE = self._token_file, self._list_file
+        ks._STOCK_LIST.update(at=0.0, rows=[])
+
+    def test_price_sign_is_abs_and_diff_kept(self):
+        row = ks.parse_row({"dt": "20261204", "cur_prc": "-10000", "pre_sig": "5",
+                            "pred_pre": "-50", "flu_rt": "-50"})
+        self.assertEqual(row["price"], 10000)
+        self.assertEqual(row["diff"], -50)
+        self.assertEqual(row["sig"], "5")
+        self.assertLess(row["chgPct"], 0)
+        self.assertEqual(ks.parse_row({"cur_prc": "+12000", "pred_pre": "+100"})["price"], 12000)
+
+    def test_lookup_by_name_returns_20_days(self):
+        fake = LookupFake([{"id": 7, "code": "지니언스", "name": None,
+                            "created_at": datetime.now(timezone.utc).isoformat()}])
+        ks.http_json = fake
+        self.assertEqual(ks.main(["--watch-lookup", "--once", "--interval", "0.1"]), 0)
+        self.assertEqual(len(fake.patches), 1)
+        done = fake.patches[0]
+        self.assertEqual(done["status"], "done")
+        self.assertEqual(done["code"], "263860")
+        self.assertEqual(done["name"], "지니언스")
+        res = done["result"]
+        self.assertEqual(res["days"], 20)
+        self.assertEqual(len(res["rows"]), 20)
+        self.assertEqual(res["rows"][0]["date"], "2026-11-10")
+        self.assertEqual(res["rows"][-1]["date"], "2026-12-07")
+        self.assertEqual(res["sum"]["invtrt"], 20 * 6)
+        self.assertEqual(res["sum"]["frgn"], 20 * 20)
+        self.assertEqual(res["today"]["date"], "2026-12-07")
+
+    def test_lookup_unknown_name_is_error(self):
+        fake = LookupFake([{"id": 9, "code": "없는종목", "name": None,
+                            "created_at": datetime.now(timezone.utc).isoformat()}])
+        ks.http_json = fake
+        ks.main(["--watch-lookup", "--once", "--interval", "0.1"])
+        self.assertEqual(fake.patches[0]["status"], "error")
+        self.assertIn("찾지 못했습니다", fake.patches[0]["error"])
+
+    def test_lookup_ip_block_is_error(self):
+        fake = LookupFake([{"id": 11, "code": "005930", "name": "삼성전자",
+                            "created_at": datetime.now(timezone.utc).isoformat()}], lookup_ok=False)
+        ks.http_json = fake
+        ks.main(["--watch-lookup", "--once", "--interval", "0.1"])
+        self.assertEqual(fake.patches[0]["status"], "error")
+        self.assertIn("IP", fake.patches[0]["error"])
+
+    def test_lookup_cli_and_token_reuse(self):
+        fake = LookupFake()
+        ks.http_json = fake
+        self.assertEqual(ks.main(["--lookup", "005930"]), 0)
+        self.assertEqual(ks.main(["--lookup", "005930"]), 0)
+        self.assertEqual(fake.token_calls, 1)          # 두 번째는 저장된 토큰 재사용
+        self.assertEqual(fake.list_calls, 2)           # 종목 목록도 파일 캐시(코스피·코스닥 1회씩)
+        self.assertEqual(fake.stkinfo_calls, 2)
+
+    def test_targets_widened_to_fifty(self):
+        all_stocks = [["%06d" % (100000 + i), "종목%d" % i, "KOSPI", 1000, 0.0, 10, "섹터", 1000 - i, 0.1]
+                      for i in range(40)]
+        payload = {
+            "watchlist": [{"ticker": "005930", "name": "삼성전자", "market": "KOSPI", "rank": 1}],
+            "featuredStocks": [{"code": "000660", "name": "SK하이닉스", "theme": "반도체"},
+                               {"code": "005930", "name": "삼성전자"}],
+            "allStocks": all_stocks,
+            "investorStreak": {"stocks": {
+                "263860": {"name": "지니언스", "frgnStreak": 3, "instStreak": 2},
+                "053300": {"name": "한국정보인증", "frgnStreak": -1, "instStreak": 0},
+            }},
+        }
+        ks.http_json = lambda url, method="GET", headers=None, body=None, timeout=20: (
+            200, {}, [{"date": "2026-12-07", "payload": payload}])
+        targets, trade_date = ks.load_targets("https://example.supabase.co", "key", [])
+        self.assertEqual(trade_date, "2026-12-07")
+        # 관찰 1 + 특징 1(중복 제거) + 거래대금 상위 30 + 연속수급 1 = 33
+        self.assertEqual(len(targets), 33)
+        self.assertEqual(len({t["code"] for t in targets}), len(targets))
+        self.assertEqual(targets[0], {"code": "005930", "name": "삼성전자", "market": "KOSPI",
+                                      "kind": "관찰", "rank": 1})
+        self.assertTrue({"관찰", "특징", "수급", "연속수급"} <= {t["kind"] for t in targets})
+        self.assertEqual(targets[2]["code"], "100000")   # 거래대금 1,000(가장 큼)
+        self.assertEqual(targets[3]["code"], "100001")
+        codes = [t["code"] for t in targets]
+        self.assertIn("263860", codes)                    # 연속 순매수
+        self.assertNotIn("053300", codes)                 # 순매도만인 종목은 제외
+        # 상한 50 — 넘치면 앞에 온 종류를 남기고 잘린다
+        many = [{"code": "%06d" % i} for i in range(80)]
+        self.assertEqual(len(ks.dedupe_targets(many)), ks.MAX_TARGETS)
+
+    def test_ranking_targets_added(self):
+        rankings = {"invtrt": {"label": "투신", "items": [
+            {"code": "263860", "name": "지니언스", "net": 300},
+            {"code": "005930", "name": "삼성전자", "net": 200}]}}
+        extra = ks.ranking_targets(rankings)
+        self.assertEqual([t["code"] for t in extra], ["263860", "005930"])
+        merged = ks.dedupe_targets([{"code": "005930"}] + extra)
+        self.assertEqual([t["code"] for t in merged], ["005930", "263860"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -1,29 +1,40 @@
 #!/usr/bin/env python3
-"""키움 REST API → 관리자 전용 `📊 세부 수급` (v1.39)
+"""키움 REST API → 관리자 전용 `📊 세부 수급` (v1.40)
 
-관찰 5선 + 특징주 상위 종목의 **투신 · 사모펀드 · 연기금등 · 금융투자 · 외국인**
-순매수(백만원)를 키움 REST API 로 받아 Supabase `kiwoom_flow` 에만 저장한다.
+두 가지 일을 한다.
+
+1) 자동 수집 — 관찰 5선 · 특징주 · 거래대금 상위 · 연속 수급 · 장중 순매수 상위에서
+   최대 50종목을 골라 **투신 · 사모펀드 · 연기금등 · 금융투자 · 외국인** 순매수(백만원)를
+   Supabase `kiwoom_flow` 에 쌓는다. cron 이 평일 5분마다 실행한다.
+2) 실시간 조회 — admin.html 의 `🔍 아무 종목 실시간 조회` 가 넣은 `kiwoom_lookup` 큐를
+   `--watch-lookup` 이 1.5초 간격으로 집어 **최근 20거래일** 투자자별 순매수를 채운다
+   (키움 HTS `[0796] 투자자별 매매동향` 과 같은 표). systemd 상시 서비스로 돈다.
 
     · 공개 data.json · index.html · market_days 에는 **아무것도 쓰지 않는다**.
-    · admin.html 은 `admin_kiwoom_flow(sha256(관리자 암호))` RPC 로만 읽는다.
+    · admin.html 은 `admin_kiwoom_flow` · `admin_get_kiwoom_lookup` RPC 로만 읽는다(관리자 해시).
     · 키는 환경변수 KIWOOM_APP_KEY / KIWOOM_APP_SECRET 에서만 읽고 로그에 남기지 않는다.
 
 사용
-    python3 scripts/kiwoom_sync.py                # 수집 + Supabase 저장
-    python3 scripts/kiwoom_sync.py --test         # 토큰·ka10059·ka10065 1회씩, 저장 안 함
+    python3 scripts/kiwoom_sync.py                  # 50종목 수집 + Supabase 저장(5분 크론)
+    python3 scripts/kiwoom_sync.py --watch-lookup   # 실시간 조회 큐 상시 처리(systemd)
+    python3 scripts/kiwoom_sync.py --lookup 005930  # 한 종목 20거래일 표를 터미널에(저장 안 함)
+    python3 scripts/kiwoom_sync.py --test           # 토큰·ka10059·ka10065 1회씩, 저장 안 함
     python3 scripts/kiwoom_sync.py --codes 005930,000660 --no-save
-    python3 scripts/kiwoom_sync.py --days 5 --dry-run
 
 TR
     au10001  POST /oauth2/token                 토큰 (client_credentials)
-    ka10059  POST /api/dostk/stkinfo            종목별투자자기관별 (일자별, 금액: 백만원)
+    ka10059  POST /api/dostk/stkinfo            종목별투자자기관별 (일자별 20행, 금액: 백만원)
     ka10065  POST /api/dostk/rkinfo             장중투자자별매매상위 (잠정, 금액: 백만원)
+    ka10099  POST /api/dostk/stkinfo            종목정보 리스트 (종목명 → 코드, 캐시)
 
 주의 (키움 명세)
     · ka10059 trde_tp: 0=순매수 / 1=매수 / 2=매도  → 순매수는 0
     · ka10065 trde_tp: 1=순매수 / 2=순매도        → 순매수는 1
     · ka10065 orgn_tp 에는 **사모펀드(3100) 코드가 없다** → 사모 순위는 종목별 표에서만 본다
-    · 금액 단위는 백만원 → 화면에서 억원으로 바꾼다(÷100)
+    · ka10059 cur_prc 의 부호는 '전일 대비 방향'이다 → 종가는 abs(), 대비는 pred_pre
+    · 금액 단위는 백만원 → `kiwoom_flow` 화면은 억원(÷100), 실시간 조회 표는 백만원 그대로
+    · 토큰은 만료 전 재사용한다(`KIWOOM_TOKEN_FILE`, 기본 /var/lib/kiwoom-sync/token.json —
+      쓰기 권한이 없으면 메모리만). cron 과 watch 가 같은 토큰을 나눠 쓴다.
 """
 
 from __future__ import annotations
@@ -47,9 +58,17 @@ SUPABASE_ENV_FILES = (
     Path(__file__).resolve().parent.parent.parent / "android-build" / "supabase_service.env",
 )
 DATA_PATH = Path(__file__).resolve().parent.parent / "data.json"
-API_SLEEP = 0.22          # 키움 호출 간격(초) — 429 방지
+API_SLEEP = 0.25          # 키움 호출 간격(초) — 초당 5회 제한 준수
 HTTP_TIMEOUT = 20
 KEEP_DAYS = 30            # Supabase 보관 기간
+MAX_TARGETS = 50          # 자동 수집 종목 상한
+TOP_ALLSTOCKS = 30        # allStocks(거래대금 상위)에서 가져올 종목 수
+TOP_STREAK = 10           # 기관·외인 연속 순매수 종목 수
+LOOKUP_DAYS = 20          # 실시간 조회 표의 거래일 수 (키움 [0796] 과 같게)
+LOOKUP_WAIT_MIN = 2       # 이 시간(분) 안에 들어온 pending 만 처리
+LOOKUP_STALE_MIN = 5      # 이 시간(분)을 넘긴 pending 은 error 로 정리
+TOKEN_FILE = Path(os.environ.get("KIWOOM_TOKEN_FILE") or "/var/lib/kiwoom-sync/token.json")
+STOCKLIST_FILE = Path(os.environ.get("KIWOOM_STOCKLIST_FILE") or "/var/lib/kiwoom-sync/stocklist.json")
 UA_DEFAULT = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
               "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
 
@@ -156,18 +175,16 @@ def issue_token(app_key, app_secret, ua=None):
     return token, (j.get("expires_dt") or ""), (j.get("return_msg") or "")
 
 
-def kiwoom_call(api_id, path, body, token, *, stage=""):
-    status, headers, j = http_json(
-        BASE + path,
-        "POST",
-        {
-            "Content-Type": "application/json;charset=UTF-8",
-            "User-Agent": UA_DEFAULT,
-            "api-id": api_id,
-            "authorization": "Bearer " + token,
-        },
-        body,
-    )
+def kiwoom_call(api_id, path, body, token, *, stage="", extra_headers=None):
+    hdrs = {
+        "Content-Type": "application/json;charset=UTF-8",
+        "User-Agent": UA_DEFAULT,
+        "api-id": api_id,
+        "authorization": "Bearer " + token,
+    }
+    if extra_headers:
+        hdrs.update({k: v for k, v in extra_headers.items() if v})
+    status, headers, j = http_json(BASE + path, "POST", hdrs, body)
     rc = j.get("return_code") if isinstance(j, dict) else None
     if status != 200 or rc not in (0, "0", None):
         raise KiwoomError(
@@ -234,7 +251,10 @@ def parse_row(r):
         entry["date"] = "%s-%s-%s" % (entry["dt"][:4], entry["dt"][4:6], entry["dt"][6:])
     for key, field, _name in INVESTOR_FIELDS:
         entry[key] = num(r.get(field))
-    entry["price"] = num(r.get("cur_prc"))
+    price = num(r.get("cur_prc"))
+    entry["price"] = abs(price) if price is not None else None   # 부호는 '전일 대비 방향'
+    entry["diff"] = num(r.get("pred_pre"))                      # 전일대비(원)
+    entry["sig"] = str(r.get("pre_sig") or "")                 # 1상한 2상승 3보합 4하한 5하락
     entry["chgPct"] = num(r.get("flu_rt"))
     if entry["chgPct"] is not None:
         entry["chgPct"] = entry["chgPct"] / 100.0   # '우측 2자리 소수점'
@@ -243,15 +263,27 @@ def parse_row(r):
     return entry
 
 
-def stock_rows(token, code, dt):
-    j, _h = kiwoom_call(
-        "ka10059",
-        "/api/dostk/stkinfo",
-        {"dt": ymd(dt), "stk_cd": code, "amt_qty_tp": "1", "trde_tp": "0", "unit_tp": "1"},
-        token,
-    )
-    rows = j.get("stk_invsr_orgn") or []
-    return [parse_row(r) for r in rows if isinstance(r, dict)]
+def stock_rows(token, code, dt, max_pages=4):
+    """ka10059 — dt 부터 과거로 일자별 행(보통 20행). cont-yn=Y 면 next-key 로 이어 받는다."""
+    out, cont, key = [], "N", ""
+    for _page in range(max(1, max_pages)):
+        headers = None
+        if cont == "Y" and key:
+            headers = {"cont-yn": "Y", "next-key": key}
+        j, h = kiwoom_call(
+            "ka10059",
+            "/api/dostk/stkinfo",
+            {"dt": ymd(dt), "stk_cd": code, "amt_qty_tp": "1", "trde_tp": "0", "unit_tp": "1"},
+            token,
+            extra_headers=headers,
+        )
+        out.extend(parse_row(r) for r in (j.get("stk_invsr_orgn") or []) if isinstance(r, dict))
+        cont = str((h or {}).get("cont-yn") or "N").upper()
+        key = str((h or {}).get("next-key") or "")
+        if cont != "Y" or not key:
+            break
+        time.sleep(API_SLEEP)
+    return out
 
 
 # ----------------------------------------------------------------------------- supabase
@@ -288,8 +320,178 @@ def sb_get(url, key, query):
     return j
 
 
+def sb_patch(url, key, query, body):
+    status, _h, j = http_json(
+        url + "/rest/v1/" + query,
+        "PATCH",
+        dict(sb_headers(key), **{"Content-Type": "application/json", "Prefer": "return=minimal"}),
+        body,
+    )
+    if status not in (200, 204):
+        raise KiwoomError("Supabase 수정 실패 (HTTP %s) %s" % (status, _msg_of(j)), stage="supabase")
+    return True
+
+
+# ----------------------------------------------------------------------------- token 재사용
+def token_cache_get():
+    """만료 10분 전까지는 저장된 토큰을 그대로 쓴다(cron·watch 가 같은 토큰을 나눠 쓴다)."""
+    try:
+        j = json.loads(TOKEN_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    token = j.get("token")
+    try:
+        exp = float(j.get("expiresAt") or 0)
+    except (TypeError, ValueError):
+        return None
+    return token if token and exp - 600 > time.time() else None
+
+
+def token_cache_put(token, expires_dt, ttl_sec=6 * 3600):
+    exp = time.time() + ttl_sec
+    if expires_dt:
+        try:
+            exp = datetime.strptime(str(expires_dt), "%Y%m%d%H%M%S").replace(tzinfo=KST).timestamp()
+        except ValueError:
+            pass
+    try:
+        TOKEN_FILE.parent.mkdir(parents=True, exist_ok=True)
+        TOKEN_FILE.write_text(json.dumps({"token": token, "expiresAt": exp}), encoding="utf-8")
+        TOKEN_FILE.chmod(0o600)
+    except OSError:
+        pass
+    return exp
+
+
+# ----------------------------------------------------------------------------- 종목 목록(ka10099)
+_STOCK_LIST = {"at": 0.0, "rows": []}
+
+
+def norm_name(s):
+    return re.sub(r"\s+", "", str(s or "")).upper()
+
+
+def stock_list(token, max_age=12 * 3600, force=False):
+    """코스피+코스닥 전 종목 [(code, name, market)] — 파일·메모리 12시간 캐시. 종목명→코드 해석용."""
+    now = time.time()
+    if not force and _STOCK_LIST["rows"] and now - _STOCK_LIST["at"] < max_age:
+        return _STOCK_LIST["rows"]
+    if not force:
+        try:
+            j = json.loads(STOCKLIST_FILE.read_text(encoding="utf-8"))
+            at = float(j.get("at") or 0)
+            rows = j.get("rows") or []
+            if rows and now - at < max_age:
+                _STOCK_LIST.update(at=at, rows=rows)
+                return rows
+        except (OSError, ValueError):
+            pass
+
+    rows, errors = {}, []
+    for mrkt_tp, market in (("0", "KOSPI"), ("10", "KOSDAQ")):
+        cont, key = "N", ""
+        try:
+            for _page in range(10):
+                headers = {"cont-yn": "Y", "next-key": key} if (cont == "Y" and key) else None
+                j, h = kiwoom_call("ka10099", "/api/dostk/stkinfo", {"mrkt_tp": mrkt_tp}, token,
+                                   extra_headers=headers)
+                for it in (j.get("list") or []):
+                    if not isinstance(it, dict):
+                        continue
+                    code = str(it.get("code") or "").strip()
+                    if code:
+                        rows[code] = [code, it.get("name") or code, market]
+                cont = str((h or {}).get("cont-yn") or "N").upper()
+                key = str((h or {}).get("next-key") or "")
+                if cont != "Y" or not key:
+                    break
+                time.sleep(API_SLEEP)
+        except KiwoomError as e:
+            errors.append("%s: %s" % (market, e))
+            if _is_auth_error(e):
+                raise
+        time.sleep(API_SLEEP)
+
+    if not rows:
+        raise KiwoomError("종목 목록을 받지 못했습니다 — %s" % ("; ".join(errors) or "응답 없음"),
+                          stage="resolve")
+    out = sorted(rows.values(), key=lambda r: r[0])
+    _STOCK_LIST.update(at=now, rows=out)
+    try:
+        STOCKLIST_FILE.parent.mkdir(parents=True, exist_ok=True)
+        STOCKLIST_FILE.write_text(json.dumps({"at": now, "rows": out}, ensure_ascii=False),
+                                  encoding="utf-8")
+    except OSError:
+        pass
+    return out
+
+
+def _num_of(v):
+    try:
+        return float(v or 0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _all_stocks_list(all_stocks):
+    """allStocks → [(code, name, market, 거래대금)] — 배열·딕셔너리 둘 다 받는다.
+
+    배열 모양: [코드, 이름, 시장, 현재가, 등락률, 거래량, 섹터, 거래대금, 회전율]
+    """
+    out = []
+    for a in all_stocks or []:
+        if isinstance(a, (list, tuple)) and len(a) >= 2:
+            code = str(a[0] or "").strip()
+            if not code:
+                continue
+            value = a[7] if len(a) >= 8 else (a[5] if len(a) >= 6 else 0)
+            out.append((code, str(a[1] or code), str(a[2] or ""), _num_of(value)))
+        elif isinstance(a, dict):
+            code = str(a.get("code") or a.get("ticker") or "").strip()
+            if not code:
+                continue
+            value = a.get("value")
+            if value is None:
+                value = a.get("valueEok") or a.get("trdeValue") or 0
+            out.append((code, str(a.get("name") or code), str(a.get("market") or ""), _num_of(value)))
+    return out
+
+
+def _streak_targets(streak, limit=TOP_STREAK):
+    """기관·외인 연속 순매수(순매도는 음수) → [(code, name)] — 연속이 긴 순."""
+    rows = []
+    for code, v in ((streak or {}).get("stocks") or {}).items():
+        if not isinstance(v, dict):
+            continue
+        frgn = v.get("frgnStreak") or 0
+        inst = v.get("instStreak") or 0
+        if frgn <= 0 and inst <= 0:
+            continue
+        score = (v.get("dualStreak") or 0) * 10 + frgn + inst
+        rows.append((score, str(code).strip(), v.get("name") or code))
+    rows.sort(key=lambda r: -r[0])
+    return [(c, n) for _s, c, n in rows[:limit] if c]
+
+
+def dedupe_targets(targets, max_count=MAX_TARGETS):
+    """중복 제거 — 앞에 온 종류(관찰 → 특징 → 수급 …)를 먼저 남긴다."""
+    seen, unique = set(), []
+    for t in targets:
+        code = str(t.get("code") or "").strip()
+        if not code or code in seen:
+            continue
+        seen.add(code)
+        unique.append(t)
+    return unique[:max_count]
+
+
 def load_targets(url, key, codes_arg):
-    """관찰 5선 + 특징주 상위 — market_days(비공개 원본)에서 읽는다."""
+    """자동 수집 대상 — 관찰 5선 · 특징주 · 거래대금 상위 30 · 연속 수급 10 (중복 제거, 최대 50).
+
+    Supabase `market_days`(비공개 원본) 한 줄에서 모든 목록을 읽는다.
+    조건식 포착 종목(`scannersEncrypted`)은 AES 로 잠겨 있어 서버에서 열 수 없다 — 대신
+    공개된 `investorStreak`(기관·외인 연속 순매수)과 장중 순매수 상위를 함께 쓴다.
+    """
     targets, trade_date = [], None
     if codes_arg:
         for code in codes_arg:
@@ -318,11 +520,19 @@ def load_targets(url, key, codes_arg):
                             "market": s.get("market") or "", "kind": "특징",
                             "rank": i, "theme": s.get("theme") or "",
                         })
+                # 거래대금 상위 30 — allStocks 는 [코드, 이름, 시장, …, 거래대금] 배열
+                top = sorted(_all_stocks_list(payload.get("allStocks")), key=lambda r: -r[3])
+                for i, (code, name, market, _value) in enumerate(top[:TOP_ALLSTOCKS], 1):
+                    targets.append({"code": code, "name": name, "market": market,
+                                    "kind": "수급", "rank": i})
+                for i, (code, name) in enumerate(_streak_targets(payload.get("investorStreak")), 1):
+                    targets.append({"code": code, "name": name, "market": "",
+                                    "kind": "연속수급", "rank": i})
         except KiwoomError as e:
             print("::warning::market_days 종목 목록을 읽지 못했습니다 — %s" % e)
 
     if not targets:
-        # 공개 data.json 에는 관찰 5선이 없다(v1.38 잠금). 마지막 수단으로 파일에서 특징주만.
+        # 마지막 수단 — 저장소의 공개 data.json(특징주 + 거래대금 상위).
         try:
             data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
             if isinstance(data, list) and data:
@@ -335,20 +545,29 @@ def load_targets(url, key, codes_arg):
                             "code": code, "name": s.get("name") or code,
                             "market": s.get("market") or "", "kind": "특징", "rank": i,
                         })
+                top = sorted(_all_stocks_list(payload.get("allStocks")), key=lambda r: -r[3])
+                for i, (code, name, market, _value) in enumerate(top[:TOP_ALLSTOCKS], 1):
+                    targets.append({"code": code, "name": name, "market": market,
+                                    "kind": "수급", "rank": i})
         except (OSError, ValueError):
             pass
 
     if not targets:
         targets = [{"code": "005930", "name": "삼성전자", "market": "KOSPI", "kind": "기본", "rank": 1}]
 
-    # 중복 제거 — 관찰 5선을 먼저 남긴다
-    seen, unique = set(), []
-    for t in targets:
-        if t["code"] in seen:
-            continue
-        seen.add(t["code"])
-        unique.append(t)
-    return unique[:25], trade_date
+    return dedupe_targets(targets), trade_date
+
+
+def ranking_targets(rankings, per_investor=3):
+    """장중 순매수 상위(ka10065)에 올라온 종목 — 투자자별 상위 몇 개씩 수집 대상에 더한다."""
+    out = []
+    for box in (rankings or {}).values():
+        for it in (box.get("items") or [])[:per_investor]:
+            code = str(it.get("code") or "").strip()
+            if code:
+                out.append({"code": code, "name": it.get("name") or code, "market": "",
+                            "kind": "순매수상위", "rank": None, "theme": ""})
+    return out
 
 
 def load_previous(url, key):
@@ -402,6 +621,107 @@ def save_snapshot(url, key, snapshot):
         )
     except KiwoomError:
         pass
+
+
+# ----------------------------------------------------------------------------- collect
+def resolve_stock(token, query):
+    """'005930' · '삼성전자' · '삼성' → {code, name, market}. 모으면 KiwoomError(stage='resolve')."""
+    q = str(query or "").strip()
+    if not q:
+        raise KiwoomError("종목코드나 종목명을 넣어 주세요.", stage="resolve")
+    if re.fullmatch(r"[0-9A-Za-z]{6}", q):
+        code = q.upper()
+        try:
+            for c, n, m in stock_list(token):
+                if c == code:
+                    return {"code": c, "name": n, "market": m}
+        except KiwoomError:
+            pass
+        return {"code": code, "name": code, "market": ""}
+    nq = norm_name(q)
+    rows = stock_list(token)
+    for c, n, m in rows:
+        if norm_name(n) == nq:
+            return {"code": c, "name": n, "market": m}
+    part = [r for r in rows if nq in norm_name(r[1])]
+    if len(part) == 1:
+        return {"code": part[0][0], "name": part[0][1], "market": part[0][2]}
+    if part:
+        names = ", ".join("%s(%s)" % (r[1], r[0]) for r in part[:6])
+        raise KiwoomError("'%s' 로 여러 종목이 있습니다 — 6자리 코드로 넣어 주세요: %s" % (q, names),
+                          stage="resolve")
+    raise KiwoomError("'%s' 종목을 찾지 못했습니다 — 6자리 코드로 넣어 주세요." % q, stage="resolve")
+
+
+def lookup_stock(token, query, days=LOOKUP_DAYS, today=None):
+    """한 종목의 최근 N거래일 투자자별 순매수 + 누적 합계 — 키움 [0796] 과 같은 모양.
+
+    ka10059 는 dt 부터 과거로 일자별 행을 돌려준다. 20행이 다 오지 않으면
+    직전 영업일로 거슬러 올라가며 한 번씩 더 부른다(주말·휴일 건너뜀).
+    """
+    st = resolve_stock(token, query)
+    end = today or datetime.now(KST).date()
+    while end.weekday() >= 5:           # 주말이면 직전 금요일부터
+        end -= timedelta(days=1)
+    merged = {}
+
+    def add(rows):
+        for r in rows:
+            if r.get("dt") and r.get("date"):
+                merged[r["dt"]] = r
+
+    add(stock_rows(token, st["code"], end))
+    if len(merged) < days:
+        for d in business_days_back(end, days + 8):
+            if len(merged) >= days or d > end:
+                continue
+            if ymd(d) in merged:
+                continue
+            try:
+                add(stock_rows(token, st["code"], d))
+            except KiwoomError as e:
+                if _is_auth_error(e):
+                    raise
+                print("   · %s %s 보충 실패 — %s" % (st["code"], iso_date(d), e))
+            time.sleep(API_SLEEP)
+
+    rows = sorted(merged.values(), key=lambda r: r["dt"])[-max(1, days):]
+    total = {k: sum((r.get(k) or 0) for r in rows) for k in FLOW_KEYS}
+    return {
+        "ok": True,
+        "code": st["code"],
+        "name": st["name"],
+        "market": st["market"],
+        "days": len(rows),
+        "rows": rows,
+        "sum": total if rows else None,
+        "today": rows[-1] if rows else None,
+        "asOf": datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S"),
+        "unit": "백만원",
+    }
+
+
+def print_lookup(res):
+    """터미널 확인용 표 — admin.html 이 그리는 것과 같은 열"""
+    rows = res.get("rows") or []
+    if not rows:
+        print("  행이 없습니다.")
+        return
+    print("  %s %s (%s) · 최근 %d거래일 · 단위 백만원" % (res.get("code"), res.get("name"),
+                                                 res.get("market") or "-", res.get("days")))
+    head = "%s %10s %9s %9s %9s %9s %9s %7s %9s %9s %9s" % (
+        "일자", "종가", "대비", "개인", "외국인", "기관계", "금융투자", "보험", "투신", "연기금", "사모")
+    print("  " + head)
+    tot = res.get("sum") or {}
+    print("  %s %10s %9s %9s %9s %9s %9s %7s %9s %9s %9s" % (
+        "누적", "", "",
+        *[_fmt(tot.get(k)) for k in ("ind", "frgn", "orgn", "fnnc", "insrnc", "invtrt", "penfnd", "samo")]))
+    for r in rows:
+        print("  %s %10s %9s %9s %9s %9s %9s %7s %9s %9s %9s" % (
+            r.get("date") or r.get("dt"),
+            ("%d" % r["price"]) if r.get("price") is not None else "-",
+            _fmt(r.get("diff")),
+            *[_fmt(r.get(k)) for k in ("ind", "frgn", "orgn", "fnnc", "insrnc", "invtrt", "penfnd", "samo")]))
 
 
 # ----------------------------------------------------------------------------- collect
@@ -473,7 +793,7 @@ def collect_stock(token, target, trade_date, days, prev):
         "recentDays": len(recent),
         "sum": total if recent else None,
         "days": [
-            {k: r.get(k) for k in ("dt", "date", "price", "chgPct") + FLOW_KEYS}
+            {k: r.get(k) for k in ("dt", "date", "price", "diff", "chgPct") + FLOW_KEYS}
             for r in recent
         ],
     }
@@ -515,7 +835,7 @@ def _is_auth_error(e):
                                    "인증", "앱키", "토큰", "return_code=8005", "return_code=8006"))
 
 
-def collect(token, targets, trade_date, days, prev):
+def collect(token, targets, trade_date, days, prev, rankings=None, rank_errors=None):
     stocks, failed = [], []
     for i, t in enumerate(targets, 1):
         try:
@@ -535,8 +855,9 @@ def collect(token, targets, trade_date, days, prev):
                                    "error": "건너뜀 — %s" % e})
                 break
         time.sleep(API_SLEEP)
-    rankings, rank_errors = collect_rankings(token)
-    return stocks, failed, rankings, rank_errors
+    if rankings is None:
+        rankings, rank_errors = collect_rankings(token)
+    return stocks, failed, rankings or {}, rank_errors or {}
 
 
 def _fmt(v):
@@ -550,14 +871,121 @@ def _short(v, n=160):
     return s.replace("\n", " ").replace("\r", " ")[:n]
 
 
+def lookup_finish(url, key, row_id, *, status, result=None, error=None, code=None, name=None):
+    """kiwoom_lookup 한 행의 상태를 바꿔 쓴다(status/result/error/code/name)."""
+    body = {"status": status,
+            "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    if result is not None:
+        body["result"] = result
+    if error is not None:
+        body["error"] = str(error)[:500]
+    if code:
+        body["code"] = str(code)
+    if name:
+        body["name"] = str(name)
+    return sb_patch(url, key, "kiwoom_lookup?id=eq.%d" % int(row_id), body)
+
+
+def _age_min(iso):
+    """created_at(ISO) → 지난 시간(분). 해석하지 못하면 0."""
+    try:
+        when = datetime.fromisoformat(str(iso).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return 0.0
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=timezone.utc)
+    return max(0.0, (datetime.now(timezone.utc) - when).total_seconds() / 60.0)
+
+
+def watch_lookup(url, key, app_key, app_secret, *, interval=1.5, once=False):
+    """`kiwoom_lookup` 의 pending 을 집어 20거래일 투자자별 순매수를 채운다.
+
+    admin.html `🔍 아무 종목 실시간 조회` → 이 서비스 → 1초 폴링이라 응답은 보통 2~4초.
+    SIGTERM 으로 끝나면 systemd 가 Restart=always 로 다시 올린다.
+    """
+    if not key:
+        print("::error::SUPABASE_SERVICE_KEY 가 없어 조회 큐를 읽을 수 없습니다.")
+        return 2
+
+    state = {"token": token_cache_get()}
+
+    def token(force=False):
+        if force or not state["token"]:
+            t, exp, _m = issue_token(app_key, app_secret)
+            token_cache_put(t, exp)
+            state["token"] = t
+        return state["token"]
+
+    print("실시간 조회 큐 감시 시작 — %s · %.1fs 간격 · 최근 %d거래일" % (url, interval, LOOKUP_DAYS))
+    last_clean = 0.0
+    idle = 0
+    while True:
+        try:
+            rows = sb_get(url, key, "kiwoom_lookup?select=id,code,name,created_at&status=eq.pending"
+                                       "&order=id.asc&limit=4") or []
+        except KiwoomError as e:
+            print("::warning::조회 큐를 읽지 못했습니다 — %s" % e)
+            rows = []
+
+        for row in rows:
+            if _age_min(row.get("created_at")) > LOOKUP_WAIT_MIN:
+                continue                      # 오래된 큐는 새 요청으로 본다(아래에서 error 정리)
+            query = str(row.get("name") or row.get("code") or "").strip()
+            for attempt in (0, 1):
+                try:
+                    res = lookup_stock(token(force=attempt > 0), query, days=LOOKUP_DAYS)
+                    lookup_finish(url, key, row["id"], status="done", result=res, error="",
+                                  code=res["code"], name=res["name"])
+                    print("  · #%s %s %s — %d거래일" % (row["id"], res["code"], res["name"], res["days"]))
+                    idle = 0
+                    break
+                except KiwoomError as e:
+                    if attempt == 0 and _is_auth_error(e):
+                        print("   · 토큰 재발급 후 재시도 — %s" % e)
+                        continue
+                    print("   · #%s 실패 — %s" % (row["id"], e))
+                    try:
+                        lookup_finish(url, key, row["id"], status="error", error=e)
+                    except KiwoomError as se:
+                        print("::warning::%s" % se)
+                    break
+
+        # 5분이 넘은 pending 은 error 로 정리한다(서비스가 꺼져 있던 때 쌓인 것).
+        if time.time() - last_clean > 60:
+            last_clean = time.time()
+            try:
+                stale = sb_get(url, key, "kiwoom_lookup?select=id,created_at&status=eq.pending"
+                                           "&order=id.asc&limit=20") or []
+                for row in stale:
+                    if _age_min(row.get("created_at")) > LOOKUP_STALE_MIN:
+                        lookup_finish(url, key, row["id"], status="error",
+                                      error="시간 초과 — 실시간 조회 서비스(kiwoom-lookup)가 응답하지 않았습니다.")
+                        print("   · #%s 시간 초과 정리" % row["id"])
+            except KiwoomError as e:
+                print("::warning::%s" % e)
+
+        if once:
+            return 0
+        if not rows:
+            idle += 1
+            if idle % 240 == 0:              # 6분마다 한 줄 — 로그를 짧게 유지
+                print("  · 대기 중 — %s" % datetime.now(KST).strftime("%H:%M:%S"))
+        time.sleep(max(0.5, interval))
+
+
 # ----------------------------------------------------------------------------- main
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="키움 REST 세부 수급 → Supabase kiwoom_flow (관리자 전용)")
+    ap = argparse.ArgumentParser(description="키움 REST 세부 수급 → Supabase (관리자 전용)")
     ap.add_argument("--test", action="store_true", help="토큰·ka10059·ka10065 1회씩만 확인하고 저장하지 않는다")
-    ap.add_argument("--codes", default="", help="쉼표로 구분한 종목코드 (비우면 관찰 5선 + 특징주)")
+    ap.add_argument("--codes", default="", help="쉼표로 구분한 종목코드 (비우면 관찰·특징·거래대금·연속수급)")
     ap.add_argument("--days", type=int, default=5, help="합계 일수 (기본 5)")
     ap.add_argument("--no-save", action="store_true", help="Supabase 에 저장하지 않는다")
     ap.add_argument("--dry-run", action="store_true", help="수집만 하고 결과 JSON 을 출력한다")
+    ap.add_argument("--watch-lookup", action="store_true", help="kiwoom_lookup 큐를 상시 감시하며 실시간 조회를 처리한다")
+    ap.add_argument("--lookup", default="", help="한 종목(코드·종목명) 최근 20거래일 표를 터미널에 찍는다")
+    ap.add_argument("--lookup-days", type=int, default=LOOKUP_DAYS, help="실시간 조회 일수 (기본 20)")
+    ap.add_argument("--interval", type=float, default=1.5, help="--watch-lookup 폴링 간격(초, 기본 1.5)")
+    ap.add_argument("--once", action="store_true", help="--watch-lookup 을 한 바퀴만 돌린다")
     args = ap.parse_args(argv)
 
     app_key = (os.environ.get("KIWOOM_APP_KEY") or "").strip()
@@ -569,6 +997,11 @@ def main(argv=None):
     sb_url, sb_key = supabase_config()
     now = datetime.now(KST)
     started = datetime.now(timezone.utc)
+
+    # 0) 실시간 조회 큐 감시 -------------------------------------------------------
+    if args.watch_lookup:
+        return watch_lookup(sb_url, sb_key, app_key, app_secret,
+                            interval=max(0.5, args.interval), once=args.once)
 
     print("키움 REST 세부 수급 동기화 — %s KST" % now.strftime("%Y-%m-%d %H:%M:%S"))
     print("  · 키: 설정됨 (App Key %d자 · Secret %d자)" % (len(app_key), len(app_secret)))
@@ -590,11 +1023,17 @@ def main(argv=None):
 
     token = expires = msg = None
     token_err = None
-    uas = [UA_DEFAULT, "curl/8.5.0"] if args.test else [UA_DEFAULT]
+    if not args.test:
+        token = token_cache_get()
+        if token:
+            print("  · 저장된 토큰 재사용(만료 전) — %s" % TOKEN_FILE)
+    uas = [] if token else ([UA_DEFAULT, "curl/8.5.0"] if args.test else [UA_DEFAULT])
     for ua in uas:
         try:
             token, expires, msg = issue_token(app_key, app_secret, ua)
             print("  · au10001 토큰 발급 OK (만료 %s) %s" % (expires or "-", msg or ""))
+            if not args.test:
+                token_cache_put(token, expires)
             break
         except KiwoomError as e:
             token_err = e
@@ -629,6 +1068,16 @@ def main(argv=None):
             return 0
         return 1
 
+    # 1-1) 한 종목 20거래일 표 확인(--lookup) ------------------------------------
+    if args.lookup:
+        try:
+            res = lookup_stock(token, args.lookup, days=max(1, args.lookup_days))
+            print_lookup(res)
+            return 0 if res.get("rows") else 1
+        except KiwoomError as e:
+            print("  · 조회 실패 — %s" % e)
+            return 1
+
     # 2) 종목 목록 ---------------------------------------------------------------
     codes_arg = [c.strip() for c in args.codes.split(",") if c.strip()]
     if args.test and not codes_arg:
@@ -647,12 +1096,21 @@ def main(argv=None):
     while trade_date.weekday() >= 5:
         trade_date -= timedelta(days=1)
 
-    print("  · 기준일 %s · 대상 %d종목 (관찰/특징)" % (iso_date(trade_date), len(targets)))
+    print("  · 기준일 %s · 대상 %d종목 (관찰·특징·거래대금·연속수급)" % (iso_date(trade_date), len(targets)))
 
     prev = None if args.test else load_previous(sb_url, sb_key)
 
     # 3) 수집 -------------------------------------------------------------------
-    stocks, failed, rankings, rank_errors = collect(token, targets, trade_date, max(1, args.days), prev)
+    # 장중 순매수 상위(ka10065)를 먼저 받아 그 종목도 수집 대상에 더한다 — 자금이 들어오는 자리를 따라간다.
+    rankings, rank_errors = ({}, {}) if args.test else collect_rankings(token)
+    if not args.test:
+        before = len(targets)
+        targets = dedupe_targets(targets + ranking_targets(rankings))
+        if len(targets) > before:
+            print("  · 순매수 상위에서 %d종목 추가 → 최대 %d종목" % (len(targets) - before, MAX_TARGETS))
+
+    stocks, failed, rankings, rank_errors = collect(token, targets, trade_date, max(1, args.days), prev,
+                                                    rankings, rank_errors)
 
     ok_count = len(stocks)
     if args.test:
