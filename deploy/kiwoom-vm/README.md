@@ -69,6 +69,9 @@ sudo bash setup.sh
 | `App Secret` | 위와 같음 |
 | `Supabase service key` | Supabase → Project Settings → API → `service_role` / `sb_secret_...` |
 
+> `App Secret`은 발급 때 **한 번만** 보입니다. 저장해 둔 값이 없으면 키움 포털에서 `갱신`으로 재발급해야 합니다.
+> (재발급하면 GitHub Secrets의 `KIWOOM_APP_SECRET`도 새 값으로 바꿔 두세요. 서버는 `/etc/kiwoom-sync.env`만 씁니다.)
+
 설치 스크립트가 하는 일:
 
 - `/opt/kiwoom-sync/kiwoom_sync.py` 내려받기
