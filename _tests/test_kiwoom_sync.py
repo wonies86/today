@@ -65,6 +65,8 @@ class FakeHTTP:
             if method == "DELETE":
                 return 204, {}, None
             return 200, {}, []
+        if url.rstrip("/") == "https://api.kiwoom.com":
+            return 200, {"content-type": "application/json"}, {"ok": True}
         if "/api/dostk/stkinfo" in url:
             if not self.stock_ok:
                 return 200, {}, {"return_code": 8005, "return_msg": "IP 주소가 등록되지 않았습니다."}

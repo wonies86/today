@@ -50,6 +50,8 @@ DATA_PATH = Path(__file__).resolve().parent.parent / "data.json"
 API_SLEEP = 0.22          # 키움 호출 간격(초) — 429 방지
 HTTP_TIMEOUT = 20
 KEEP_DAYS = 30            # Supabase 보관 기간
+UA_DEFAULT = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+              "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
 
 INVESTOR_FIELDS = (
     # (key, ka10059 응답 필드, 화면 이름)
@@ -90,6 +92,8 @@ def http_json(url, method="GET", headers=None, body=None, timeout=HTTP_TIMEOUT):
     """(status, response_headers, parsed_json_or_text) — HTTP 오류도 본문을 돌려준다."""
     data = None
     hdrs = dict(headers or {})
+    hdrs.setdefault("User-Agent", UA_DEFAULT)
+    hdrs.setdefault("Accept", "application/json, text/plain, */*")
     if body is not None:
         data = json.dumps(body, ensure_ascii=False).encode("utf-8")
         hdrs.setdefault("Content-Type", "application/json;charset=UTF-8")
@@ -122,25 +126,32 @@ def _msg_of(j):
         if rc not in (None, 0, "0"):
             return "return_code=%s" % rc
     if isinstance(j, str) and j.strip():
-        return j.strip()[:300]
+        return re.sub(r"\s+", " ", j).strip()[:300]
     return ""
 
 
 # ----------------------------------------------------------------------------- kiwoom
-def issue_token(app_key, app_secret):
+def issue_token(app_key, app_secret, ua=None):
     """au10001 — 토큰. 실패하면 키움의 메시지를 그대로 담아 올린다."""
-    status, _h, j = http_json(
+    headers = {"Content-Type": "application/json;charset=UTF-8"}
+    if ua:
+        headers["User-Agent"] = ua
+    status, rh, j = http_json(
         BASE + "/oauth2/token",
         "POST",
-        {"Content-Type": "application/json;charset=UTF-8"},
+        headers,
         {"grant_type": "client_credentials", "appkey": app_key, "secretkey": app_secret},
     )
     token = j.get("token") if isinstance(j, dict) else None
     if status != 200 or not token:
         raise KiwoomError(
-            "토큰 발급 실패 (HTTP %s) %s" % (status, _msg_of(j)),
+            "토큰 발급 실패 (HTTP %s%s) %s" % (
+                status,
+                (", " + (rh.get("content-type") or "?") + " · " + (rh.get("server") or "-")),
+                _msg_of(j),
+            ),
             stage="token",
-            detail=_safe_detail(j),
+            detail={**_safe_detail(j), "headers": {k: rh.get(k) for k in ("content-type", "server", "x-cache", "via")}},
         )
     return token, (j.get("expires_dt") or ""), (j.get("return_msg") or "")
 
@@ -514,6 +525,13 @@ def _fmt(v):
     return "-" if v is None else "%+d" % v
 
 
+def _short(v, n=160):
+    if v is None:
+        return ""
+    s = v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)
+    return s.replace("\n", " ").replace("\r", " ")[:n]
+
+
 # ----------------------------------------------------------------------------- main
 def main(argv=None):
     ap = argparse.ArgumentParser(description="키움 REST 세부 수급 → Supabase kiwoom_flow (관리자 전용)")
@@ -538,17 +556,35 @@ def main(argv=None):
     print("  · 키: %s… (끝 4자리 %s)" % (app_key[:3], app_key[-4:]))
 
     # 1) 토큰 -------------------------------------------------------------------
-    try:
-        token, expires, msg = issue_token(app_key, app_secret)
-        print("  · au10001 토큰 발급 OK (만료 %s) %s" % (expires or "-", msg or ""))
-    except KiwoomError as e:
-        print("::error::%s" % e)
+    if args.test:
+        print("  · 연결 진단 (GET /)")
+        for label, ua in (("browser", UA_DEFAULT), ("urllib", "Python-urllib/3.12")):
+            try:
+                st, rh, b = http_json(BASE + "/", "GET", {"User-Agent": ua})
+                print("    [%s] HTTP %s · %s · %s" % (label, st, rh.get("content-type") or "?", _short(b)))
+            except KiwoomError as e:
+                print("    [%s] %s" % (label, e))
+
+    token = expires = msg = None
+    token_err = None
+    uas = [UA_DEFAULT, "curl/8.5.0"] if args.test else [UA_DEFAULT]
+    for ua in uas:
+        try:
+            token, expires, msg = issue_token(app_key, app_secret, ua)
+            print("  · au10001 토큰 발급 OK (만료 %s) %s" % (expires or "-", msg or ""))
+            break
+        except KiwoomError as e:
+            token_err = e
+            print("  · au10001 실패 (UA %s) — %s" % (ua.split("/")[0], e))
+    if not token:
+        print("::error::%s" % token_err)
         snapshot = {
             "as_of": started.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "trade_date": None,
             "status": "error",
-            "error": str(e)[:600],
-            "payload": {"stage": e.stage, "detail": e.detail, "warnings": ["토큰 발급 실패"]},
+            "error": str(token_err)[:600],
+            "payload": {"stage": "token", "detail": getattr(token_err, "detail", None),
+                        "warnings": ["토큰 발급 실패"]},
         }
         if not args.test and not args.no_save and sb_key:
             try:
