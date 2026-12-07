@@ -554,7 +554,7 @@ def main(argv=None):
     started = datetime.now(timezone.utc)
 
     print("키움 REST 세부 수급 동기화 — %s KST" % now.strftime("%Y-%m-%d %H:%M:%S"))
-    print("  · 키: %s… (끝 4자리 %s)" % (app_key[:3], app_key[-4:]))
+    print("  · 키: 설정됨 (App Key %d자 · Secret %d자)" % (len(app_key), len(app_secret)))
 
     # 1) 토큰 -------------------------------------------------------------------
     if args.test:
