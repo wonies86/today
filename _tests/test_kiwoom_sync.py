@@ -336,13 +336,15 @@ LIST_JSON = {
 
 
 class LookupFake:
-    """ka10099(종목목록) · ka10059(20행) · Supabase kiwoom_lookup GET/PATCH 를 흉내낸다."""
+    """ka10099(종목목록) · ka10059(20행) · ka10001/ka10081(진단) · Supabase 큐 GET/PATCH 를 흉내낸다."""
 
-    def __init__(self, pending=None, lookup_ok=True, token_ok=True):
+    def __init__(self, pending=None, lookup_ok=True, token_ok=True, diag_pending=None):
         self.pending = list(pending or [])
+        self.diag_pending = list(diag_pending or [])
         self.lookup_ok = lookup_ok
         self.token_ok = token_ok
         self.patches = []
+        self.diag_patches = []
         self.token_calls = 0
         self.list_calls = 0
         self.stkinfo_calls = 0
@@ -358,12 +360,37 @@ class LookupFake:
                 self.patches.append(body)
                 return 204, {}, None
             return 200, {}, self.pending
+        if "/rest/v1/diag_lookup" in url:
+            if method == "PATCH":
+                self.diag_patches.append(body)
+                return 204, {}, None
+            return 200, {}, self.diag_pending
+        if "/api/dostk/chart" in url:
+            if not self.lookup_ok:
+                return 200, {}, {"return_code": 8005, "return_msg": "IP 주소가 등록되지 않았습니다."}
+            rows = []
+            for i, d in enumerate(twenty_business_days()[-25:]):
+                rows.append({"dt": d.strftime("%Y%m%d"), "cur_prc": "+" + str(10000 + i * 10),
+                             "open_pric": "+" + str(9900 + i * 10), "high_pric": "+" + str(10200 + i * 10),
+                             "low_pric": "+" + str(9850 + i * 10), "trde_qty": "1234",
+                             "trde_prica": "5000"})
+            return 200, {}, {"stk_cd": (body or {}).get("stk_cd"),
+                             "stk_dt_pole_chart_qry": list(reversed(rows)), "return_code": 0}
         if "/api/dostk/stkinfo" in url:
             api = (headers or {}).get("api-id")
             if api == "ka10099":
                 self.list_calls += 1
                 return 200, {}, {"list": LIST_JSON.get((body or {}).get("mrkt_tp"), []),
                                  "return_code": 0}
+            if api == "ka10001":
+                if not self.lookup_ok:
+                    return 200, {}, {"return_code": 8005, "return_msg": "IP 주소가 등록되지 않았습니다."}
+                return 200, {}, {"stk_cd": (body or {}).get("stk_cd"), "stk_nm": "솔트룩스",
+                                 "cur_prc": "-12960", "flu_rt": "+3.40", "pre_sig": "2",
+                                 "trde_qty": "1234567", "mac": "12000", "return_code": 0}
+            if api == "ka10100":
+                return 200, {}, {"code": (body or {}).get("stk_cd"), "upName": "IT서비스",
+                                 "marketName": "KOSDAQ", "return_code": 0}
             self.stkinfo_calls += 1
             if not self.lookup_ok:
                 return 200, {}, {"return_code": 8005, "return_msg": "IP 주소가 등록되지 않았습니다."}
@@ -482,6 +509,111 @@ class KiwoomLookupTest(unittest.TestCase):
         self.assertEqual([t["code"] for t in extra], ["263860", "005930"])
         merged = ks.dedupe_targets([{"code": "005930"}] + extra)
         self.assertEqual([t["code"] for t in merged], ["005930", "263860"])
+
+    def test_diag_queue_returns_only_public_quotes(self):
+        """diag_lookup — ka10001 + ka10081 만. 수급·계좌 키가 결과에 없어야 한다."""
+        fake = LookupFake(diag_pending=[{"id": 21, "query": "304100", "code": "304100",
+                                        "name": "솔트룩스", "sector": "IT서비스",
+                                        "created_at": datetime.now(timezone.utc).isoformat()}])
+        ks.http_json = fake
+        self.assertEqual(ks.main(["--watch-lookup", "--once", "--interval", "0.1"]), 0)
+        self.assertEqual(len(fake.diag_patches), 1)
+        done = fake.diag_patches[0]
+        self.assertEqual(done["status"], "done")
+        res = done["result"]
+        self.assertEqual(res["code"], "304100")
+        self.assertEqual(res["name"], "솔트룩스")
+        self.assertEqual(res["price"], 12960)             # 부호는 방향 — 절댓값
+        self.assertAlmostEqual(res["chg"], 3.40)
+        self.assertEqual(res["capEok"], 12000)
+        self.assertTrue(len(res["bars"]) >= 20)
+        self.assertEqual(len(res["bars"][0]), 4)          # [시가, 고가, 저가, 종가]
+        for banned in ("ind", "frgn", "orgn", "invtrt", "samo", "sum", "rows", "account"):
+            self.assertNotIn(banned, res)
+        self.assertEqual(res["src"], "kiwoom")
+
+    def test_diag_queue_ip_block_is_error(self):
+        fake = LookupFake(lookup_ok=False, diag_pending=[{
+            "id": 22, "query": "304100", "code": "304100", "name": "솔트룩스", "sector": "",
+            "created_at": datetime.now(timezone.utc).isoformat()}])
+        ks.http_json = fake
+        ks.main(["--watch-lookup", "--once", "--interval", "0.1"])
+        self.assertEqual(fake.diag_patches[0]["status"], "error")
+        self.assertIn("IP", fake.diag_patches[0]["error"])
+
+
+class MasterAndWindowTest(unittest.TestCase):
+    def setUp(self):
+        self._orig = ks.http_json
+        self._path = ks.MASTER_PATH
+        self.tmp = Path(tempfile.mkdtemp())
+        ks.MASTER_PATH = self.tmp / "stocks_master.json"
+        os.environ["KIWOOM_APP_KEY"] = "TESTKEY1234"
+        os.environ["KIWOOM_APP_SECRET"] = "TESTSECRET"
+        os.environ["SUPABASE_URL"] = "https://example.supabase.co"
+        os.environ["SUPABASE_SERVICE_KEY"] = "service-key"
+
+    def tearDown(self):
+        ks.http_json = self._orig
+        ks.MASTER_PATH = self._path
+
+    def test_hot_window_weekday_0800_to_2000(self):
+        self.assertTrue(ks.hot_window(datetime(2026, 12, 8, 8, 0, tzinfo=ks.KST)))
+        self.assertTrue(ks.hot_window(datetime(2026, 12, 8, 19, 59, tzinfo=ks.KST)))
+        self.assertFalse(ks.hot_window(datetime(2026, 12, 8, 7, 59, tzinfo=ks.KST)))
+        self.assertFalse(ks.hot_window(datetime(2026, 12, 8, 20, 0, tzinfo=ks.KST)))
+        self.assertFalse(ks.hot_window(datetime(2026, 12, 12, 10, 0, tzinfo=ks.KST)))  # 토
+
+    def test_watch_hot_outside_window_does_not_call(self):
+        def fake(url, method="GET", headers=None, body=None, timeout=20):
+            raise AssertionError("장 밖에서는 키움을 부르면 안 된다: %s" % url)
+        ks.http_json = fake
+        orig = ks.hot_window
+        ks.hot_window = lambda now=None: False
+        try:
+            self.assertEqual(ks.main(["--watch-hot", "--once"]), 0)
+        finally:
+            ks.hot_window = orig
+
+    def test_watch_hot_once_saves_rank(self):
+        fake = FakeHTTP()
+        ks.http_json = fake
+        orig = ks.hot_window
+        ks.hot_window = lambda now=None: True
+        try:
+            self.assertEqual(ks.main(["--watch-hot", "--once"]), 0)
+        finally:
+            ks.hot_window = orig
+        self.assertEqual(len(fake.hot_saved), 1)
+        self.assertEqual(len(fake.hot_saved[0]["payload"]["items"]), 20)
+
+    def test_build_master_kiwoom_rows_and_file(self):
+        def fake(url, method="GET", headers=None, body=None, timeout=20):
+            mrkt = (body or {}).get("mrkt_tp")
+            rows = {"0": [{"code": "005930", "name": "삼성전자", "marketName": "KOSPI", "upName": "반도체"},
+                          {"code": "304100", "name": "솔트룩스", "marketName": "KOSPI", "upName": "IT서비스"}],
+                    "10": [{"code": "402030", "name": "코난테크놀로지", "marketName": "KOSDAQ", "upName": "소프트웨어"}]}
+            return 200, {}, {"list": rows.get(mrkt, []), "return_code": 0}
+        ks.http_json = fake
+        rows = ks.build_master_kiwoom("tok")
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(rows[2], ["402030", "코난테크놀로지", "KOSDAQ", "소프트웨어"])
+        self.assertTrue(ks.check_master(rows))
+        path = ks.write_master(rows, "kiwoom")
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(saved["count"], 3)
+        self.assertEqual(saved["source"], "kiwoom")
+        with self.assertRaises(ValueError):
+            ks.check_master(rows[:1])
+
+    def test_watch_lookup_reads_diag_queue_when_absent(self):
+        """diag_lookup 표가 아직 없어도 kiwoom_lookup 은 그대로 돈다."""
+        fake = LookupFake(pending=[{"id": 5, "code": "005930", "name": "삼성전자",
+                                    "created_at": datetime.now(timezone.utc).isoformat()}])
+        ks.http_json = fake
+        self.assertEqual(ks.main(["--watch-lookup", "--once", "--interval", "0.1"]), 0)
+        self.assertEqual(fake.patches[0]["status"], "done")
+        self.assertEqual(fake.diag_patches, [])
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 키움 REST 세부 수급 — 고정 IP 서버(Ubuntu 22.04/24.04) 설치·갱신 스크립트 (v1.40)
+# 키움 REST 세부 수급 — 고정 IP 서버(Ubuntu 22.04/24.04) 설치·갱신 스크립트 (v1.44)
 #
 #   최초 설치:  sudo bash setup.sh
 #   코드 갱신:  curl -fsSL https://raw.githubusercontent.com/wonies86/today/main/deploy/kiwoom-vm/setup.sh -o /tmp/setup.sh && sudo bash /tmp/setup.sh --update
@@ -8,7 +8,8 @@
 #   1) /opt/kiwoom-sync/kiwoom_sync.py 내려받기 (저장소의 최신본)
 #   2) (최초) 키 3개를 화면에 안 보이게 입력받아 /etc/kiwoom-sync.env (root 600) 에 저장
 #   3) cron — 평일 09:00~15:55 5분마다 + 08:05 · 18:05 · 20:05(NXT) 수집
-#   4) systemd `kiwoom-lookup` — `--watch-lookup` 상시 실행(관리자 실시간 조회 큐 처리)
+#   4) systemd `kiwoom-lookup` — `--watch-lookup` 상시 실행(관리자 실시간 조회 + 진단 큐)
+#      systemd `kiwoom-hot`    — `--watch-hot` 상시 실행(평일 08:00~20:00 60초마다 조회 순위)
 #   5) (최초) 이 서버의 공인 IP를 보여 주고 1회 테스트 실행
 #
 # 키는 이 서버 밖으로 나가지 않는다. 저장소·GitHub Secrets 와 무관하게 동작한다.
@@ -20,8 +21,11 @@ ENV_FILE=/etc/kiwoom-sync.env
 CRON_FILE=/etc/cron.d/kiwoom-sync
 SERVICE_NAME=kiwoom-lookup
 SERVICE_FILE=/etc/systemd/system/${SERVICE_NAME}.service
+HOT_SERVICE_NAME=kiwoom-hot
+HOT_SERVICE_FILE=/etc/systemd/system/${HOT_SERVICE_NAME}.service
 LOG=/var/log/kiwoom-sync.log
 LOOKUP_LOG=/var/log/kiwoom-lookup.log
+HOT_LOG=/var/log/kiwoom-hot.log
 STATE_DIR=/var/lib/kiwoom-sync
 RAW=https://raw.githubusercontent.com/wonies86/today/main/scripts/kiwoom_sync.py
 MODE="install"
@@ -47,7 +51,12 @@ if [ "$MODE" = "install" ]; then
 fi
 
 # 로그 시각을 KST 로 읽기 쉽게 (cron 도 이 시간대를 쓴다)
-if ! timedatectl set-timezone Asia/Seoul 2>/dev/null; then
+if timedatectl set-timezone Asia/Seoul 2>/dev/null; then
+  # 시간대를 바꿨으면 돌고 있는 cron 이 그 시간대를 다시 읽게 한다 (v1.44 — 기존 누락분)
+  if systemctl is-active --quiet cron 2>/dev/null; then
+    systemctl restart cron 2>/dev/null || systemctl restart crond 2>/dev/null || true
+  fi
+else
   echo "주의: 시간대를 Asia/Seoul 로 바꾸지 못했습니다. cron 시간(9~15시)을 확인하세요." >&2
 fi
 
@@ -95,14 +104,16 @@ else
 fi
 
 # cron — 평일 09:00~15:55 5분마다 + 프리장 08:05 · NXT 18:05/20:05
+#   v1.44 — `set -a; . ${ENV_FILE}; set +a` 로 키를 export 한다. 예전 줄은 `. 파일` 만 해서
+#   환경변수가 파이썬으로 넘어가지 않았다(자동 수집이 조용히 실패).
 cat > "$CRON_FILE" <<CRON
 SHELL=/bin/bash
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 MAILTO=""
 # 장중 5분마다 KST 09:00~15:55, 월~금 (이 서버 시간대는 위에서 Asia/Seoul 로 맞춘다)
-*/5 9-15 * * 1-5 root . ${ENV_FILE}; /usr/bin/python3 ${APP_DIR}/kiwoom_sync.py >> ${LOG} 2>&1
+*/5 9-15 * * 1-5 root set -a; . ${ENV_FILE}; set +a; /usr/bin/python3 ${APP_DIR}/kiwoom_sync.py >> ${LOG} 2>&1
 # 프리장 08:05 · NXT 18:05 · NXT 마감 20:05
-5 8,18,20 * * 1-5 root . ${ENV_FILE}; /usr/bin/python3 ${APP_DIR}/kiwoom_sync.py >> ${LOG} 2>&1
+5 8,18,20 * * 1-5 root set -a; . ${ENV_FILE}; set +a; /usr/bin/python3 ${APP_DIR}/kiwoom_sync.py >> ${LOG} 2>&1
 CRON
 chmod 644 "$CRON_FILE"
 
@@ -133,8 +144,33 @@ systemctl daemon-reload
 systemctl enable --now "${SERVICE_NAME}" >/dev/null 2>&1 || true
 systemctl restart "${SERVICE_NAME}"
 
+# systemd — 실시간 인기(ka00198) 1분 수집 (v1.44). 08:00~20:00 밖·주말엔 앱이 스스로 쉰다.
+cat > "$HOT_SERVICE_FILE" <<UNIT
+[Unit]
+Description=Kiwoom realtime inquiry rank (ka00198) 1-minute collector
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=${ENV_FILE}
+WorkingDirectory=${APP_DIR}
+ExecStart=/usr/bin/python3 ${APP_DIR}/kiwoom_sync.py --watch-hot
+Restart=always
+RestartSec=5
+StateDirectory=kiwoom-sync
+StandardOutput=append:${HOT_LOG}
+StandardError=append:${HOT_LOG}
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+chmod 644 "$HOT_SERVICE_FILE"
+systemctl enable --now "${HOT_SERVICE_NAME}" >/dev/null 2>&1 || true
+systemctl restart "${HOT_SERVICE_NAME}"
+
 cat > /etc/logrotate.d/kiwoom-sync <<ROT
-${LOG} ${LOOKUP_LOG} {
+${LOG} ${LOOKUP_LOG} ${HOT_LOG} {
   weekly
   rotate 8
   compress
@@ -151,9 +187,11 @@ if [ "$MODE" = "update" ]; then
   echo "==============================================================="
   echo " 업데이트 완료 — 코드·cron·systemd 을 지금 버전으로 맞췄습니다."
   echo "  · 자동 수집: 평일 09:00~15:55 5분마다 + 08:05 / 18:05 / 20:05"
-  echo "  · 실시간 조회: systemctl status ${SERVICE_NAME}  (로그 $LOOKUP_LOG)"
+  echo "  · 실시간 인기: ${HOT_SERVICE_NAME} (평일 08:00~20:00 60초)  로그 $HOT_LOG"
+  echo "  · 실시간 조회·진단: systemctl status ${SERVICE_NAME}  (로그 $LOOKUP_LOG)"
   echo "==============================================================="
   systemctl --no-pager --lines=3 status "${SERVICE_NAME}" || true
+  systemctl --no-pager --lines=3 status "${HOT_SERVICE_NAME}" || true
   exit 0
 fi
 
@@ -182,6 +220,7 @@ else
   echo "  sudo bash -c 'set -a; . /etc/kiwoom-sync.env; set +a; python3 /opt/kiwoom-sync/kiwoom_sync.py --test'"
 fi
 echo "실시간 조회 상태: systemctl status ${SERVICE_NAME}   (로그 tail -f ${LOOKUP_LOG})"
+echo "실시간 인기(1분) 상태: systemctl status ${HOT_SERVICE_NAME}   (로그 tail -f ${HOT_LOG})"
 echo "수동 1회 수집:"
 echo "  sudo bash -c 'set -a; . /etc/kiwoom-sync.env; set +a; python3 /opt/kiwoom-sync/kiwoom_sync.py'"
 echo "한 종목 20거래일 표:"

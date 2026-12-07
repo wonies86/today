@@ -76,6 +76,12 @@
              오른쪽은 등락률 ↔ 거래대금 토글(오늘 전수 시세에 거래대금이 있을 때만).
          (4) 행을 누르면 상단 종목 검색과 같은 종목 팝업(#taDialog) · 기준 시각은 키움 dt/tm(`13:45 기준`).
              표가 없거나(SQL 미실행) 값이 비면 카드를 통째로 숨긴다 — 빈 카드·오류 문구 없음.
+       · 2026-12-08 v1.44 — (1) `🏆 실시간 인기 종목` 카드가 **심플 탭에서 보이는 동안 60초마다** 조용히 다시 읽는다
+         (키움 ka00198 을 고정 IP 서버가 1분마다 쌓는다 · 페이지 비활성·다른 탭에서는 중단).
+         (2) `진단` 탭이 `stocks_master.json`(코스피·코스닥 전 종목 2,7xx)을 1회 lazy-load 해
+         자동완성에 합친다 — 599종목 우선, 그 밖 전 종목도 검색된다.
+         (3) 599종목 밖 종목은 Supabase `diag_lookup` 큐(`request_diag_lookup`/`get_diag_lookup`)로
+         키움 ka10001(현재가·등락률·시총) + ka10081(일봉)만 받아 진단 카드를 띄운다(1.2초 폴링).
        · 2026-12-08 v1.43 — `진단` 탭 검색창(#dxInput)에 상단 공통 검색과 같은 **연관 종목 자동완성**
          드롭다운(#dxDrop)을 붙였다 — 이름·6자리 코드·섹터로 최대 10개(넘으면 안에서 스크롤),
          행을 누르면 입력창에 종목명을 넣고 그 자리에서 진단까지 실행한다. 바깥 클릭·Esc 로 닫힌다.
@@ -6964,7 +6970,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.43 · 2026.12.08<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.44 · 2026.12.08<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -17339,15 +17345,16 @@ const REPORT_DATA = [
     if (foot) foot.textContent = "시세·거래대금 실측 데이터 기준 · 매수 추천 아님";
   }
 
-  /* ---------------- 🏆 실시간 인기 종목 — 키움 조회 순위 + 섹터 색 (v1.41) ----------------
-     · 고정 IP 서버가 키움 ka00198(실시간종목조회순위, 30초 단위) 상위 20종목을 5분마다
+  /* ---------------- 🏆 실시간 인기 종목 — 키움 조회 순위 + 섹터 색 (v1.41 · 60초 갱신 v1.44) ----------------
+     · 고정 IP 서버가 키움 ka00198(실시간종목조회순위, 30초 단위) 상위 20종목을 60초마다
        Supabase `kiwoom_hot_rank` 에 쌓고, 여기서는 `get_hot_rank` RPC 로 마지막 한 벌만 읽는다.
+       (08:00~20:00 밖·주말에는 서버가 쉬므로 값이 그대로다 — 화면은 조용히 같은 값을 다시 읽는다)
      · 무료·유료 구분 없이 전체 공개. 표가 없거나(SQL 미실행) 값이 비면 카드를 통째로 숨긴다.
      · 섹터는 이름 사전 → 특징주 테마·업종 → 전수 시세 업종 순서로 정한다 — 업종만으로는
        안랩·지니언스(소프트웨어)·두산로보틱스(기계)·에코프로(화학)가 엉뚱한 색이 된다.
      · 색은 갈래마다 고정(§CSS .g-*) — 막대·범례·종목 배지가 같은 색이라 같은 묶음이 한눈에 보인다.
      ============================================================================= */
-  const HOT = { data: null, at: 0, busy: false, valMode: "pct", idx: null, idxRep: null, ms: 300000 };
+  const HOT = { data: null, at: 0, busy: false, valMode: "pct", idx: null, idxRep: null, ms: 60000 };
 
   const HOT_GROUPS = [
     ["security", "보안·양자", "g-security"],
@@ -25626,7 +25633,7 @@ const REPORT_DATA = [
      ====================================================================== */
   const NOTICE_CLOSED_KEY = "kr_notice_closed_v1";
   const NOTICE = { cur: null };
-  const DASH_VER = "v1.43";
+  const DASH_VER = "v1.44";
 
   function noticeFingerprint(n) {
     const t = String((n && n.text) || "");
@@ -25885,9 +25892,11 @@ const REPORT_DATA = [
     }
     scanSetLoad();                     /* 관리자 노출 설정 — 숨긴 조건식은 조건식 탭에서 빼고 그린다 */
     hotRankLoad();                     /* 🏆 실시간 인기 종목 — 키움 조회 순위 (v1.41, 무료 공개) */
-    setInterval(() => { if (!document.hidden) hotRankLoad(); }, 300000);   /* 서버가 5분마다 쌓는다 */
+    /* v1.44 — 서버(kiwoom-hot)가 평일 08:00~20:00 60초마다 ka00198 을 쌓는다.
+       카드가 보이는 화면(심플 탭)에서만 60초마다 조용히 다시 읽고, 다른 탭·숨은 페이지에서는 쉰다. */
+    setInterval(() => { if (!document.hidden && dashMode === "simple") hotRankLoad(); }, 60000);
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && Date.now() - HOT.at > 300000) hotRankLoad();
+      if (!document.hidden && dashMode === "simple" && Date.now() - HOT.at > 60000) hotRankLoad();
     });
     logUsageVisit();                   /* 조용한 방문 기록 — 화면에는 아무 것도 없음 */
     startLivePoll();                    /* 장중엔 60초마다 data.json 재조회 */
@@ -25931,6 +25940,11 @@ const REPORT_DATA = [
   var FX = null, NVDA = null, NV = null, cur = null, pos = "hold", noHit = false;
   var CH = { data: null, p: null };
   var chartTried = {};   /* 일봉을 한 번 물어본 종목 — 없으면 다시 묻지 않는다(무한 재그리기 방지) */
+  /* v1.44 — 전 종목 자동완성(stocks_master.json) + 599종목 밖 실시간 조회 큐 */
+  var MASTER = null, MASTER_P = null, DXI = null;   /* MASTER=[{code,name,market,sector}] · DXI=자동완성 색인 캐시 */
+  var LIVEBARS = {};                                /* 실시간 조회로 받은 일봉 — charts.json 보다 먼저 쓴다 */
+  var LIVEST = {};                                  /* 실시간 조회로 받은 종목 — 리포트가 갱신돼도 카드가 남게 */
+  var LIVEQ = { tok: 0 };                           /* 지금 진행 중인 실시간 조회(다른 검색이 시작되면 무시) */
   var SRC = null;        /* STOCKS 를 채운 리포트 — 오늘 allStocks 가 비면 직전 거래일로 폴백(v1.37) */
   var BASIS = "";        /* 그 시세의 기준 — '12/4 종가 기준'. 오늘 시세로 오인되지 않게 헤더·푸터에 적는다 */
 
@@ -26022,6 +26036,7 @@ const REPORT_DATA = [
     STOCKS = {}; ORDER = []; SECTOR = {}; USX = {};
     NASD = null; SPX = null; SOX = null; FX = null; NVDA = null; NV = null;
     SRC = D; BASIS = "";
+    DXI = null;   /* 종목 색인이 바뀌었다 — 자동완성 캐시도 다시 만든다 */
 
     /* ① 시세 — 오늘 allStocks 가 아직 비어 있으면(장전) 마지막으로 채워진 거래일을 쓴다.
        · 12/7 08:30 장전처럼 오늘 allStocks 가 빈 날 '종목을 찾지 못했습니다'가 뜨던 문제(v1.37).
@@ -26106,6 +26121,12 @@ const REPORT_DATA = [
             raw.match(/원\/달러[^0-9]{0,24}([\d,]+\.\d)원\(([+-][\d.]+)원\)/) ||
             raw.match(/원\/달러[^0-9]{0,24}([\d,]+\.\d)원/);
     if (m) FX = { v: Number(m[1].replace(/,/g, "")), d: m[2] ? Number(m[2]) : null };
+
+    /* 599종목 밖 실시간 조회 종목(v1.44) — 리포트가 60초마다 갱신돼 STOCKS 가 새로 만들어져도
+       보고 있던 카드가 사라지지 않게 다시 붙인다(마스터에만 있는 종목이라 겹치지 않는다) */
+    Object.keys(LIVEST).forEach(function (n) {
+      if (!STOCKS[n]) { STOCKS[n] = LIVEST[n]; ORDER.push(n); }
+    });
   }
 
   /* 일봉 — 관심 종목은 리포트 안에, 나머지는 charts.json 1회 로드(브라우저 캐시)로 채운다.
@@ -26141,6 +26162,8 @@ const REPORT_DATA = [
     return day;
   }
   function chartBars(s) {
+    /* 599종목 밖 실시간 조회로 받은 일봉이 있으면 그것부터 — ka10081 최근 25거래일 */
+    if (s && s.code && LIVEBARS[s.code] && LIVEBARS[s.code].length >= 2) return LIVEBARS[s.code];
     var day = chartDay();
     if (!day || !day.stocks || !s.code) return null;
     var arr = day.stocks[s.code];
@@ -26377,6 +26400,7 @@ const REPORT_DATA = [
   }
   function maybeLive() {
     if (!diagVisible()) return;   /* 다른 탭을 보고 있으면 부르지 않는다 */
+    ensureMaster();               /* 전 종목 자동완성 — 진단 탭을 처음 열 때 1회 (v1.44) */
     ensureLive(false);
   }
 
@@ -26780,8 +26804,9 @@ const REPORT_DATA = [
     var meta = (s.wl && s.wl.sector && String(s.wl.sector).indexOf(s.sector) === 0) ? s.wl.sector : s.sector;
     var meta2 = (s.wl && s.wl.sector && String(s.wl.sector).indexOf(s.sector) !== 0 && s.wl.sector !== s.sector) ? " · " + s.wl.sector : "";
     var asOfTxt = String(D.asOf || "").replace(/^[\d-]+ /, "").replace(" 기준", "");
-    var basisTxt = BASIS || ((asOfTxt || "16:50") + " 기준");
-    var basShort = BASIS ? BASIS.replace(" 기준", "") : "";
+    /* 599종목 밖 실시간 조회(v1.44)는 그 응답의 시각을 그대로 적는다 — 12/4 종가로 오인되지 않게 */
+    var basisTxt = s.dxBasis || BASIS || ((asOfTxt || "16:50") + " 기준");
+    var basShort = (s.dxBasis || BASIS) ? String(s.dxBasis || BASIS).replace(" 기준", "") : "";
 
     /* 상단 행동 판정 — 포지션에 맞춘 배지 + 1줄 결론(먼저 눈에 들어오게) */
     var callHTML = '<div class="dx-call ' + ck.tone + '">' +
@@ -26825,7 +26850,7 @@ const REPORT_DATA = [
       '<p class="dx-ab">' + esc(actionOf(s, us, hz, sh, sess, lv)) + "</p>" +
       '<p class="dx-an">' + esc(actionNote(s, us, krT, sh, lv)) + "</p></div>" +
       '<p class="dx-foot"><b>' + esc(basisTxt) + "</b> · 룰 기반 진단(투자 추천 아님)" +
-      (BASIS ? '<br><span class="dx-bsnt">오늘 시세가 아니라 ' + esc(basShort) + " 숫자입니다</span>" : "") +
+      (BASIS && !s.dxBasis ? '<br><span class="dx-bsnt">오늘 시세가 아니라 ' + esc(basShort) + " 숫자입니다</span>" : "") +
       '<br><span class="dx-ai">✦ Gemini API 연동 시 종목 뉴스·공시까지 문장 진단으로 확장</span></p>' +
       "</div>";
 
@@ -26894,9 +26919,179 @@ const REPORT_DATA = [
     var s = find(q);
     var msg = $("dxMsg");
     if (msg) msg.hidden = true;
-    if (!s) { renderEmpty(q); return; }
+    if (!s) { runLive(q); return; }   /* 599종목 밖 — 전 종목 마스터·실시간 조회로 (v1.44) */
     cur = s.name;
     render(s);
+  }
+
+  /* ---------- 전 종목 자동완성 + 599종목 밖 실시간 조회 (v1.44) ----------
+     · stocks_master.json(코스피·코스닥 전 종목 `[코드, 이름, 시장, 업종명]`)을 진단 탭을 처음 열 때
+       1회만 받는다. allStocks(599종목) 가 먼저고, 거기에 없는 종목만 마스터에서 더한다
+       (코드가 같으면 599 쪽을 쓴다 — 오늘 시세·섹터가 이미 있다).
+     · 599에 없는 종목을 고르면 Supabase `diag_lookup` 큐에 요청을 넣고 1.2초마다 결과를 묻는다.
+       오라클 VM 의 kiwoom-lookup 이 ka10001(현재가·등락률·시총) + ka10081(일봉) 만으로 채운다.
+       개인 계좌·투자자별 순매수는 큐에 들어가지 않는다(공개 시세뿐).
+     ========================================================================== */
+  function ensureMaster() {
+    if (MASTER) return Promise.resolve(MASTER);
+    if (MASTER_P) return MASTER_P;
+    var paths = /\/today\/?$/.test(location.pathname)
+      ? ["./stocks_master.json"]
+      : ["./stocks_master.json", "./today-repo/stocks_master.json"];
+    MASTER_P = (function () {
+      var i = 0;
+      function next() {
+        if (i >= paths.length) return Promise.resolve(null);
+        var p = paths[i++];
+        return fetch(p, { cache: "force-cache" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) {
+            var rows = j && (j.rows || (Array.isArray(j) ? j : null));
+            if (!rows || !rows.length) return next();
+            MASTER = rows.map(function (r) {
+              if (!r) return null;
+              if (Array.isArray(r)) {
+                return (r[0] && r[1])
+                  ? { code: String(r[0]), name: String(r[1]), market: String(r[2] || ""), sector: String(r[3] || "") }
+                  : null;
+              }
+              var code = r.code || r.itemCode || "";
+              var name = r.name || r.stockName || "";
+              return (code && name)
+                ? { code: String(code), name: String(name), market: String(r.market || ""), sector: String(r.sector || "") }
+                : null;
+            }).filter(Boolean);
+            DXI = null;   /* 색인을 다시 만든다 */
+            return MASTER;
+          })
+          .catch(function () { return next(); });
+      }
+      return next();
+    })().then(function (m) { MASTER_P = null; if (m && DC.open) dcDraw(); return m; });
+    return MASTER_P;
+  }
+
+  /* 마스터에서 코드·이름으로 찾기 — 코드 일치 → 이름 완전 일치 → 이름 앞부분 */
+  function masterFind(q) {
+    var raw = String(q == null ? "" : q).trim();
+    if (!raw || !MASTER) return null;
+    var code = /^[0-9A-Za-z]{6}$/.test(raw) ? raw.toUpperCase() : "";
+    var low = raw.toLowerCase().replace(/\s+/g, "");
+    var hit = null;
+    for (var i = 0; i < MASTER.length; i += 1) {
+      var m = MASTER[i];
+      if (code && m.code.toUpperCase() === code) return m;
+      var nk = m.name.toLowerCase().replace(/\s+/g, "");
+      if (nk === low) return m;
+      if (!hit && nk.indexOf(low) === 0) hit = m;
+    }
+    return hit;
+  }
+
+  function sbCall(fn, body) {
+    return fetch(SB.base + "/rest/v1/rpc/" + fn, {
+      method: "POST",
+      cache: "no-store",
+      headers: { "apikey": SB.key, "Authorization": "Bearer " + SB.key, "Content-Type": "application/json" },
+      body: JSON.stringify(body || {})
+    }).then(function (r) { return r && r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+
+  function pollDiag(id, tok, n) {
+    return new Promise(function (resolve, reject) {
+      (function step(i) {
+        if (LIVEQ.tok !== tok) { reject(new Error("cancel")); return; }
+        sbCall("get_diag_lookup", { p_id: id }).then(function (j) {
+          if (LIVEQ.tok !== tok) { reject(new Error("cancel")); return; }
+          if (!j) {                      /* 네트워크·서버 오류 — 한 번 더 */
+            if (i >= 12) { reject(new Error("timeout")); return; }
+            setTimeout(function () { step(i + 1); }, 1500);
+            return;
+          }
+          if (j.ok === false) { reject(new Error(j.error || "not-found")); return; }
+          if (j.status === "done" && j.result) { resolve(j.result); return; }
+          if (j.status === "error") { reject(new Error(j.error || "error")); return; }
+          if (i >= 12) { reject(new Error("timeout")); return; }
+          setTimeout(function () { step(i + 1); }, 1200);   /* 1.2초 폴링 — 보통 2~4초 */
+        });
+      })(0);
+    });
+  }
+
+  function liveBasis(asOf) {
+    var m = String(asOf || "").match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+    if (!m) return "키움 실시간";
+    return "키움 실시간 · " + Number(m[2]) + "/" + m[3] + " " + m[4] + ":" + m[5] + " 기준";
+  }
+
+  /* 큐 응답 → STOCKS 에 넣고 진단 카드를 그린다(시세·일봉·시총만 — 수급 없음) */
+  function injectLive(r) {
+    if (!r || !r.name) throw new Error("empty");
+    var s = {
+      code: String(r.code || ""), name: String(r.name),
+      market: String(r.market || ""), sector: String(r.sector || ""),
+      price: (r.price == null ? null : Number(r.price)),
+      chg: (r.chg == null ? null : Number(r.chg)),
+      value: (r.valueEok == null ? null : Number(r.valueEok)),
+      cap: (r.capEok == null ? null : Number(r.capEok)),
+      turn: (r.turn == null ? null : Number(r.turn)),
+      live: 1, dxBasis: liveBasis(r.asOf)
+    };
+    if (Array.isArray(r.bars) && r.bars.length >= 2) {
+      LIVEBARS[s.code] = r.bars.map(function (b) { return b.map(Number); });
+    }
+    chartTried[s.name] = 1;   /* charts.json(599종목)을 15MB 더 받지 않는다 */
+    LIVEST[s.name] = s;
+    if (!STOCKS[s.name]) ORDER.push(s.name);
+    STOCKS[s.name] = s;
+    DXI = null;               /* 자동완성 색인에 시세가 생긴 종목을 반영 */
+    cur = s.name;
+    render(s);
+  }
+
+  function liveFail(m, why) {
+    noHit = true;
+    var w = String(why || "");
+    var hint = /busy/.test(w) ? "지금 요청이 몰리고 있습니다 — 잠시 뒤 다시 시도해 주세요."
+      : /timeout/.test(w) ? "키움 실시간 조회가 응답하지 않았습니다 — 잠시 뒤 다시 시도해 주세요."
+      : "실시간 조회가 준비 중입니다 — 잠시 뒤 다시 시도해 주세요.";
+    $("dxOut").innerHTML = '<div class="dx-empty"><b>"' + esc(m.name || m.code) + '" 지금은 불러올 수 없습니다</b>' +
+      esc(hint) + '<br><span style="opacity:.7">599종목 안 종목은 바로 열립니다 · ' + esc(m.code || m.name) + "</span></div>";
+  }
+
+  function liveAsk(m) {
+    var tok = String(Date.now()) + ":" + Math.random();
+    LIVEQ.tok = tok;
+    dcClose();
+    noHit = true;   /* 대기 중 idle() 이 빈 화면으로 덮지 않게 */
+    $("dxOut").innerHTML = '<div class="dx-empty" id="dxIdle"><b>' + esc(m.name || m.code) + ' 진단 준비 중…</b>' +
+      "599종목 밖 종목이라 키움에서 실시간 시세·일봉을 받아옵니다 (보통 2~4초)</div>";
+    sbCall("request_diag_lookup", {
+      p_query: m.code || m.name, p_code: m.code || "", p_name: m.name || "", p_sector: m.sector || ""
+    }).then(function (r) {
+      if (LIVEQ.tok !== tok) return null;
+      if (!r || r.ok === false || r.id == null) throw new Error((r && r.error) || "queue");
+      return pollDiag(r.id, tok, 0);
+    }).then(function (res) {
+      if (!res || LIVEQ.tok !== tok) return;
+      injectLive(res);
+    }).catch(function (e) {
+      if (LIVEQ.tok !== tok) return;
+      liveFail(m, e && e.message);
+    });
+  }
+
+  function runLive(q, tried) {
+    var raw = String(q == null ? "" : q).trim();
+    if (!raw) { renderEmpty(raw); return; }
+    var code = /^[0-9A-Za-z]{6}$/.test(raw) ? raw.toUpperCase() : "";
+    var m = masterFind(raw);
+    if (!m && !code) {
+      if (!tried && !MASTER) { ensureMaster().then(function () { runLive(raw, true); }); return; }
+      renderEmpty(raw);
+      return;
+    }
+    liveAsk(m || { code: code, name: raw, market: "", sector: "" });
   }
   function setPos(p) {
     pos = p;
@@ -26917,8 +27112,10 @@ const REPORT_DATA = [
   var DC = { rows: [], act: -1, open: false };
   var DC_MAX = 10;
 
+  /* 색인은 한 번만 만든다 — 599 + 전 종목(2,7xx)을 글자마다 다시 훑지 않게. build()·마스터 로드 때 DXI=null */
   function dcIdx() {
-    var out = [];
+    if (DXI) return DXI;
+    var out = [], seen = {};
     for (var i = 0; i < ORDER.length; i++) {
       var s = STOCKS[ORDER[i]];
       if (!s || !s.name) continue;
@@ -26929,7 +27126,23 @@ const REPORT_DATA = [
         sk: String(s.sector == null ? "" : s.sector).toLowerCase().replace(/\s+/g, ""),
         tv: numOf(s.value)
       });
+      if (s.code) seen[String(s.code).toUpperCase()] = 1;
     }
+    /* 599종목에 없는 전 종목 — 이름·코드·업종으로 검색은 되고, 고르면 실시간 조회로 진단한다 */
+    if (MASTER) {
+      for (var j = 0; j < MASTER.length; j++) {
+        var m = MASTER[j];
+        if (!m || !m.code || !m.name || seen[String(m.code).toUpperCase()]) continue;
+        out.push({
+          s: { code: m.code, name: m.name, market: m.market, sector: m.sector, live: 1 },
+          nk: String(m.name).toLowerCase().replace(/\s+/g, ""),
+          tk: String(m.code).toLowerCase().replace(/\s+/g, ""),
+          sk: String(m.sector == null ? "" : m.sector).toLowerCase().replace(/\s+/g, ""),
+          tv: 0
+        });
+      }
+    }
+    DXI = out;
     return out;
   }
 
@@ -26955,12 +27168,13 @@ const REPORT_DATA = [
     return { q: raw, list: hits.map(function (h) { return h.x.s; }), total: hits.length };
   }
 
-  /* 한 줄 = 종목명 / 현재가 · 등락률 — 아래 줄에 코드 · 섹터 · 거래대금 (data.json 실측값만) */
+  /* 한 줄 = 종목명 / 현재가 · 등락률 — 아래 줄에 코드 · 섹터 · 거래대금 (data.json 실측값만)
+     599종목 밖(실시간 조회) 종목은 가격이 아직 없으니 '—' 로 두고 아래 줄에 '실시간 조회'를 붙인다 */
   function dcRowHTML(s) {
     var chg = (s.chg == null || isNaN(Number(s.chg))) ? null : Number(s.chg);
     var dir = chg == null ? "" : (chg > 0 ? "up" : (chg < 0 ? "down" : ""));
     var px = (s.price == null || isNaN(Number(s.price))) ? "" : num(s.price);
-    var sub = [s.code, s.sector].filter(Boolean).join(" · ");
+    var sub = [s.code, s.sector, s.live ? "실시간 조회" : ""].filter(Boolean).join(" · ");
     return '<button type="button" class="ts-row" role="option" data-dc-name="' + esc(s.name) + '">' +
       '<span class="ts-nm">' + esc(s.name) + "</span>" +
       '<span class="ts-num"><b class="' + dir + '">' + (px || "—") + "</b>" +

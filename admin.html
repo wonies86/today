@@ -1307,13 +1307,23 @@
         <summary>
           <span class="cp-histico" aria-hidden="true">📦</span>
           <span>버전 업데이트 히스토리</span>
-          <span class="cp-histnow">v1.43 · APK v1.0.8</span>
+          <span class="cp-histnow">v1.44 · APK v1.0.8</span>
           <span class="cp-histchev" aria-hidden="true"></span>
         </summary>
         <div class="cp-histbody">
           <h3 class="cp-histsub">웹 대시보드 <span>wonies86.github.io/today</span></h3>
           <ol class="cp-histlist">
             <li class="cp-histitem cur">
+              <div class="cp-histv"><b>v1.44</b><i>2026.12.08</i></div>
+              <ul>
+                <li><b>⚡ 실시간 인기 종목 1분 갱신</b> — 심플 탭의 `🏆 실시간 인기 종목` 카드가 <b>60초마다</b> 조용히 다시 읽는다(페이지 비활성·다른 탭에서는 중단). 서버는 키움 <code>ka00198</code>을 평일 <b>08:00~20:00 60초마다 1회</b>만 부른다 — 50종목 세부 수급 크론(5분)은 그대로</li>
+                <li><b>🔎 진단 탭 전 종목 검색</b> — <code>stocks_master.json</code>(코스피·코스닥 <b>2,777종목</b> · 코드·이름·시장·업종)을 1회 lazy-load 해 자동완성에 합쳤다. 599종목이 먼저, 그 밖 전 종목도 검색된다</li>
+                <li><b>📈 599종목 밖 실시간 진단</b> — 고르면 Supabase <code>diag_lookup</code> 큐로 키움 <code>ka10001</code>(현재가·등락률·시총) + <code>ka10081</code>(일봉)만 받아 1.2초 폴링으로 진단 카드를 띄운다. 개인 계좌·투자자별 수급은 큐에 들어가지 않는다</li>
+                <li>오라클 VM <code>setup.sh --update</code> 1회 — <code>kiwoom-hot.service</code> 신설, cron 의 <code>set -a; . /etc/kiwoom-sync.env; set +a</code> 누락 보완, <code>timedatectl</code> 뒤 <code>systemctl restart cron</code></li>
+                <li>SQL 1회 더 필요 — <code>supabase/diag_lookup.sql</code> (SQL Editor 에서 실행)</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
               <div class="cp-histv"><b>v1.43</b><i>2026.12.08</i></div>
               <ul>
                 <li><b>🔍 진단 탭 연관 종목 자동완성</b> — `진단` 탭 검색창(<code>#dxInput</code>)에 <b>상단 공통 종목 검색과 같은 자동완성 드롭다운</b>을 붙였다. 1글자만 넣어도 입력창 바로 아래에 <b>종목명 · 코드 · 섹터 · 현재가 · 등락률</b>이 한 줄씩 뜬다</li>

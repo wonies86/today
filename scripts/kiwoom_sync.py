@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""키움 REST API → `📊 세부 수급`(관리자) · `🏆 실시간 인기 종목`(공개) (v1.41)
+"""키움 REST API → `📊 세부 수급`(관리자) · `🏆 실시간 인기 종목`(공개) · `📈 진단`(공개) (v1.44)
 
 세 가지 일을 한다.
 
@@ -12,15 +12,23 @@
 3) 실시간 조회 — admin.html 의 `🔍 아무 종목 실시간 조회` 가 넣은 `kiwoom_lookup` 큐를
    `--watch-lookup` 이 1.5초 간격으로 집어 **최근 20거래일** 투자자별 순매수를 채운다
    (키움 HTS `[0796] 투자자별 매매동향` 과 같은 표). systemd 상시 서비스로 돈다.
+4) 진단 조회(v1.44) — index.html `진단` 탭이 599종목 밖 종목을 넣은 `diag_lookup` 큐도
+   같은 `--watch-lookup` 이 집어 **ka10001(현재가·등락률·시총) + ka10081(일봉)** 만으로
+   진단 카드 값을 채운다. **투자자별 수급·계좌 정보는 절대 넣지 않는다**(공개 큐).
+5) 실시간 인기 1분(v1.44) — `--watch-hot` 은 평일 KST 08:00~20:00 에 60초마다 ka00198 한 번만
+   받아 `kiwoom_hot_rank` 에 쌓는다(systemd `kiwoom-hot`). 그 밖 시간·주말에는 대기한다.
 
     · 공개 data.json · index.html · market_days 에는 **아무것도 쓰지 않는다**
-      (공개로 나가는 것은 `kiwoom_hot_rank` 의 조회 순위 하나뿐 — 개인 정보·수급 없음).
+      (공개로 나가는 것은 `kiwoom_hot_rank` 의 조회 순위와 `diag_lookup` 의 시세·일봉뿐 — 개인 정보·수급 없음).
     · admin.html 은 `admin_kiwoom_flow` · `admin_get_kiwoom_lookup` RPC 로만 읽는다(관리자 해시).
     · 키는 환경변수 KIWOOM_APP_KEY / KIWOOM_APP_SECRET 에서만 읽고 로그에 남기지 않는다.
 
 사용
     python3 scripts/kiwoom_sync.py                  # 50종목 + 조회 순위 수집·저장(5분 크론)
-    python3 scripts/kiwoom_sync.py --watch-lookup   # 실시간 조회 큐 상시 처리(systemd)
+    python3 scripts/kiwoom_sync.py --watch-lookup   # kiwoom_lookup · diag_lookup 큐 상시 처리(systemd)
+    python3 scripts/kiwoom_sync.py --watch-hot      # ka00198 1분 주기(평일 08:00~20:00, systemd)
+    python3 scripts/kiwoom_sync.py --build-master   # stocks_master.json (ka10099, VM 에서)
+    python3 scripts/kiwoom_sync.py --build-master --naver   # 같은 파일을 네이버 금융으로(키 없이)
     python3 scripts/kiwoom_sync.py --lookup 005930  # 한 종목 20거래일 표를 터미널에(저장 안 함)
     python3 scripts/kiwoom_sync.py --test           # 토큰·ka10059·ka10065·ka00198 1회씩, 저장 안 함
     python3 scripts/kiwoom_sync.py --codes 005930,000660 --no-save
@@ -30,7 +38,9 @@ TR
     ka10059  POST /api/dostk/stkinfo            종목별투자자기관별 (일자별 20행, 금액: 백만원)
     ka10065  POST /api/dostk/rkinfo             장중투자자별매매상위 (잠정, 금액: 백만원)
     ka00198  POST /api/dostk/stkinfo            실시간종목조회순위 (30초 단위, 20종목)
-    ka10099  POST /api/dostk/stkinfo            종목정보 리스트 (종목명 → 코드, 캐시)
+    ka10099  POST /api/dostk/stkinfo            종목정보 리스트 (code·name·marketName·upName)
+    ka10001  POST /api/dostk/stkinfo            주식기본정보 (현재가·등락률·시가총액·거래량)
+    ka10081  POST /api/dostk/chart              주식일봉차트 (시가·고가·저가·종가·거래대금)
 
 주의 (키움 명세)
     · ka10059 trde_tp: 0=순매수 / 1=매수 / 2=매도  → 순매수는 0
@@ -77,6 +87,11 @@ LOOKUP_WAIT_MIN = 2       # 이 시간(분) 안에 들어온 pending 만 처리
 LOOKUP_STALE_MIN = 5      # 이 시간(분)을 넘긴 pending 은 error 로 정리
 TOKEN_FILE = Path(os.environ.get("KIWOOM_TOKEN_FILE") or "/var/lib/kiwoom-sync/token.json")
 STOCKLIST_FILE = Path(os.environ.get("KIWOOM_STOCKLIST_FILE") or "/var/lib/kiwoom-sync/stocklist.json")
+MASTER_PATH = Path(os.environ.get("KIWOOM_MASTER_FILE") or (Path(__file__).resolve().parent.parent / "stocks_master.json"))
+HOT_INTERVAL = 60          # --watch-hot 주기(초)
+HOT_FROM, HOT_TO = 8 * 60, 20 * 60   # 08:00~20:00 KST (분)
+DIAG_BARS = 25             # 진단 조회에 실어 보내는 일봉 수(지지·저항·윗꼬리 계산용)
+NAVER_UA = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36"
 UA_DEFAULT = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
               "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
 
@@ -337,16 +352,17 @@ def parse_hot_item(r):
     }
 
 
-def collect_hot_rank(token, qry_tp=HOT_QRY_TP):
+def collect_hot_rank(token, qry_tp=HOT_QRY_TP, fallback=True):
     """ka00198 — 실시간종목조회순위 상위 20종목. 30초(qry_tp=5)가 비면 1분(1)으로 한 번 더.
 
     조회 순위는 "지금 사람들이 많이 찾아보는 종목"이다 — 수급·가격 데이터가 아니라 관심도다.
     값이 비어도 실패가 아니다(휴장일·통계 지연) — 빈 목록을 그대로 돌려주고 저장에서 건너뛴다.
+    · fallback=False 면 30초가 비어도 다시 부르지 않는다 — `--watch-hot` 은 60초에 1회만 부른다.
     """
     used = str(qry_tp or HOT_QRY_TP)
     j, _h = kiwoom_call("ka00198", "/api/dostk/stkinfo", {"qry_tp": used}, token)
     rows = [r for r in (j.get("item_inq_rank") or []) if isinstance(r, dict)]
-    if not rows and used != "1":
+    if not rows and fallback and used != "1":
         used = "1"
         time.sleep(API_SLEEP)
         j, _h = kiwoom_call("ka00198", "/api/dostk/stkinfo", {"qry_tp": used}, token)
@@ -411,6 +427,84 @@ def save_hot_rank(url, key, hot):
     except KiwoomError:
         pass
     return True
+
+
+def hot_window(now=None):
+    """평일(월~금) KST 08:00~20:00 인가 — 이 사이에만 `--watch-hot` 이 키움을 부른다."""
+    t = now or datetime.now(KST)
+    if t.weekday() >= 5:
+        return False
+    minutes = t.hour * 60 + t.minute
+    return HOT_FROM <= minutes < HOT_TO
+
+
+def watch_hot(url, key, app_key, app_secret, *, interval=HOT_INTERVAL, once=False):
+    """`--watch-hot` — 평일 08:00~20:00 에 60초마다 ka00198 한 번만 받아 쌓는다.
+
+    · 세부 수급(ka10059·ka10065) 50종목 수집은 cron 이 5분마다 따로 돌린다 — 여기서는 하지 않는다.
+      (1분마다 50종목을 부르면 초당 5회 한도에 걸린다)
+    · 08:00~20:00 밖·주말에는 아무것도 부르지 않고 1분씩 쉰다(NXT 마감 20:00 뒤 조회 순위는 멈춘다).
+    · 토큰은 파일에 저장해 cron 과 같이 쓴다 — 매분 토큰을 새로 발급받지 않는다.
+    """
+    if not key:
+        print("::error::SUPABASE_SERVICE_KEY 가 없어 조회 순위를 저장할 수 없습니다.")
+        return 2
+
+    state = {"token": token_cache_get()}
+
+    def token(force=False):
+        if force or not state["token"]:
+            t, exp, _m = issue_token(app_key, app_secret)
+            token_cache_put(t, exp)
+            state["token"] = t
+        return state["token"]
+
+    print("실시간 인기 감시 시작 — 평일 08:00~20:00 · %d초마다 ka00198 1회 · %s" % (int(interval), url))
+    was_open = None
+    fails = 0
+    while True:
+        now = datetime.now(KST)
+        open_now = hot_window(now)
+        if open_now != was_open:
+            print("  · %s — %s" % (now.strftime("%m-%d %H:%M"),
+                                   "조회 순위 수집 시작" if open_now else "장 밖 — 수집 대기"))
+            was_open = open_now
+
+        if not open_now:
+            if once:
+                print("  · 지금은 08:00~20:00 밖(또는 주말) — 부르지 않습니다.")
+                return 0
+            time.sleep(max(5, min(interval, 60)))
+            continue
+
+        started = time.time()
+        try:
+            hot = collect_hot_rank(token(), fallback=False)
+            if hot["items"]:
+                save_hot_rank(url, key, hot)
+                fails = 0
+                print("  · %s %s — %d종목 저장" % (now.strftime("%H:%M:%S"), hot.get("tm") or "-",
+                                                len(hot["items"])))
+            else:
+                print("  · %s 조회 순위가 비어 있습니다(휴장·통계 지연) — 저장 생략" % now.strftime("%H:%M:%S"))
+        except KiwoomError as e:
+            fails += 1
+            if _is_auth_error(e) and fails <= 2:
+                try:
+                    token(force=True)
+                    print("   · 토큰 재발급 — %s" % e)
+                except KiwoomError as te:
+                    print("::warning::토큰 재발급 실패 — %s" % te)
+            # 같은 실패가 매분 로그를 채우지 않게 5회마다만 경고한다
+            if fails in (1, 5, 30):
+                print("::warning::ka00198 실패(%d회) — %s" % (fails, e))
+            if _is_missing_table(e):
+                print("::warning::kiwoom_hot_rank 표가 없습니다 — supabase/kiwoom_hot_rank.sql 을 1회 실행해 주세요.")
+
+        if once:
+            return 0
+        # 다음 정각까지 — 수집에 걸린 시간만큼 줄인다
+        time.sleep(max(2.0, interval - (time.time() - started)))
 
 
 # ----------------------------------------------------------------------------- supabase
@@ -558,6 +652,197 @@ def _num_of(v):
         return float(v or 0)
     except (TypeError, ValueError):
         return 0.0
+
+
+# ----------------------------------------------------------------------------- 종목 마스터
+# stocks_master.json — 진단 탭 자동완성이 쓰는 코스피·코스닥 전 종목.
+#   [[코드, 이름, 시장, 업종명], …] · 갱신은 `--build-master`(키움 ka10099) 또는 `--naver`(키움 없이).
+#   · ka10099 는 list[].code / name / marketName / upName 을 준다 — 업종명이 응답에 있다.
+#   · 키움 IP 제한(8050)으로 로컬에서 못 부르면 네이버 금융으로 같은 모양을 만든다.
+MASTER_MARKETS = (("0", "KOSPI"), ("10", "KOSDAQ"))
+
+
+def build_master_kiwoom(token):
+    """ka10099 — 코스피·코스닥 전 종목 [코드, 이름, 시장, 업종명]. cont-yn/next-key 로 끝까지 받는다."""
+    rows, errors = {}, []
+    for mrkt_tp, market in MASTER_MARKETS:
+        cont, key, got = "N", "", 0
+        try:
+            for _page in range(30):
+                headers = {"cont-yn": "Y", "next-key": key} if (cont == "Y" and key) else None
+                j, h = kiwoom_call("ka10099", "/api/dostk/stkinfo", {"mrkt_tp": mrkt_tp}, token,
+                                   extra_headers=headers)
+                for it in (j.get("list") or []):
+                    if not isinstance(it, dict):
+                        continue
+                    code = str(it.get("code") or "").strip()
+                    name = str(it.get("name") or "").strip()
+                    if not code or not name:
+                        continue
+                    up = str(it.get("upName") or "").strip()
+                    rows[code] = [code, name, market, up]
+                    got += 1
+                cont = str((h or {}).get("cont-yn") or "N").upper()
+                key = str((h or {}).get("next-key") or "")
+                if cont != "Y" or not key:
+                    break
+                time.sleep(API_SLEEP)
+            print("  · ka10099 %s %d종목" % (market, got))
+        except KiwoomError as e:
+            errors.append("%s: %s" % (market, e))
+            if _is_auth_error(e):
+                raise
+        time.sleep(API_SLEEP)
+    if not rows:
+        raise KiwoomError("종목 마스터를 받지 못했습니다 — %s" % ("; ".join(errors) or "응답 없음"),
+                          stage="master")
+    return sorted(rows.values(), key=lambda r: r[0])
+
+
+def _naver_json(path, tries=3):
+    url = "https://m.stock.naver.com" + path
+    last = None
+    for i in range(max(1, tries)):
+        try:
+            status, _h, j = http_json(url, "GET", {"User-Agent": NAVER_UA,
+                                                   "Referer": "https://m.stock.naver.com/"})
+            if status == 200 and isinstance(j, (dict, list)):
+                return j
+            last = "HTTP %s" % status
+        except KiwoomError as e:
+            last = str(e)
+        time.sleep(0.8 * (i + 1))
+    raise KiwoomError("네이버 응답을 받지 못했습니다(%s) — %s" % (path, last), stage="naver")
+
+
+def _naver_industry_groups():
+    """업종 목록 [(no, 이름)] — m.stock.naver.com api/stocks/industry."""
+    j = _naver_json("/api/stocks/industry?page=1&pageSize=100")
+    groups = []
+    for g in (j.get("groups") or []):
+        try:
+            no = int(g.get("no"))
+        except (TypeError, ValueError):
+            continue
+        name = str(g.get("name") or "").strip()
+        if no and name:
+            groups.append((no, name))
+    return groups
+
+
+def _naver_industry_stocks(no, total=0):
+    """업종 하나의 종목 [(코드, 이름, 시장)] — pageSize=100 으로 끝까지."""
+    out, page = [], 1
+    total = int(total or 0)
+    while page <= 30:
+        j = _naver_json("/api/stocks/industry/%d?page=%d&pageSize=100" % (no, page))
+        batch = [x for x in (j.get("stocks") or []) if isinstance(x, dict)]
+        if not batch:
+            break
+        for x in batch:
+            code = str(x.get("itemCode") or "").strip()
+            name = str(x.get("stockName") or "").strip()
+            if not code or not name or str(x.get("stockEndType") or "") != "stock":
+                continue
+            out.append((code, name, "KOSDAQ" if str(x.get("sosok")) == "1" else "KOSPI"))
+        total = int(j.get("totalCount") or total or 0)
+        if (total and len(out) >= total) or len(batch) < 100:
+            break
+        page += 1
+        time.sleep(0.25)
+    return out
+
+
+def build_master_naver():
+    """네이버 금융으로 전 종목 + 업종명 — 키움 키·IP 등록 없이 돌릴 수 있는 같은 모양의 마스터."""
+    rows, errors = {}, []
+    groups = _naver_industry_groups()
+    print("  · 네이버 업종 %d개" % len(groups))
+    for i, (no, name) in enumerate(groups, 1):
+        try:
+            items = _naver_industry_stocks(no)
+        except KiwoomError as e:
+            errors.append("%s: %s" % (name, e))
+            continue
+        for code, nm, market in items:
+            rows[code] = [code, nm, market, name]
+        if i % 20 == 0:
+            print("    … 업종 %d/%d · %d종목" % (i, len(groups), len(rows)))
+        time.sleep(0.2)
+
+    # 업종에 안 잡힌 종목(신규·관리종목 등)은 시장 목록으로 채운다 — 업종명은 빈 값.
+    for market in ("KOSPI", "KOSDAQ"):
+        page, added = 1, 0
+        while page <= 60:
+            j = _naver_json("/api/stocks/marketValue/%s?page=%d&pageSize=100" % (market, page))
+            batch = [x for x in (j.get("stocks") or []) if isinstance(x, dict)]
+            if not batch:
+                break
+            for x in batch:
+                code = str(x.get("itemCode") or "").strip()
+                name = str(x.get("stockName") or "").strip()
+                if not code or not name or str(x.get("stockEndType") or "") != "stock":
+                    continue
+                if code in rows:
+                    continue
+                rows[code] = [code, name, market, ""]
+                added += 1
+            if len(batch) < 100:
+                break
+            page += 1
+            time.sleep(0.25)
+        print("  · %s 목록에서 업종 없는 종목 %d개 추가" % (market, added))
+    if errors:
+        print("::warning::업종 일부 실패 — %s" % "; ".join(errors[:3]))
+    if not rows:
+        raise KiwoomError("네이버에서 종목을 받지 못했습니다.", stage="naver")
+    return sorted(rows.values(), key=lambda r: r[0])
+
+
+def write_master(rows, source):
+    """stocks_master.json 저장 — {"updatedAt", "source", "count", "rows"}."""
+    payload = {
+        "updatedAt": datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S"),
+        "source": source,
+        "count": len(rows),
+        "rows": rows,
+    }
+    MASTER_PATH.parent.mkdir(parents=True, exist_ok=True)
+    MASTER_PATH.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
+                           encoding="utf-8")
+    return MASTER_PATH
+
+
+def check_master(rows, required=("304100", "402030")):
+    """필수 종목이 마스터에 있는지 확인 — 없으면 ValueError(배포 전에 눈에 띄게)."""
+    codes = {r[0] for r in rows}
+    missing = [c for c in required if c not in codes]
+    if missing:
+        raise ValueError("stocks_master.json 에 빠진 종목: %s" % ", ".join(missing))
+    return True
+
+
+def build_master(args, token=None):
+    """`--build-master` — 키움(ka10099) 우선, 실패·--naver 면 네이버."""
+    source, rows = "", []
+    if not args.naver and token:
+        try:
+            rows = build_master_kiwoom(token)
+            source = "kiwoom"
+        except KiwoomError as e:
+            print("::warning::ka10099 실패 — 네이버로 대체합니다. %s" % e)
+            rows = []
+    if not rows:
+        rows = build_master_naver()
+        source = "naver"
+
+    check_master(rows)
+    path = write_master(rows, source)
+    print("  · %s 저장 — %d종목 (%s)" % (path, len(rows), source))
+    for code in ("304100", "402030"):
+        hit = next((r for r in rows if r[0] == code), None)
+        print("    %s → %s" % (code, ("%s / %s" % (hit[1], hit[3] or "업종 없음")) if hit else "없음"))
+    return 0
 
 
 def _all_stocks_list(all_stocks):
@@ -1024,11 +1309,120 @@ def _age_min(iso):
     return max(0.0, (datetime.now(timezone.utc) - when).total_seconds() / 60.0)
 
 
-def watch_lookup(url, key, app_key, app_secret, *, interval=1.5, once=False):
-    """`kiwoom_lookup` 의 pending 을 집어 20거래일 투자자별 순매수를 채운다.
+def diag_finish(url, key, row_id, *, status, result=None, error=None):
+    """diag_lookup 한 행의 상태를 바꿔 쓴다 — 공개 큐에는 시세·일봉만 들어간다."""
+    body = {"status": status,
+            "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    if result is not None:
+        body["result"] = result
+    if error is not None:
+        body["error"] = str(error)[:500]
+    return sb_patch(url, key, "diag_lookup?id=eq.%d" % int(row_id), body)
 
-    admin.html `🔍 아무 종목 실시간 조회` → 이 서비스 → 1초 폴링이라 응답은 보통 2~4초.
-    SIGTERM 으로 끝나면 systemd 가 Restart=always 로 다시 올린다.
+
+def basic_info(token, code):
+    """ka10001 — 주식기본정보: 현재가·등락률·거래량·시가총액(억원). 수급·계좌 필드는 없다."""
+    j, _h = kiwoom_call("ka10001", "/api/dostk/stkinfo", {"stk_cd": code}, token)
+    price = num(j.get("cur_prc"))
+    return {
+        "code": str(j.get("stk_cd") or code).strip(),
+        "name": str(j.get("stk_nm") or "").strip(),
+        "price": abs(price) if price is not None else None,
+        "chg": fnum(j.get("flu_rt")),
+        "sig": str(j.get("pre_sig") or "").strip(),
+        "qty": num(j.get("trde_qty")),
+        "capEok": _num_of(j.get("mac")),
+    }
+
+
+def daily_chart(token, code, days=DIAG_BARS, base=None):
+    """ka10081 — 일봉 [시가, 고가, 저가, 종가] 최근 N개(오름차순) + 마지막 봉의 거래대금(백만원)."""
+    d = base or datetime.now(KST).date()
+    while d.weekday() >= 5:
+        d -= timedelta(days=1)
+    j, _h = kiwoom_call("ka10081", "/api/dostk/chart",
+                        {"stk_cd": code, "base_dt": ymd(d), "upd_stkpc_tp": "1"}, token)
+    rows = [r for r in (j.get("stk_dt_pole_chart_qry") or []) if isinstance(r, dict) and r.get("dt")]
+    rows.sort(key=lambda r: str(r.get("dt")))
+    bars, dates = [], []
+    for r in rows[-max(2, days):]:
+        o, h, l, c = (num(r.get("open_pric")), num(r.get("high_pric")),
+                      num(r.get("low_pric")), num(r.get("cur_prc")))
+        if None in (o, h, l, c):
+            continue
+        bars.append([abs(o), abs(h), abs(l), abs(c)])
+        dates.append(str(r.get("dt")))
+    last = rows[-1] if rows else {}
+    return {
+        "bars": bars,
+        "dates": dates,
+        "lastDt": str(last.get("dt") or ""),
+        "lastValueM": num(last.get("trde_prica")),   # 백만원
+        "lastQty": num(last.get("trde_qty")),
+    }
+
+
+def lookup_diag(token, row):
+    """`diag_lookup` 한 건 → 진단 카드에 필요한 값만.
+
+    ka10001(현재가·등락률·시가총액·거래량) + ka10081(일봉), 업종명은 마스터에서 받고
+    비어 있으면 ka10100(종목정보) 으로 한 번만 더 본다.
+    **개인 계좌·투자자별 순매수 같은 비공개 값은 여기에 절대 넣지 않는다.**
+    """
+    code = str(row.get("code") or "").strip().upper()
+    query = str(row.get("query") or "").strip()
+    if re.fullmatch(r"[0-9A-Za-z]{6}", query or ""):
+        code = code or query.upper()
+    if not code:
+        st = resolve_stock(token, query)
+        code = st["code"]
+    info = basic_info(token, code)
+    time.sleep(API_SLEEP)
+    chart = daily_chart(token, code)
+
+    sector = str(row.get("sector") or "").strip()
+    market = ""
+    if not sector:
+        try:
+            j, _h = kiwoom_call("ka10100", "/api/dostk/stkinfo", {"stk_cd": code}, token)
+            sector = str(j.get("upName") or "").strip()
+            market = str(j.get("marketName") or "").strip()
+        except KiwoomError as e:
+            print("   · %s 업종명 조회 생략 — %s" % (code, e))
+
+    name = info.get("name") or str(row.get("name") or "").strip() or code
+    value_m = chart.get("lastValueM")
+    if not value_m and info.get("price") and info.get("qty"):
+        value_m = info["price"] * info["qty"] / 1_000_000.0     # 원 / 백만
+    value_eok = round((value_m or 0) / 100.0, 1)                # 백만원 → 억원
+    cap = round(info.get("capEok") or 0, 0)
+    return {
+        "ok": True,
+        "code": code,
+        "name": name,
+        "market": market,
+        "sector": sector,
+        "price": info.get("price"),
+        "chg": info.get("chg"),
+        "sig": info.get("sig") or "",
+        "valueEok": value_eok,
+        "capEok": cap,
+        "turn": round(value_eok / cap * 100, 2) if cap else None,   # 시총 대비 회전율(%)
+        "bars": chart.get("bars") or [],
+        "barDates": chart.get("dates") or [],
+        "lastDt": chart.get("lastDt") or "",
+        "unit": "원",
+        "src": "kiwoom",
+        "asOf": datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S"),
+    }
+
+
+def watch_lookup(url, key, app_key, app_secret, *, interval=1.5, once=False):
+    """`kiwoom_lookup` · `diag_lookup` 의 pending 을 집어 값을 채운다.
+
+    · kiwoom_lookup — admin.html `🔍 아무 종목 실시간 조회` → 20거래일 투자자별 순매수
+    · diag_lookup   — index.html `진단` 탭의 599종목 밖 종목 → ka10001+ka10081 시세·일봉만(v1.44)
+    1초 폴링이라 응답은 보통 2~4초. SIGTERM 으로 끝나면 systemd 가 Restart=always 로 다시 올린다.
     """
     if not key:
         print("::error::SUPABASE_SERVICE_KEY 가 없어 조회 큐를 읽을 수 없습니다.")
@@ -1044,9 +1438,11 @@ def watch_lookup(url, key, app_key, app_secret, *, interval=1.5, once=False):
         return state["token"]
 
     print("실시간 조회 큐 감시 시작 — %s · %.1fs 간격 · 최근 %d거래일" % (url, interval, LOOKUP_DAYS))
+    print("  · 진단 큐(diag_lookup)도 함께 감시 — ka10001 + ka10081 만 (수급·계좌 없음)")
     last_clean = 0.0
     idle = 0
     fails = 0
+    diag_fails = 0
     while True:
         try:
             rows = sb_get(url, key, "kiwoom_lookup?select=id,code,name,created_at&status=eq.pending"
@@ -1082,6 +1478,41 @@ def watch_lookup(url, key, app_key, app_secret, *, interval=1.5, once=False):
                         print("::warning::%s" % se)
                     break
 
+        # 진단 큐(diag_lookup) — 599종목 밖 종목의 실시간 진단 카드 (v1.44)
+        drows = []
+        try:
+            drows = sb_get(url, key, "diag_lookup?select=id,query,code,name,sector,created_at"
+                                       "&status=eq.pending&order=id.asc&limit=3") or []
+            diag_fails = 0
+        except KiwoomError as e:
+            diag_fails += 1
+            if diag_fails in (1, 20):
+                print("::warning::진단 큐를 읽지 못했습니다 — %s%s" % (
+                    e, " (supabase/diag_lookup.sql 을 실행했는지 확인)" if diag_fails == 1 else ""))
+        for row in drows:
+            if _age_min(row.get("created_at")) > LOOKUP_WAIT_MIN:
+                continue
+            for attempt in (0, 1):
+                try:
+                    res = lookup_diag(token(force=attempt > 0), row)
+                    diag_finish(url, key, row["id"], status="done", result=res, error="")
+                    print("  · 진단 #%s %s %s — %s원 %s · 일봉 %d" % (
+                        row["id"], res["code"], res["name"], res.get("price"),
+                        ("%+.2f%%" % res["chg"]) if res.get("chg") is not None else "-",
+                        len(res.get("bars") or [])))
+                    idle = 0
+                    break
+                except KiwoomError as e:
+                    if attempt == 0 and _is_auth_error(e):
+                        print("   · 토큰 재발급 후 재시도 — %s" % e)
+                        continue
+                    print("   · 진단 #%s 실패 — %s" % (row["id"], e))
+                    try:
+                        diag_finish(url, key, row["id"], status="error", error=e)
+                    except KiwoomError as se:
+                        print("::warning::%s" % se)
+                    break
+
         # 5분이 넘은 pending 은 error 로 정리한다(서비스가 꺼져 있던 때 쌓인 것).
         if time.time() - last_clean > 60:
             last_clean = time.time()
@@ -1095,10 +1526,20 @@ def watch_lookup(url, key, app_key, app_secret, *, interval=1.5, once=False):
                         print("   · #%s 시간 초과 정리" % row["id"])
             except KiwoomError as e:
                 print("::warning::%s" % e)
+            if diag_fails == 0:
+                try:
+                    stale = sb_get(url, key, "diag_lookup?select=id,created_at&status=eq.pending"
+                                               "&order=id.asc&limit=20") or []
+                    for row in stale:
+                        if _age_min(row.get("created_at")) > LOOKUP_STALE_MIN:
+                            diag_finish(url, key, row["id"], status="error",
+                                        error="시간 초과 — 키움 실시간 조회 서비스가 응답하지 않았습니다.")
+                except KiwoomError:
+                    pass
 
         if once:
             return 0
-        if not rows:
+        if not rows and not drows:
             idle += 1
             if idle % 240 == 0:              # 6분마다 한 줄 — 로그를 짧게 유지
                 print("  · 대기 중 — %s" % datetime.now(KST).strftime("%H:%M:%S"))
@@ -1115,7 +1556,10 @@ def main(argv=None):
     ap.add_argument("--days", type=int, default=5, help="합계 일수 (기본 5)")
     ap.add_argument("--no-save", action="store_true", help="Supabase 에 저장하지 않는다")
     ap.add_argument("--dry-run", action="store_true", help="수집만 하고 결과 JSON 을 출력한다")
-    ap.add_argument("--watch-lookup", action="store_true", help="kiwoom_lookup 큐를 상시 감시하며 실시간 조회를 처리한다")
+    ap.add_argument("--watch-lookup", action="store_true", help="kiwoom_lookup · diag_lookup 큐를 상시 감시하며 실시간 조회를 처리한다")
+    ap.add_argument("--watch-hot", action="store_true", help="ka00198 조회 순위를 평일 08:00~20:00 60초마다 수집한다")
+    ap.add_argument("--build-master", action="store_true", help="stocks_master.json(전 종목·업종)을 만들고 저장한다")
+    ap.add_argument("--naver", action="store_true", help="--build-master 를 네이버 금융으로 만든다(키움 키·IP 등록 불필요)")
     ap.add_argument("--lookup", default="", help="한 종목(코드·종목명) 최근 20거래일 표를 터미널에 찍는다")
     ap.add_argument("--lookup-days", type=int, default=LOOKUP_DAYS, help="실시간 조회 일수 (기본 20)")
     ap.add_argument("--interval", type=float, default=1.5, help="--watch-lookup 폴링 간격(초, 기본 1.5)")
@@ -1124,6 +1568,27 @@ def main(argv=None):
 
     app_key = (os.environ.get("KIWOOM_APP_KEY") or "").strip()
     app_secret = (os.environ.get("KIWOOM_APP_SECRET") or "").strip()
+
+    # 0-a) 종목 마스터 빌드(--build-master) — --naver 면 키 없이도 된다 --------------------
+    if args.build_master:
+        token = None
+        if not args.naver:
+            if not app_key or not app_secret:
+                print("::warning::KIWOOM_APP_KEY / KIWOOM_APP_SECRET 이 없어 네이버로 마스터를 만듭니다.")
+            else:
+                try:
+                    token, expires, _m = issue_token(app_key, app_secret)
+                    token_cache_put(token, expires)
+                    print("  · au10001 토큰 발급 OK (만료 %s)" % (expires or "-"))
+                except KiwoomError as e:
+                    print("::warning::토큰 발급 실패 — 네이버로 대체합니다. %s" % e)
+        print("종목 마스터 생성 — %s" % ("네이버 금융" if not token else "키움 ka10099"))
+        try:
+            return build_master(args, token)
+        except (KiwoomError, ValueError) as e:
+            print("::error::%s" % e)
+            return 1
+
     if not app_key or not app_secret:
         print("::error::KIWOOM_APP_KEY / KIWOOM_APP_SECRET 이 없습니다.")
         return 2
@@ -1136,6 +1601,11 @@ def main(argv=None):
     if args.watch_lookup:
         return watch_lookup(sb_url, sb_key, app_key, app_secret,
                             interval=max(0.5, args.interval), once=args.once)
+
+    # 0-2) 실시간 인기 1분 감시(--watch-hot) ------------------------------------
+    if args.watch_hot:
+        return watch_hot(sb_url, sb_key, app_key, app_secret,
+                         interval=HOT_INTERVAL, once=args.once)
 
     print("키움 REST 세부 수급 동기화 — %s KST" % now.strftime("%Y-%m-%d %H:%M:%S"))
     print("  · 키: 설정됨 (App Key %d자 · Secret %d자)" % (len(app_key), len(app_secret)))
