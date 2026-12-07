@@ -721,6 +721,8 @@
   #cpApp .cp-th-stat{margin:8px 0 0;font-size:9px;font-weight:700;line-height:1.5;color:var(--mute);word-break:keep-all}
   #cpApp .cp-th-stat b{font-weight:850;color:var(--ink-2)}
   #cpApp .cp-th-stat.cp-th-err{color:var(--rose)}
+  #cpApp .cp-th-src{margin:6px 0 0;font-size:9px;font-weight:700;line-height:1.5;color:var(--mute);word-break:keep-all}
+  #cpApp .cp-th-src.cp-th-err{color:var(--rose)}
   #cpApp .cp-th-list{display:flex;flex-direction:column;gap:8px;margin:8px 0 0}
   #cpApp .cp-thcard{min-width:0;padding:9px 10px 10px;border:1px solid var(--line-3);border-radius:12px;background:var(--bg-soft)}
   #cpApp .cp-thcard.wait{opacity:.72}
@@ -991,7 +993,8 @@
       </section>
 
       <!-- ============================ 🧵 스레드 (index.html 관리자 전용 탭 통합 · v1.36) ============================
-           · data.json?_v= 를 읽어 최신 거래일(또는 고른 날짜)의 threads 를 5관점으로 그린다
+           · Supabase admin_get_threads RPC(최근 14일) 를 읽어 고른 날짜의 threads 를 5관점으로 그린다 (v1.42)
+             (v1.38 부터 공개 data.json 에서 threads 가 빠져 RPC 로 옮겼다 — 실패하면 data.json 폴백)
            · pre / krxAm(옛 krx) / krxPm / aft / next · Hooks·Question 으로 훅·댓글질문 체크 복사
            · 관리자 암호를 통과한 뒤에만 불러온다(index.html 의 ?admin=1 스레드 모드는 그대로 둠) -->
       <section class="cp-card cp-th" id="cpThreads" data-cp-pane="threads" aria-labelledby="cpThTitle">
@@ -1005,6 +1008,7 @@
           <button type="button" class="cp-refresh cp-th-reload" id="cpThReload">🔄</button>
         </div>
         <p class="cp-th-stat" id="cpThStat">불러오는 중…</p>
+        <p class="cp-th-src" id="cpThSrc" hidden></p>
         <div class="cp-th-list" id="cpThList"></div>
         <div class="cp-thbot">
           <button type="button" class="cp-thall" id="cpThCopyAll">📋 5관점 전체 복사</button>
@@ -1303,13 +1307,21 @@
         <summary>
           <span class="cp-histico" aria-hidden="true">📦</span>
           <span>버전 업데이트 히스토리</span>
-          <span class="cp-histnow">v1.41 · APK v1.0.8</span>
+          <span class="cp-histnow">v1.42 · APK v1.0.8</span>
           <span class="cp-histchev" aria-hidden="true"></span>
         </summary>
         <div class="cp-histbody">
           <h3 class="cp-histsub">웹 대시보드 <span>wonies86.github.io/today</span></h3>
           <ol class="cp-histlist">
             <li class="cp-histitem cur">
+              <div class="cp-histv"><b>v1.42</b><i>2026.12.08</i></div>
+              <ul>
+                <li><b>🧵 스레드 탭 복구</b> — v1.38에서 공개 <code>data.json</code> 에서 유료 필드(threads)를 빼면서 <b>스레드 탭이 비어 보이던 문제</b>. 이제 <code>data.json</code> 대신 Supabase <code>market_days</code> 의 전체 사본을 <b><code>admin_get_threads</code> RPC</b> 로 읽는다 — 최근 <b>14일</b> 날짜 셀렉트와 5관점 카드·훅·댓글질문 복사는 그대로</li>
+                <li><b>관리자 암호 검증</b> — 기존 관리자 탭(세부수급·사용추이)과 같은 <code>app_secrets.admin_pin_hash</code> 비교. 틀리면 <b>암호 불일치</b> 안내, RPC 가 아직 없거나 실패하면 <b>기존 data.json 폴백</b>으로 내려간다</li>
+                <li>SQL 1회 더 필요 — <code>supabase/admin_threads.sql</code> (SQL Editor 에서 실행)</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
               <div class="cp-histv"><b>v1.41</b><i>2026.12.07</i></div>
               <ul>
                 <li><b>🏆 실시간 인기 종목 (키움 조회 순위)</b> — `✨ 심플` 탭에 <b>전체 무료 공개</b> 카드. 키움 <code>ka00198</code>(실시간종목조회순위, 30초 단위) <b>상위 20종목</b>을 고정 IP 서버가 5분마다 받아 Supabase <code>kiwoom_hot_rank</code> 에 쌓고, 화면은 <code>get_hot_rank</code> RPC 로 마지막 한 벌만 읽는다</li>
@@ -4001,7 +4013,8 @@
 
   /* =======================================================================
      🧵 스레드 — index.html 관리자 `스레드` 타입(5분할 게시 글)을 이 화면으로 통합 (v1.36)
-     · data.json?_v= 로 리포트를 읽고, 날짜를 고르면 그 날 threads 를 그린다
+     · Supabase admin_get_threads(최근 14일)를 읽고, 날짜를 고르면 그 날 threads 를 그린다 (v1.42)
+       v1.38 부터 공개 data.json 에서 threads 가 빠져 RPC 로 옮겼다 — 실패하면 data.json 폴백
      · pre / krxAm(옛 krx) / krxPm / aft / next · <key>Hooks·<key>Question(또는 <key>HookBox)
      · 글자수는 공백·줄바꿈 포함 길이 — 목표 460자 이하, 500자 넘으면 붉게
      · 관리자 암호를 통과한 뒤(cpTabSet 이 CP.secret 확인)에만 불러온다
@@ -4014,7 +4027,7 @@
     { key: "next", no: "5", label: "내일 생각", hint: "20:05 NXT" }
   ];
   var TH_LIMIT = 460, TH_HARD = 500, TH_HOOK_MAX = 4;
-  var THD = { reps: null, date: "", tried: false, busy: false, sel: {}, q: {} };
+  var THD = { reps: null, date: "", tried: false, busy: false, sel: {}, q: {}, src: "" };
 
   /* strings 또는 줄 배열 모두 받는다 — 스레드는 줄바꿈을 그대로 살린다 */
   function thText(v) {
@@ -4176,7 +4189,7 @@
     if (!list) return;
     var rep = thRep();
     if (!rep) {
-      list.innerHTML = '<p class="cp-th-stat">스레드 기록을 찾지 못했습니다 — data.json 을 확인해 주세요.</p>';
+      list.innerHTML = '<p class="cp-th-stat">스레드 기록을 찾지 못했습니다.</p>';
       if (stat) stat.textContent = "";
       if (btn) btn.disabled = true;
       return;
@@ -4232,33 +4245,143 @@
     st.className = "cp-th-stat" + (err ? " cp-th-err" : "");
   }
 
+  /* Supabase admin_get_threads — 최근 14일 스레드 (v1.42)
+     · v1.38 부터 공개 data.json 에서 threads 가 빠져 이 탭이 비었다 → 서버(market_days)에서 읽는다
+     · 관리자 암호는 기존 관리자 탭들과 같은 sha256(hex)(CPU.hash 캐시)를 p_pin 으로 보낸다 */
+  var TH_RPC = "https://ngvvnsmtfjllqqbmuwyl.supabase.co/rest/v1/rpc/admin_get_threads";
+
+  function thHash() {
+    var ready = (CPU.hash && CPU.hashFor === CP.secret)
+      ? Promise.resolve(CPU.hash)
+      : cpSha256Hex(CP.secret).then(function (h) { CPU.hash = h; CPU.hashFor = CP.secret; return h; });
+    return ready.then(function (hash) {
+      if (!hash) { var e0 = new Error("nohash"); e0.nohash = true; throw e0; }
+      return hash;
+    });
+  }
+
+  function thRpcDays() {
+    if (!CP.secret) { var e1 = new Error("nopin"); e1.nopin = true; return Promise.reject(e1); }
+    return thHash().then(function (hash) {
+      return fetch(TH_RPC, {
+        method: "POST",
+        cache: "no-store",
+        headers: {
+          "apikey": CP.KEY,
+          "Authorization": "Bearer " + CP.KEY,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ p_pin: hash })
+      }).then(function (r) {
+        return r.text().then(function (t) {
+          var j = null;
+          try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; }
+          if (!r.ok) {
+            var err = new Error((j && (j.message || j.details)) || ("HTTP " + r.status));
+            err.status = r.status;
+            err.code = (j && j.code) || "";
+            throw err;
+          }
+          if (j && j.ok === false) {
+            var e2 = new Error("denied");
+            e2.reason = String(j.error || j.reason || "");
+            throw e2;
+          }
+          return (j && Array.isArray(j.days)) ? j.days : [];
+        });
+      });
+    });
+  }
+
+  /* 응답 days(또는 data.json 배열) → 날짜 내림차순 reps 로 정리해 그린다 */
+  function thUse(list) {
+    var reps = (Array.isArray(list) ? list : []).filter(function (r) {
+      return r && typeof r.date === "string" && r.threads && typeof r.threads === "object";
+    }).map(function (r) {
+      return { date: r.date, label: r.label || "", shortLabel: r.shortLabel || "", threads: r.threads };
+    }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    THD.reps = reps;
+    if (!reps.length) {
+      var box = $("#cpThList");
+      if (box) box.innerHTML = "";
+      var b = $("#cpThCopyAll");
+      if (b) b.disabled = true;
+      return 0;
+    }
+    thFillDates();
+    thRender();
+    return reps.length;
+  }
+
+  /* 실패 사유 → 사람이 읽는 한 줄 */
+  function thNote(err) {
+    if (!err) return "";
+    if (err.reason === "invalid_pin") return "DB app_secrets 의 admin_pin_hash 와 지금 암호가 달라 열 수 없습니다 — 🔒 잠그고 다시 넣어 주세요.";
+    if (err.nopin) return "관리자 암호로 열린 상태에서만 스레드를 볼 수 있습니다.";
+    if (err.nohash) return "이 브라우저에서는 보안 연결(SHA-256)을 못 써 서버를 부를 수 없습니다.";
+    if (err.status === 404 || err.code === "PGRST202" || /PGRST202|Could not find the function/i.test(String(err.message || "")))
+      return "Supabase 에 admin_get_threads 가 아직 없습니다 — SQL Editor 에서 supabase/admin_threads.sql 을 1회 실행해 주세요.";
+    return "스레드를 불러오지 못했습니다 — 잠시 뒤 🔄 로 다시 시도해 주세요.";
+  }
+
+  function thSrcShow(text, err) {
+    var el = $("#cpThSrc");
+    if (!el) return;
+    el.textContent = text || "";
+    el.hidden = !text;
+    el.className = "cp-th-src" + (err ? " cp-th-err" : "");
+  }
+
   function thLoad(force) {
     var box = $("#cpThList");
     if (THD.busy) return;
+    if (!CP.secret) { thMsg("관리자 암호로 열린 상태에서만 스레드를 볼 수 있습니다.", true); return; }
     if (THD.reps && !force) { thRender(); return; }
     THD.busy = true;
     THD.tried = true;
     thMsg("스레드를 불러오는 중…");
-    if (force && box) box.innerHTML = "";
+    thSrcShow("");
+    if (box) box.innerHTML = "";
+    var b = $("#cpThCopyAll");
+    if (b) b.disabled = true;
+    thRpcDays().then(function (days) {
+      THD.busy = false;
+      THD.src = "rpc";
+      if (!thUse(days)) {
+        thMsg("서버(market_days)에 최근 14일 스레드가 아직 없습니다 — 스레드가 쌓이면 여기 바로 나옵니다.", false);
+      }
+    }).catch(function (err) {
+      THD.busy = false;
+      if (err && err.reason === "invalid_pin") {
+        THD.reps = null;
+        if (box) box.innerHTML = "";
+        thMsg(thNote(err), true);
+        return;
+      }
+      thFallback(err);
+    });
+  }
+
+  /* RPC 실패·미적용 → data.json 폴백(폴백에도 threads 가 없으면 안내만 남긴다) */
+  function thFallback(err) {
+    THD.src = "json";
+    var why = thNote(err);
     fetch("./data.json?_v=" + Date.now(), { cache: "no-store" }).then(function (r) {
       if (!r || !r.ok) throw new Error("http");
       return r.json();
     }).then(function (d) {
-      THD.busy = false;
-      var arr = Array.isArray(d) ? d : [];
-      var reps = arr.filter(function (r) {
-        return r && typeof r.date === "string" && r.threads && typeof r.threads === "object";
-      }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
-      THD.reps = reps;
-      thFillDates();
-      thRender();
+      if (thUse(Array.isArray(d) ? d : [])) {
+        thSrcShow(why + " · data.json 기록으로 대신 표시합니다", true);
+      } else {
+        thMsg(why, true);
+      }
     }).catch(function () {
-      THD.busy = false;
       THD.reps = null;
-      thMsg("스레드를 불러오지 못했습니다 — 잠시 뒤 🔄 로 다시 시도해 주세요.", true);
+      var box = $("#cpThList");
       if (box) box.innerHTML = "";
       var b = $("#cpThCopyAll");
       if (b) b.disabled = true;
+      thMsg(why, true);
     });
   }
 
