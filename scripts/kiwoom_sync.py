@@ -558,6 +558,11 @@ def main(argv=None):
     # 1) 토큰 -------------------------------------------------------------------
     if args.test:
         print("  · 연결 진단 (GET /)")
+        try:
+            st, rh, b = http_json("https://api.ipify.org?format=json", "GET", {})
+            print("    egress IP: %s" % (_short(b, 80)))
+        except KiwoomError as e:
+            print("    egress IP 확인 실패: %s" % e)
         for label, ua in (("browser", UA_DEFAULT), ("urllib", "Python-urllib/3.12")):
             try:
                 st, rh, b = http_json(BASE + "/", "GET", {"User-Agent": ua})
@@ -595,6 +600,12 @@ def main(argv=None):
                     print("::warning::kiwoom_flow 표가 없습니다 — supabase/kiwoom_flow.sql 을 1회 실행해 주세요.")
                 else:
                     print("::warning::%s" % se)
+        # IP 미등록(8050)은 사용자가 고정 IP를 등록하기 전까지 매시 반복되는 정상적인 차단이다.
+        # 자동 실행이 매시간 빨간불·메일을 만들지 않도록 sync 에서는 경고로 끝낸다(관리자 탭에는 실패로 보임).
+        blocked_by_ip = "8050" in str(token_err) or "IP가 등록" in str(token_err)
+        if blocked_by_ip and not args.test:
+            print("::warning::키움 IP 미등록 — 고정 IP를 등록하면 다음 자동 실행부터 정상 수집됩니다.")
+            return 0
         return 1
 
     # 2) 종목 목록 ---------------------------------------------------------------
