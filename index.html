@@ -27056,7 +27056,7 @@ const REPORT_DATA = [
       : /timeout/.test(w) ? "키움 실시간 조회가 응답하지 않았습니다 — 잠시 뒤 다시 시도해 주세요."
       : "실시간 조회가 준비 중입니다 — 잠시 뒤 다시 시도해 주세요.";
     $("dxOut").innerHTML = '<div class="dx-empty"><b>"' + esc(m.name || m.code) + '" 지금은 불러올 수 없습니다</b>' +
-      esc(hint) + '<br><span style="opacity:.7">599종목 안 종목은 바로 열립니다 · ' + esc(m.code || m.name) + "</span></div>";
+      esc(hint) + '<br><span style="opacity:.7">· 599종목 안 종목은 바로 열립니다 · ' + esc(m.code || m.name) + "</span></div>";
   }
 
   function liveAsk(m) {
