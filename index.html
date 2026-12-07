@@ -57,6 +57,14 @@
          (2) 시간대(장전·장중·장후·NXT·야간)별 문구 + 미장 역풍(-2%↓)/순풍(+1.5%↑) 반영.
          (3) 카드 상단에 포지션(보유 중·종배 진입·추매 고민)별 판정 배지와 1줄 결론.
          (4) 지지·저항은 리포트 기술 지표 → 없으면 일봉 5일 저점·20일 고점 실측(추정 숫자 금지).
+       · 2026-12-07 v1.38 — (1) 관찰 5선 한화면 캡처 상단 날짜·시각을 `watchlistAsOf`(관찰 5선이
+         마지막으로 바뀐 시점)로 찍는다 — 지금 시세 시각(`stamp`)이 아니라서, 이전 시각의 값이
+         오늘 날짜·지금 시각처럼 보이지 않는다.
+         (2) 페이지 맨 아래 `도움말` 줄 — ❓ 자주 묻는 질문 · 📮 개선·버그 제보(→ submit_feedback RPC,
+         admin.html `📬 제보` 탭) · 📢 공지. 이용권·로그인과 무관하게 열린다.
+         (3) 공지 배너(app_settings.notice)를 모든 탭 위에 한 줄로 — 문구가 바뀌면 다시 뜨고,
+         한 번 닫은 사람에게 같은 문구는 다시 뜨지 않는다.
+         (4) 공개 data.json 은 무료 범위만 — 유료 6종 내용은 쿠폰 인증 RPC(전체 사본 Supabase)만 준다.
        (2026-11-28 숨은 탭 · 2026-11-29 쿠폰별 권한 · 2026-12-05 진단 신설·스레드 관리자 전용 · 진단 전체 공개 · 진단 노출 스위치) */
     var allowSc = false, allowTh = false, allowDg = true, appP = null;
     var admOn = false;
@@ -5810,6 +5818,80 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   /* ---- 관리자 확인 (스레드 탭 전용) ---- */
   #adminGate .tgate-ico{font-size:26px}
   #adminGate .tgate-form{margin-top:10px}
+
+  /* ============================================================
+     📢 공지 배너 · ❓ FAQ · 📮 제보 (v1.38)
+     ------------------------------------------------------------
+     · 공지 = admin.html `📬 제보·공지` 탭이 app_settings.notice 에 저장한 값.
+       탭 위 한 줄로 뜨고, 닫으면 그 문구를 기억한다(문구가 바뀌면 다시 뜬다).
+     · FAQ·제보는 페이지 맨 아래 `도움말` 줄 — 모든 탭·로그인·이용권과 무관하게 열린다.
+     ============================================================ */
+  .notice{display:flex;align-items:flex-start;gap:7px;margin:8px 0 0;padding:8px 10px;
+    border:1px solid var(--line-3);border-left:3px solid var(--violet);border-radius:10px;
+    background:var(--card);color:var(--ink-2);font-size:10.5px;font-weight:700;
+    line-height:1.55;letter-spacing:-.01em;word-break:keep-all}
+  .notice[hidden]{display:none}
+  .notice[data-tone="warn"]{border-left-color:var(--amber);background:var(--amber-soft)}
+  .notice[data-tone="good"]{border-left-color:var(--teal);background:var(--teal-soft)}
+  .n-ic{flex:0 0 auto;font-size:12px;line-height:1.4}
+  .n-tx{flex:1 1 auto;min-width:0}
+  .n-tx b{font-weight:850;color:var(--ink)}
+  .n-x{appearance:none;flex:0 0 auto;width:20px;height:20px;margin:-2px -3px 0 0;display:inline-flex;
+    align-items:center;justify-content:center;border:0;border-radius:999px;background:transparent;
+    color:var(--mute);font-size:11px;line-height:1;cursor:pointer}
+  .n-x:hover{background:var(--bg-soft);color:var(--ink)}
+  .notice.flash{animation:noticeFlash .6s ease 2}
+  @keyframes noticeFlash{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 3px rgba(167,139,250,.35)}}
+
+  .sitehelp{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;
+    margin:16px 0 0;padding:12px 0 0;border-top:1px solid var(--line-2)}
+  .sh-btn{appearance:none;display:inline-flex;align-items:center;gap:4px;padding:5px 10px;
+    font-family:inherit;font-size:10px;font-weight:800;letter-spacing:-.01em;line-height:1.4;
+    color:var(--ink-2);background:var(--card);border:1px solid var(--line-3);border-radius:999px;
+    cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .sh-btn:hover{color:var(--violet);border-color:var(--violet)}
+  .sh-btn:active{transform:translateY(1px)}
+
+  .helpdlg{width:min(520px,calc(100vw - 20px))}
+  .helpbody{padding:11px;background:var(--bg-soft)}
+  .faq{display:flex;flex-direction:column;gap:7px}
+  .faq details{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .faq details[open]{border-color:var(--line-3)}
+  .faq summary{display:flex;align-items:flex-start;gap:6px;padding:9px 11px;cursor:pointer;list-style:none;
+    font-size:11.5px;font-weight:850;letter-spacing:-.02em;line-height:1.5;color:var(--ink)}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"▾";margin-left:auto;flex:0 0 auto;color:var(--mute);font-size:10px;line-height:1.7}
+  .faq details[open] summary::after{content:"▴"}
+  .fa-body{padding:0 11px 10px;font-size:10.5px;font-weight:650;line-height:1.7;color:var(--ink-2);word-break:keep-all}
+  .fa-body b{font-weight:850;color:var(--ink)}
+  .fa-body ul{margin:5px 0 0;padding-left:15px}
+  .fa-body li{margin:2px 0}
+  .fa-body .fa-ex{display:block;margin-top:5px;padding:6px 8px;border-radius:8px;background:var(--violet-soft);
+    color:var(--ink-2);font-size:9.5px;font-weight:750;line-height:1.55}
+
+  .fb-kind{display:flex;gap:5px;margin-bottom:9px}
+  .fb-k{appearance:none;flex:1 1 0;min-width:0;padding:7px 4px;font-family:inherit;font-size:10px;
+    font-weight:850;letter-spacing:-.02em;color:var(--ink-2);background:var(--card);
+    border:1px solid var(--line-3);border-radius:9px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .fb-k[aria-pressed="true"]{color:var(--violet);border-color:var(--violet);background:var(--violet-soft)}
+  .fb-lab{display:flex;align-items:baseline;gap:5px;margin:9px 0 4px;font-size:9.5px;font-weight:850;
+    letter-spacing:-.01em;color:var(--ink-2)}
+  .fb-lab b{margin-left:auto;font-weight:750;color:var(--mute);font-variant-numeric:tabular-nums}
+  .fb-lab span{font-weight:650;color:var(--mute)}
+  .fb-tx,.fb-inp{display:block;width:100%;box-sizing:border-box;font-family:inherit;font-size:11.5px;
+    font-weight:650;color:var(--ink);background:var(--card);border:1px solid var(--line-3);
+    border-radius:10px;outline:none}
+  .fb-tx{padding:8px 10px;line-height:1.6;resize:vertical;min-height:86px}
+  .fb-inp{height:34px;padding:0 10px}
+  .fb-tx:focus,.fb-inp:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(167,139,250,.16)}
+  .fb-note{margin:7px 0 0;font-size:9px;font-weight:650;line-height:1.5;color:var(--mute);word-break:keep-all}
+  .fb-go{appearance:none;display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:10px;
+    font-family:inherit;font-size:12px;font-weight:900;letter-spacing:-.02em;color:#fff;
+    background:linear-gradient(135deg,#7c3aed,#a855f7);border:0;border-radius:11px;cursor:pointer}
+  .fb-go[disabled]{opacity:.6;cursor:default}
+  .fb-msg{margin:8px 0 0;font-size:10px;font-weight:750;line-height:1.5;color:var(--green);text-align:center}
+  .fb-msg[hidden]{display:none}
+  .fb-msg.err{color:var(--rose)}
 </style>
 </head>
 <body>
@@ -5872,6 +5954,14 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
       <div class="ts-drop" id="tsDrop" role="listbox" aria-label="종목 검색 결과" hidden></div>
     </div>
     <nav class="tabs" id="tabs" role="tablist" aria-label="세션 선택"></nav>
+  </div>
+
+  <!-- 📢 공지 배너 — admin.html `📬 제보·공지` 가 app_settings.notice 에 저장한 값을
+       get_app_settings 응답으로 받아 띄운다(로그인·이용권과 무관) -->
+  <div class="notice" id="noticeBar" role="status" aria-live="polite" hidden>
+    <span class="n-ic" aria-hidden="true">📢</span>
+    <span class="n-tx" id="noticeText"></span>
+    <button type="button" class="n-x" id="noticeClose" aria-label="공지 닫기">✕</button>
   </div>
 
   <!-- ======================= 리포트 뷰 (상단 `리포트` 탭) =======================
@@ -6646,10 +6736,60 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
     </div>
   </div>
 
+  <!-- ======================= ❓ 자주 묻는 질문 (모든 탭 공통) ======================= -->
+  <dialog class="pf-shotdlg helpdlg" id="faqDlg" aria-label="자주 묻는 질문">
+    <div class="pf-shotbar">
+      <b>❓ 자주 묻는 질문</b>
+      <button type="button" class="pf-shotx" id="faqClose" aria-label="FAQ 닫기">✕</button>
+    </div>
+    <div class="pf-shotbody helpbody"><div class="faq" id="faqList"></div></div>
+    <div class="pf-shotfoot">
+      <span>더 궁금한 점은 📮 제보·문의로 남겨 주세요</span>
+      <button type="button" class="pf-primary" id="faqToFb" style="margin-left:auto">📮 제보하기</button>
+    </div>
+  </dialog>
+
+  <!-- ======================= 📮 개선 요청 · 버그 제보 =======================
+       · Supabase submit_feedback RPC — 운영자 화면(admin.html `📬 제보·공지`)에 쌓인다
+       · 아직 SQL 을 실행하지 않았거나 서버가 응답하지 않으면 '접수되지 않았습니다'를 그대로 알린다 -->
+  <dialog class="pf-shotdlg helpdlg" id="fbDlg" aria-label="개선 요청 · 버그 제보">
+    <div class="pf-shotbar">
+      <b>📮 개선 요청 · 버그 제보</b>
+      <button type="button" class="pf-shotx" id="fbClose" aria-label="제보 닫기">✕</button>
+    </div>
+    <div class="pf-shotbody helpbody">
+      <form id="fbForm" autocomplete="off" novalidate>
+        <div class="fb-kind" id="fbKind" role="group" aria-label="제보 종류">
+          <button type="button" class="fb-k" data-fbkind="improve" aria-pressed="true">💡 개선 요청</button>
+          <button type="button" class="fb-k" data-fbkind="bug" aria-pressed="false">🐞 버그</button>
+          <button type="button" class="fb-k" data-fbkind="etc" aria-pressed="false">💬 기타</button>
+        </div>
+        <label class="fb-lab" for="fbText">내용 <b id="fbCount">0/1000</b></label>
+        <textarea class="fb-tx" id="fbText" maxlength="1000" rows="5"
+          placeholder="불편했던 점 · 이렇게 되면 좋겠다 · 어느 화면에서 무엇이 어떻게 됐는지"></textarea>
+        <label class="fb-lab" for="fbContact">연락처 <span>(선택 · 답을 받을 이메일·번호)</span></label>
+        <input class="fb-inp" id="fbContact" type="text" maxlength="80" autocomplete="off"
+               placeholder="비워 두면 답을 드리지 못합니다">
+        <p class="fb-note">접수 내용 · 화면 이름 · 기기 구분(앱/웹)이 함께 저장됩니다 · 연락처는 답변용으로만 씁니다</p>
+        <button type="submit" class="fb-go" id="fbGo">보내기</button>
+        <p class="fb-msg" id="fbMsg" role="alert" hidden></p>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- ======================= ❓ 도움말 · 📮 제보 (모든 탭 공통) =======================
+       · 자주 묻는 질문 · 개선/버그 제보 · 공지 — 이용권·로그인과 무관하게 늘 열린다
+       · 제보는 Supabase submit_feedback RPC 로 접수되고 admin.html `📬 제보·공지` 에 쌓인다 -->
+  <nav class="sitehelp" id="siteHelp" aria-label="도움말">
+    <button type="button" class="sh-btn" data-help="faq">❓ 자주 묻는 질문</button>
+    <button type="button" class="sh-btn" data-help="feedback">📮 개선·버그 제보</button>
+    <button type="button" class="sh-btn" data-help="notice">📢 공지</button>
+  </nav>
+
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.37 · 2026.12.07<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.38 · 2026.12.07<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -10815,6 +10955,54 @@ const REPORT_DATA = [
     return (at > 10 ? cut.slice(0, at) : cut).replace(/[,·—\-]$/, "").trim();
   }
 
+  /* 한화면 캡처 상단 날짜·시각 — **관찰 5선이 마지막으로 바뀐 시점**을 쓴다(v1.38)
+     ------------------------------------------------------------
+     · data.json 의 `watchlistAsOf`(없으면 `asOf`)에 "12/7 09:15 장중" /
+       "2026-12-04 15:35 정규장 마감"처럼 날짜·시각·구간이 함께 저장된다.
+     · 예전에는 `report.date` + `report.stamp`(지금 시세 시각)를 찍어서, 관찰 5선이
+       12/4 20:00 값인데 캡처에는 오늘 날짜·지금 시각이 찍혔다.
+     · 저장된 문구에서 연도(없으면 보고 있는 날짜의 연도)·월·일·시각·구간 낱말만 읽는다.
+       없는 값은 만들지 않고, 아무것도 못 읽으면 기존 표기로 돌아간다. */
+  function shotWatchRef(report) {
+    const raw = shotText((report && (report.watchlistAsOf || report.asOf)) || "");
+    const rdate = String((report && report.date) || "");
+    let y = "", mo = "", d = "", time = "";
+    let rest = raw;
+    let m = rest.match(/(\d{4})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})/);
+    if (m) {
+      y = m[1]; mo = m[2]; d = m[3];
+      rest = rest.slice(0, m.index) + " " + rest.slice(m.index + m[0].length);
+    } else {
+      /* "12/7 09:15 장중" — 연도가 없으면 그 보고서의 날짜 연도를 쓴다 */
+      m = rest.match(/(\d{1,2})\s*[\/.]\s*(\d{1,2})/);
+      if (m) {
+        y = (rdate.match(/(\d{4})/) || [])[1] || "";
+        mo = m[1]; d = m[2];
+        rest = rest.slice(0, m.index) + " " + rest.slice(m.index + m[0].length);
+      }
+    }
+    if (!y) {
+      m = rdate.match(/(\d{4})-(\d{2})-(\d{2})/);
+      if (m) { y = m[1]; mo = m[2]; d = m[3]; }
+    }
+    const tm = rest.match(/(\d{1,2}):(\d{2})/);
+    if (tm) {
+      time = (tm[1].length < 2 ? "0" + tm[1] : tm[1]) + ":" + tm[2];
+      rest = rest.slice(0, tm.index) + " " + rest.slice(tm.index + tm[0].length);
+    }
+    /* 남은 낱말 = 구간 표기 — 괄호 주석·'기준' 꼬리는 걷어낸다 */
+    let seg = rest.replace(/\([^)]*\)/g, " ").replace(/기준/g, " ")
+      .replace(/[·,]+/g, " ").replace(/\s+/g, " ").trim();
+    if (seg.length > 18) seg = seg.slice(0, 18).trim();
+    const pad = (v) => ("0" + v).slice(-2);
+    const iso = (y && mo && d) ? y + "-" + pad(mo) + "-" + pad(d) : "";
+    return {
+      date: (y && mo && d) ? y + "." + pad(mo) + "." + pad(d) : "",
+      dow: iso ? dowOfDate(iso) : "",
+      sess: [time, seg].filter(Boolean).join(" "),
+    };
+  }
+
   /* 발행 시각이 지금 구간의 것이면 앞에 붙인다 — 예: "07:00 장전" */
   function shotSessionLabel(report, sess) {
     const key = (sess && sess.key) || activeSession;
@@ -10876,8 +11064,11 @@ const REPORT_DATA = [
 
   function shotHTML(report, sess) {
     const key = (sess && sess.key) || activeSession;
-    const date = shotText(String(report.date || "").replace(/-/g, "."));
-    const dow = dowOfDate(report.date);
+    /* 상단 날짜·시각은 관찰 5선이 마지막으로 바뀐 시점(watchlistAsOf) — v1.38 */
+    const ref = shotWatchRef(report);
+    const date = ref.date || shotText(String(report.date || "").replace(/-/g, "."));
+    const dow = ref.date ? ref.dow : dowOfDate(report.date);
+    const sessText = ref.sess || shotSessionLabel(report, sess);
     const chips = shotChips(report, sess);
     const lead = shotLead(report, sess);
     const rot = shotText((((report.context || {}).rotation) || {}).tagline);
@@ -10901,7 +11092,7 @@ const REPORT_DATA = [
         '<div class="sh-top">' +
           '<span class="sh-eyebrow">관찰 5선</span>' +
           '<span class="sh-date">' + esc(date) + (dow ? " (" + esc(dow) + ")" : "") + "</span>" +
-          '<span class="sh-sess">' + esc(shotSessionLabel(report, sess)) + "</span>" +
+          '<span class="sh-sess">' + esc(sessText) + "</span>" +
         "</div>" +
         (lead ? '<p class="sh-lead">' + esc(lead) + "</p>" : "") +
       "</div>" +
@@ -19205,6 +19396,7 @@ const REPORT_DATA = [
       .then((j) => {
         if (!j || j.ok === false) return;
         diagSetApply(j.diag_visible);   /* 🩺 진단 탭 노출 — 조건식 숨김과 같은 RPC 응답 */
+        noticeApply(j.notice);          /* 📢 공지 배너 — admin.html 이 저장한 한 줄 공지 */
         if (!scanSetApply(j.hidden_scanners)) return;
         /* 이미 그려 둔 조건식 탭(포착 종목·성적표·검증 픽)이 있으면 숨김을 반영해 다시 그린다 */
         try { renderScanner(findReport(activeDate)); } catch (e) { /* 무시 */ }
@@ -24980,6 +25172,210 @@ const REPORT_DATA = [
   wireStockClicks();
   wireRefresh();
 
+  /* ======================================================================
+     📢 공지 배너 · ❓ FAQ · 📮 제보 (v1.38)
+     ----------------------------------------------------------------------
+     · 공지 = admin.html `📬 제보·공지` 탭이 app_settings.notice 에 저장한 값.
+       get_app_settings 응답(scanSetLoad)에 실려 오면 한 줄 배너로 띄운다.
+       모양 {on:true, text:"…", tone:"info|warn|good", until:"YYYY-MM-DD"}
+     · 닫으면 그 문구의 지문을 localStorage 에 남긴다 — 같은 공지는 다시 뜨지 않고,
+       운영자가 문구를 바꾸면 새 공지로 보고 다시 띄운다.
+     · FAQ·제보는 페이지 맨 아래 `도움말` 줄에서 연다 — 이용권·로그인과 무관.
+     ====================================================================== */
+  const NOTICE_CLOSED_KEY = "kr_notice_closed_v1";
+  const NOTICE = { cur: null };
+  const DASH_VER = "v1.38";
+
+  function noticeFingerprint(n) {
+    const t = String((n && n.text) || "");
+    let h = 0;
+    for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 2147483647;
+    return String(h);
+  }
+
+  /* 서버 값 반영 — 값이 없거나 꺼져 있으면 배너를 지운다(구버전 RPC 도 그대로 동작) */
+  function noticeApply(n) {
+    const bar = $("#noticeBar"), tx = $("#noticeText");
+    if (!bar || !tx) return;
+    const text = String((n && n.text) || "").trim();
+    const until = String((n && n.until) || "").trim();
+    const expired = /^\d{4}-\d{2}-\d{2}$/.test(until) && todayKey() > until;
+    if (!n || !n.on || !text || expired) {
+      NOTICE.cur = null;
+      bar.hidden = true;
+      return;
+    }
+    NOTICE.cur = n;
+    if (storeGet(NOTICE_CLOSED_KEY) === noticeFingerprint(n)) { bar.hidden = true; return; }
+    tx.innerHTML = rich(text);
+    bar.setAttribute("data-tone", n.tone === "warn" || n.tone === "good" ? n.tone : "info");
+    bar.hidden = false;
+  }
+
+  /* 📢 공지 버튼 — 지금 뜬 공지를 화면 맨 위에서 보여 준다(없으면 안내만) */
+  function noticeShow() {
+    const bar = $("#noticeBar");
+    if (!bar || bar.hidden) { pfToast("지금은 새 공지가 없습니다"); return; }
+    try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
+    bar.classList.add("flash");
+    setTimeout(() => bar.classList.remove("flash"), 1200);
+  }
+
+  /* ---------------- ❓ 자주 묻는 질문 — 실제 동작만 적는다(없는 기능·가격 금지) ---------------- */
+  const FAQ_ITEMS = [
+    { q: "무엇이 무료이고 무엇이 유료인가요?",
+      a: "<b>무료</b> — 리포트(전일 미장 테마판·구간 이슈 요약), 심플 상단(지수·수급·주도 섹터 점유율 막대·범례, 오늘의 특징주·유동성), 진단 탭, 종목 검색, 그리고 이 FAQ·제보입니다." +
+         "<br><b>유료(이용권)</b> — 간밤 국내 관련주, 관찰 5선·수급 시나리오, 상세 탭, 내 종목(매매일지), 조건식 탭." +
+         "<span class=\"fa-ex\">스레드 탭은 판매 기능이 아니라 운영자 전용입니다.</span>" },
+    { q: "3일 무료체험은 어떻게 시작하나요?",
+      a: "잠긴 화면을 누르면 뜨는 <b>🎁 3일 무료로 보기</b>를 누르면 바로 시작합니다 — 회원가입 없이, 기기(브라우저)당 1회입니다." +
+         "<br>무료체험에는 간밤 관련주·관찰 5선·시나리오·상세·내 종목까지 열리고, 조건식·스레드는 열리지 않습니다." },
+    { q: "이용권(쿠폰) 코드는 어디에 넣나요?",
+      a: "같은 팝업의 <b>🔑 이용권(쿠폰) 입력</b>에 코드를 넣으면 됩니다." +
+         "<br>웹에서는 잠긴 화면이 없어도 페이지 맨 아래 <b>🔑 이용권 입력</b> 버튼으로 같은 팝업을 열 수 있습니다." },
+    { q: "숫자는 언제 바뀌나요?",
+      a: "<b>종목 시세</b>는 장중 60초마다, <b>지수·수급·주도 섹터 점유율</b>은 5분마다 갱신됩니다." +
+         "<br>리포트 서사는 정규 4회(<b>06:55 · 09:05 · 15:35 · 20:05</b>)에 새로 쓰고, 장중에 관찰 5선이 바뀌면 그때 다시 씁니다." },
+    { q: "관찰 5선은 언제 바뀌나요? 캡처 위 시각이 지금과 다른 이유는?",
+      a: "관찰 5선은 정규 4회 + 장중 수급이 급변할 때 즉시 교체됩니다. 카드 위 <b>마지막 변경</b> 시각이 그 시점입니다." +
+         "<br>📸 한화면 캡처 상단의 날짜·시각도 <b>관찰 5선이 마지막으로 바뀐 시점</b>이고, 종목 가격은 그 뒤 60초마다 갱신됩니다." },
+    { q: "조건식 탭 비밀번호를 잊었어요",
+      a: "조건식 탭은 운영자만 아는 비밀번호로 잠겨 있습니다(화면·파일에 저장하지 않음)." +
+         "<br>잊으면 서버에 있는 설정을 새로 만들어야 하니, 이 화면의 📮 제보로 알려 주세요." },
+    { q: "내 종목(매매일지)는 어디에 저장되나요?",
+      a: "이 브라우저(localStorage)에만 남습니다 — 서버로 보내지 않고 <b>다른 기기와 동기화되지 않습니다</b>." +
+         "<br>브라우저 기록·사이트 데이터를 지우면 같이 사라지니, 필요한 기록은 📋 복사로 따로 남겨 주세요." },
+    { q: "키움 캡처 사진이 서버로 올라가나요?",
+      a: "아니요. 사진은 <b>기기 안에서만</b> 읽어 표를 뽑고 서버로 보내지 않습니다. 광고·분석 SDK 도 쓰지 않습니다." },
+    { q: "데이터 출처는 어디인가요?",
+      a: "네이버 금융·한국거래소(KRX)·넥스트레이드(NXT)의 실측 값만 씁니다 — 없는 숫자는 만들지 않습니다." +
+         "<span class=\"fa-ex\">정보 정리용 화면입니다 · 매수 추천이 아니므로 투자 판단과 책임은 본인에게 있습니다.</span>" },
+    { q: "기기를 바꿨더니 이용권이 막혀요",
+      a: "이용권은 기기 수 제한이 있어 새 기기에서는 막힐 수 있습니다. 쓰던 기기를 정리(기기초기화)하면 새 기기에서 다시 열립니다." +
+         "<br>이용권 기간 연장·기기 정리는 운영자 화면에서만 바꿀 수 있으니 📮 제보로 알려 주세요." }
+  ];
+
+  function faqRender() {
+    const box = $("#faqList");
+    if (!box) return;
+    box.innerHTML = FAQ_ITEMS.map((f) =>
+      '<details><summary>' + esc(f.q) + "</summary>" +
+      '<div class="fa-body">' + f.a + "</div></details>").join("");
+  }
+
+  /* ---------------- 📮 제보 — submit_feedback RPC ---------------- */
+  const FB = { kind: "improve", busy: false };
+  /* 제보에 남길 화면 이름 — 운영자 화면에 그대로 태그로 보인다 */
+  const FB_PAGE = { report: "리포트", simple: "심플", detail: "상세", diagnosis: "진단",
+                    scanner: "조건식", threads: "스레드", portfolio: "내 종목" };
+
+  function fbMsg(text, err) {
+    const el = $("#fbMsg");
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = "fb-msg" + (err ? " err" : "");
+    el.hidden = !text;
+  }
+
+  function fbKindPaint() {
+    Array.prototype.forEach.call(document.querySelectorAll("#fbKind [data-fbkind]"), (b) => {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-fbkind") === FB.kind));
+    });
+  }
+
+  function fbOpen() {
+    const d = $("#fbDlg");
+    if (!d) return;
+    fbMsg("");
+    fbKindPaint();
+    if (typeof d.showModal === "function") { if (!d.open) d.showModal(); }
+    else d.setAttribute("open", "");
+  }
+
+  function fbSubmit() {
+    const tx = $("#fbText"), go = $("#fbGo");
+    const msg = String((tx && tx.value) || "").trim();
+    const contact = String((($("#fbContact") || {}).value) || "").trim();
+    if (msg.length < 4) { fbMsg("내용을 4자 이상 적어 주세요.", true); if (tx) tx.focus(); return; }
+    if (FB.busy) return;
+    FB.busy = true;
+    if (go) go.disabled = true;
+    fbMsg("보내는 중…");
+    sbRpc("submit_feedback", {
+      p_kind: FB.kind,
+      p_message: msg.slice(0, 1000),
+      p_contact: contact.slice(0, 80),
+      p_device: usageAnonId(),      /* 쿠폰 코드는 보내지 않는다 — 기기 구분용 익명 id 만 */
+      p_app: window.TodayApp ? "app" : "web",
+      p_version: DASH_VER,
+      p_page: FB_PAGE[dashMode] || dashMode || ""
+    }).then((r) => {
+      FB.busy = false;
+      if (go) go.disabled = false;
+      if (r && r.ok) {
+        if (tx) tx.value = "";
+        const c = $("#fbContact");
+        if (c) c.value = "";
+        fbCountPaint();
+        fbMsg(contact ? "접수했습니다 — 고맙습니다. 남겨 주신 연락처로 답을 드리겠습니다."
+                      : "접수했습니다 — 고맙습니다. 연락처를 비워 두셔서 답을 드리지 못할 수 있습니다.");
+        return;
+      }
+      fbMsg((r && r.message) || "지금은 접수함이 연결되지 않아 전달되지 못했습니다 — 잠시 뒤 다시 시도해 주세요.", true);
+    });
+  }
+
+  function fbCountPaint() {
+    const tx = $("#fbText"), n = $("#fbCount");
+    if (tx && n) n.textContent = String(tx.value || "").length + "/1000";
+  }
+
+  function wireHelp() {
+    faqRender();
+    const bar = $("#noticeBar"), nx = $("#noticeClose");
+    if (bar && nx) nx.addEventListener("click", () => {
+      if (NOTICE.cur) storeSet(NOTICE_CLOSED_KEY, noticeFingerprint(NOTICE.cur));
+      bar.hidden = true;
+    });
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest ? e.target.closest("[data-help]") : null;
+      if (!b) return;
+      e.preventDefault();
+      const kind = b.getAttribute("data-help");
+      if (kind === "faq") {
+        const d = $("#faqDlg");
+        if (d && typeof d.showModal === "function") { if (!d.open) d.showModal(); }
+        else if (d) d.setAttribute("open", "");
+      } else if (kind === "feedback") {
+        fbOpen();
+      } else {
+        noticeShow();
+      }
+    });
+    const faqX = $("#faqClose"), faqTo = $("#faqToFb"), fbX = $("#fbClose");
+    if (faqX) faqX.addEventListener("click", () => { const d = $("#faqDlg"); if (d && d.open) d.close(); });
+    if (fbX) fbX.addEventListener("click", () => { const d = $("#fbDlg"); if (d && d.open) d.close(); });
+    if (faqTo) faqTo.addEventListener("click", () => {
+      const d = $("#faqDlg");
+      if (d && d.open) d.close();
+      fbOpen();
+    });
+    const kindBox = $("#fbKind");
+    if (kindBox) kindBox.addEventListener("click", (e) => {
+      const b = e.target.closest ? e.target.closest("[data-fbkind]") : null;
+      if (!b) return;
+      FB.kind = b.getAttribute("data-fbkind") || "improve";
+      fbKindPaint();
+    });
+    const form = $("#fbForm"), tx = $("#fbText");
+    if (form) form.addEventListener("submit", (e) => { e.preventDefault(); fbSubmit(); });
+    if (tx) tx.addEventListener("input", fbCountPaint);
+    ["#faqDlg", "#fbDlg"].forEach((sel) => {
+      const d = $(sel);
+      if (d) d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+    });
+  }
+
   function start() {
     wireModeToggle();
     wireBrandTaps();              /* 로고 5연타 = 숨은 조건식 탭 */
@@ -25002,6 +25398,7 @@ const REPORT_DATA = [
     wireScannerLock();
     paintCoupon();                      /* 앱이면 하단 `내 쿠폰` — 웹에는 없음 */
     wireCoupon();
+    wireHelp();                         /* ❓ FAQ · 📮 제보 · 📢 공지 — 모든 탭 공통 (v1.38) */
     pfInitPortfolio();                  /* 내 종목 — localStorage 매매 기록 */
     scanRestore();                     /* 이 탭 세션에서 이미 풀어 둔 잠금 복원 */
     /* 앱(allow_scanner 쿠폰)이면 비밀번호 없이 조건식 자동 통과 — 웹은 잠금 그대로 */

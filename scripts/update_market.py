@@ -57,6 +57,7 @@ import secrets
 import subprocess
 import sys
 import time
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -579,11 +580,28 @@ ETF_PREFIX = ("KODEX", "TIGER", "ARIRANG", "ACE ", "PLUS ", "HANARO", "KBSTAR",
               "RISE ", "SOL ", "TIME ", "BNK", "히어로즈", "마이다스", "WON ", "파워")
 
 
+_RANGE_HM = re.compile(r"\d{1,2}:\d{2}[^~\n]{0,16}~[^~\n]{0,16}\d{1,2}:\d{2}")
+
+
 def _retime(text, hm):
-    """'종목 시세 10:44 · 업종 등락 10:50 기준' → 현재 시각으로."""
+    """'종목 시세 10:44 · 업종 등락 10:50 기준' → 현재 시각으로.
+
+    · '18:00~06:00'·'12/3 08:50~12/4 08:50'처럼 **구간**을 이루는 시각은 스냅샷 시각이
+      아니라 거래 세션 시간이다 — 실행 시각으로 덮으면 없던 시간이 생긴다(2026-12-07).
+    · 그래서 '~'로 이어진 시각 두 개는 한 덩어리로 보고 그대로 둔다.
+    """
     if not text or not hm:
         return text
-    return re.sub(r"(?<!\d)\d{1,2}:\d{2}(?!\d)", hm, str(text))
+    s = str(text)
+    protected = [m.span() for m in _RANGE_HM.finditer(s)]
+
+    def swap(m):
+        for start, end in protected:
+            if start <= m.start() and m.end() <= end:
+                return m.group(0)
+        return hm
+
+    return re.sub(r"(?<!\d)\d{1,2}:\d{2}(?!\d)", swap, s)
 
 
 def _card_key(name: str) -> str:
@@ -1406,14 +1424,10 @@ def pre_market_update(now):
     개장(09:00) 뒤에 도는 실행은 이 경로로 들어오지 않으므로 정규장 값을 덮어쓸 수 없다.
     """
     date_str = now.strftime("%Y-%m-%d")
-    old_data = []
-    if DATA_PATH.exists():
-        try:
-            loaded = json.loads(DATA_PATH.read_text(encoding="utf-8"))
-            if isinstance(loaded, list):
-                old_data = loaded
-        except Exception as exc:            # noqa: BLE001
-            warn(f"기존 data.json 파싱 실패({type(exc).__name__}) — 새로 작성합니다.")
+    # 전체 사본 — 공개 data.json(무료 범위)이면 유료 필드를 Supabase market_days 에서 덧입힌다
+    old_data, full_ok = load_market_data(date_str)
+    if not full_ok:
+        return 1
     old_entry = next((d for d in old_data if d.get("date") == date_str), None)
 
     started = time.time()
@@ -4221,13 +4235,182 @@ def supabase_sync(data) -> None:
         warn(f"Supabase 업로드 실패({type(exc).__name__}) — data.json 은 정상 저장됨")
 
 
+# ---------------------------------------------------------------- 공개 data.json (무료 범위만)
+# · Supabase market_days 에는 **전체** payload 를 올리고, GitHub Pages 가 그대로 내려보내는
+#   공개 data.json 에는 무료 화면이 쓰는 필드만 남긴다 — 주소를 직접 열어도 유료 내용이 안 보이게.
+# · 기본 무료 = 리포트(미장 테마판·구간 이슈 요약) · 심플 상단(지수·수급·주도 섹터 점유율 막대·범례·
+#   특징주·유동성) · 진단 탭(전 종목 시세·연속 수급·종목 뉴스) · 공지/FAQ/제보.
+# · 유료 6종 = 간밤 국내 관련주 · 관찰 5선/수급 시나리오 · 상세(세션 카드·전수 랭킹·기사) ·
+#   내 종목 · 조건식(암호문은 그대로 둔다 — 비밀번호가 있어야 풀린다) · 스레드.
+PUBLIC_MARK = "publicView"
+PUBLIC_DROP_KEYS = ("watchlist", "context", "articles", "stages", "threads")
+PUBLIC_SECTOR_KEYS = ("name", "valueEok", "count", "rise", "fall", "chg", "share",
+                      "marketCapEok", "turnoverPct", "avgTurnoverPct")
+PUBLIC_SESSION_KEYS = ("key", "tab", "code", "name", "window", "mode", "strip", "issue")
+PUBLIC_CARD_KEYS = ("medal", "accent", "name", "cmain", "csub", "stats")
+PUBLIC_OV_ITEM_KEYS = ("kicker", "title", "when", "summary", "us", "usNote", "caveat", "sources")
+# 유료 필드 — 공개본에서 빠지므로, 5분 시세 갱신이 서사를 이어 쓰려면 Supabase 에서 다시 받아야 한다
+PAID_FIELDS = ("watchlist", "context", "sessions", "sectorDominance", "preMarket",
+               "overnightThemes", "threads")
+
+
+def _public_sector(item):
+    """섹터 묶음 요약만 — `stocks`·`topTurnover`(섹터별 종목 카드)는 유료라 뺀다."""
+    if not isinstance(item, dict):
+        return item
+    return {k: item[k] for k in PUBLIC_SECTOR_KEYS if k in item}
+
+
+def _public_dominance(blk, drop=("sectors", "individual", "turnover")):
+    if not isinstance(blk, dict):
+        return blk
+    out = {k: v for k, v in blk.items() if k not in drop}
+    if isinstance(blk.get("sectors"), list):
+        out["sectors"] = [_public_sector(s) for s in blk["sectors"]]
+    if isinstance(blk.get("individual"), dict):
+        out["individual"] = _public_sector(blk["individual"])
+    return out
+
+
+def _public_sessions(sessions):
+    """세션은 구간 이름·창구·한 줄 스트립·이슈 요약까지만(카드 서사·종목 줄은 상세 몫)."""
+    out = []
+    for s in sessions or []:
+        if not isinstance(s, dict):
+            continue
+        m = {k: s[k] for k in PUBLIC_SESSION_KEYS if k in s}
+        cards = [{k: c[k] for k in PUBLIC_CARD_KEYS if k in c}
+                 for c in (s.get("cards") or []) if isinstance(c, dict)]
+        if cards:
+            m["cards"] = cards
+        out.append(m)
+    return out
+
+
+def _public_overnight(o):
+    """간밤 재료는 제목·요약·미국 반응까지 — 국내 관련주(stocks)·연관 테마·동반 강세는 유료."""
+    if not isinstance(o, dict):
+        return o
+    out = {k: v for k, v in o.items() if k != "items"}
+    out["items"] = [{k: it[k] for k in PUBLIC_OV_ITEM_KEYS if k in it}
+                    for it in (o.get("items") or []) if isinstance(it, dict)]
+    return out
+
+
+def public_entry(entry):
+    """보고서 한 항목 → 공개 data.json 용(무료 범위만). 원본은 건드리지 않는다."""
+    if not isinstance(entry, dict):
+        return entry
+    out = {k: v for k, v in entry.items() if k not in PUBLIC_DROP_KEYS}
+    if "sessions" in out:
+        out["sessions"] = _public_sessions(entry.get("sessions"))
+    if isinstance(out.get("sectorDominance"), dict):
+        out["sectorDominance"] = _public_dominance(out["sectorDominance"])
+    if isinstance(out.get("preMarket"), dict):
+        out["preMarket"] = _public_dominance(
+            out["preMarket"], drop=("sectors", "individual", "turnover", "valueTop", "riseTop"))
+    if isinstance(out.get("overnightThemes"), dict):
+        out["overnightThemes"] = _public_overnight(out["overnightThemes"])
+    out[PUBLIC_MARK] = True
+    return out
+
+
+def public_view(data):
+    return [public_entry(e) for e in (data or []) if isinstance(e, dict)]
+
+
+def _is_public_file(data):
+    """공개본(무료 범위만) data.json 인가 — public_entry 가 남기는 표시로 판단한다."""
+    return any(isinstance(e, dict) and e.get(PUBLIC_MARK) for e in (data or []))
+
+
+# ---------------------------------------------------------------- 유료 필드 되받기 (market_days)
+def supabase_paid_slice(dates):
+    """market_days 에서 **유료 필드만** 골라 온다 — {date: {field: value}}.
+
+    · 공개 data.json 에는 유료 필드가 없으므로, 5분 시세 갱신이 관찰 5선·시나리오·
+      세션 카드·섹터 종목을 이어 쓰려면 직전 전체 사본이 필요하다. 그 사본은 Supabase 에 있다.
+    · payload 전체(약 500KB/일)가 아니라 JSON 경로로 유료 필드만 받는다(약 20KB/일).
+    · 실패·키 없음은 예외 대신 빈 dict — 호출부가 '이번 실행은 쓰지 않음'으로 판단한다.
+    """
+    url, key = supabase_config()
+    dates = [str(d) for d in (dates or []) if d]
+    if not key or not dates:
+        return {}
+    cols = ",".join(["date"] + [f"{f}:payload->{f}" for f in PAID_FIELDS])
+    query = ("/rest/v1/market_days?select=" + urllib.parse.quote(cols, safe=",->()") +
+             "&date=in.(" + ",".join(dates) + ")")
+    try:
+        raw = _supabase_call(url + query, key)
+        rows = json.loads(raw or "[]")
+    except Exception as exc:                     # noqa: BLE001 — 실패는 호출부가 판단한다
+        warn(f"Supabase 유료 필드 조회 실패({type(exc).__name__})")
+        return {}
+    out = {}
+    for row in rows if isinstance(rows, list) else []:
+        if isinstance(row, dict) and row.get("date"):
+            out[str(row["date"])] = row
+    return out
+
+
+def load_market_data(date_str=""):
+    """작업용 전체 data — 공개 data.json 이면 유료 필드를 Supabase 에서 덧입힌다.
+
+    반환 (data, ok). ok=False 면 호출부는 **파일을 쓰지 않는다** — 빈 서사로 덮어써
+    관찰 5선·시나리오·섹터 종목을 잃는 것보다 이번 실행을 건너뛰는 편이 낫다.
+    """
+    data = []
+    if DATA_PATH.exists():
+        try:
+            loaded = json.loads(DATA_PATH.read_text(encoding="utf-8"))
+            if isinstance(loaded, list):
+                data = loaded
+        except Exception as exc:            # noqa: BLE001
+            warn(f"기존 data.json 파싱 실패({type(exc).__name__}) — 새로 작성합니다.")
+    if not data or not _is_public_file(data):
+        return data, True                  # 아직 전체 사본(전환 전·로컬) — 그대로 쓴다
+
+    # 메모리에서는 표시를 걷어낸다 — 새로 만든 항목과 비교(변경 없음 판정)가 어긋나지 않게.
+    # 저장할 때 save_data_files → public_entry 가 다시 붙인다.
+    for d in data:
+        if isinstance(d, dict):
+            d.pop(PUBLIC_MARK, None)
+
+    dates = []
+    for d in ([date_str] if date_str else []) + [x.get("date") for x in data[:2] if isinstance(x, dict)]:
+        if d and str(d) not in dates:
+            dates.append(str(d))
+    slices = supabase_paid_slice(dates)
+    need = str(date_str or (data[0].get("date") if isinstance(data[0], dict) else ""))
+    if any(str(d.get("date")) == need for d in data if isinstance(d, dict)) and not slices.get(need):
+        warn("공개 data.json 의 유료 필드를 Supabase에서 받지 못했습니다 — 이번 실행은 건너뜁니다(서사 보존)")
+        return data, False
+    filled = 0
+    for d in data:
+        if not isinstance(d, dict):
+            continue
+        row = slices.get(str(d.get("date")))
+        if not isinstance(row, dict):
+            continue
+        for f in PAID_FIELDS:
+            if f in row and row[f] is not None:
+                d[f] = row[f]
+        filled += 1
+    if filled:
+        log(f"  · 유료 필드 {filled}일치 Supabase에서 이어 받기")
+    return data, True
+
+
 def save_data_files(data, charts_base=None):
     """data.json + charts.json 을 함께 쓴다(내용이 바뀐 파일만).
 
-    반환: (data_changed, charts_changed, data_text)
+    · data.json 은 GitHub Pages 가 그대로 내려보내는 **공개 파일**이다 — 무료 화면이 쓰는
+      필드만 담고, 유료 6종의 내용(관찰 5선·시나리오·상세·섹터 종목·스레드)은 빼고 쓴다.
+      전체 payload 는 supabase_sync 가 market_days 로 올린다(쿠폰 인증 RPC 의 원본).
+    · 반환: (data_changed, charts_changed, data_text) — 텍스트는 공개본 기준.
     """
     charts_by_date = collect_charts(data, charts_base)
-    text = serialize_data(data)
+    text = serialize_data(public_view(data))
     previous = DATA_PATH.read_text(encoding="utf-8") if DATA_PATH.exists() else ""
     data_changed = text != previous
     charts_text = serialize_charts(charts_by_date)
@@ -5376,7 +5559,10 @@ def merge_entry(new, old):
                                           lambda m: f"{m.group(1)}{card['metric_chg']:+.2f}%",
                                           card["foot"])
                 card.pop("metric_chg", None)
-            if stamp_hm and card.get("foot"):
+            if stamp_hm and card.get("foot") and s.get("key") != "pre":
+                # 장전 카드의 foot 에는 '18:00~06:00 야간 세션' 같은 **거래 시간**이 적혀 있다 —
+                # 실행 시각으로 덮으면 '08:50~08:50'처럼 없던 시간이 된다(2026-12-07).
+                # 장전 세션 카드는 전일·야간 기록이라 실행 시각으로 다시 찍지 않는다.
                 card["foot"] = (_freeze_text(card["foot"], frozen) if frozen
                                 else _retime(card["foot"], stamp_hm))
             cards.append(card)
@@ -5433,16 +5619,12 @@ def _without_dynamic(entry):
 def charts_only(argv):
     """--charts-only — data.json 은 그대로 두고 일봉(charts)만 다시 만든다."""
     now = datetime.now(KST)
-    if not DATA_PATH.exists():
-        log("  · data.json 없음 — 먼저 전체 갱신을 실행하세요.")
-        return 1
-    try:
-        data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
-    except Exception as exc:                # noqa: BLE001
-        log(f"  · data.json 읽기 실패({type(exc).__name__})")
+    data, full_ok = load_market_data()
+    if not full_ok:
+        log("  · 유료 필드를 Supabase에서 되받지 못했습니다 — 이번 작업은 건너뜁니다.")
         return 1
     if not isinstance(data, list) or not data:
-        log("  · data.json 형식이 아닙니다.")
+        log("  · data.json 이 없거나 형식이 아닙니다.")
         return 1
     entry = data[0]
     codes = [row[0] for row in (entry.get("allStocks") or []) if row]
@@ -5481,16 +5663,12 @@ def scan_only(argv):
             target = arg.split("=", 1)[1].strip()
         elif arg == "--date" and i + 1 < len(argv):
             target = argv[i + 1].strip()
-    if not DATA_PATH.exists():
-        log("  · data.json 없음 — 먼저 전체 갱신을 실행하세요.")
-        return 1
-    try:
-        data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
-    except Exception as exc:                # noqa: BLE001
-        log(f"  · data.json 읽기 실패({type(exc).__name__})")
+    data, full_ok = load_market_data()
+    if not full_ok:
+        log("  · 유료 필드를 Supabase에서 되받지 못했습니다 — 이번 작업은 건너뜁니다.")
         return 1
     if not isinstance(data, list) or not data:
-        log("  · data.json 형식이 아닙니다.")
+        log("  · data.json 이 없거나 형식이 아닙니다.")
         return 1
     entry = next((d for d in data if str(d.get("date")) == target), None) if target else data[0]
     if entry is None:
@@ -5639,12 +5817,12 @@ def backfill_leader(argv):
     if not password:
         log("  · 잠금 키가 없어 과거 날짜를 채우지 않습니다.")
         return 1
-    if not DATA_PATH.exists():
-        log("  · data.json 없음")
+    data, full_ok = load_market_data()
+    if not full_ok:
+        log("  · 유료 필드를 Supabase에서 되받지 못했습니다 — 이번 작업은 건너뜁니다.")
         return 1
-    data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
     if not isinstance(data, list) or not data:
-        log("  · data.json 형식이 아닙니다.")
+        log("  · data.json 이 없거나 형식이 아닙니다.")
         return 1
 
     def rest(entry):
@@ -5802,15 +5980,11 @@ def main(argv):
                           reverse=True)
     up_sorted = [s for s in up_all if s.get("stockEndType") == "stock" and not is_etf(s.get("stockName") or "")]
 
-    # 3) 기존 data.json
-    old_data = []
-    if DATA_PATH.exists():
-        try:
-            loaded = json.loads(DATA_PATH.read_text(encoding="utf-8"))
-            if isinstance(loaded, list):
-                old_data = loaded
-        except Exception as exc:            # noqa: BLE001
-            warn(f"기존 data.json 파싱 실패({type(exc).__name__}) — 새로 작성합니다.")
+    # 3) 기존 data — 전체 사본(공개본이면 유료 필드를 Supabase 에서 재구성)
+    old_data, full_ok = load_market_data(date_str)
+    if not full_ok:
+        log("  · 유료 필드를 되받지 못해 이번 갱신을 건너뜁니다(다음 실행에서 재시도).")
+        return 1
     old_entry = next((d for d in old_data if d.get("date") == date_str), None)
     prev_entry = next((d for d in old_data if str(d.get("date")) < date_str), None)
 
@@ -6019,10 +6193,10 @@ def main(argv):
         charts_base[date_str] = entry_charts
     if old_entry and _without_dynamic(entry) == _without_dynamic(old_entry):
         # data.json 은 그대로 — 차트만 다시 만들어졌으면 charts.json 만 쓴다
+        supabase_sync(old_data)                    # 지난 실행에서 못 올린 날이 있으면 여기서 먼저 채운다
         charts_changed = save_data_files(old_data, charts_base)[1]
         log("  · 시세가 그대로 — data.json 변경 없음" +
             (" · charts.json 만 갱신." if charts_changed else "."))
-        supabase_sync(old_data)                    # 지난 실행에서 못 올린 날이 있으면 여기서 채운다
         return 0
     by_date = {d.get("date"): d for d in old_data if d.get("date")}
     by_date[date_str] = entry
@@ -6041,15 +6215,16 @@ def main(argv):
     # allStocks는 종목 수가 많아 한 줄 압축(다른 필드는 그대로 읽기 좋게 들여쓰기 유지)
     rows = entry.get("allStocks")
     scrub_scan_plaintext(data)              # 조건식 평문은 어떤 경우에도 저장하지 않는다
+    # 전체 payload 를 먼저 Supabase 에 올린 뒤, 공개 data.json(무료 범위만)을 쓴다 —
+    # 중간에 죽어도 서사가 서버 사본으로 남는다.
+    supabase_sync(data)
     data_changed, charts_changed, text = save_data_files(data, charts_base)
     if not data_changed and not charts_changed:
         log("  · 변경 없음 — data.json 그대로 둡니다.")
-        supabase_sync(data)
         return 0
 
     elapsed = time.time() - started
     log(f"  · data.json 갱신 완료 ({len(data)}개 날짜, {len(text.encode()) / 1024:.1f}KB, {elapsed:.1f}초)")
-    supabase_sync(data)                            # 쿠폰 인증 RPC(get_market_data)용 사본
     if charts_changed:
         log(f"    charts.json {CHARTS_PATH.stat().st_size / 1024:.1f}KB (일봉 분리 저장)")
     if rows:

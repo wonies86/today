@@ -607,6 +607,42 @@
   #cpApp .cp-gov-btn[disabled]{opacity:.55;cursor:default}
   #cpApp .cp-gov-msg{margin:6px 0 0;font-size:9px;font-weight:700;line-height:1.5;color:var(--mute)}
   #cpApp .cp-gov-msg.err{color:var(--rose)}
+
+  /* ---------- 📬 제보함 · 📢 공지 배너 (v1.38) ---------- */
+  #cpApp .cp-fb-filter{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 0}
+  #cpApp .cp-fb-chip{appearance:none;padding:3px 9px;font-family:inherit;font-size:9px;font-weight:850;
+    letter-spacing:-.01em;line-height:1.4;color:var(--mute);background:var(--bg-soft);
+    border:1px solid var(--line-3);border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #cpApp .cp-fb-chip.on{color:var(--violet);border-color:var(--violet);background:var(--violet-soft)}
+  #cpApp .cp-fb-list{display:flex;flex-direction:column;gap:7px;margin:8px 0 0}
+  #cpApp .cp-fb-empty{margin:10px 0 0;padding:14px 10px;text-align:center;font-size:10px;font-weight:700;
+    line-height:1.6;color:var(--mute);background:var(--bg-soft);border:1px dashed var(--line);border-radius:10px}
+  #cpApp .cp-fb-item{padding:8px 9px 9px;border:1px solid var(--line-3);border-radius:10px;background:var(--bg-soft)}
+  #cpApp .cp-fb-item.done{opacity:.62}
+  #cpApp .cp-fb-h{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  #cpApp .cp-fb-kind{flex:0 0 auto;font-size:8px;font-weight:900;letter-spacing:-.01em;
+    padding:1px 6px;border-radius:999px;background:var(--violet-soft);color:var(--violet);border:1px solid var(--line-3)}
+  #cpApp .cp-fb-kind.bug{background:var(--rose-soft);color:var(--rose)}
+  #cpApp .cp-fb-kind.etc{background:var(--card);color:var(--mute)}
+  #cpApp .cp-fb-when{margin-left:auto;font-size:8px;font-weight:750;color:var(--mute);font-variant-numeric:tabular-nums}
+  #cpApp .cp-fb-body{margin:5px 0 0;font-size:10.5px;font-weight:600;line-height:1.6;color:var(--ink-2);
+    white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+  #cpApp .cp-fb-meta{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:6px}
+  #cpApp .cp-fb-tag{font-size:8px;font-weight:750;color:var(--mute);background:var(--card);
+    border:1px solid var(--line);border-radius:999px;padding:1px 6px;overflow-wrap:anywhere}
+  #cpApp .cp-fb-act{margin-left:auto;display:flex;gap:4px}
+  #cpApp .cp-fb-btn{appearance:none;padding:2.5px 8px;font-family:inherit;font-size:9px;font-weight:850;
+    line-height:1.4;color:var(--violet);background:var(--card);border:1px solid var(--line-3);
+    border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #cpApp .cp-fb-btn.done{color:var(--green);border-color:var(--green)}
+  #cpApp .cp-fb-btn.del{color:var(--rose)}
+  #cpApp .cp-fb-tx{min-height:64px;height:auto;padding:7px 9px;line-height:1.55;resize:vertical}
+  #cpApp .cp-fb-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #cpApp .cp-fb-save{width:100%;margin-top:9px;height:36px}
+  #cpApp .cp-fb-prev{margin:8px 0 0;padding:7px 9px;border-left:3px solid var(--violet);border-radius:8px;
+    background:var(--card);font-size:9.5px;font-weight:700;line-height:1.55;color:var(--ink-2);word-break:keep-all}
+  #cpApp .cp-fb-prev.warn{border-left-color:var(--amber)}
+  #cpApp .cp-fb-prev.good{border-left-color:var(--teal)}
   #cpApp .cp-gov-foot{margin:8px 0 0;font-size:8.5px;font-weight:650;line-height:1.55;color:var(--mute)}
   #cpApp .cp-gov-foot code{font-family:inherit;font-size:8px;font-weight:800;color:var(--violet)}
 
@@ -631,13 +667,13 @@
   html[data-theme="light"] #cpApp .cp-toast{background:rgba(16,24,40,.94);color:#f8fafc;box-shadow:0 8px 22px rgba(16,24,40,.3)}
 
   /* ============================================================
-     v1.36 · 상단 5탭 (📌 범위 · 🧵 스레드 · 🎛️ 노출관리 · 🎟️ 쿠폰 · 📊 추이)
-     · 360px 폰에서도 가로 스크롤 없이 다섯 칸이 한 줄에 들어가는 고정 그리드
+     v1.38 · 상단 6탭 (📌 범위 · 🧵 스레드 · 🎛️ 노출관리 · 📬 제보 · 🎟️ 쿠폰 · 📊 추이)
+     · 360px 폰에서도 가로 스크롤 없이 여섯 칸이 한 줄에 들어가는 고정 그리드
      · 탭바는 .cp-top 안에 있어 잠금/테마 버튼과 함께 상단에 붙어 있다
      ============================================================ */
   .cp-top{display:block}
   .cp-toprow{display:flex;align-items:center;gap:8px}
-  .cp-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:8px 0 0;padding:3px;
+  .cp-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin:8px 0 0;padding:3px;
     background:var(--bg-soft);border:1px solid var(--line-2);border-radius:12px}
   #cpMgmt [data-cp-pane].cp-off{display:none !important}
   .cp-tabs[hidden]{display:none !important}
@@ -793,6 +829,10 @@
               aria-controls="cpApp" title="진단 탭 · 조건식 6종 노출 관리">
         <span class="ic" aria-hidden="true">🎛️</span><span class="lb">노출관리</span>
       </button>
+      <button type="button" class="cp-tab" role="tab" data-cp-tab="feedback" aria-selected="false"
+              aria-controls="cpApp" title="사용자 제보함 · 공지 배너">
+        <span class="ic" aria-hidden="true">📬</span><span class="lb">제보</span>
+      </button>
       <button type="button" class="cp-tab" role="tab" data-cp-tab="coupon" aria-selected="false"
               aria-controls="cpApp" title="쿠폰 발급 · 발급 목록">
         <span class="ic" aria-hidden="true">🎟️</span><span class="lb">쿠폰</span>
@@ -923,6 +963,58 @@
           <p class="cp-gov-msg" id="cpGovMsg" role="status"></p>
         </div>
         <p class="cp-gov-foot">배지·스위치는 이 관리자 화면에만 있고 사용자 화면에는 아무 표시도 나가지 않습니다 · 저장 <code>app_settings.hidden_scanners</code></p>
+      </section>
+
+      <!-- ============================ 📬 제보함 · 📢 공지 배너 (v1.38) ============================
+           · 제보: index.html 하단 `📮 개선·버그 제보` → submit_feedback → feedback_items
+           · 상태 변경(대기/완료)·삭제 = admin_feedback RPC (관리자 암호 검증)
+           · 공지: app_settings.notice → index.html 모든 탭 위 한 줄 배너
+           · SQL 은 supabase/feedback_notice.sql 을 1회 실행해야 열린다 -->
+      <section class="cp-card cp-gov" id="cpFb" data-cp-pane="feedback" aria-labelledby="cpFbTitle">
+        <h2 class="cp-card-h" id="cpFbTitle">📬 제보함 <em>개선 요청 · 버그 · 기타</em></h2>
+        <p class="cp-gov-lead">사용자가 <b>📮 개선·버그 제보</b>로 남긴 글입니다 — 확인했으면 <b>완료</b>로 바꿔 두세요.</p>
+        <div class="cp-gov-stat" id="cpFbStat">불러오는 중…</div>
+        <div class="cp-fb-filter" id="cpFbFilter" role="group" aria-label="제보 필터">
+          <button type="button" class="cp-fb-chip on" data-fbf="all">전체</button>
+          <button type="button" class="cp-fb-chip" data-fbf="wait">대기</button>
+          <button type="button" class="cp-fb-chip" data-fbf="done">완료</button>
+          <button type="button" class="cp-fb-chip" data-fbf="bug">🐞 버그</button>
+          <button type="button" class="cp-fb-chip" data-fbf="improve">💡 개선</button>
+        </div>
+        <div class="cp-fb-list" id="cpFbList" aria-live="polite"></div>
+        <p class="cp-gov-msg" id="cpFbMsg" role="status"></p>
+        <p class="cp-gov-foot">최근 200건 · 저장 <code>feedback_items</code> · 삭제는 되돌릴 수 없습니다</p>
+      </section>
+
+      <section class="cp-card cp-gov" id="cpNotice" data-cp-pane="feedback" aria-labelledby="cpNoTitle">
+        <h2 class="cp-card-h" id="cpNoTitle">📢 공지 배너 <em>모든 탭 위 한 줄</em></h2>
+        <p class="cp-gov-lead">켜면 사용자 화면 위에 한 줄로 뜹니다 — <b>문구를 바꾸면 다시 뜨고</b>, 한 번 닫은 사람에게 같은 문구는 다시 뜨지 않습니다.</p>
+        <div class="cp-gov-stat" id="cpNoStat">설정 불러오는 중…</div>
+        <div class="cp-diag-row">
+          <span class="cp-gov-nm">📢 공지 표시</span>
+          <label class="cp-perm cp-gov-sw" id="cpNoLbl" title="공지 배너 표시">
+            <input type="checkbox" id="cpNoSw" aria-label="공지 배너 표시">
+            <span class="cp-perm-box" aria-hidden="true"></span>
+            <span class="cp-perm-txt" id="cpNoTxt">숨김</span>
+          </label>
+        </div>
+        <label class="cp-field" style="margin-top:9px"><span>공지 문구 <em>굵게는 &lt;b&gt; … &lt;/b&gt;</em></span>
+          <textarea class="cp-inp cp-fb-tx" id="cpNoText" rows="3" maxlength="300"
+            placeholder="예: 12/8(월) 09:05 리포트부터 관찰 5선 기준이 바뀝니다"></textarea></label>
+        <p class="cp-fb-prev" id="cpNoPrev" hidden></p>
+        <div class="cp-fb-row2">
+          <label class="cp-field"><span>색</span>
+            <select class="cp-inp" id="cpNoTone" aria-label="공지 색">
+              <option value="info">보라 (기본)</option>
+              <option value="warn">주황 (주의)</option>
+              <option value="good">초록 (안내)</option>
+            </select></label>
+          <label class="cp-field"><span>끝나는 날 <em>선택</em></span>
+            <input class="cp-inp" id="cpNoUntil" type="date" aria-label="공지 끝나는 날"></label>
+        </div>
+        <button type="button" class="cp-gov-btn cp-fb-save" id="cpNoSave">📢 공지 저장</button>
+        <p class="cp-gov-msg" id="cpNoMsg" role="status"></p>
+        <p class="cp-gov-foot">저장 <code>app_settings.notice</code> · 사용자 화면은 새로고침될 때 반영됩니다</p>
       </section>
 
       <section class="cp-card" data-cp-pane="coupon" aria-labelledby="cpNewTitle">
@@ -1077,13 +1169,22 @@
         <summary>
           <span class="cp-histico" aria-hidden="true">📦</span>
           <span>버전 업데이트 히스토리</span>
-          <span class="cp-histnow">v1.37 · APK v1.0.8</span>
+          <span class="cp-histnow">v1.38 · APK v1.0.8</span>
           <span class="cp-histchev" aria-hidden="true"></span>
         </summary>
         <div class="cp-histbody">
           <h3 class="cp-histsub">웹 대시보드 <span>wonies86.github.io/today</span></h3>
           <ol class="cp-histlist">
             <li class="cp-histitem cur">
+              <div class="cp-histv"><b>v1.38</b><i>2026.12.07</i></div>
+              <ul>
+                <li><b>관찰 5선 한화면 캡처 위 날짜·시각</b> — 지금 시세 시각 대신 <b>관찰 5선이 마지막으로 바뀐 시점</b>(<code>watchlistAsOf</code>)을 그대로 적는다. 12/4 20:00 값인데 캡처에 오늘 날짜·지금 시각이 찍히던 문제 해결</li>
+                <li><b>📬 제보함 · 📢 공지 배너</b> — 사용자 화면 맨 아래에 <b>❓ 자주 묻는 질문 · 📮 개선·버그 제보 · 📢 공지</b>를 열었다(이용권·로그인과 무관). 제보는 <code>submit_feedback</code> 으로 접수되어 이 화면 <b>📬 제보</b> 탭에 쌓이고, <b>대기/완료</b>로 바꿀 수 있다. 공지는 켜면 모든 탭 위에 한 줄로 뜨고, <b>문구를 바꾸면 다시</b> 뜬다</li>
+                <li><b>공개 data.json 잠금</b> — GitHub Pages 가 그대로 내려보내는 <code>data.json</code> 에서 <b>유료 6종의 내용</b>(관찰 5선·수급 시나리오·세션 카드 서사·섹터별 종목·간밤 국내 관련주·스레드)을 뺐다. 주소를 직접 열어도 보이지 않는다. 전체 사본은 Supabase <code>market_days</code> 에 그대로 있고 쿠폰 인증 RPC 가 내려준다</li>
+                <li><b>장전 세션 카드의 야간선물 시간</b>이 실행 시각(<b>08:50~08:50</b>)으로 덮이던 버그 수정 — 장전 카드는 시각을 다시 찍지 않는다</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
               <div class="cp-histv"><b>v1.37</b><i>2026.12.07</i></div>
               <ul>
                 <li><b>장전에 종목이 안 찾아지던 버그</b> — 08:30처럼 오늘 전수 시세가 아직 빈 때 <b>마지막으로 채워진 거래일(12/4)</b>로 폴백한다. 카드의 헤더·가격 옆·하단에 <b>12/4 종가 기준</b>을 적어 오늘 시세로 오인되지 않게 함</li>
@@ -1705,11 +1806,12 @@
        자기 hidden 상태를 따로 가진 안내를 탭 전환이 건드리지 않게
      · 탭을 처음 열 때 그 탭의 데이터만 불러온다(첫 진입 가볍게)
      ======================================================================= */
-  var TAB_ORDER = ["scope", "threads", "gov", "coupon", "usage"];
+  var TAB_ORDER = ["scope", "threads", "gov", "feedback", "coupon", "usage"];
   var TAB_INFO = {
     scope:   { eyebrow: "관리자",   h: "무료 / 유료 범위" },
     threads: { eyebrow: "스레드",   h: "5분할 게시 글" },
     gov:     { eyebrow: "노출관리", h: "진단 탭 · 조건식 노출" },
+    feedback:{ eyebrow: "제보",     h: "제보함 · 공지 배너" },
     coupon:  { eyebrow: "쿠폰 관리", h: "발급 · 관리" },
     usage:   { eyebrow: "사용 추이", h: "웹·앱 전체 방문" }
   };
@@ -1738,6 +1840,10 @@
     if (key === "gov") {
       if (!GOV.loaded && !GOV.busy) govLoad();
       if (!DIAG.loaded && !DIAG.busy) diagLoad();
+    }
+    if (key === "feedback") {
+      if (!FBADM.tried && !FBADM.busy) fbAdmLoad();
+      if (!FBADM.noticeLoaded) noticeLoad();
     }
     if (key === "threads" && !THD.tried && !THD.busy) thLoad();
   }
@@ -3656,9 +3762,269 @@
     }
   }
 
+  /* =======================================================================
+     📬 제보함 · 📢 공지 배너 (v1.38)
+     -----------------------------------------------------------------------
+     · 제보: index.html 하단 `📮 개선·버그 제보` → submit_feedback → feedback_items
+     · 목록·상태 변경·삭제 = admin_feedback(p_secret, action, payload) — 암호는 CP.secret
+       (서버에서 admin_coupons 로 검증하므로 쿠폰 관리와 **같은 암호**다)
+     · 공지 = app_settings.notice { on, text, tone, until } → index.html 모든 탭 위 한 줄
+     · supabase/feedback_notice.sql 을 아직 실행하지 않았으면 목록이 '준비 전'으로 뜬다.
+     ======================================================================= */
+  var FBADM = {
+    LIST: "https://ngvvnsmtfjllqqbmuwyl.supabase.co/rest/v1/rpc/admin_feedback",
+    NOTICE: "https://ngvvnsmtfjllqqbmuwyl.supabase.co/rest/v1/rpc/admin_set_notice",
+    items: null, filter: "all", busy: false, saving: false,
+    tried: false, notice: null, noticeLoaded: false
+  };
+  var FB_KIND = { improve: "💡 개선", bug: "🐞 버그", etc: "💬 기타" };
+  var FB_SQL_HINT = "제보함이 아직 준비되지 않았습니다 — Supabase SQL Editor 에서 supabase/feedback_notice.sql 을 1회 실행해 주세요.";
+
+  function fbAdmMsg(text, err) {
+    var el = $("#cpFbMsg");
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = "cp-gov-msg" + (err ? " err" : "");
+  }
+
+  function fbAdmCall(action, payload) {
+    return govPost(FBADM.LIST, {
+      p_secret: CP.secret || "", p_action: action, p_payload: payload || {}
+    });
+  }
+
+  /* 서버가 RPC 를 모를 때(아직 SQL 전)의 PostgREST 오류 문구는 사용자에게 그대로 보이지 않게 바꿔 준다 */
+  function fbAdmErr(j) {
+    if (j && j.ok === false && j.message && !/could not find|function|schema cache/i.test(j.message)) {
+      return j.message;
+    }
+    return FB_SQL_HINT;
+  }
+
+  function fbAdmLoad(force) {
+    if (!CP.secret) return;
+    if (FBADM.tried && !force) return;
+    if (FBADM.busy) return;
+    FBADM.busy = true;
+    var st = $("#cpFbStat");
+    if (st && !FBADM.items) st.textContent = "불러오는 중…";
+    fbAdmCall("list", { status: "all" }).then(function (j) {
+      FBADM.busy = false;
+      if (!j || j.ok !== true) {
+        if (st) st.textContent = "제보함 준비 전";
+        fbAdmMsg(fbAdmErr(j), true);
+        return;
+      }
+      FBADM.tried = true;
+      FBADM.items = Array.isArray(j.items) ? j.items : [];
+      fbAdmMsg("");
+      fbAdmRender();
+    }).catch(function () {
+      FBADM.busy = false;
+      fbAdmMsg("서버에 연결하지 못했습니다", true);
+    });
+  }
+
+  function fbAdmRender() {
+    var host = $("#cpFbList"), st = $("#cpFbStat");
+    if (!host) return;
+    var all = FBADM.items || [];
+    var wait = all.filter(function (x) { return String(x.status) === "wait"; }).length;
+    var done = all.length - wait;
+    var list = all.filter(function (it) {
+      if (FBADM.filter === "all") return true;
+      if (FBADM.filter === "wait" || FBADM.filter === "done") return String(it.status) === FBADM.filter;
+      return String(it.kind) === FBADM.filter;
+    });
+    if (st) {
+      st.innerHTML = "대기 <b>" + wait + "건</b> · 완료 <b>" + done + "건</b> · 최근 " + all.length +
+        "건 중 <b>" + list.length + "건</b> 표시";
+    }
+    if (!list.length) {
+      host.innerHTML = '<p class="cp-fb-empty">' + (all.length
+        ? "이 조건에 맞는 제보가 없습니다."
+        : "아직 들어온 제보가 없습니다.<br>사용자 화면 맨 아래 <b>📮 개선·버그 제보</b>로 들어옵니다.") +
+        "</p>";
+      return;
+    }
+    host.innerHTML = list.map(function (it) {
+      var isDone = String(it.status) === "done";
+      var kind = String(it.kind || "etc");
+      var tags = [];
+      if (it.app) tags.push(it.app === "app" ? "앱" : "웹");
+      if (it.page) tags.push(String(it.page));
+      if (it.version) tags.push(String(it.version));
+      if (it.contact) tags.push("✉ " + it.contact);
+      return '<div class="cp-fb-item' + (isDone ? " done" : "") + '" data-fbid="' + esc(it.id) + '">' +
+        '<div class="cp-fb-h">' +
+          '<span class="cp-fb-kind ' + esc(kind) + '">' + esc(FB_KIND[kind] || "💬 기타") + '</span>' +
+          '<span class="cp-fb-when">' + esc(cpFmtDate(it.created_at)) + (isDone ? " · 완료" : "") + '</span>' +
+        '</div>' +
+        '<p class="cp-fb-body">' + esc(it.message) + '</p>' +
+        '<div class="cp-fb-meta">' +
+          tags.map(function (t) { return '<span class="cp-fb-tag">' + esc(t) + '</span>'; }).join("") +
+          '<span class="cp-fb-act">' +
+            '<button type="button" class="cp-fb-btn' + (isDone ? "" : " done") + '" data-fbact="status" data-fbto="' +
+              (isDone ? "wait" : "done") + '">' + (isDone ? "↩ 대기" : "✓ 완료") + '</button>' +
+            '<button type="button" class="cp-fb-btn del" data-fbact="delete">🗑</button>' +
+          '</span>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  function fbAdmStatus(id, status) {
+    if (FBADM.busy) return;
+    FBADM.busy = true;
+    fbAdmCall("status", { id: Number(id), status: status }).then(function (j) {
+      FBADM.busy = false;
+      if (!j || j.ok !== true) { fbAdmMsg((j && j.message) || "바꾸지 못했습니다", true); return; }
+      var it = (FBADM.items || []).filter(function (x) { return String(x.id) === String(id); })[0];
+      if (it) it.status = status;
+      fbAdmMsg(status === "done" ? "완료로 표시했습니다" : "대기로 되돌렸습니다");
+      fbAdmRender();
+    }).catch(function () {
+      FBADM.busy = false;
+      fbAdmMsg("서버에 연결하지 못했습니다", true);
+    });
+  }
+
+  function fbAdmDelete(id) {
+    if (FBADM.busy) return;
+    if (!window.confirm("이 제보를 지울까요? 되돌릴 수 없습니다.")) return;
+    FBADM.busy = true;
+    fbAdmCall("delete", { id: Number(id) }).then(function (j) {
+      FBADM.busy = false;
+      if (!j || j.ok !== true) { fbAdmMsg((j && j.message) || "지우지 못했습니다", true); return; }
+      FBADM.items = (FBADM.items || []).filter(function (x) { return String(x.id) !== String(id); });
+      fbAdmMsg("지웠습니다");
+      fbAdmRender();
+    }).catch(function () {
+      FBADM.busy = false;
+      fbAdmMsg("서버에 연결하지 못했습니다", true);
+    });
+  }
+
+  /* ---------------- 📢 공지 배너 ---------------- */
+  function noMsg(text, err) {
+    var el = $("#cpNoMsg");
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = "cp-gov-msg" + (err ? " err" : "");
+  }
+
+  function noPreview() {
+    var p = $("#cpNoPrev");
+    if (!p) return;
+    var t = String(($("#cpNoText") || {}).value || "").trim();
+    if (!t) { p.hidden = true; p.textContent = ""; return; }
+    p.hidden = false;
+    p.className = "cp-fb-prev " + String(($("#cpNoTone") || {}).value || "info");
+    p.textContent = "📢 " + t.replace(/<[^>]*>/g, "");   /* 미리보기는 글자로만 — 태그를 살리지 않는다 */
+  }
+
+  function noticeFill(n) {
+    n = n || {};
+    var sw = $("#cpNoSw"), txt = $("#cpNoTxt"), body = $("#cpNoText"),
+        tone = $("#cpNoTone"), until = $("#cpNoUntil");
+    if (sw) sw.checked = !!n.on;
+    if (txt) txt.textContent = n.on ? "표시" : "숨김";
+    if (body) body.value = String(n.text || "");
+    if (tone) tone.value = n.tone === "warn" || n.tone === "good" ? n.tone : "info";
+    if (until) until.value = /^\d{4}-\d{2}-\d{2}$/.test(String(n.until || "")) ? n.until : "";
+    noPreview();
+  }
+
+  function noticeLoad() {
+    if (!CP.secret) return;
+    govPost(GOV.GET, {}).then(function (j) {
+      FBADM.noticeLoaded = true;
+      var n = (j && j.notice && typeof j.notice === "object") ? j.notice : {};
+      FBADM.notice = n;
+      noticeFill(n);
+      var st = $("#cpNoStat");
+      if (st) st.textContent = (n.on && String(n.text || "").trim())
+        ? "지금 켜져 있습니다 — 사용자 화면 위에 한 줄로 뜨는 중"
+        : "지금 꺼져 있습니다";
+    }).catch(function () {
+      var st = $("#cpNoStat");
+      if (st) st.textContent = "설정을 불러오지 못했습니다";
+    });
+  }
+
+  function noticeSave() {
+    if (FBADM.saving) return;
+    var on = !!($("#cpNoSw") && $("#cpNoSw").checked);
+    var text = String(($("#cpNoText") || {}).value || "").trim();
+    var tone = String(($("#cpNoTone") || {}).value || "info");
+    var until = String(($("#cpNoUntil") || {}).value || "");
+    if (on && text.length < 2) { noMsg("공지 문구를 2자 이상 적어 주세요.", true); return; }
+    var btn = $("#cpNoSave");
+    FBADM.saving = true;
+    if (btn) btn.disabled = true;
+    noMsg("저장 중…");
+    govPost(FBADM.NOTICE, {
+      p_secret: CP.secret || "",
+      p_notice: { on: on, text: text.slice(0, 300), tone: tone, until: until }
+    }).then(function (j) {
+      FBADM.saving = false;
+      if (btn) btn.disabled = false;
+      if (!j || j.ok !== true) {
+        noMsg(/could not find|function|schema cache/i.test(String((j && j.message) || ""))
+          ? FB_SQL_HINT
+          : ((j && j.message) || "저장하지 못했습니다"), true);
+        return;
+      }
+      var st = $("#cpNoStat");
+      if (st) st.textContent = on ? "지금 켜져 있습니다 — 사용자 화면 새로고침 뒤 위에 뜹니다" : "지금 꺼져 있습니다";
+      noMsg(on ? "저장했습니다 — 사용자 화면을 새로고침하면 위에 뜹니다" : "공지를 껐습니다");
+    }).catch(function () {
+      FBADM.saving = false;
+      if (btn) btn.disabled = false;
+      noMsg("서버에 연결하지 못했습니다", true);
+    });
+  }
+
+  function fbWire() {
+    var host = $("#cpFb");
+    if (host) {
+      host.addEventListener("click", function (e) {
+        var chip = e.target.closest ? e.target.closest("[data-fbf]") : null;
+        if (chip) {
+          FBADM.filter = chip.getAttribute("data-fbf") || "all";
+          Array.prototype.forEach.call(host.querySelectorAll("[data-fbf]"), function (b) {
+            b.classList.toggle("on", b === chip);
+          });
+          fbAdmRender();
+          return;
+        }
+        var act = e.target.closest ? e.target.closest("[data-fbact]") : null;
+        if (!act) return;
+        var item = act.closest("[data-fbid]");
+        if (!item) return;
+        var id = item.getAttribute("data-fbid");
+        var kind = act.getAttribute("data-fbact");
+        if (kind === "status") fbAdmStatus(id, act.getAttribute("data-fbto") || "done");
+        else if (kind === "delete") fbAdmDelete(id);
+      });
+    }
+    var sw = $("#cpNoSw");
+    if (sw) sw.addEventListener("change", function () {
+      var t = $("#cpNoTxt");
+      if (t) t.textContent = sw.checked ? "표시" : "숨김";
+    });
+    var body = $("#cpNoText");
+    if (body) body.addEventListener("input", noPreview);
+    var tone = $("#cpNoTone");
+    if (tone) tone.addEventListener("change", noPreview);
+    var save = $("#cpNoSave");
+    if (save) save.addEventListener("click", noticeSave);
+  }
+
   function wire() {
     wireTheme();
     govWire();
+    fbWire();
 
     var gateForm = $("#cpGateForm");
     if (gateForm) gateForm.addEventListener("submit", function (e) {
