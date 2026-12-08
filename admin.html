@@ -1307,13 +1307,22 @@
         <summary>
           <span class="cp-histico" aria-hidden="true">📦</span>
           <span>버전 업데이트 히스토리</span>
-          <span class="cp-histnow">v1.46 · APK v1.0.8</span>
+          <span class="cp-histnow">v1.47 · APK v1.0.8</span>
           <span class="cp-histchev" aria-hidden="true"></span>
         </summary>
         <div class="cp-histbody">
           <h3 class="cp-histsub">웹 대시보드 <span>wonies86.github.io/today</span></h3>
           <ol class="cp-histlist">
             <li class="cp-histitem cur">
+              <div class="cp-histv"><b>v1.47</b><i>2026.12.09</i></div>
+              <ul>
+                <li><b>🇺🇸 미장 테마판 티커 한글명</b> — `리포트` 탭 <b>전일 미장 강세 섹터</b> 카드와 `📸 캡쳐` 테마판의 종목 줄이 영문 티커만이라 무슨 회사인지 안 읽히던 것을 <b>한글명 + 작은 티커</b>로 바꿨다 — <code>세일포인트 SAIL</code> · <code>포티넷 FTNT</code> · <code>데이터독 DDOG</code></li>
+                <li><b>📖 사전 145개</b> — <code>data.json</code> 의 <code>usMarket</code> 전수(최근 12/8·12/9 포함 <b>115개</b>)를 빠짐없이 매핑하고, 앞으로 테마판에 자주 올 대형주(양자·전력·방산·소프트웨어)까지 미리 채웠다(<code>US_TICKER_KO</code>)</li>
+                <li><b>📱 360px 한 줄 유지</b> — 좁은 폰에서 한글명만 말줄임하고 <b>티커는 줄이지 않는다</b>(티커가 잘리면 검색이 안 됨). 사전에 없는 티커는 지금처럼 티커만 그린다</li>
+                <li>줄에 <code>title</code> 로 <code>한글명(티커)</code> 를 달아 길게 잘린 이름도 확인된다</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
               <div class="cp-histv"><b>v1.46</b><i>2026.12.08</i></div>
               <ul>
                 <li><b>🧹 글 요약 탭 1~4번으로 정리</b> — 종목 팝업 <code>📝 글 요약</code> 맨 아래 <code>📖 대응 시나리오 (공부용)</code>(①지금 자리~⑤상승·하락 사유)를 CSS 까지 완전히 걷어냈다. 이제 <b>🔍 수급·하락 4체크</b>(1 악재 뉴스 · 2 다른 테마 · 3 시장 흐름·상대강도 · 4 수급)로 끝난다</li>
