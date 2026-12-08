@@ -2286,7 +2286,7 @@
   border-radius:6px;padding:1px 6px
 }
 :is(#viewSimple,#viewDetail) .mk-state.down{background:var(--down)}
-/* 2026-12-09 — 지수 카드 안 탭(🇰🇷 국내 | 🌅 장전 브리핑) — 심플 #sStrip·상세 #statusbar 공통
+/* 2026-12-09 — 지수 카드 안 탭(🇰🇷 국내지수 | 🇺🇸 미국야선지수) — 심플 #sStrip·상세 #statusbar 공통
    · 탭 줄은 카드 맨 위 한 줄(밑줄형) — 세션 스위처(.seg 알약)와 헷갈리지 않게 모양을 다르게 둔다
    · 판(pane)은 display:contents 라서 .mk·.strip-foot 이 2칸 그리드에 그대로 들어간다 */
 :is(#viewSimple,#viewDetail) .idx-tabs{
@@ -2316,7 +2316,7 @@
 @keyframes idxDot{0%,100%{opacity:1}50%{opacity:.3}}
 :is(#viewSimple,#viewDetail) .idx-pane{display:contents}
 :is(#viewSimple,#viewDetail) .idx-pane[hidden]{display:none}
-/* 🌅 장전 브리핑 판 — 야간선물·환율 2칸 → 미장 4지수 → 매크로 3칩 → 한 줄 요약 → 기준 시각 */
+/* 🇺🇸 미국야선지수 판 — 야간선물·환율 2칸 → 미장 4지수 → 매크로 3칩 → 한 줄 요약 → 기준 시각 */
 :is(#viewSimple,#viewDetail) .pre-body{
   grid-column:1 / -1;display:grid;gap:8px;padding:9px 13px 8px;min-width:0
 }
@@ -4350,7 +4350,7 @@ html[data-theme="dark"] .pm-badge{color:#ffc87f;background:#2a2011;border-color:
 }
 
 /* ============================================================
-   구간 브리핑 (장전 브리핑 · 장마감 결산)
+   구간 브리핑 — 🌙 장마감 결산 (애프터 전용, 2026-12-09 장전 브리핑 섹션 제거)
    · 심플·상세 두 뷰가 같은 컴포넌트를 쓴다 (색은 :root 토큰 그대로)
    · 값은 data.json 의 세션·전일 기록에서만 읽는다 (없는 숫자는 만들지 않음)
    ============================================================ */
@@ -4366,9 +4366,6 @@ html[data-theme="dark"] .pm-badge{color:#ffc87f;background:#2a2011;border-color:
 .sb-row .sb-s{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)
 }
 .sb-badge{flex:0 0 auto;font-size:9px;font-weight:800;color:#fff;background:#64748b;border-radius:5px;padding:1px 5px;line-height:1.4}
-.sb-badge.a{background:#3f5a6d}
-.sb-badge.b{background:#0e9488}
-.sb-badge.c{background:#b0722a}
 .sb-badge.pat{background:var(--violet)}
 .sb-kick{margin:10px 0 0;font-size:9.5px;font-weight:800;color:var(--ink-2);letter-spacing:.01em}
 .sb-lead{margin:8px 0 0;font-size:10.5px;line-height:1.5;color:var(--ink-2)}
@@ -4457,6 +4454,39 @@ html[data-theme="dark"] .pm-badge{color:#ffc87f;background:#2a2011;border-color:
   .du-nxt{margin:8px 0 0;padding:7px 9px;border:1px dashed var(--line-3);border-radius:9px;background:var(--bg-soft);
     font-size:10.5px;line-height:1.5;color:var(--ink-2);letter-spacing:-.02em}
   .du-nxt b{font-weight:800;color:var(--ink)}
+
+  /* ============================================================
+     상세 — 👀 관찰 5선 · 📈 연속 순매수 · 🔥 상한가·NXT 한 카드 3탭 (2026-12-09)
+     · 심플 `.t3`(특징주 | 관찰 5선 | 시나리오)와 같은 모양 — 탭 줄 + 판
+     · 데이터 없는 탭은 JS 가 버튼째 감추고, 남은 탭이 하나면 탭 줄도 감춘다
+     ============================================================ */
+  #viewDetail .d3{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);overflow:hidden}
+  #viewDetail .d3-nav{display:flex;gap:3px;padding:4px;background:var(--bg-soft);border-bottom:1px solid var(--line-2)}
+  #viewDetail .d3-nav[hidden]{display:none}
+  #viewDetail .d3-nav button{
+    flex:1 1 0;min-width:0;appearance:none;border:0;background:transparent;color:var(--ink-2);
+    font-family:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.03em;padding:8px 2px;
+    border-radius:9px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  }
+  #viewDetail .d3-nav button[hidden]{display:none}
+  #viewDetail .d3-nav button[aria-selected="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(16,24,40,.10)}
+  #viewDetail .d3-nav button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  #viewDetail .d3-panel{padding:0}
+  #viewDetail .d3-panel[hidden]{display:none}
+  #viewDetail .d3-head{display:flex;align-items:center;gap:8px;margin:9px 12px 0}
+  #viewDetail .d3-desc{margin:0;flex:1 1 auto;min-width:0;font-size:9.5px;font-weight:700;line-height:1.5;
+    letter-spacing:-.02em;color:var(--mute);word-break:keep-all;overflow-wrap:anywhere}
+  #viewDetail .d3-panel > .d3-desc{margin:9px 12px 0}
+  #viewDetail .d3-head .shot-btn{flex:0 0 auto;margin:0}
+  #viewDetail .d3-panel .watch-meta{margin:4px 12px 6px}
+  #viewDetail .d3-panel .watch{margin:0}
+  #viewDetail .d3-panel .du-card{padding:9px 12px 11px}
+  html[data-theme="dark"] #viewDetail .d3-nav{background:#141924}
+  html[data-theme="dark"] #viewDetail .d3-nav button[aria-selected="true"]{
+    background:#232c3d;color:#fff;box-shadow:inset 0 0 0 1px #3a465c
+  }
 
   /* ============================================================
      한화면 캡처 — 스레드 공유용 1스크린 카드
@@ -6340,13 +6370,14 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   </section>
   </div><!-- /#recHostDetail -->
 
-  <!-- 2026-12-09 섹션 순서 — 세션 스위처 → 지수 카드 → 복기(캘린더 · 테마 바통터치) → 구간 브리핑
-       → 시장 맥락 → 주도 섹터 → 관찰 5선 → 수급×조건식 → 연속 순매수 → 상한가·NXT → 관련 기사
+  <!-- 2026-12-09 섹션 순서 — 세션 스위처 → 지수 카드 → 복기(캘린더 · 테마 바통터치) → 장마감 결산(애프터만)
+       → 시장 맥락 → 주도 섹터 → 관찰 5선·연속 순매수·상한가(한 카드 3탭) → 수급×조건식 → 관련 기사
        → 내일 체크포인트 → 유의사항 (상단 3단은 심플과 같은 순서·같은 간격).
        섹션 번호 배지(01~04)는 의미가 없다고 보아 걷어내고, 제목을 17px·850으로 키워 구분한다.
        구간 역할 안내 박스(#roleDetail·#sRole) · 세션별 팩트(#factCards) · 랭킹표 · 전날 마감 박스는 걷어냈다 -->
 
-  <!-- 구간별 핵심 (상세) — 장전: 전일 수급·해외·야간 / 애프터: 마감 결산·패턴·NXT -->
+  <!-- 구간별 핵심 (상세) — 애프터: 마감 결산·패턴·NXT
+       · 2026-12-09: 장전(pre) 브리핑은 지수 카드 안 `🇺🇸 미국야선지수` 탭이 맡는다 — 여기서는 그리지 않는다(복기 → 시장 맥락) -->
   <div id="sessBriefDetail"></div>
 
   <!-- ======================= 시장 맥락 ======================= -->
@@ -6375,48 +6406,54 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
     <div id="sessionBody"></div>
   </section>
 
-  <!-- ======================= 관찰 5선 ======================= -->
-  <section class="sec" aria-labelledby="h-watch">
-    <div class="sechead">
-      <h2 id="h-watch">관찰 5선</h2>
-      <button type="button" class="shot-btn" data-shot aria-haspopup="dialog">📸 한화면 캡처</button>
-      <p style="flex:1 1 100%">수급 집중 테마 × 거래대금 상위 · 종목을 누르면 차트 기술적 분석</p>
-      <p class="watch-meta" id="watchMeta"></p>
+  <!-- ======================= 👀 관찰 5선 · 📈 연속 순매수 · 🔥 상한가·NXT =======================
+       2026-12-09 — 아래로 3개 쌓던 관찰 5선·연속 순매수·상한가 섹션을 심플 `.t3`처럼 한 카드 3탭으로 합쳤다.
+       · 데이터가 없는 탭은 그리지 않는다 — 공개 data.json 은 watchlist 가 빠져 관찰 5선이 빈다
+       · 기본 선택 = 관찰 5선 → 없으면 데이터 있는 첫 탭. 남은 탭이 하나뿐이면 탭 줄을 감춘다
+       · 👀 관찰 5선 = data.json watchlist · 📈 연속 순매수 = investorStreak(최근 10거래일)
+       · 🔥 상한가·NXT = allStocks 29.5%↑(정규장 종가) + 애프터장 집계 -->
+  <section class="sec" id="watchSec" aria-label="관찰 5선 · 연속 순매수 · 상한가·NXT">
+    <div class="d3" id="watchT3">
+      <nav class="d3-nav" id="watchT3Nav" role="tablist" aria-label="관찰 5선·연속 순매수·상한가 선택">
+        <button type="button" role="tab" id="wb-watch" data-d3="watch" aria-selected="true" aria-controls="d3-watch">👀 관찰 5선</button>
+        <button type="button" role="tab" id="wb-streak" data-d3="streak" aria-selected="false" aria-controls="d3-streak" tabindex="-1">📈 연속 순매수</button>
+        <button type="button" role="tab" id="wb-jump" data-d3="jump" aria-selected="false" aria-controls="d3-jump" tabindex="-1">🔥 상한가·NXT</button>
+      </nav>
+
+      <div class="d3-panel" id="d3-watch" role="tabpanel" aria-labelledby="wb-watch">
+        <div class="d3-head">
+          <p class="d3-desc">수급 집중 테마 × 거래대금 상위 · 종목을 누르면 차트 기술적 분석</p>
+          <button type="button" class="shot-btn" data-shot aria-haspopup="dialog">📸 한화면 캡처</button>
+        </div>
+        <p class="watch-meta" id="watchMeta"></p>
+        <ul class="watch" id="watchList"></ul>
+      </div>
+
+      <!-- 🔁 연속 순매수 — 심플에 없는 상세만의 깊이. investorStreak 최근 10거래일(관찰·주도 섹터 48종목)
+           · 외국인·기관 동반 2일↑ 우선 → 한쪽만 2일↑ 순서로 5종목 -->
+      <div class="d3-panel" id="d3-streak" role="tabpanel" aria-labelledby="wb-streak" hidden>
+        <p class="d3-desc" id="streakSub">최근 10거래일 수량 · 동반 매수 우선</p>
+        <div class="du-card">
+          <ul class="du-list" id="streakList"></ul>
+          <p class="du-foot" id="streakFoot"></p>
+        </div>
+      </div>
+
+      <!-- 🔥 상한가 · NXT — 상한가 = allStocks 등락률 29.5%↑ 실측값(정규장 종가)
+           · NXT 는 종목별 애프터 시세가 data.json 에 없어 애프터장 집계(상승/하락·추가 대금)만 사실대로 적는다 -->
+      <div class="d3-panel" id="d3-jump" role="tabpanel" aria-labelledby="wb-jump" hidden>
+        <p class="d3-desc" id="jumpSub">정규장 종가 기준 · 매수 추천 아님</p>
+        <div class="du-card">
+          <ul class="du-list" id="jumpList"></ul>
+          <p class="du-nxt" id="jumpNxt" hidden></p>
+          <p class="du-foot" id="jumpFoot"></p>
+        </div>
+      </div>
     </div>
-    <ul class="watch card" id="watchList"></ul>
   </section>
 
   <!-- 조건식 × 수급 교집합 패널 자리 (상세 뷰) — JS가 #scanPanel 을 여기로 옮긴다 -->
   <div id="scanHostDetail"></div>
-
-  <!-- ======================= 🔁 연속 순매수 (상세 전용) =======================
-       2026-12-09 — 심플에 없는 상세만의 깊이. data.json `investorStreak`(최근 10거래일, 관찰·주도 섹터 48종목)만 읽는다.
-       · 외국인·기관 동반 2일↑ 우선 → 한쪽만 2일↑ 순서로 5종목. 데이터 없는 날은 카드째 숨김 -->
-  <section class="sec" id="streakSec" aria-labelledby="h-streak" hidden>
-    <div class="sechead">
-      <h2 id="h-streak">외국인·기관 연속 순매수 TOP 5</h2>
-      <p id="streakSub">최근 10거래일 수량 · 동반 매수 우선</p>
-    </div>
-    <div class="du-card card" id="streakCard">
-      <ul class="du-list" id="streakList"></ul>
-      <p class="du-foot" id="streakFoot"></p>
-    </div>
-  </section>
-
-  <!-- ======================= 🔥 오늘 상한가 · NXT 급등주 (상세 전용) =======================
-       · 상한가 = allStocks 등락률 29.5%↑ 실측값(정규장 종가)
-       · NXT 는 종목별 애프터 시세가 data.json 에 없어, 애프터장 섹션의 집계(상승/하락·추가 대금)만 사실대로 적는다 -->
-  <section class="sec" id="jumpSec" aria-labelledby="h-jump" hidden>
-    <div class="sechead">
-      <h2 id="h-jump">오늘 상한가 · NXT 급등주</h2>
-      <p id="jumpSub">정규장 종가 기준 · 매수 추천 아님</p>
-    </div>
-    <div class="du-card card" id="jumpCard">
-      <ul class="du-list" id="jumpList"></ul>
-      <p class="du-nxt" id="jumpNxt" hidden></p>
-      <p class="du-foot" id="jumpFoot"></p>
-    </div>
-  </section>
 
   <!-- ======================= 기사 ======================= -->
   <section class="sec" aria-labelledby="h-news">
@@ -6459,7 +6496,8 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
            · 심플·상세가 한 노드를 쓰므로 탭 상태·고른 날짜·그린 내용이 저절로 같다 -->
       <div id="recHostSimple"></div>
 
-      <!-- 구간별 핵심 — 장전: 전일 수급·해외·야간 / 정규장: 신선도 / 애프터: 마감 결산·패턴·NXT -->
+      <!-- 구간별 핵심 — 애프터: 마감 결산·패턴·NXT
+           · 2026-12-09: 장전 브리핑은 지수 카드 안 탭이 맡는다(복기 → 주도 섹터·주도주로 바로 잇는다) -->
       <div id="sessBriefSimple"></div>
 
       <!-- 주도 섹터 점유율 (심플·상세 공통) — JS가 보이는 뷰의 자리로 옮긴다 -->
@@ -9488,7 +9526,7 @@ const REPORT_DATA = [
       tabs.appendChild(b);
     });
 
-    /* 상태 바 — 2026-12-09 심플 둘째 줄과 같은 지수·수급 2칸 카드로 통일 (+ 🌅 장전 브리핑 탭) */
+    /* 상태 바 — 2026-12-09 심플 둘째 줄과 같은 지수·수급 2칸 카드로 통일 (+ 🇺🇸 미국야선지수 탭) */
     const bar = $("#statusbar");
     if (bar) {
       bar.innerHTML = marketStripHTML(report, { state: report.marketState || "" });
@@ -11015,11 +11053,64 @@ const REPORT_DATA = [
     return list.length;
   }
 
+  /* ---------------- 👀 관찰 5선 · 📈 연속 순매수 · 🔥 상한가·NXT — 상세 한 카드 3탭 (2026-12-09)
+     · 아래로 3개 쌓던 섹션을 심플 `.t3`(특징주 | 관찰 5선 | 시나리오)처럼 한 카드 3탭으로 합쳤다
+     · 데이터가 없는 탭은 버튼째 감추고, 남은 탭이 하나면 탭 줄도 감춘다 — 빈 탭·빈 카드 없음
+     · 기본 선택 = 관찰 5선 → 없으면 데이터 있는 첫 탭. 사용자가 고른 탭은 그 탭이 살아 있는 동안 유지 */
+  const D3 = { has: { watch: false, streak: false, jump: false }, tab: "", order: ["watch", "streak", "jump"] };
+
+  function d3Has(key, on) { if (D3.has[key] !== !!on) D3.has[key] = !!on; }
+
+  function d3Sync() {
+    const card = $("#watchT3");
+    if (!card) return;
+    const sec = card.closest("section");
+    const avail = D3.order.filter((k) => D3.has[k]);
+    if (sec) sec.hidden = !avail.length;
+    if (!avail.length) return;
+    if (!D3.tab || avail.indexOf(D3.tab) < 0) D3.tab = avail[0];
+    D3.order.forEach((k) => {
+      const b = $("#wb-" + k), p = $("#d3-" + k);
+      const on = D3.has[k];
+      if (b) {
+        b.hidden = !on;
+        b.setAttribute("aria-selected", String(on && k === D3.tab));
+        b.tabIndex = on && k === D3.tab ? 0 : -1;
+      }
+      if (p) p.hidden = !(on && k === D3.tab);
+    });
+    const nav = $("#watchT3Nav");
+    if (nav) nav.hidden = avail.length < 2;   /* 탭이 하나뿐이면 탭 줄 없이 카드만 */
+  }
+
+  function d3Wire() {
+    const nav = $("#watchT3Nav");
+    if (!nav || nav.__d3) return;
+    nav.__d3 = true;
+    const pick = (k) => { if (!D3.has[k]) return; D3.tab = k; d3Sync(); };
+    nav.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-d3]");
+      if (b) pick(b.getAttribute("data-d3"));
+    });
+    nav.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const keys = D3.order.filter((k) => D3.has[k]);
+      const i = keys.indexOf(D3.tab);
+      const n = keys[i + (e.key === "ArrowRight" ? 1 : -1)];
+      if (!n) return;
+      e.preventDefault();
+      pick(n);
+      const b = $("#wb-" + n);
+      if (b) b.focus();
+    });
+  }
+
   function renderWatchlist(report) {
     paintWatchMeta(report);
     const n = paintWatchList("#watchList", report);
-    const sec = $("#h-watch") ? $("#h-watch").closest("section") : null;
-    if (sec) sec.hidden = n === 0;   /* 기록이 없는 날엔 빈 제목만 남기지 않는다(데이터가 오면 다시 보인다) */
+    d3Has("watch", n > 0);
+    d3Wire();
+    d3Sync();
   }
 
   /* ============================================================
@@ -14378,13 +14469,13 @@ const REPORT_DATA = [
 
   /* ---------------- 지수 스트립 ----------------
      · 정규장: 지금 시세 + 외국인/기관/개인 수급 (장중 60초 갱신)
-     · 장전: 전일 정규장 종가·수급 (출발점) — 간밤·야간선물·환율은 같은 카드의 🌅 장전 브리핑 탭
+     · 장전: 전일 정규장 종가·수급 (출발점) — 간밤·야간선물·환율은 같은 카드의 🇺🇸 미국야선지수 탭
      · 애프터: 정규장 종가·마감 수급 (장중에는 장중 값)
      · 2026-12-09: 상세 상단(#statusbar)도 같은 마크업을 쓰도록 marketStripHTML 로 뺐다
-     · 2026-12-09: 카드 맨 위에 `🇰🇷 국내 | 🌅 장전 브리핑` 탭 — 심플·상세가 한 개의 상태(IDX_TAB)를 함께 쓴다
+     · 2026-12-09: 카드 맨 위에 `🇰🇷 국내지수 | 🇺🇸 미국야선지수` 탭 — 심플·상세가 한 개의 상태(IDX_TAB)를 함께 쓴다
      ---------------------------------------------------------- */
 
-  /* ---------------- 🌅 장전 브리핑 (지수 카드 안 탭) ----------------
+  /* ---------------- 🇺🇸 미국야선지수 (지수 카드 안 탭, 옛 '🌅 장전 브리핑') ----------------
      · data.json 에 실제로 있는 값만 그린다
        ① pre 세션 카드/문장: 야간선물 · 코스피 환산 · 원/달러 (없는 날은 이 줄을 아예 빼고 나머지만)
        ② usMarket.indices: 다우 · S&P500 · 나스닥 · SOX (수치 + 등락률 색)
@@ -14543,13 +14634,13 @@ const REPORT_DATA = [
     const aft = (report.sessions || []).find((x) => x.key === "aft");
     const state = o.state ? String(o.state) : "";
 
-    /* 🌅 장전 브리핑 — 있는 날만 탭을 그린다(없는 날은 예전 그대로 2칸 카드) */
+    /* 🇺🇸 미국야선지수(장전) — 있는 날만 탭을 그린다(없는 날은 예전 그대로 2칸 카드) */
     const brief = idxPreOf(report);
     if (!brief && IDX_TAB === "pre") IDX_TAB = "kr";
     const tab = brief && IDX_TAB === "pre" ? "pre" : "kr";
     const tabs = brief ? '<div class="idx-tabs" role="tablist" aria-label="지수 카드 보기">' +
-        '<button type="button" role="tab" data-idx-tab="kr" aria-selected="' + (tab === "kr") + '">🇰🇷 국내</button>' +
-        '<button type="button" role="tab" data-idx-tab="pre" aria-selected="' + (tab === "pre") + '">🌅 장전 브리핑' +
+        '<button type="button" role="tab" data-idx-tab="kr" aria-selected="' + (tab === "kr") + '">🇰🇷 국내지수</button>' +
+        '<button type="button" role="tab" data-idx-tab="pre" aria-selected="' + (tab === "pre") + '">🇺🇸 미국야선지수' +
           (key === "pre" && tab !== "pre" ? '<i class="idx-dot" aria-hidden="true"></i>' : "") + "</button>" +
       "</div>" : "";
 
@@ -14565,7 +14656,7 @@ const REPORT_DATA = [
           (prev ? "" : aft ? "<span>· 애프터 " + esc(aft.window || "") + "</span>" : "") +
         "</div>" +
       "</div>" +
-      (brief ? '<div class="idx-pane" role="tabpanel" aria-label="장전 브리핑" data-idx-pane="pre"' + (tab === "pre" ? "" : " hidden") + ">" +
+      (brief ? '<div class="idx-pane" role="tabpanel" aria-label="미국야선지수" data-idx-pane="pre"' + (tab === "pre" ? "" : " hidden") + ">" +
         idxPreHTML(brief) + "</div>" : "");
   }
 
@@ -15673,42 +15764,11 @@ const REPORT_DATA = [
     return m ? Number(m[2]) + "/" + Number(m[3]) : label;
   };
 
-  /* 장전 카드 stats 중 해외·야간 지표만 (야간선물·NDF·환율·미국 증시) */
-  const PRE_KEYS = /야간|선물|환율|NDF|달러|엔|유로|미국|나스닥|다우|반도체지수|VIX/i;
-
-  function preBriefHTML(report) {
-    const prev = prevReportOf(report);
-    const s = (report.sessions || []).find((x) => x.key === "pre");
-    /* 전일 지수·수급은 바로 위 지수 스트립이 전일 종가로 보여준다 — 여기섬 반복하지 않는다 */
-    const stats = [];
-    ((s && s.cards) || []).forEach((c) => (c.stats || []).forEach((st) => {
-      if (st && st.k && PRE_KEYS.test(String(st.k))) stats.push(st);
-    }));
-    const statRows = stats.length
-      ? '<ul class="sb-list">' + stats.slice(0, 5).map((st) =>
-        '<li class="sb-row"><b>' + esc(st.k) + '</b><span class="sb-s ' + esc(st.cls || "") + '">' +
-        esc(st.v) + "</span></li>").join("") + "</ul>"
-      : "";
-
-    /* 오늘 대응 시나리오 — data.json context.rotation 의 A · B · C 축 이름만 (전문은 아래 오늘 핵심) */
-    const r = report.context && report.context.rotation;
-    let scn = "";
-    if (r && (r.a || (r.candidates || []).length)) {
-      const row = (b, tone) => b ? '<li class="sb-row"><span class="sb-badge ' + tone + '">' +
-        esc(b.label || tone.toUpperCase()) + "</span><b>" + esc(b.sector || "") + "</b></li>" : "";
-      const list = row(r.a, "a") + (r.candidates || []).slice(0, 2)
-        .map((c, i) => row(c, i ? "c" : "b")).join("");
-      if (list) scn = '<p class="sb-kick">오늘 대응 시나리오</p><ul class="sb-list">' + list + "</ul>";
-    }
-    if (!statRows && !scn) return "";
-
-    return '<section class="sb" aria-label="장전 브리핑">' +
-      '<div class="sb-head"><h3 class="sb-h">🌅 장전 브리핑</h3>' +
-        '<span class="sb-sub">' + esc(prev ? prevLabelOf(prev) + " 종가 이후 · 야간선물/환율" : "야간선물/환율") + "</span></div>" +
-      statRows + scn +
-      '<p class="sb-foot">야간선물·환율은 장전 세션 카드에 기록된 값입니다. 수급 순환 전문은 아래 ‘오늘 핵심 · 수급 시나리오’.</p>' +
-    "</section>";
-  }
+  /* 2026-12-09 — 복기 아래 `장전 브리핑` 섹션을 걷어냈다.
+     · 장전(pre)에는 지수 카드의 `🇺🇸 미국야선지수` 탭(#sStrip · #statusbar)이 야간선물·코스피 환산·원/달러
+       → 미장 4지수 → VIX·10년물·WTI → 한 줄 요약을 이미 보여 준다(idxPreOf/idxPreHTML)
+     · 대응 시나리오(A·B·C)도 아래 `오늘 핵심 · 수급 시나리오`(coreHTML)가 축·사유까지 전문으로 보여 준다
+     · 그래서 복기 아래 구간 브리핑은 애프터(🌙 장마감 결산)만 그린다 — 같은 숫자를 두 번 읽지 않는다 */
 
   function aftBriefHTML(report) {
     const s = (report.sessions || []).find((x) => x.key === "aft");
@@ -15758,7 +15818,7 @@ const REPORT_DATA = [
   function sessBriefHTML(report) {
     const s = sessionOf(report);
     const key = s ? s.key : "krx";
-    if (key === "pre") return preBriefHTML(report);
+    /* 장전 브리핑은 지수 카드 안 탭이 맡는다(2026-12-09) — 여기서는 장마감 결산만 */
     if (key === "aft") return aftBriefHTML(report);
     return "";
   }
@@ -15767,7 +15827,9 @@ const REPORT_DATA = [
     const h = sessBriefHTML(report);
     ["#sessBriefSimple", "#sessBriefDetail"].forEach((sel) => {
       const n = $(sel);
-      if (n) n.innerHTML = h;
+      if (!n) return;
+      n.innerHTML = h;
+      n.hidden = !h;   /* 그릴 게 없는 날(장전·정규장)은 자리도 남기지 않는다 */
     });
   }
 
@@ -17340,18 +17402,17 @@ const REPORT_DATA = [
 
   /* ---------------- 🔁 외국인·기관 연속 순매수 TOP 5 (상세) ---------------- */
   function renderStreak(report) {
-    const sec = $("#streakSec");
-    if (!sec) return;
+    if (!$("#d3-streak")) return;
     const block = (report && report.investorStreak) || null;
     const stocks = (block && block.stocks) || null;
-    if (!stocks) { sec.hidden = true; return; }
+    if (!stocks) { d3Has("streak", false); d3Sync(); return; }
     const all = Object.keys(stocks).map((k) => stocks[k]).filter((v) => v && v.name);
     const score = (v) => (Number(v.dualStreak) || 0) * 100 + Math.max(Number(v.frgnStreak) || 0, 0) + Math.max(Number(v.instStreak) || 0, 0);
     const pick = all.filter((v) => (Number(v.dualStreak) || 0) >= 2 ||
       (Number(v.frgnStreak) || 0) >= 2 || (Number(v.instStreak) || 0) >= 2)
       .sort((a, b) => score(b) - score(a)).slice(0, 5);
-    if (!pick.length) { sec.hidden = true; return; }
-    sec.hidden = false;
+    if (!pick.length) { d3Has("streak", false); d3Sync(); return; }
+    d3Has("streak", true);
     const sub = $("#streakSub");
     if (sub) sub.textContent = (block.basis || "최근 10거래일 수량") + " · 동반 매수 우선";
     const list = $("#streakList");
@@ -17377,12 +17438,12 @@ const REPORT_DATA = [
     const foot = $("#streakFoot");
     if (foot) foot.textContent = (block.rule ? block.rule : "연속 순매수 일수") +
       " · " + all.length + "종목 기준 · 수급은 수량(주) · 매수 추천 아님";
+    d3Sync();
   }
 
   /* ---------------- 🔥 오늘 상한가 · NXT 급등주 (상세) ---------------- */
   function renderJumps(report) {
-    const sec = $("#jumpSec");
-    if (!sec) return;
+    if (!$("#d3-jump")) return;
     const rows = (report.allStocks || []).filter((r) => r && !sNull(r[4]));
     /* 상한가 = 가격제한폭(약 30%). 30%를 넘는 권리락·우선주 이상값은 뺀다 */
     const lim = rows.filter((r) => Number(r[4]) >= 29.5 && Number(r[4]) <= 32.5)
@@ -17398,8 +17459,8 @@ const REPORT_DATA = [
         nxt = { ud: ud ? ud.v : "", one: one ? one.v : "", add: add ? add.v : "", vs: vs ? vs.v : "" };
       }
     }
-    if (!lim.length && !nxt) { sec.hidden = true; return; }
-    sec.hidden = false;
+    if (!lim.length && !nxt) { d3Has("jump", false); d3Sync(); return; }
+    d3Has("jump", true);
     const sub = $("#jumpSub");
     if (sub) sub.textContent = lim.length ? "상한가 " + lim.length + "종목 · 정규장 종가 기준" : "NXT 애프터 집계 · 정규장 종가 기준";
     const list = $("#jumpList");
@@ -17428,6 +17489,7 @@ const REPORT_DATA = [
     }
     const foot = $("#jumpFoot");
     if (foot) foot.textContent = "상한가 = 등락률 29.5%↑(가격제한) · 종목 시세는 정규장 종가 · NXT는 애프터 집계 기준 · 매수 추천 아님";
+    d3Sync();
   }
 
   function renderSimple(report) {
