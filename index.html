@@ -602,41 +602,9 @@
   }
 
   /* ============================================================
-     시장 상태 바
+     시장 상태 — 2026-12-09 상세도 심플과 같은 지수·수급 2칸 카드(.strip)를 쓴다.
+     예전 1줄 상태 바(.statusbar · .mkt-badge · .idxline) 스타일은 지웠다.
      ============================================================ */
-  .statusbar{
-    display:flex;
-    flex-wrap:wrap;
-    align-items:center;
-    gap:6px 10px;
-    margin:12px 0 0;
-    padding:9px 12px;
-    background:#fff;
-    border:1px solid var(--line);
-    border-radius:13px;
-    box-shadow:var(--shadow);
-    font-size:12px;
-    font-variant-numeric:tabular-nums;
-  }
-  .mkt-badge{
-    display:inline-flex;
-    align-items:center;
-    gap:5px;
-    padding:3px 8px;
-    font-size:10.5px;
-    font-weight:800;
-    letter-spacing:.01em;
-    color:#fff;
-    background:linear-gradient(135deg,#e11d48,#f43f5e);
-    border-radius:7px;
-  }
-  .mkt-badge.down{background:linear-gradient(135deg,#1d4ed8,#3b82f6)}
-  .idxline{display:inline-flex;align-items:baseline;gap:4px;color:var(--ink-2);font-weight:650;white-space:nowrap}
-  .idxline .v{color:var(--ink);font-weight:800;font-size:12.5px}
-  .idxline .p{font-weight:800}
-  .statusbar .sep{color:var(--line-3);font-weight:400}
-  .statusbar .asof{margin-left:auto;color:var(--mute);font-size:11px;font-weight:650;white-space:nowrap}
-
   /* ============================================================
      세션 스위처
      ============================================================ */
@@ -724,20 +692,11 @@
   .sechead{display:flex;align-items:baseline;gap:8px;margin:0 2px 9px;flex-wrap:wrap}
   .sechead h2{
     margin:0;
-    font-size:15px;
-    font-weight:800;
-    letter-spacing:-.03em;
-  }
-  .sechead .no{
-    display:inline-block;
-    padding:1px 6px;
-    font-size:10px;
-    font-weight:800;
-    letter-spacing:.02em;
-    color:var(--violet);
-    background:var(--violet-soft);
-    border-radius:6px;
-    vertical-align:1px;
+    font-size:17px;
+    font-weight:850;
+    letter-spacing:-.025em;
+    line-height:1.3;
+    color:var(--ink);
   }
   .sechead p{margin:0;font-size:11.5px;color:var(--mute);font-weight:600}
 
@@ -2179,8 +2138,6 @@
     .refresh-btn .lbl{display:none}
     .tabs{gap:3px}
     .tab{font-size:11.5px;padding:7px 3px}
-    .statusbar{padding:8px 10px;gap:5px 8px;font-size:11.5px}
-    .idxline .v{font-size:12px}
     /* 2열이면 181px 폭에 제목·수치가 짜부라져 줄바꿈이 겹친다 — 모바일은 카드 한 장을 폭 전체로 */
     .grid2{grid-template-columns:1fr;gap:10px}
     .scard-head{padding:9px 11px 8px;min-height:0;gap:2px 8px}
@@ -2315,40 +2272,46 @@
 :is(#viewSimple,#viewDetail) .card{
   background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)
 }
-#viewSimple .strip{
+/* 지수·수급 2칸 카드 — 심플 #sStrip 과 상세 #statusbar 가 같은 마크업·같은 스타일을 쓴다 (2026-12-09 통일) */
+:is(#viewSimple,#viewDetail) .strip{
   display:grid;grid-template-columns:1fr 1fr;overflow:hidden
 }
-#viewSimple .mk{
+:is(#viewSimple,#viewDetail) .mk{
   padding:11px 13px 10px;min-width:0
 }
-#viewSimple .mk + .mk{
+:is(#viewSimple,#viewDetail) .mk + .mk{
   border-left:1px solid var(--line-2)
 }
-#viewSimple .mk-head{
+:is(#viewSimple,#viewDetail) .mk-head{
   display:flex;align-items:baseline;gap:6px
 }
-#viewSimple .mk-name{
+:is(#viewSimple,#viewDetail) .mk-name{
   font-size:11.5px;font-weight:700;color:var(--ink-2);letter-spacing:.01em
 }
-#viewSimple .mk-chg{
+:is(#viewSimple,#viewDetail) .mk-chg{
   margin-left:auto;font-size:12px;font-weight:750;font-variant-numeric:tabular-nums
 }
-#viewSimple .mk-val{
+:is(#viewSimple,#viewDetail) .mk-val{
   margin-top:1px;font-size:19px;font-weight:760;letter-spacing:-.02em;font-variant-numeric:tabular-nums
 }
-#viewSimple .mk-flow{
-  margin-top:4px;display:flex;flex-wrap:wrap;gap:2px 8px;font-size:10.5px;color:var(--ink-2)
+:is(#viewSimple,#viewDetail) .mk-flow{
+  margin-top:4px;display:flex;flex-wrap:wrap;gap:1px 6px;font-size:10px;color:var(--ink-2)
 }
-#viewSimple .mk-flow span{
+:is(#viewSimple,#viewDetail) .mk-flow span{
   font-variant-numeric:tabular-nums;white-space:nowrap
 }
-#viewSimple .mk-flow b{
+:is(#viewSimple,#viewDetail) .mk-flow b{
   font-weight:700
 }
-#viewSimple .strip-foot{
+:is(#viewSimple,#viewDetail) .strip-foot{
   grid-column:1 / -1;border-top:1px solid var(--line-2);padding:6px 13px;
-  font-size:10.5px;color:var(--mute);display:flex;gap:6px;flex-wrap:wrap
+  font-size:10.5px;color:var(--mute);display:flex;gap:6px;flex-wrap:wrap;align-items:center
 }
+:is(#viewSimple,#viewDetail) .mk-state{
+  font-size:9.5px;font-weight:850;letter-spacing:-.01em;color:#fff;background:var(--up);
+  border-radius:6px;padding:1px 6px
+}
+:is(#viewSimple,#viewDetail) .mk-state.down{background:var(--down)}
 #viewSimple .seg{
   display:flex;gap:3px;padding:3px;background:#e9ecf4;border-radius:12px
 }
@@ -4175,7 +4138,13 @@ html[data-theme="dark"] .scxf-cancel{background:#111722;border-color:#2c3646;col
 .dom-mode button + button{border-left:1px solid var(--line-2)}
 .dom-mode button[aria-pressed="true"]{background:var(--ink);color:#fff}
 .dom-mode[hidden]{display:none !important}
+/* 2026-12-09 — `#viewSimple button{color:inherit}`(id 선택자)가 눌린 버튼의 흰 글씨를 덮어
+   검정 배경에 글씨가 묻혔다. 뷰 안쪽 선택자로 대비를 다시 세운다(라이트 검정 배경/흰 글씨 · 다크 밝은 배경/어두운 글씨) */
+:is(#viewSimple,#viewDetail) .dom-mode button[aria-pressed="true"]{background:#111827;color:#fff}
 html[data-theme="dark"] .dom-mode button[aria-pressed="true"]{background:#3b4a63;color:#eef3fb}
+html[data-theme="dark"] :is(#viewSimple,#viewDetail) .dom-mode button[aria-pressed="true"]{background:#e5eaf5;color:#101828}
+/* 테마바통 1줄(#domShift)은 심플에서 `주도테마·주도주` 카드가 대신한다 — 상세는 그대로 둔다 */
+#viewSimple #domShift{display:none !important}
 /* 섹터 안 종목 정렬 — 카드 그리드 바로 위 오른쪽 */
 .dom-sort{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin:5px 2px 0;font-size:9px;color:var(--mute);font-weight:750}
 .dom-sort[hidden]{display:none !important}
@@ -4354,7 +4323,7 @@ html[data-theme="dark"] .pm-badge{color:#ffc87f;background:#2a2011;border-color:
 .sb-nxt b{color:var(--ink);font-weight:800}
 .sb-foot{margin:8px 0 0;font-size:9px;line-height:1.5;color:var(--mute)}
 #viewSimple .s-wrap > .sess-nav{margin-top:0}
-#viewSimple .mk-tag{font-size:8.5px;font-weight:800;color:var(--mute);border:1px solid var(--line-2);
+:is(#viewSimple,#viewDetail) .mk-tag{font-size:8.5px;font-weight:800;color:var(--mute);border:1px solid var(--line-2);
   border-radius:5px;padding:0 4px;line-height:1.5;margin-left:1px}
 #viewSimple .seg button .seg-ico{margin-right:3px;font-size:11px}
 #viewSimple .seg button .seg-now{display:inline-block;width:5px;height:5px;border-radius:50%;
@@ -4363,6 +4332,84 @@ html[data-theme="dark"] .pm-badge{color:#ffc87f;background:#2a2011;border-color:
 .dsec-x{margin:0 0 5px;font-size:9px;line-height:1.4;color:var(--ink-2);background:#faf9ff;
   border:1px solid #f1edff;border-radius:6px;padding:3px 5px;overflow:hidden;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+  /* ============================================================
+     2026-12-09 — 🔄 복기 요약 · 📊 주도테마·주도주 · 상세 수급 쏠림/급등 카드
+     ------------------------------------------------------------
+     · 심플 최상단 `오늘의 한마디(유동성 체온)` 자리 → 2~3줄 `복기`
+     · 심플 주도 섹터 점유율 아래 `테마바통` 1줄 → `주도테마·주도주` 압축 카드
+     · 숫자는 data.json 실측값만 쓰고, 없으면 카드째 숨긴다
+     ============================================================ */
+  .recap{padding:12px 13px 11px}
+  .recap-head{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin:0 0 7px}
+  .recap-title{margin:0;font-size:13.5px;font-weight:850;letter-spacing:-.025em;color:var(--ink)}
+  .recap-sub{margin-left:auto;font-size:10px;font-weight:750;color:var(--mute);letter-spacing:-.02em}
+  .recap-state{font-size:9.5px;font-weight:850;color:#fff;background:var(--up);border-radius:6px;padding:1px 6px}
+  .recap-state.down{background:var(--down)}
+  .recap-list{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+  .recap-list li{position:relative;padding-left:11px;font-size:12px;font-weight:650;line-height:1.5;
+    letter-spacing:-.025em;color:var(--ink-2);word-break:keep-all;overflow-wrap:anywhere}
+  .recap-list li::before{content:"";position:absolute;left:1px;top:6px;width:4px;height:4px;border-radius:50%;
+    background:var(--violet)}
+  .recap-list li:first-child{font-size:12.5px;font-weight:800;color:var(--ink)}
+  .recap-foot{margin:7px 0 0;font-size:9.5px;line-height:1.45;color:var(--mute);letter-spacing:-.02em}
+
+  .tlead{padding:12px 13px 11px;margin-top:12px}
+  .tlead-head{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin:0 0 9px}
+  .tlead-title{margin:0;font-size:13.5px;font-weight:850;letter-spacing:-.025em;color:var(--ink)}
+  .tlead-sub{margin-left:auto;font-size:9.5px;font-weight:750;color:var(--mute);letter-spacing:-.02em;text-align:right}
+  .tlead-body{border:1px solid var(--line-2);border-radius:12px;background:var(--bg-soft);padding:10px 11px}
+  .tlead-item + .tlead-item{margin-top:10px;padding-top:10px;border-top:1px solid var(--line-2)}
+  .tlead-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .tlead-dot{flex:0 0 auto;width:6px;height:6px;border-radius:50%}
+  .tlead-dot.d1{background:#3b82f6}
+  .tlead-dot.d2{background:#f97316}
+  .tlead-name{font-size:13px;font-weight:850;letter-spacing:-.025em;color:var(--ink)}
+  .tlead-badge{margin-left:2px;font-size:9px;font-weight:850;letter-spacing:-.01em;color:var(--amber);
+    background:var(--amber-soft);border-radius:6px;padding:1px 6px;line-height:1.6}
+  .tlead-sect{margin-left:auto;font-size:9.5px;font-weight:750;color:var(--mute);font-variant-numeric:tabular-nums}
+  .tlead-lead{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:baseline;
+    margin-top:6px;padding-left:12px}
+  .tlead-lead .nm{min-width:0;font-size:12px;font-weight:750;color:var(--ink);letter-spacing:-.02em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  .tlead-lead .ch{font-size:12px;font-weight:850;font-variant-numeric:tabular-nums;text-align:right}
+  .tlead-lead .ch.up{color:var(--up)}
+  .tlead-lead .ch.down{color:var(--down)}
+  .tlead-lead .ch.flat{color:var(--ink-2)}
+  .tlead-lead .vv{font-size:10.5px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums;
+    min-width:52px;text-align:right}
+  .tlead-why{margin:6px 0 0;padding-left:12px;font-size:10.5px;font-weight:650;line-height:1.5;
+    letter-spacing:-.025em;color:var(--ink-2);word-break:keep-all;overflow-wrap:anywhere}
+  .tlead-why b{font-weight:800;color:var(--ink);display:block}
+  .tlead-why span{display:block;margin-top:2px;color:var(--mute);font-variant-numeric:tabular-nums}
+  .tlead-foot{margin:7px 0 0;font-size:9.5px;line-height:1.45;color:var(--mute);letter-spacing:-.02em;text-align:right}
+
+  /* 상세 전용 — 외국인·기관 연속 순매수 / 상한가·NXT */
+  .du-card{padding:12px 13px 11px}
+  .du-head{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin:0 0 8px}
+  .du-title{margin:0;font-size:12.5px;font-weight:850;letter-spacing:-.025em;color:var(--ink)}
+  .du-sub{margin-left:auto;font-size:9.5px;font-weight:750;color:var(--mute);letter-spacing:-.02em}
+  .du-list{margin:0;padding:0;list-style:none;display:grid;gap:0}
+  .du-list > li{display:grid;grid-template-columns:16px minmax(0,1fr) auto auto;gap:7px;align-items:baseline;
+    padding:7px 0;border-top:1px solid var(--line-2)}
+  .du-list > li:first-child{border-top:0;padding-top:2px}
+  .du-rk{font-size:10px;font-weight:850;color:var(--mute);font-variant-numeric:tabular-nums;text-align:center}
+  .du-nm{min-width:0;font-size:12px;font-weight:750;color:var(--ink);letter-spacing:-.02em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  .du-badge{font-size:9px;font-weight:850;color:var(--teal);background:var(--teal-soft);border-radius:5px;
+    padding:1px 5px;white-space:nowrap}
+  .du-badge.fr{color:var(--down);background:var(--down-soft)}
+  .du-badge.inst{color:var(--rose);background:var(--rose-soft)}
+  .du-ch{font-size:12px;font-weight:850;font-variant-numeric:tabular-nums;text-align:right}
+  .du-ch.up{color:var(--up)}
+  .du-ch.down{color:var(--down)}
+  .du-ch.flat{color:var(--ink-2)}
+  .du-v{font-size:10.5px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums;
+    min-width:52px;text-align:right}
+  .du-foot{margin:8px 0 0;font-size:9.5px;line-height:1.5;color:var(--mute);letter-spacing:-.02em}
+  .du-nxt{margin:8px 0 0;padding:7px 9px;border:1px dashed var(--line-3);border-radius:9px;background:var(--bg-soft);
+    font-size:10.5px;line-height:1.5;color:var(--ink-2);letter-spacing:-.02em}
+  .du-nxt b{font-weight:800;color:var(--ink)}
 
   /* ============================================================
      한화면 캡처 — 스레드 공유용 1스크린 카드
@@ -4491,7 +4538,6 @@ html[data-theme="dark"] .calpop-day.sel .dot{background:#161c28}
 html[data-theme="dark"] .calpop-today{background:#161c28}
 html[data-theme="dark"] .calpop-today:hover:not(:disabled){border-color:#4a3678;color:#c4b5fd}
 html[data-theme="dark"] .tab[aria-selected="true"]{background:#161c28}
-html[data-theme="dark"] .statusbar{background:#161c28}
 html[data-theme="dark"] .session{background:#161c28}
 html[data-theme="dark"] .rz{background:#21242c}
 html[data-theme="dark"] .scard{background:#161c28}
@@ -6197,7 +6243,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
     <p class="flock-note" id="flockDetailNote">무료체험이 남아 있다면 3일 동안 열 수 있어요</p>
   </section>
 
-  <!-- ======================= 01 · 복기 — 주도테마 캘린더 · 테마 바통터치 =======================
+  <!-- ======================= 복기 — 주도테마 캘린더 · 테마 바통터치 =======================
        · 2026-12-03: 상세 탭 최상단. data.json 기록이 있는 날짜만 칸을 채운다(없는 날은 비운다)
        · 칸을 누르면 그날 주도 섹터와 관찰 5선 D+1 결과를 아래 패널에 보여준다
        · D+1 = charts.json 정규장 종가 → 다음 거래일 종가. 다음 봉이 없으면 '대기'
@@ -6229,11 +6275,13 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
     <div id="recRelay" hidden></div>
   </section>
 
-  <!-- ======================= 시장 상태 ======================= -->
-  <div class="statusbar" id="statusbar"></div>
+  <!-- ======================= 시장 상태 · 지수·수급 2칸 카드 =======================
+       2026-12-09 — 심플 둘째 줄(지수·수급 2칸 카드)과 같은 컴포넌트로 통일했다(renderChrome → marketStripHTML) -->
+  <div class="strip card" id="statusbar" role="group" aria-label="지수·수급 요약"></div>
 
-  <!-- 2026-12-09 섹션 순서 — 복기(캘린더 · 구간 브리핑) → 01 시장 맥락 → 02 주도 섹터
-       → 03 관찰 5선 → 수급×조건식 → 04 관련 기사 → 내일 체크포인트 → 유의사항.
+  <!-- 2026-12-09 섹션 순서 — 복기(캘린더 · 구간 브리핑) → 시장 맥락 → 주도 섹터
+       → 관찰 5선 → 수급×조건식 → 연속 순매수 → 상한가·NXT → 관련 기사 → 내일 체크포인트 → 유의사항.
+       섹션 번호 배지(01~04)는 의미가 없다고 보아 걷어내고, 제목을 17px·850으로 키워 구분한다.
        구간 역할 안내 박스(#roleDetail·#sRole) · 세션별 팩트(#factCards) · 랭킹표 · 전날 마감 박스는 걷어냈다 -->
 
   <!-- ======================= 세션 스위처 ======================= -->
@@ -6256,10 +6304,9 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- 구간별 핵심 (상세) — 장전: 전일 수급·해외·야간 / 애프터: 마감 결산·패턴·NXT -->
   <div id="sessBriefDetail"></div>
 
-  <!-- ======================= 01 · 시장 맥락 ======================= -->
+  <!-- ======================= 시장 맥락 ======================= -->
   <section class="sec" aria-labelledby="h-ctx">
     <div class="sechead">
-      <span class="no">01</span>
       <h2 id="h-ctx">시장 맥락</h2>
       <p>어제 vs 오늘 흐름 변화 &amp; 수급 순환</p>
     </div>
@@ -6271,12 +6318,11 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
     </div>
   </section>
 
-  <!-- ======================= 02 · 주도 섹터 =======================
+  <!-- ======================= 주도 섹터 =======================
        위에서 고른 구간(프리장·정규장·애프터장)의 점유율과 상위 2개 섹터 카드.
        점유율(#domBox)은 JS가 보이는 뷰의 자리로 옮긴다 -->
   <section class="sec" id="sectorSec" aria-labelledby="h-sector">
     <div class="sechead">
-      <span class="no">02</span>
       <h2 id="h-sector">주도 섹터</h2>
       <p id="sectorSub"></p>
     </div>
@@ -6284,10 +6330,9 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
     <div id="sessionBody"></div>
   </section>
 
-  <!-- ======================= 03 · 관찰 5선 ======================= -->
+  <!-- ======================= 관찰 5선 ======================= -->
   <section class="sec" aria-labelledby="h-watch">
     <div class="sechead">
-      <span class="no">03</span>
       <h2 id="h-watch">관찰 5선</h2>
       <button type="button" class="shot-btn" data-shot aria-haspopup="dialog">📸 한화면 캡처</button>
       <p style="flex:1 1 100%">수급 집중 테마 × 거래대금 상위 · 종목을 누르면 차트 기술적 분석</p>
@@ -6299,10 +6344,38 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- 조건식 × 수급 교집합 패널 자리 (상세 뷰) — JS가 #scanPanel 을 여기로 옮긴다 -->
   <div id="scanHostDetail"></div>
 
-  <!-- ======================= 04 · 기사 ======================= -->
+  <!-- ======================= 🔁 연속 순매수 (상세 전용) =======================
+       2026-12-09 — 심플에 없는 상세만의 깊이. data.json `investorStreak`(최근 10거래일, 관찰·주도 섹터 48종목)만 읽는다.
+       · 외국인·기관 동반 2일↑ 우선 → 한쪽만 2일↑ 순서로 5종목. 데이터 없는 날은 카드째 숨김 -->
+  <section class="sec" id="streakSec" aria-labelledby="h-streak" hidden>
+    <div class="sechead">
+      <h2 id="h-streak">외국인·기관 연속 순매수 TOP 5</h2>
+      <p id="streakSub">최근 10거래일 수량 · 동반 매수 우선</p>
+    </div>
+    <div class="du-card card" id="streakCard">
+      <ul class="du-list" id="streakList"></ul>
+      <p class="du-foot" id="streakFoot"></p>
+    </div>
+  </section>
+
+  <!-- ======================= 🔥 오늘 상한가 · NXT 급등주 (상세 전용) =======================
+       · 상한가 = allStocks 등락률 29.5%↑ 실측값(정규장 종가)
+       · NXT 는 종목별 애프터 시세가 data.json 에 없어, 애프터장 섹션의 집계(상승/하락·추가 대금)만 사실대로 적는다 -->
+  <section class="sec" id="jumpSec" aria-labelledby="h-jump" hidden>
+    <div class="sechead">
+      <h2 id="h-jump">오늘 상한가 · NXT 급등주</h2>
+      <p id="jumpSub">정규장 종가 기준 · 매수 추천 아님</p>
+    </div>
+    <div class="du-card card" id="jumpCard">
+      <ul class="du-list" id="jumpList"></ul>
+      <p class="du-nxt" id="jumpNxt" hidden></p>
+      <p class="du-foot" id="jumpFoot"></p>
+    </div>
+  </section>
+
+  <!-- ======================= 기사 ======================= -->
   <section class="sec" aria-labelledby="h-news">
     <div class="sechead">
-      <span class="no">04</span>
       <h2 id="h-news">관련 기사 원문</h2>
       <p>실제 확인한 출처만 수록</p>
     </div>
@@ -6334,21 +6407,17 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
         <p class="sess-meta" id="sSessMeta"></p>
       </div>
 
-      <!-- 💬 오늘의 한마디 (유동성 체온) — v1.20 (2026-12-03)
-           지수 등락 대신 `오늘 2,000억↑ 몇 종목 · 유동성 체급(활황/보통/얇은 장)`을 먼저 읽게 한다.
-           숫자는 data.json `liquidityNote` → 없으면 allStocks·sectorDominance·watchlist 순서로 계산 -->
-      <section class="liq card" id="sLiq" aria-labelledby="sLiqTitle" hidden>
-        <div class="liq-head">
-          <h2 class="liq-title" id="sLiqTitle"><span aria-hidden="true">💬</span> 오늘의 한마디 <span class="liq-sub">유동성 체온</span></h2>
-          <span class="liq-grade" id="sLiqGrade"></span>
+      <!-- 🔄 복기 요약 — 2026-12-09: 7줄짜리 `오늘의 한마디(유동성 체온)` 자리를 2~3줄 복기로 바꿨다.
+           · 첫 줄 `report.label`(그날 마감 한 줄 서사) → 둘째 수급 → 셋째 주도 섹터 (data.json 실측값)
+           · 세 줄을 만들 수 없으면 카드째 숨긴다 -->
+      <section class="recap card" id="sRecap" aria-labelledby="sRecapTitle" hidden>
+        <div class="recap-head">
+          <h2 class="recap-title" id="sRecapTitle"><span aria-hidden="true">🔄</span> 복기</h2>
+          <span class="recap-state" id="sRecapState" hidden></span>
+          <span class="recap-sub" id="sRecapSub"></span>
         </div>
-        <div class="liq-body">
-          <div class="liq-num" id="sLiqNum"></div>
-          <div class="liq-meter" id="sLiqMeter" aria-hidden="true"></div>
-        </div>
-        <p class="liq-kpi" id="sLiqKpi"></p>
-        <p class="liq-line" id="sLiqLine"></p>
-        <p class="liq-foot" id="sLiqFoot"></p>
+        <ul class="recap-list" id="sRecapList"></ul>
+        <p class="recap-foot" id="sRecapFoot"></p>
       </section>
 
       <section class="card strip" id="sStrip" aria-label="지수·수급 요약"></section>
@@ -6415,6 +6484,20 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
         <p class="dom-foot" id="pmFoot"></p>
       </section>
       </div>
+
+      <!-- ======================= 📊 주도테마·주도주 (심플 전용) =======================
+           2026-12-09 — `테마바통` 수급 이동 1줄(#domShift, 심플에서는 CSS로 숨김)을 대신하는 압축 카드.
+           · 주도1·주도2 배지 + 테마명 + 대장주 1~2종목(등락률·거래대금) + 1~2줄 이유
+           · 날짜 선택(report)에 따라 그날 `sessions[krx].cards`(테마·사유) + `allStocks`(종목·대금)로 다시 그린다
+           · 두 테마를 만들 수 없으면 카드째 숨긴다 -->
+      <section class="tlead card" id="themeLeadCard" aria-labelledby="tlTitle" hidden>
+        <div class="tlead-head">
+          <h2 class="tlead-title" id="tlTitle">📊 주도테마·주도주</h2>
+          <span class="tlead-sub" id="tlSub"></span>
+        </div>
+        <div class="tlead-body" id="tlBody"></div>
+        <p class="tlead-foot" id="tlFoot"></p>
+      </section>
 
       <!-- 섹터별 상위 종목 카드·전 종목 랭킹은 상세 탭으로 옮겼다(2026-12-01 역할 분리) — 심플은 점유율 막대·범례까지만 -->
       <button type="button" class="s-go-detail" data-goto-mode="detail">
@@ -9388,24 +9471,9 @@ const REPORT_DATA = [
       tabs.appendChild(b);
     });
 
-    /* 상태 바 */
-    const kospi = (report.indices || []).find((i) => i.name === "코스피");
-    const kosdaq = (report.indices || []).find((i) => i.name === "코스닥");
+    /* 상태 바 — 2026-12-09 심플 둘째 줄과 같은 지수·수급 2칸 카드로 통일 */
     const bar = $("#statusbar");
-    let html = "";
-    const state = report.marketState || "";
-    if (state) {
-      html += '<span class="mkt-badge' + (state.indexOf("하락") >= 0 ? " down" : "") + '">' +
-        esc(state) + "</span>";
-    }
-    [kospi, kosdaq].forEach((ix) => {
-      if (!ix) return;
-      html += '<span class="idxline">' + esc(ix.name) +
-        ' <span class="v">' + esc(ix.value) + "</span> " +
-        '<span class="p ' + dir(ix.chg) + '">' + pct(ix.chg) + "</span></span>";
-    });
-    html += '<span class="asof">' + esc(report.stamp || report.asOf) + "</span>";
-    bar.innerHTML = html;
+    if (bar) bar.innerHTML = marketStripHTML(report, { state: report.marketState || "" });
 
     /* 날짜 버튼 · 이전/다음 기록 날짜 화살표 */
     renderDateNav();
@@ -14231,10 +14299,10 @@ const REPORT_DATA = [
      · 정규장: 지금 시세 + 외국인/기관/개인 수급 (장중 60초 갱신)
      · 장전: 전일 정규장 종가·수급 (출발점) — 간밤·야간선물·환율은 아래 장전 브리핑
      · 애프터: 정규장 종가·마감 수급 (장중에는 장중 값)
+     · 2026-12-09: 상세 상단(#statusbar)도 같은 마크업을 쓰도록 marketStripHTML 로 뺐다
      ---------------------------------------------------------- */
-  function renderSimpleStrip(report) {
-    const box = $("#sStrip");
-    if (!box) return;
+  function marketStripHTML(report, opts) {
+    const o = opts || {};
     const s = sessionOf(report);
     const key = s ? s.key : "krx";
     const prev = key === "pre" ? prevReportOf(report) : null;
@@ -14245,6 +14313,14 @@ const REPORT_DATA = [
     const idx = (name) => (src.indices || []).find((i) => i.name === name);
     const flow = (name) => (src.flows || []).find((f) => f.market === name);
     const shortName = { "외국인": "외", "기관": "기", "개인": "개" };
+    /* 1조↑ 은 "-1.05조" 로 줄인다 — 390 폭에서 외·기·개가 한 줄에 들어가게(12-08 -1조50억이 두 줄로 접혔다) */
+    const flowVal = (v) => {
+      if (sNull(v)) return "—";
+      const n = Number(v);
+      const abs = Math.abs(n);
+      const sign = n > 0 ? "+" : n < 0 ? "-" : "";
+      return abs >= 10000 ? sign + (abs / 10000).toFixed(2) + "조" : sign + abs.toLocaleString("ko-KR");
+    };
     const cell = (ix) => {
       if (!ix) return '<div class="mk"></div>';
       const f = flow(ix.name);
@@ -14254,7 +14330,7 @@ const REPORT_DATA = [
           .map((n) => (f.rows || []).find((r) => r.name === n)).filter(Boolean);
         if (!picked.length) picked = f.rows.slice(0, 3);
         rows = picked.map((r) => "<span>" + esc(shortName[r.name] || r.name) +
-          ' <b class="' + sDir(r.eok) + '">' + sEok(r.eok) + "</b></span>").join("");
+          ' <b class="' + sDir(r.eok) + '">' + flowVal(r.eok) + "</b></span>").join("");
       } else {
         rows = '<span style="color:var(--mute)">수급 확인 중</span>';
       }
@@ -14268,12 +14344,22 @@ const REPORT_DATA = [
     };
     const krx = (report.sessions || []).find((x) => x.key === "krx");
     const aft = (report.sessions || []).find((x) => x.key === "aft");
-    box.innerHTML = cell(idx("코스피")) + cell(idx("코스닥")) +
-      '<div class="strip-foot"><span>' + esc(prev ? prevLabelOf(prev) + " 정규장 종가" : report.stamp || "") + "</span>" +
+    const state = o.state ? String(o.state) : "";
+    return cell(idx("코스피")) + cell(idx("코스닥")) +
+      '<div class="strip-foot">' +
+        (state ? '<span class="mk-state' + (state.indexOf("하락") >= 0 ? " down" : "") + '">' +
+          esc(state) + "</span>" : "") +
+        '<span>' + esc(prev ? prevLabelOf(prev) + " 정규장 종가" : report.stamp || report.asOf || "") + "</span>" +
         '<span>· 수급 단위 억 원</span>' +
         (prev ? "" : krx ? "<span>· 정규장 " + esc(krx.window || "") + "</span>" : "") +
         (prev ? "" : aft ? "<span>· 애프터 " + esc(aft.window || "") + "</span>" : "") +
       "</div>";
+  }
+
+  function renderSimpleStrip(report) {
+    const box = $("#sStrip");
+    if (!box) return;
+    box.innerHTML = marketStripHTML(report, { state: report.marketState || "" });
   }
 
   /* ---------------- 세션 스위처 ---------------- */
@@ -16505,80 +16591,6 @@ const REPORT_DATA = [
     return { full: false, universe, totalEok, count2000: c2, eok2000: v2, top, partial: true };
   }
 
-  function renderSimpleLiquidity(report) {
-    const box = $("#sLiq");
-    if (!box) return;
-    const note = report && report.liquidityNote;
-    const st = liqStats(report);
-    const obj = note && typeof note === "object" ? note : null;
-    const text = typeof note === "string" ? note.trim() : "";
-
-    /* 표시할 숫자 — note 우선, 없으면 계산값 */
-    let count = obj && obj.over2000Count != null ? Number(obj.over2000Count) : null;
-    if (count == null || isNaN(count)) count = st && st.full ? st.count2000 : null;
-    if (count == null && !st && !text) { box.hidden = true; return; }
-
-    let grade = null;
-    if (obj && obj.badge) grade = { key: liqGradeKey(obj.badge), label: String(obj.badge) };
-    else if (count != null) grade = LIQ_GRADE_FULL(count);
-    else if (st) grade = LIQ_GRADE_UNIV(st.totalEok || 0);
-    if (!grade) grade = { key: "mid", label: "—" };
-
-    let kpi = "";
-    if (obj && obj.over300Count != null) {
-      /* 오늘 날짜의 liquidityNote 는 전 종목으로 센 값 — 부분 집계보다 먼저 보여 준다 */
-      kpi = "300억↑ <b>" + Number(obj.over300Count) + "종목</b>" +
-        (obj.over300Eok != null ? " · " + liqMoney(Number(obj.over300Eok)) : "");
-    } else if (st && st.full) {
-      kpi = "300억↑ <b>" + st.count300 + "종목</b> · " + liqMoney(st.eok300);
-    } else if (st) {
-      kpi = "거래대금 <b>" + liqMoney(st.totalEok) + "</b>";
-    }
-
-    let line = obj && obj.summary ? String(obj.summary) : text;
-    if (!line && st) {
-      const t = st.top;
-      if (st.full) {
-        line = t
-          ? "가장 큰 대금은 <b>" + esc(t.name) + " " + liqMoney(t.valueEok) + "</b>(" + sPct(t.chg) +
-            ") — 2,000억↑ " + st.count2000 + "종목이 " + liqMoney(st.eok2000) + "을 만들었습니다."
-          : "2,000억↑ " + st.count2000 + "종목의 거래대금이 " + liqMoney(st.eok2000) + "입니다.";
-      } else {
-        line = t
-          ? "가장 큰 대금은 <b>" + esc(t.name) + " " + liqMoney(t.valueEok) + "</b>(" + sPct(t.chg) +
-            ") — 상승 +2%↑ " + st.universe + "종목에 돈이 몰린 폭으로 체온을 봅니다."
-          : "상승 +2%↑ " + st.universe + "종목의 거래대금이 " + liqMoney(st.totalEok) + "입니다.";
-      }
-    }
-
-    let foot;
-    if (text || obj) {
-      foot = "근거 · " + ((obj && obj.asOf) || report.priceBasis || report.stamp || "") + " · 매수 추천 아님";
-    } else if (st && st.full) foot = "근거 · 전 종목 " + st.universe + "종목 거래대금 · 매수 추천 아님";
-    else foot = "근거 · 상승 +2%↑ " + st.universe + "종목(전 종목 목록 없는 날) · 매수 추천 아님";
-
-    box.hidden = false;
-    box.className = "liq card " + grade.key;
-    const num = $("#sLiqNum");
-    if (num) num.innerHTML = "<b>" + (count != null ? count : st ? st.universe : "—") + "</b><span>" +
-      (count != null ? "2,000억↑ 종목" : "+2%↑ 종목") + "</span>";
-    const gradeEl = $("#sLiqGrade");
-    if (gradeEl) gradeEl.textContent = grade.label;
-    const meter = $("#sLiqMeter");
-    if (meter) {
-      const on = grade.key === "hot" ? 5 : grade.key === "mid" ? 3 : 1;
-      let h = "";
-      for (let i = 0; i < 5; i++) h += '<i class="' + (i < on ? "on" : "") + '"></i>';
-      meter.innerHTML = h;
-    }
-    const kEl = $("#sLiqKpi");
-    if (kEl) { kEl.innerHTML = kpi; kEl.hidden = !kpi; }
-    const lEl = $("#sLiqLine");
-    if (lEl) { lEl.innerHTML = rich(line || ""); lEl.hidden = !line; }
-    const fEl = $("#sLiqFoot");
-    if (fEl) fEl.textContent = foot;
-  }
-
   /* ---- ✨ 오늘의 특징주 ---- */
   function featItems(report) {
     const fs = report && Array.isArray(report.featuredStocks) ? report.featuredStocks : [];
@@ -16927,9 +16939,267 @@ const REPORT_DATA = [
       .then(() => { HOT.busy = false; });
   }
 
+  /* ============================================================================
+     2026-12-09 — 심플 복기 요약 · 주도테마·주도주 / 상세 연속 순매수·상한가
+     ----------------------------------------------------------------------------
+     · 모든 숫자는 data.json 실측값(allStocks·sectorDominance·sessions·issue·investorStreak)
+     · 새 추정을 만들지 않는다. 해당 날짜에 숫자가 없으면 카드째 숨긴다
+     ========================================================================== */
+  const mdDowLabel = (report) => {
+    const d = String((report && report.date) || "");
+    if (d.length < 10) return "";
+    const dow = dowOfDate(d);
+    return Number(d.slice(5, 7)) + "." + Number(d.slice(8, 10)) + (dow ? "(" + dow + ")" : "");
+  };
+  /* 거래대금(억) → "3,389억" / "4.0조" · 없는 값은 — */
+  const eokShort = (v) => {
+    const n = Number(v);
+    if (!isFinite(n) || n <= 0) return "—";
+    if (n >= 10000) { const jo = n / 10000; return (jo >= 10 ? jo.toFixed(0) : jo.toFixed(1)) + "조"; }
+    return Math.round(n).toLocaleString("ko-KR") + "억";
+  };
+  const stockRowByName = (report, name) =>
+    ((report && report.allStocks) || []).find((r) => r && String(r[1]) === String(name)) || null;
+
+  /* ---------------- 🔄 복기 요약 (심플 최상단) ---------------- */
+  function renderRecap(report) {
+    const box = $("#sRecap");
+    if (!box) return;
+    const issue = (report && report.issue) || {};
+    const facts = (issue.facts || []).map((f) => String((f && f.label) || "").trim()).filter(Boolean);
+    const label = String((report && report.label) || "");
+    const headline = label.indexOf("—") >= 0 ? label.split("—").pop().trim() : "";
+
+    const lines = [];
+    if (headline) lines.push(esc(headline));
+    if (facts.length) {
+      const flow = facts.find((t) => /(외국인|기관)/.test(t) && /[-+][\d,]+/.test(t));
+      const sector = facts.find((t) => t !== flow && !/^(코스피|코스닥)/.test(t) && /[-+]\d+(\.\d+)?%/.test(t));
+      if (flow) lines.push(esc(flow));
+      if (sector) lines.push(esc(sector));
+    }
+    /* `issue`가 없는 날(예전 기록) — 지수·수급·섹터 점유율로 2줄만 만든다 */
+    if (lines.length < 2) {
+      const ix = report.indices || [];
+      const idxText = ix.slice(0, 2).map((i) => esc(i.name) + " " + esc(i.value || "") + " " + sPct(i.chg)).join(" · ");
+      if (idxText) lines.push(idxText);
+      const fl = (report.flows || [])[0];
+      if (fl && (fl.rows || []).length) {
+        lines.push(fl.rows.slice(0, 3).map((r) => esc(r.name) + " " + sEok(r.eok) + "억").join(" · "));
+      }
+      const sd = (report.sectorDominance && report.sectorDominance.sectors) || [];
+      const top2 = sd.slice(0, 2).map((s) => esc(s.name) + " " + sPct(s.chg));
+      if (top2.length && lines.length < 3) lines.push(top2.join(" · "));
+    }
+
+    if (!lines.length) { box.hidden = true; return; }
+    box.hidden = false;
+    const sub = $("#sRecapSub");
+    if (sub) sub.textContent = mdDowLabel(report) ? mdDowLabel(report) + " 장 정리" : "";
+    const st = $("#sRecapState");
+    const state = String(report.marketState || "");
+    if (st) {
+      st.textContent = state;
+      st.className = "recap-state" + (state.indexOf("하락") >= 0 ? " down" : "");
+      st.hidden = !state;
+    }
+    const list = $("#sRecapList");
+    if (list) list.innerHTML = lines.slice(0, 3).map((t) => "<li>" + t + "</li>").join("");
+    const foot = $("#sRecapFoot");
+    if (foot) foot.textContent = "근거 · " + (report.stamp || report.priceBasis || report.asOf || "") + " · 매수 추천 아님";
+  }
+
+  /* ---------------- 📊 주도테마·주도주 (심플) ----------------
+     · 테마·사유 = 그날 `sessions[krx].cards`(마감 업데이트가 적은 실제 문장 + 숫자)
+     · 대장주 = `allStocks` 같은 업종에서 거래대금 순 1~2종목
+     · 정규장 카드가 없거나 업종을 못 찾으면 `sectorDominance` 상위 섹터로 채운다 */
+  function themeLeadersOf(report) {
+    const krx = (report.sessions || []).find((s) => s.key === "krx") || {};
+    const cards = krx.cards || [];
+    const sd = report.sectorDominance || {};
+    const sectors = sd.sectors || [];
+    const sectorNames = sectors.map((s) => s.name).filter(Boolean);
+    const rows = report.allStocks || [];
+    const leadersOf = (sector) => {
+      const cand = rows.filter((r) => r && r[6] === sector && Number(r[5]) > 0)
+        .sort((a, b) => Number(b[5]) - Number(a[5])).slice(0, 5);
+      /* 거래대금 상위 5종목 안에서 오른 순서대로 1~2개 — 대장주는 "돈이 간 종목 중 그날 가장 강한 것" */
+      return cand.sort((a, b) => Number(b[4] || 0) - Number(a[4] || 0)).slice(0, 2);
+    };
+    const out = [];
+    cards.forEach((c) => {
+      if (out.length >= 2 || !c) return;
+      const parts = String(c.name || "").split(/\s*—\s*/);
+      const theme = String(parts[0] || "").trim();
+      const why = String(parts[1] || "").trim();
+      const csub = String(c.csub || "").trim();
+      if (!theme) return;
+      let sector = sectorNames.find((n) => csub.indexOf(n) >= 0);
+      if (!sector) sector = sectorNames.find((n) => theme.indexOf(n) >= 0);
+      if (!sector) {
+        const chg = chgOfText(c.cmain);
+        if (chg != null) {
+          const hit = sectors.find((s) => Math.abs(Number(s.chg) - chg) < 0.02);
+          if (hit) sector = hit.name;
+        }
+      }
+      const leaders = sector ? leadersOf(sector) : [];
+      if (!leaders.length && !why && !csub) return;
+      out.push({ theme: theme, why: why, csub: csub, sector: sector || "", leaders: leaders });
+    });
+    /* 대장주(allStocks 업종 일치)를 못 찾은 테마는 버리고, 남은 자리는 점유율 상위 섹터로 보충한다 */
+    const kept = out.filter((t) => t.leaders.length || t.why || t.csub);
+    const withLeaders = kept.filter((t) => t.leaders.length);
+    sectors.forEach((s) => {
+      if (withLeaders.length >= 2 || withLeaders.some((o) => o.sector === s.name)) return;
+      const leaders = leadersOf(s.name);
+      if (!leaders.length) return;
+      withLeaders.push({ theme: s.name, why: "", csub: "", sector: s.name, leaders: leaders,
+        stat: { chg: s.chg, count: s.count, rise: s.rise, fall: s.fall, valueEok: s.valueEok, share: s.share } });
+    });
+    /* allStocks 가 없는 과거 날짜는 대장주 없이 테마·사유만 보여 준다(빈 카드보다 낫다) */
+    const final = withLeaders.slice(0, 2);
+    kept.forEach((t) => { if (final.length < 2 && final.indexOf(t) < 0) final.push(t); });
+    return final.slice(0, 2);
+  }
+
+  function renderThemeLeaders(report) {
+    const box = $("#themeLeadCard");
+    if (!box) return;
+    const list = themeLeadersOf(report);
+    if (list.length < 2) { box.hidden = true; return; }
+    box.hidden = false;
+    const sub = $("#tlSub");
+    if (sub) sub.textContent = (mdDowLabel(report) ? mdDowLabel(report) + " " : "") + "정규장 마감 · 거래대금(돈) 기준";
+    const body = $("#tlBody");
+    if (body) {
+      body.innerHTML = list.map((t, i) => {
+        const lead = t.leaders.map((r) =>
+          '<div class="tlead-lead">' +
+            '<span class="nm" data-stock="' + esc(r[1]) + '" role="button" tabindex="0">' + esc(r[1]) + "</span>" +
+            '<span class="ch ' + sDir(r[4]) + '">' + sPct(r[4]) + "</span>" +
+            '<span class="vv">' + eokShort(r[5]) + "</span>" +
+          "</div>").join("");
+        let why = "";
+        if (t.why) why += "<b>" + esc(t.why) + "</b>";
+        if (t.csub) why += "<span>" + esc(t.csub) + "</span>";
+        if (!why && t.stat) {
+          why = "<b>거래대금 " + eokShort(t.stat.valueEok) + " · " + Number(t.stat.count || 0) + "종목 " +
+            sPct(t.stat.chg) + "</b><span>상승 " + Number(t.stat.rise || 0) + " / 하락 " +
+            Number(t.stat.fall || 0) + " · 점유율 " + (Number(t.stat.share) || 0).toFixed(1) + "%</span>";
+        }
+        const sect = t.sector && t.sector !== t.theme
+          ? '<span class="tlead-sect">' + esc(t.sector) + (t.stat ? " " + sPct(t.stat.chg) : "") + "</span>"
+          : (t.stat ? '<span class="tlead-sect">' + sPct(t.stat.chg) + "</span>" : "");
+        return '<div class="tlead-item">' +
+          '<div class="tlead-h"><i class="tlead-dot d' + (i + 1) + '" aria-hidden="true"></i>' +
+            '<b class="tlead-name">' + esc(t.theme) + "</b>" +
+            '<span class="tlead-badge">주도' + (i + 1) + "</span>" + sect + "</div>" +
+          lead +
+          (why ? '<p class="tlead-why">' + why + "</p>" : "") +
+        "</div>";
+      }).join("");
+    }
+    const foot = $("#tlFoot");
+    if (foot) foot.textContent = "주도주는 등락률이 아니라 거래대금(돈) 기준 · 시세는 KRX 정규장 종가 기준 · 매수 추천 아님";
+  }
+
+  /* ---------------- 🔁 외국인·기관 연속 순매수 TOP 5 (상세) ---------------- */
+  function renderStreak(report) {
+    const sec = $("#streakSec");
+    if (!sec) return;
+    const block = (report && report.investorStreak) || null;
+    const stocks = (block && block.stocks) || null;
+    if (!stocks) { sec.hidden = true; return; }
+    const all = Object.keys(stocks).map((k) => stocks[k]).filter((v) => v && v.name);
+    const score = (v) => (Number(v.dualStreak) || 0) * 100 + Math.max(Number(v.frgnStreak) || 0, 0) + Math.max(Number(v.instStreak) || 0, 0);
+    const pick = all.filter((v) => (Number(v.dualStreak) || 0) >= 2 ||
+      (Number(v.frgnStreak) || 0) >= 2 || (Number(v.instStreak) || 0) >= 2)
+      .sort((a, b) => score(b) - score(a)).slice(0, 5);
+    if (!pick.length) { sec.hidden = true; return; }
+    sec.hidden = false;
+    const sub = $("#streakSub");
+    if (sub) sub.textContent = (block.basis || "최근 10거래일 수량") + " · 동반 매수 우선";
+    const list = $("#streakList");
+    if (list) {
+      list.innerHTML = pick.map((v, i) => {
+        const dual = Number(v.dualStreak) || 0;
+        const fr = Number(v.frgnStreak) || 0;
+        const ins = Number(v.instStreak) || 0;
+        const badge = dual >= 2
+          ? '<span class="du-badge">외·기 동반 ' + dual + "일</span>"
+          : fr >= 2 ? '<span class="du-badge fr">외국인 ' + fr + "일</span>"
+          : '<span class="du-badge inst">기관 ' + ins + "일</span>";
+        const row = stockRowByName(report, v.name);
+        const chg = row && !sNull(row[4]) ? row[4] : null;
+        return "<li>" +
+          '<span class="du-rk">' + (i + 1) + "</span>" +
+          '<span class="du-nm" data-stock="' + esc(v.name) + '" role="button" tabindex="0">' + esc(v.name) + "</span>" +
+          badge +
+          '<span class="du-ch ' + sDir(chg) + '">' + sPct(chg) + "</span>" +
+        "</li>";
+      }).join("");
+    }
+    const foot = $("#streakFoot");
+    if (foot) foot.textContent = (block.rule ? block.rule : "연속 순매수 일수") +
+      " · " + all.length + "종목 기준 · 수급은 수량(주) · 매수 추천 아님";
+  }
+
+  /* ---------------- 🔥 오늘 상한가 · NXT 급등주 (상세) ---------------- */
+  function renderJumps(report) {
+    const sec = $("#jumpSec");
+    if (!sec) return;
+    const rows = (report.allStocks || []).filter((r) => r && !sNull(r[4]));
+    /* 상한가 = 가격제한폭(약 30%). 30%를 넘는 권리락·우선주 이상값은 뺀다 */
+    const lim = rows.filter((r) => Number(r[4]) >= 29.5 && Number(r[4]) <= 32.5)
+      .sort((a, b) => Number(b[5] || 0) - Number(a[5] || 0));
+    const aff = (report.sessions || []).find((s) => s.key === "aft") || null;
+    let nxt = null;
+    if (aff) {
+      const stats = [];
+      (aff.cards || []).forEach((c) => (c.stats || []).forEach((s) => stats.push(s)));
+      const get = (k) => stats.find((s) => String(s.k || "").indexOf(k) >= 0);
+      const ud = get("상승 / 하락"), one = get("+1%↑"), add = get("애프터 추가 대금"), vs = get("종가 대비");
+      if (ud || add) {
+        nxt = { ud: ud ? ud.v : "", one: one ? one.v : "", add: add ? add.v : "", vs: vs ? vs.v : "" };
+      }
+    }
+    if (!lim.length && !nxt) { sec.hidden = true; return; }
+    sec.hidden = false;
+    const sub = $("#jumpSub");
+    if (sub) sub.textContent = lim.length ? "상한가 " + lim.length + "종목 · 정규장 종가 기준" : "NXT 애프터 집계 · 정규장 종가 기준";
+    const list = $("#jumpList");
+    if (list) {
+      list.innerHTML = lim.slice(0, 5).map((r, i) =>
+        "<li>" +
+          '<span class="du-rk">' + (i + 1) + "</span>" +
+          '<span class="du-nm" data-stock="' + esc(r[1]) + '" role="button" tabindex="0">' + esc(r[1]) + "</span>" +
+          '<span class="du-ch ' + sDir(r[4]) + '">' + sPct(r[4]) + "</span>" +
+          '<span class="du-v">' + eokShort(r[5]) + "</span>" +
+        "</li>").join("");
+    }
+    const nxtEl = $("#jumpNxt");
+    if (nxtEl) {
+      if (nxt) {
+        const bits = [nxt.ud ? "상승/하락 <b>" + esc(nxt.ud) + "</b>" : "",
+          nxt.one ? "+1%↑ <b>" + esc(nxt.one) + "</b>" : "",
+          nxt.add ? "대금 <b>" + esc(nxt.add) + "</b> 추가" : "",
+          nxt.vs ? "종가 대비 <b>" + esc(nxt.vs) + "</b>" : ""].filter(Boolean);
+        nxtEl.innerHTML = "🌙 NXT 애프터마켓(15:40~20:00) — " + bits.join(" · ");
+        nxtEl.hidden = false;
+      } else {
+        nxtEl.hidden = true;
+        nxtEl.innerHTML = "";
+      }
+    }
+    const foot = $("#jumpFoot");
+    if (foot) foot.textContent = "상한가 = 등락률 29.5%↑(가격제한) · 종목 시세는 정규장 종가 · NXT는 애프터 집계 기준 · 매수 추천 아님";
+  }
+
   function renderSimple(report) {
     if (!$("#viewSimple")) return;
-    renderSimpleLiquidity(report);
+    renderRecap(report);            /* 🔄 복기 요약 — 오늘의 한마디 자리 */
+    renderThemeLeaders(report);     /* 📊 주도테마·주도주 — 테마바통 자리 */
     renderSimpleStrip(report);
     renderSimpleSessions(report);
     renderSimpleCore(report);
@@ -21040,12 +21310,14 @@ const REPORT_DATA = [
     renderIssue(report);
     renderRec();                    /* 📅 복기 — 주도테마 캘린더 · 테마 바통터치 */
     renderSessBrief(report);
-    renderContext(report);          /* 01 시장 맥락 + 수급 막대 */
+    renderContext(report);          /* 시장 맥락 + 수급 막대 */
     renderDominance(report);
     renderPreMarket(report);
-    renderSessionBody(report);      /* 02 주도 섹터 */
-    renderWatchlist(report);        /* 03 관찰 5선 */
-    renderArticles(report);         /* 04 관련 기사 */
+    renderSessionBody(report);      /* 주도 섹터 */
+    renderWatchlist(report);        /* 관찰 5선 */
+    renderArticles(report);         /* 관련 기사 */
+    renderStreak(report);           /* 🔁 외국인·기관 연속 순매수 TOP 5 (상세 전용) */
+    renderJumps(report);            /* 🔥 오늘 상한가 · NXT 급등주 (상세 전용) */
     renderTomorrow(report);         /* 🗓 내일 장 일정·재료 체크포인트 */
     renderFooter(report);
     renderSimple(report);
