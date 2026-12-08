@@ -4250,8 +4250,11 @@ PUBLIC_SESSION_KEYS = ("key", "tab", "code", "name", "window", "mode", "strip", 
 PUBLIC_CARD_KEYS = ("medal", "accent", "name", "cmain", "csub", "stats")
 PUBLIC_OV_ITEM_KEYS = ("kicker", "title", "when", "summary", "us", "usNote", "caveat", "sources")
 # 유료 필드 — 공개본에서 빠지므로, 5분 시세 갱신이 서사를 이어 쓰려면 Supabase 에서 다시 받아야 한다
+# · articles·watchlistAsOf 도 공개본에 없다(PUBLIC_DROP_KEYS·스크립트가 만들지 않는 서사) —
+#   여기 없으면 시세 갱신이 merge_entry 로 되돌릴 원본을 못 찾아 기사 링크와 관찰 5선 교체
+#   시각을 지운다(2026-12-08: 15:44 리포트 직후 15:45 크론이 articles 14건을 0으로 되돌림).
 PAID_FIELDS = ("watchlist", "context", "sessions", "sectorDominance", "preMarket",
-               "overnightThemes", "threads")
+               "overnightThemes", "threads", "articles", "watchlistAsOf")
 
 
 def _public_sector(item):
