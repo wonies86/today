@@ -112,6 +112,15 @@
          (3) 키움 수집분(관찰·특징·거래대금 상위·연속수급·순매수 상위 50종목)에 없는 종목이거나
              SQL 을 아직 안 돌렸으면 기존 네이버 외국인·기관 5일 표가 그대로 남는다(빈 표·오류 문구 없음).
          (4) 키움 세부 수급 502·503·504 는 0.5초 뒤 최대 2회 다시 부르고, 실패 문장에서 HTML 태그를 걷어낸다.
+       · 2026-12-09 v1.47 — `리포트` 탭 **전일 미장 강세 섹터(테마판)** 종목 줄에 **한글 종목명**을 붙인다.
+         (1) 영문 티커만 있어 무슨 회사인지 1초에 안 읽히던 것을 `세일포인트 SAIL` · `포티넷 FTNT` 처럼
+             한글명(굵게) + 작은 티커로 바꿨다 — `US_TICKER_KO` 사전 145개.
+         (2) `data.json` 의 `usMarket` 전수(최근 12/8·12/9 포함 115개 티커)를 빠짐없이 매핑하고,
+             앞으로 테마판에 자주 올 대형주(양자·전력·방산·소프트웨어)까지 미리 채웠다.
+         (3) `📸 캡쳐` 테마판도 같은 규칙 — 사전에 없는 티커는 지금처럼 티커만 그리고,
+             한글명이 티커와 같으면(IBM·ARM·ASML·HPE) 두 번 적지 않는다.
+         (4) 종목 줄을 2열 → 1열로(테마 칸이 좁아지면 한글명이 잘렸다) — 360px 폰에서 가로 넘침 0,
+             긴 이름(8자↑)은 살짝 작게. 줄에 `title`(한글명(티커))도 달았다.
          (2026-11-28 숨은 탭 · 2026-11-29 쿠폰별 권한 · 2026-12-05 진단 신설·스레드 관리자 전용 · 진단 전체 공개 · 진단 노출 스위치) */
     var allowSc = false, allowTh = false, allowDg = true, appP = null;
     var admOn = false;
@@ -7010,7 +7019,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.46 · 2026.12.08<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.47 · 2026.12.09<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
