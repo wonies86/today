@@ -4559,12 +4559,22 @@ def technical_text(name, info, ind, quote):
         return {}
     price = to_int(quote.get("price")) if quote else None
     day = quote.get("day") or {}
-    trend = (f"{comma(ind['prevClose'])}원({ind['prevDate'][4:6]}/{ind['prevDate'][6:]}) 종가 이후 "
-             f"오늘은 {comma(day.get('open'))}원 출발, {comma(day.get('high'))}원~{comma(day.get('low'))}원 "
-             f"범위에서 {comma(price)}원입니다. "
-             f"20일선 {comma(ind.get('ma20'))}원 대비 "
-             f"{(price / ind['ma20'] - 1) * 100:+.1f}%, 60일선 {comma(ind.get('ma60'))}원 대비 "
-             f"{(price / ind['ma60'] - 1) * 100:+.1f}% 위치입니다." if price else "")
+    # 상장한 지 얼마 안 된 종목은 60일선(때로는 20일선)이 없다 — None 로 나눠 5분 갱신이
+    # 통째로 죽지 않게 있는 지표만 쓴다(2026-12-08 빅웨이브로보틱스 상장 49일).
+    ma20, ma60 = ind.get("ma20"), ind.get("ma60")
+    trend = ""
+    if price:
+        head = ""
+        if ind.get("prevClose") and ind.get("prevDate"):
+            head = (f"{comma(ind['prevClose'])}원({ind['prevDate'][4:6]}/{ind['prevDate'][6:]}) 종가 이후 "
+                    f"오늘은 {comma(day.get('open'))}원 출발, {comma(day.get('high'))}원~{comma(day.get('low'))}원 "
+                    f"범위에서 {comma(price)}원입니다. ")
+        ma_bits = []
+        if ma20:
+            ma_bits.append(f"20일선 {comma(ma20)}원 대비 {(price / ma20 - 1) * 100:+.1f}%")
+        if ma60:
+            ma_bits.append(f"60일선 {comma(ma60)}원 대비 {(price / ma60 - 1) * 100:+.1f}%")
+        trend = head + (", ".join(ma_bits) + " 위치입니다." if ma_bits else "")
     support = " · ".join(x for x in [
         f"{comma(day.get('low'))}원(오늘 저가)" if day.get("low") else "",
         f"{comma(ind.get('lo60'))}원(60일 최저)" if ind.get("lo60") else "",
