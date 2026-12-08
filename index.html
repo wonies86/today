@@ -16960,14 +16960,25 @@ const REPORT_DATA = [
   };
   const stockRowByName = (report, name) =>
     ((report && report.allStocks) || []).find((r) => r && String(r[1]) === String(name)) || null;
+  /* 복기·주도테마의 데이터 원본 — 장전(pre)에는 아직 오늘 장이 없으니 **전일 마감**을 쓴다
+     (지수 카드가 전일 종가를 보여 주는 것과 같은 결). 오늘 장이 열리면 그날 데이터로 바뀐다 */
+  const wrapSourceOf = (report) => {
+    const s = sessionOf(report);
+    if (s && s.key === "pre") {
+      const prev = prevReportOf(report);
+      if (prev) return prev;
+    }
+    return report;
+  };
 
   /* ---------------- 🔄 복기 요약 (심플 최상단) ---------------- */
   function renderRecap(report) {
     const box = $("#sRecap");
     if (!box) return;
-    const issue = (report && report.issue) || {};
-    const facts = (issue.facts || []).map((f) => String((f && f.label) || "").trim()).filter(Boolean);
-    const label = String((report && report.label) || "");
+    const src = wrapSourceOf(report);
+    const issue = (src && src.issue) || {},
+      facts = (issue.facts || []).map((f) => String((f && f.label) || "").trim()).filter(Boolean);
+    const label = String((src && src.label) || "");
     const headline = label.indexOf("—") >= 0 ? label.split("—").pop().trim() : "";
 
     const lines = [];
@@ -16980,14 +16991,14 @@ const REPORT_DATA = [
     }
     /* `issue`가 없는 날(예전 기록) — 지수·수급·섹터 점유율로 2줄만 만든다 */
     if (lines.length < 2) {
-      const ix = report.indices || [];
+      const ix = src.indices || [];
       const idxText = ix.slice(0, 2).map((i) => esc(i.name) + " " + esc(i.value || "") + " " + sPct(i.chg)).join(" · ");
       if (idxText) lines.push(idxText);
-      const fl = (report.flows || [])[0];
+      const fl = (src.flows || [])[0];
       if (fl && (fl.rows || []).length) {
         lines.push(fl.rows.slice(0, 3).map((r) => esc(r.name) + " " + sEok(r.eok) + "억").join(" · "));
       }
-      const sd = (report.sectorDominance && report.sectorDominance.sectors) || [];
+      const sd = (src.sectorDominance && src.sectorDominance.sectors) || [];
       const top2 = sd.slice(0, 2).map((s) => esc(s.name) + " " + sPct(s.chg));
       if (top2.length && lines.length < 3) lines.push(top2.join(" · "));
     }
@@ -16995,9 +17006,9 @@ const REPORT_DATA = [
     if (!lines.length) { box.hidden = true; return; }
     box.hidden = false;
     const sub = $("#sRecapSub");
-    if (sub) sub.textContent = mdDowLabel(report) ? mdDowLabel(report) + " 장 정리" : "";
+    if (sub) sub.textContent = mdDowLabel(src) ? mdDowLabel(src) + " 장 정리" : "";
     const st = $("#sRecapState");
-    const state = String(report.marketState || "");
+    const state = String(src.marketState || "");
     if (st) {
       st.textContent = state;
       st.className = "recap-state" + (state.indexOf("하락") >= 0 ? " down" : "");
@@ -17006,7 +17017,7 @@ const REPORT_DATA = [
     const list = $("#sRecapList");
     if (list) list.innerHTML = lines.slice(0, 3).map((t) => "<li>" + t + "</li>").join("");
     const foot = $("#sRecapFoot");
-    if (foot) foot.textContent = "근거 · " + (report.stamp || report.priceBasis || report.asOf || "") + " · 매수 추천 아님";
+    if (foot) foot.textContent = "근거 · " + (src.stamp || src.priceBasis || src.asOf || "") + " · 매수 추천 아님";
   }
 
   /* ---------------- 📊 주도테마·주도주 (심플) ----------------
@@ -17066,11 +17077,12 @@ const REPORT_DATA = [
   function renderThemeLeaders(report) {
     const box = $("#themeLeadCard");
     if (!box) return;
-    const list = themeLeadersOf(report);
-    if (list.length < 2) { box.hidden = true; return; }
+    const src = wrapSourceOf(report);
+    const list = themeLeadersOf(src);
+    if (!list.length) { box.hidden = true; return; }
     box.hidden = false;
     const sub = $("#tlSub");
-    if (sub) sub.textContent = (mdDowLabel(report) ? mdDowLabel(report) + " " : "") + "정규장 마감 · 거래대금(돈) 기준";
+    if (sub) sub.textContent = (mdDowLabel(src) ? mdDowLabel(src) + " " : "") + "정규장 마감 · 거래대금(돈) 기준";
     const body = $("#tlBody");
     if (body) {
       body.innerHTML = list.map((t, i) => {
