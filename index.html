@@ -2225,7 +2225,7 @@
 }
 /* 지수·수급 2칸 카드 — 심플 #sStrip 과 상세 #statusbar 가 같은 마크업·같은 스타일을 쓴다 (2026-12-09 통일) */
 :is(#viewSimple,#viewDetail) .strip{
-  display:grid;grid-template-columns:1fr 1fr;overflow:hidden
+  display:grid;grid-template-columns:1fr 1fr;overflow:hidden;line-height:1.45
 }
 :is(#viewSimple,#viewDetail) .mk{
   padding:11px 13px 10px;min-width:0
@@ -2263,6 +2263,88 @@
   border-radius:6px;padding:1px 6px
 }
 :is(#viewSimple,#viewDetail) .mk-state.down{background:var(--down)}
+/* 2026-12-09 — 지수 카드 안 탭(🇰🇷 국내 | 🌅 장전 브리핑) — 심플 #sStrip·상세 #statusbar 공통
+   · 탭 줄은 카드 맨 위 한 줄(밑줄형) — 세션 스위처(.seg 알약)와 헷갈리지 않게 모양을 다르게 둔다
+   · 판(pane)은 display:contents 라서 .mk·.strip-foot 이 2칸 그리드에 그대로 들어간다 */
+:is(#viewSimple,#viewDetail) .idx-tabs{
+  grid-column:1 / -1;display:flex;align-items:stretch;gap:2px;padding:5px 9px 0;
+  border-bottom:1px solid var(--line-2)
+}
+:is(#viewSimple,#viewDetail) .idx-tabs button{
+  position:relative;display:flex;align-items:center;gap:4px;border:0;background:transparent;
+  color:var(--mute);font-size:11.5px;font-weight:750;letter-spacing:-.01em;
+  padding:4px 9px 7px;border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation
+}
+:is(#viewSimple,#viewDetail) .idx-tabs button[aria-selected="true"]{color:var(--ink)}
+:is(#viewSimple,#viewDetail) .idx-tabs button[aria-selected="true"]::after{
+  content:"";position:absolute;left:7px;right:7px;bottom:-1px;height:2px;border-radius:2px;
+  background:var(--accent,var(--violet))
+}
+:is(#viewSimple,#viewDetail) .idx-tabs button:focus-visible{
+  outline:2px solid var(--accent,var(--violet));outline-offset:-2px
+}
+:is(#viewSimple,#viewDetail) .idx-dot{
+  width:5px;height:5px;border-radius:50%;background:var(--up);display:inline-block;flex:0 0 auto
+}
+@media (prefers-reduced-motion: no-preference){
+  :is(#viewSimple,#viewDetail) .idx-dot{animation:idxDot 1.8s ease-in-out infinite}
+}
+@keyframes idxDot{0%,100%{opacity:1}50%{opacity:.3}}
+:is(#viewSimple,#viewDetail) .idx-pane{display:contents}
+:is(#viewSimple,#viewDetail) .idx-pane[hidden]{display:none}
+/* 🌅 장전 브리핑 판 — 야간선물·환율 2칸 → 미장 4지수 → 매크로 3칩 → 한 줄 요약 → 기준 시각 */
+:is(#viewSimple,#viewDetail) .pre-body{
+  grid-column:1 / -1;display:grid;gap:8px;padding:9px 13px 8px;min-width:0
+}
+:is(#viewSimple,#viewDetail) .pre-2col{display:grid;grid-template-columns:1fr 1fr;min-width:0}
+:is(#viewSimple,#viewDetail) .pre-2col.one{grid-template-columns:1fr}
+:is(#viewSimple,#viewDetail) .pre-cell{min-width:0;padding-right:11px}
+:is(#viewSimple,#viewDetail) .pre-cell + .pre-cell{border-left:1px solid var(--line-2);padding-left:11px;padding-right:0}
+:is(#viewSimple,#viewDetail) .pre-k{
+  display:flex;align-items:baseline;gap:5px;font-size:10.5px;font-weight:700;color:var(--ink-2);letter-spacing:.01em
+}
+:is(#viewSimple,#viewDetail) .pre-k .pre-d{margin-left:auto;font-size:11px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* 한 칸만 있는 날(야간선물만 · usMarket 없음)은 등락률을 이름 옆에 붙인다 — 카드 끝으로 밀리지 않게 */
+:is(#viewSimple,#viewDetail) .pre-2col.one .pre-k .pre-d{margin-left:6px}
+:is(#viewSimple,#viewDetail) .pre-v{
+  margin-top:1px;font-size:16px;font-weight:760;letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+:is(#viewSimple,#viewDetail) .pre-v.sm{font-size:12.5px;letter-spacing:-.01em}
+:is(#viewSimple,#viewDetail) .pre-sub{
+  margin-top:1px;font-size:9.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+:is(#viewSimple,#viewDetail) .pre-ix{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line-2);padding-top:7px}
+/* 장전 탭이 미장 4지수로 시작하는 날(야간선물 없는 날)은 구분선을 하나만 — 탭 밑줄과 겹치지 않게 */
+:is(#viewSimple,#viewDetail) .pre-body > .pre-ix:first-child{border-top:0;padding-top:0}
+:is(#viewSimple,#viewDetail) .pre-ix > div{min-width:0;text-align:center;padding:0 2px}
+:is(#viewSimple,#viewDetail) .pre-ix > div + div{border-left:1px solid var(--line-2)}
+:is(#viewSimple,#viewDetail) .pre-ix .k{display:block;font-size:9.5px;font-weight:700;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#viewSimple,#viewDetail) .pre-ix .v{display:block;margin-top:1px;font-size:12px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#viewSimple,#viewDetail) .pre-ix .d{display:block;font-size:10px;font-weight:750;font-variant-numeric:tabular-nums}
+:is(#viewSimple,#viewDetail) .pre-macro{display:flex;flex-wrap:wrap;gap:4px}
+:is(#viewSimple,#viewDetail) .pre-chip{
+  display:inline-flex;align-items:baseline;gap:4px;padding:2px 7px;border-radius:999px;
+  background:var(--bg-soft);border:1px solid var(--line-2);
+  font-size:10px;font-weight:650;color:var(--ink-2);white-space:nowrap
+}
+:is(#viewSimple,#viewDetail) .pre-chip b{font-weight:750;color:var(--ink);font-variant-numeric:tabular-nums}
+:is(#viewSimple,#viewDetail) .pre-chip em{font-style:normal;font-weight:750;font-variant-numeric:tabular-nums}
+:is(#viewSimple,#viewDetail) .pre-note{
+  margin:0;font-size:11px;line-height:1.5;color:var(--ink-2);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden
+}
+:is(#viewSimple,#viewDetail) .pre-note.open{display:block;overflow:visible}
+:is(#viewSimple,#viewDetail) .pre-note b{color:var(--ink);font-weight:700}
+:is(#viewSimple,#viewDetail) .pre-more{
+  margin-top:2px;border:0;background:transparent;color:var(--violet);
+  font-size:10px;font-weight:750;padding:0;cursor:pointer
+}
+:is(#viewSimple,#viewDetail) .pre-foot{
+  display:flex;flex-wrap:wrap;gap:5px;align-items:center;
+  border-top:1px solid var(--line-2);padding-top:5px;font-size:9.5px;color:var(--mute)
+}
 /* 2026-12-09 — 세션 스위처는 심플·상세가 같은 .sess-nav 다. 상세 #viewDetail 의 #dSessions 도 같은 규칙을 쓴다 */
 :is(#viewSimple,#viewDetail) .seg{
   display:flex;gap:3px;padding:3px;background:#e9ecf4;border-radius:12px
@@ -2300,7 +2382,7 @@
   margin-top:12px
 }
 :is(#viewSimple,#viewDetail) .sess-meta{
-  margin:7px 2px 0;font-size:10.5px;color:var(--mute);
+  margin:7px 2px 0;font-size:10.5px;line-height:1.45;color:var(--mute);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis
 }
 #viewSimple .label{
@@ -4275,6 +4357,8 @@ html[data-theme="dark"] .pm-badge{color:#ffc87f;background:#2a2011;border-color:
 .sb-nxt b{color:var(--ink);font-weight:800}
 .sb-foot{margin:8px 0 0;font-size:9px;line-height:1.5;color:var(--mute)}
 #viewSimple .s-wrap > .sess-nav{margin-top:0}
+/* 2026-12-09 — 상세도 심플과 같은 위 여백: 위 공백 10px(심플 .s-wrap padding-top 과 같은 값) + 세션 스위처 */
+#viewDetail > .sess-nav{margin-top:10px}
 :is(#viewSimple,#viewDetail) .mk-tag{font-size:8.5px;font-weight:800;color:var(--mute);border:1px solid var(--line-2);
   border-radius:5px;padding:0 4px;line-height:1.5;margin-left:1px}
 :is(#viewSimple,#viewDetail) .seg button .seg-ico{margin-right:3px;font-size:11px}
@@ -6183,9 +6267,19 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
     <p class="flock-note" id="flockDetailNote">무료체험이 남아 있다면 3일 동안 열 수 있어요</p>
   </section>
 
+  <!-- ======================= 세션 스위처 (심플과 같은 .sess-nav) =======================
+       2026-12-09 — 상세도 심플의 `🌅 장전 | 🔥 정규장 | 🌙 애프터` 컴포넌트를 그대로 쓴다.
+       세션을 고르면 심플·상세 모두 그 구간으로 다시 그린다(setSession).
+       타임라인 레일(.rail)·한 줄 상태(#strip)는 걷어냈다
+       2026-12-09 (2) — 심플과 같은 3단 순서로 올렸다: 세션 스위처 → 지수 카드 → 복기 -->
+  <div class="sess-nav">
+    <nav class="seg" id="dSessions" role="tablist" aria-label="세션 선택"></nav>
+    <p class="sess-meta" id="dSessMeta"></p>
+  </div>
+
   <!-- ======================= 코스피 · 코스닥 지수 카드 (심플·상세 제일 상단) =======================
        2026-12-09 — 심플 둘째 줄(지수·수급 2칸 카드)과 같은 컴포넌트(renderChrome → marketStripHTML).
-       복기보다 위, 화면 맨 위에 온다 -->
+       세션 스위처 바로 아래, 복기보다 위 -->
   <div class="strip card" id="statusbar" role="group" aria-label="지수·수급 요약"></div>
 
   <!-- ======================= 복기 — 주도테마 캘린더 · 테마 바통터치 =======================
@@ -6223,20 +6317,11 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   </section>
   </div><!-- /#recHostDetail -->
 
-  <!-- 2026-12-09 섹션 순서 — 지수 카드 → 복기(캘린더 · 테마 바통터치) → 세션 스위처 → 구간 브리핑
+  <!-- 2026-12-09 섹션 순서 — 세션 스위처 → 지수 카드 → 복기(캘린더 · 테마 바통터치) → 구간 브리핑
        → 시장 맥락 → 주도 섹터 → 관찰 5선 → 수급×조건식 → 연속 순매수 → 상한가·NXT → 관련 기사
-       → 내일 체크포인트 → 유의사항.
+       → 내일 체크포인트 → 유의사항 (상단 3단은 심플과 같은 순서·같은 간격).
        섹션 번호 배지(01~04)는 의미가 없다고 보아 걷어내고, 제목을 17px·850으로 키워 구분한다.
        구간 역할 안내 박스(#roleDetail·#sRole) · 세션별 팩트(#factCards) · 랭킹표 · 전날 마감 박스는 걷어냈다 -->
-
-  <!-- ======================= 세션 스위처 (심플과 같은 .sess-nav) =======================
-       2026-12-09 — 상세도 심플의 `🌅 장전 | 🔥 정규장 | 🌙 애프터` 컴포넌트를 그대로 쓴다.
-       세션을 고르면 심플·상세 모두 그 구간으로 다시 그린다(setSession).
-       타임라인 레일(.rail)·한 줄 상태(#strip)는 걷어냈다 -->
-  <div class="sess-nav">
-    <nav class="seg" id="dSessions" role="tablist" aria-label="세션 선택"></nav>
-    <p class="sess-meta" id="dSessMeta"></p>
-  </div>
 
   <!-- 구간별 핵심 (상세) — 장전: 전일 수급·해외·야간 / 애프터: 마감 결산·패턴·NXT -->
   <div id="sessBriefDetail"></div>
@@ -9380,9 +9465,12 @@ const REPORT_DATA = [
       tabs.appendChild(b);
     });
 
-    /* 상태 바 — 2026-12-09 심플 둘째 줄과 같은 지수·수급 2칸 카드로 통일 */
+    /* 상태 바 — 2026-12-09 심플 둘째 줄과 같은 지수·수급 2칸 카드로 통일 (+ 🌅 장전 브리핑 탭) */
     const bar = $("#statusbar");
-    if (bar) bar.innerHTML = marketStripHTML(report, { state: report.marketState || "" });
+    if (bar) {
+      bar.innerHTML = marketStripHTML(report, { state: report.marketState || "" });
+      wireIdxStrip(bar);
+    }
 
     /* 날짜 버튼 · 이전/다음 기록 날짜 화살표 */
     renderDateNav();
@@ -14183,10 +14271,126 @@ const REPORT_DATA = [
 
   /* ---------------- 지수 스트립 ----------------
      · 정규장: 지금 시세 + 외국인/기관/개인 수급 (장중 60초 갱신)
-     · 장전: 전일 정규장 종가·수급 (출발점) — 간밤·야간선물·환율은 아래 장전 브리핑
+     · 장전: 전일 정규장 종가·수급 (출발점) — 간밤·야간선물·환율은 같은 카드의 🌅 장전 브리핑 탭
      · 애프터: 정규장 종가·마감 수급 (장중에는 장중 값)
      · 2026-12-09: 상세 상단(#statusbar)도 같은 마크업을 쓰도록 marketStripHTML 로 뺐다
+     · 2026-12-09: 카드 맨 위에 `🇰🇷 국내 | 🌅 장전 브리핑` 탭 — 심플·상세가 한 개의 상태(IDX_TAB)를 함께 쓴다
      ---------------------------------------------------------- */
+
+  /* ---------------- 🌅 장전 브리핑 (지수 카드 안 탭) ----------------
+     · data.json 에 실제로 있는 값만 그린다
+       ① pre 세션 카드/문장: 야간선물 · 코스피 환산 · 원/달러 (없는 날은 이 줄을 아예 빼고 나머지만)
+       ② usMarket.indices: 다우 · S&P500 · 나스닥 · SOX (수치 + 등락률 색)
+       ③ usMarket.note 에서 뽑은 매크로 3종: VIX · 미 10년물 · WTI (없으면 pre 카드 통계로 대체)
+       ④ usMarket.note 한 줄 요약(2줄 접기 + 전문 보기) + usMarket.asOf
+     · usMarket 도 야간선물도 없는 과거 날짜는 탭 자체를 그리지 않는다
+     ---------------------------------------------------------------- */
+  let IDX_TAB = "kr";            /* kr | pre — 심플·상세가 함께 쓰는 탭 상태 */
+
+  const ipNum = (v) => { const m = String(v == null ? "" : v).match(/[+-]?\d[\d,]*(?:\.\d+)?/); return m ? m[0] : ""; };
+  const ipParen = (v) => { const m = String(v == null ? "" : v).match(/\(([^)]*)\)/); return m ? m[1].trim() : ""; };
+  const ipPct = (v) => { const m = String(v == null ? "" : v).match(/[+-]?\d+(?:\.\d+)?\s*%/); return m ? m[0].replace(/\s+/g, "") : ""; };
+  /* 숫자·괄호를 걷어낸 나머지 말(예: "1,318원 안팎" → "안팎") */
+  const ipRest = (v) => String(v == null ? "" : v)
+    .replace(/[+-]?\d[\d,]*(?:\.\d+)?/, "").replace(/^\s*원/, "")
+    .replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
+
+  function idxPreOf(report) {
+    const u = (report && report.usMarket) || null;
+    const pre = ((report && report.sessions) || []).find((x) => x.key === "pre") || null;
+    const stats = [];
+    ((pre && pre.cards) || []).forEach((c) => ((c && c.stats) || []).forEach((st) => { if (st) stats.push(st); }));
+    const strip = String((pre && pre.strip) || "");
+    const stat = (re) => stats.find((st) => re.test(String(st.k || ""))) || null;
+
+    /* ① 야간선물 · 코스피 환산 · 원/달러 — pre 카드 통계 → pre 문장 순으로 찾는다 */
+    const nightS = stat(/야간선물/);
+    let nightV = nightS ? String(nightS.v || "") : "";
+    if (!nightV && /야간선물/.test(strip)) {
+      const m = strip.match(/야간선물\s*([\d,.]+)\s*(?:\(([^)]*)\))?/);
+      if (m) nightV = m[1] + (m[2] ? " (" + m[2] + ")" : "");
+    }
+    const kosS = stat(/코스피\s*(?:단순\s*)?환산/);
+    let kosV = kosS ? String(kosS.v || "") : "";
+    if (!kosV) { const m = strip.match(/코스피\s*환산\s*([\d,.]+\s*선?)/); if (m) kosV = m[1]; }
+    const usdS = stat(/원\s*\/?\s*달러|NDF/);
+    let usdV = usdS ? String(usdS.v || "") : "";
+    if (!usdV) { const m = strip.match(/원\s*\/?\s*달러\s*([\d,.]+\s*원?)/); if (m) usdV = m[1]; }
+
+    const cells = [];
+    if (nightV) {
+      const nD = ipPct(nightV);
+      cells.push({
+        k: "야간선물", v: ipNum(nightV), d: nD, dir: sDir(chgOfText(nD)),
+        sub: kosV ? "코스피 환산 " + kosV.replace(/\s*\([^)]*\)\s*$/, "").trim() : ""
+      });
+    }
+    if (usdV) {
+      const lab = String((usdS && usdS.k) || "")
+        .replace(/^원\s*\/?\s*달러\s*/, "").replace(/^NDF\s*/, "NDF ").trim();
+      const paren = ipParen(usdV);
+      const pct = ipPct(usdV);
+      const numD = /^[+-]?[\d.,]+\s*원?$/.test(paren) ? paren : "";
+      /* 원 단위 변화폭은 단위를 붙여 준다(-8.30 → -8.30원) */
+      const delta = pct || (numD ? (/원\s*$/.test(numD) ? numD : numD + "원") : "");
+      cells.push({
+        k: "원/달러", v: ipNum(usdV) + "원", d: delta, dir: sDir(chgOfText(delta)),
+        sub: [lab, ipRest(usdV), numD ? "" : paren].filter(Boolean).join(" · ")
+      });
+    }
+
+    /* ② 미장 4지수 */
+    const ix = ((u && u.indices) || []).filter((x) => x && x.name).slice(0, 4);
+
+    /* ③ 매크로 3종 — note 문장 → pre 카드 통계 */
+    const note = String((u && u.note) || "");
+    const macro = [];
+    const addMacro = (k, v, d) => { if (v) macro.push({ k: k, v: v, d: d || "", dir: sDir(chgOfText(d)) }); };
+    const mVIX = note.match(/VIX\s*([\d.]+)\s*(?:\(([^)]*)\))?/);
+    const mTEN = note.match(/(?:미\s*)?10년물\s*([\d.]+)\s*%\s*(?:\(([^)]*)\))?/);
+    const mOIL = note.match(/WTI\s*\$?([\d.,]+)\s*(?:\(([^)]*)\))?/);
+    const stVIX = stat(/^VIX$/i), stTEN = stat(/10년물/), stOIL = stat(/WTI|유가/);
+    const fromStat = (st) => (st ? [ipNum(st.v), ipParen(st.v) || ipPct(st.v)] : ["", ""]);
+    const vx = mVIX ? [mVIX[1], mVIX[2] || ""] : fromStat(stVIX);
+    addMacro("VIX", vx[0], String(vx[1] || "").replace(/\s+/g, ""));
+    const ten = mTEN ? [mTEN[1] + "%", mTEN[2] || ""]
+      : (() => { const f = fromStat(stTEN); return [f[0] ? f[0] + "%" : "", f[1]]; })();
+    addMacro("10년물", ten[0], String(ten[1] || "").replace(/\s+/g, "") ||
+      (/10년물\s*[\d.]+%\s*보합/.test(note) ? "보합" : ""));
+    const oil = mOIL ? ["$" + mOIL[1], mOIL[2] || ""] : fromStat(stOIL);
+    addMacro("WTI", oil[0], String(oil[1] || "").replace(/\s+/g, ""));
+
+    if (!cells.length && !ix.length && !macro.length && !note) return null;
+    return { cells: cells, ix: ix, macro: macro, note: note, asOf: String((u && u.asOf) || "") };
+  }
+
+  function idxPreHTML(b) {
+    if (!b) return "";
+    const cells = b.cells.map((c) =>
+      '<div class="pre-cell">' +
+        '<div class="pre-k">' + esc(c.k) +
+          (c.d ? '<span class="pre-d ' + c.dir + '">' + esc(c.d) + "</span>" : "") + "</div>" +
+        '<div class="pre-v' + (String(c.v).length > 9 ? " sm" : "") + '">' + esc(c.v) + "</div>" +
+        (c.sub ? '<div class="pre-sub">' + esc(c.sub) + "</div>" : "") +
+      "</div>").join("");
+    const ix = b.ix.length ? '<div class="pre-ix">' + b.ix.map((x) =>
+      '<div><span class="k">' + esc(x.name) + "</span>" +
+        '<span class="v">' + esc(x.value || "—") + "</span>" +
+        '<span class="d ' + sDir(x.chg) + '">' + sPct(x.chg) + "</span></div>").join("") + "</div>" : "";
+    const macro = b.macro.length ? '<div class="pre-macro">' + b.macro.map((m) =>
+      '<span class="pre-chip">' + esc(m.k) + " <b>" + esc(m.v) + "</b>" +
+        (m.d ? '<em class="' + m.dir + '">' + esc(m.d) + "</em>" : "") + "</span>").join("") + "</div>" : "";
+    const note = b.note ? '<div class="pre-sum">' +
+      '<p class="pre-note">' + sRich(b.note) + "</p>" +
+      '<button type="button" class="pre-more" data-pre-more aria-expanded="false">전문 보기</button>' +
+      "</div>" : "";
+    return '<div class="pre-body">' +
+      (cells ? '<div class="pre-2col' + (b.cells.length === 1 ? " one" : "") + '">' + cells + "</div>" : "") +
+      ix + macro + note +
+      (b.asOf ? '<div class="pre-foot"><span>' + esc(b.asOf) + "</span></div>" : "") +
+    "</div>";
+  }
+
   function marketStripHTML(report, opts) {
     const o = opts || {};
     const s = sessionOf(report);
@@ -14231,21 +14435,71 @@ const REPORT_DATA = [
     const krx = (report.sessions || []).find((x) => x.key === "krx");
     const aft = (report.sessions || []).find((x) => x.key === "aft");
     const state = o.state ? String(o.state) : "";
-    return cell(idx("코스피")) + cell(idx("코스닥")) +
-      '<div class="strip-foot">' +
-        (state ? '<span class="mk-state' + (state.indexOf("하락") >= 0 ? " down" : "") + '">' +
-          esc(state) + "</span>" : "") +
-        '<span>' + esc(prev ? prevLabelOf(prev) + " 정규장 종가" : report.stamp || report.asOf || "") + "</span>" +
-        '<span>· 수급 단위 억 원</span>' +
-        (prev ? "" : krx ? "<span>· 정규장 " + esc(krx.window || "") + "</span>" : "") +
-        (prev ? "" : aft ? "<span>· 애프터 " + esc(aft.window || "") + "</span>" : "") +
-      "</div>";
+
+    /* 🌅 장전 브리핑 — 있는 날만 탭을 그린다(없는 날은 예전 그대로 2칸 카드) */
+    const brief = idxPreOf(report);
+    if (!brief && IDX_TAB === "pre") IDX_TAB = "kr";
+    const tab = brief && IDX_TAB === "pre" ? "pre" : "kr";
+    const tabs = brief ? '<div class="idx-tabs" role="tablist" aria-label="지수 카드 보기">' +
+        '<button type="button" role="tab" data-idx-tab="kr" aria-selected="' + (tab === "kr") + '">🇰🇷 국내</button>' +
+        '<button type="button" role="tab" data-idx-tab="pre" aria-selected="' + (tab === "pre") + '">🌅 장전 브리핑' +
+          (key === "pre" && tab !== "pre" ? '<i class="idx-dot" aria-hidden="true"></i>' : "") + "</button>" +
+      "</div>" : "";
+
+    return tabs +
+      '<div class="idx-pane" role="tabpanel" aria-label="국내 지수" data-idx-pane="kr"' + (tab === "kr" ? "" : " hidden") + ">" +
+        cell(idx("코스피")) + cell(idx("코스닥")) +
+        '<div class="strip-foot">' +
+          (state ? '<span class="mk-state' + (state.indexOf("하락") >= 0 ? " down" : "") + '">' +
+            esc(state) + "</span>" : "") +
+          '<span>' + esc(prev ? prevLabelOf(prev) + " 정규장 종가" : report.stamp || report.asOf || "") + "</span>" +
+          '<span>· 수급 단위 억 원</span>' +
+          (prev ? "" : krx ? "<span>· 정규장 " + esc(krx.window || "") + "</span>" : "") +
+          (prev ? "" : aft ? "<span>· 애프터 " + esc(aft.window || "") + "</span>" : "") +
+        "</div>" +
+      "</div>" +
+      (brief ? '<div class="idx-pane" role="tabpanel" aria-label="장전 브리핑" data-idx-pane="pre"' + (tab === "pre" ? "" : " hidden") + ">" +
+        idxPreHTML(brief) + "</div>" : "");
+  }
+
+  /* 탭·전문 보기 클릭 — 두 뷰(심플·상세)를 한 번에 다시 그린다 */
+  function renderIdxStrip() {
+    const report = findReport(activeDate);
+    const state = report.marketState || "";
+    ["#sStrip", "#statusbar"].forEach((sel) => {
+      const host = $(sel);
+      if (!host) return;
+      host.innerHTML = marketStripHTML(report, { state: state });
+      wireIdxStrip(host);
+    });
+  }
+
+  function wireIdxStrip(host) {
+    if (!host) return;
+    Array.prototype.forEach.call(host.querySelectorAll("[data-idx-tab]"), (btn) => {
+      btn.addEventListener("click", () => {
+        const t = btn.getAttribute("data-idx-tab");
+        if (!t || t === IDX_TAB) return;
+        IDX_TAB = t;
+        renderIdxStrip();
+      });
+    });
+    const more = host.querySelector("[data-pre-more]");
+    if (more) more.addEventListener("click", () => {
+      const n = host.querySelector(".pre-note");
+      if (!n) return;
+      const open = !n.classList.contains("open");
+      n.classList.toggle("open", open);
+      more.textContent = open ? "접기" : "전문 보기";
+      more.setAttribute("aria-expanded", String(open));
+    });
   }
 
   function renderSimpleStrip(report) {
     const box = $("#sStrip");
     if (!box) return;
     box.innerHTML = marketStripHTML(report, { state: report.marketState || "" });
+    wireIdxStrip(box);
   }
 
   /* ---------------- 세션 스위처 (심플·상세 공통) ----------------
