@@ -26742,7 +26742,8 @@ const REPORT_DATA = [
        아직 열지도 않은 시간대 문구('오늘 밤 NXT …')를 아침 장전에 내지 않는다. */
   function actionOf(s, us, hz, sh, sess, ln) {
     var sup = (ln && ln.stop != null) ? num(ln.stop) + "원" : "지지선";
-    var overheat = !!(hz && hz.over);   /* v1.45 — 회전율만이 아니라 RSI·급등률·경고까지 본 과열 */
+    var overheat = !!(hz && hz.over);
+    var dump = (s.chg != null && Number(s.chg) <= -7);   /* 급락 — 눌림이 아니라 무너진 자리 */   /* v1.45 — 회전율만이 아니라 RSI·급등률·경고까지 본 과열 */
 
     var head = (us.pct != null && us.pct <= -2);
     var tail = (us.pct != null && us.pct >= 1.5);
@@ -26757,7 +26758,8 @@ const REPORT_DATA = [
           (tail ? " (미 " + us.label + " " + ps1(us.pct) + " 순풍)" : "");
       }
       if (k === "reg") {
-        if (overheat) return "지금 추격 금지 — " + sup + " 확인 뒤 분할, 이탈이면 관망";
+        if (dump) return "급락 직후 — 반등 확인 전 진입 보류, " + sup + " 회복 뒤에";
+        if (overheat) return "추격 금지 — " + sup + " 확인 뒤 분할, 이탈이면 관망";
         if (head) return wind + " 역풍 — 지금 진입 보류, " + sup + " 확인 뒤 분할";
         return "눌림 분할 — " + sup + " 위에서만, 이탈이면 관망";
       }
@@ -26780,6 +26782,7 @@ const REPORT_DATA = [
         return "시초가 눌림에서만 소액 추매 — " + sup + " 위에서 분할";
       }
       if (k === "reg") {
+        if (dump) return "급락 직후 — 추매 없이 기존 물량 " + sup + " 이탈 여부부터";
         if (overheat) return "추매 없음 — 눌림을 기다립니다 (" + sup + " 확인)";
         if (head) return wind + " 역풍 — 추매 보류, " + sup + " 확인 뒤 분할";
         return sup + " 확인 뒤 소액 추매, 이탈이면 보류";
@@ -26797,21 +26800,25 @@ const REPORT_DATA = [
     }
 
     if (k === "pre") {
+      if (dump) return "급락 다음 날 — 시초가 회복 여부만 확인, 추가 매수 없이 " + sup + " 지켜보기";
       if (head) return "시초 갭 하방이면 " + sup + " 유지 여부부터 확인 — " + wind + " 역풍";
       if (overheat) return "시초가 갭 상방이면 일부 익절 검토 — 추가 매수는 없음";
       return "시초가 갭 확인 — " + sup + " 위면 그대로 유지";
     }
     if (k === "reg") {
+      if (dump) return "반등 확인 전 추가 매수 없이 " + sup + " 이탈이면 정리";
       if (overheat) return "반등은 분할 정리 기회 — " + sup + " 이탈이면 나머지도 정리";
       if (head) return "추가 매수 없이 보유 — " + wind + " 역풍, " + sup + " 지켜보기";
       return "보유 유지 — " + sup + " 위면 그대로, 이탈이면 일부 정리";
     }
     if (k === "post") {
+      if (dump) return "종가 회복 여부만 확인 — 추가 매수 없음, " + sup + " 아래면 정리 검토";
       if (overheat) return "일부 익절 검토 — 종가가 " + sup + " 위면 나머지는 보유";
       if (head) return "보유 유지 — 추가 매수 없이 밤 미장 방향만 확인";
       return "보유 유지 — 종가 " + sup + " 위 확인, 밤 미장 방향만 보기";
     }
     if (k === "nxt") {
+      if (dump) return "추가 매수 없이 — 다음 거래일 시초가 회복 여부만 확인";
       if (overheat) return "NXT 반등은 분할 정리 기회 — " + sup + " 이탈이면 다음 거래일 시초까지 관망";
       return "보유 유지 — 20:00 공시와 밤 미장 마감 방향만 확인";
     }
@@ -26951,11 +26958,14 @@ const REPORT_DATA = [
     var broken = (stop != null && price != null && price < stop);
     var head = (us.pct != null && us.pct <= -1.5);
     var tail = (us.pct != null && us.pct >= 1);
+    /* 급락 — 오늘 -7%↓ 또는 3거래일 -15%↓ (과열의 반대쪽. 눌림이 아니라 무너진 자리) */
+    var dump = (s.chg != null && Number(s.chg) <= -7) || (hz.d3 != null && hz.d3 <= -15);
+    var dumpTxt = "급락(오늘 " + pct(s.chg) + (hz.d3 != null ? " · 3거래일 " + ps1(hz.d3) : "") + ")";
     var q = pos === "hold" ? "지금 버틸까?" : pos === "entry" ? "지금 살까?" : "더 살까?";
     var flow = flowPhrase(s);
     var whyTxt = hz.why.length ? hz.why.join(" · ") : "";
     var overTxt = "단기 과열" + (whyTxt ? "(" + whyTxt + ")" : "");
-    var stopTxt = stop != null ? "<b>" + num(stop) + "원</b>" : "지지";
+    var stopTxt = stop != null ? "<b>" + num(stop) + "원</b>" : "오늘 저가";
     var usTxt = "미 " + esc(us.label) + " " + pct(us.pct);
 
     if (pos === "entry") {
@@ -26963,6 +26973,8 @@ const REPORT_DATA = [
         head: flow + " · " + stopTxt + " 아래 — 지지가 깨진 자리에 새로 사지 않습니다." };
       if (hz.over) return { q: q, tag: "관망·진입자제", tone: "amber",
         head: flow + " · " + overTxt + " — 추격 금지, 눌림 확인 뒤에만." };
+      if (dump) return { q: q, tag: "관망·진입자제", tone: "down",
+        head: flow + " · " + dumpTxt + " — 반등 확인 전에는 진입하지 않습니다." };
       if (head) return { q: q, tag: "관망·진입자제", tone: "amber",
         head: flow + " · " + usTxt + " 역풍 — 지지 확인 전 종배는 보류." };
       if (tail) return { q: q, tag: "진입 가능", tone: "up",
@@ -26975,6 +26987,8 @@ const REPORT_DATA = [
         head: flow + " · " + stopTxt + " 아래 — 추매 대신 기존 물량 정리 기준부터." };
       if (hz.over) return { q: q, tag: "관망·진입자제", tone: "amber",
         head: flow + " · " + overTxt + " — 추가 매수 없이 기존 물량만." };
+      if (dump) return { q: q, tag: "관망·진입자제", tone: "down",
+        head: flow + " · " + dumpTxt + " — 추매 없이 기존 물량 손절선부터." };
       if (head) return { q: q, tag: "관망·진입자제", tone: "amber",
         head: flow + " · " + usTxt + " 역풍 — 추매는 보류." };
       if (tail) return { q: q, tag: "진입 가능", tone: "up",
@@ -26986,10 +27000,12 @@ const REPORT_DATA = [
       head: flow + " · " + stopTxt + " 이탈 — 반등이 와도 정리 기준부터 지킵니다." };
     if (hz.over) return { q: q, tag: "주의·분할정리", tone: "amber",
       head: flow + " · " + overTxt + " — 반등은 분할 정리 쪽." };
+    if (dump) return { q: q, tag: "주의·분할정리", tone: "down",
+      head: flow + " · " + dumpTxt + " — 반등 확인 전 추가 매수 없이 " + stopTxt + "부터." };
     if (head) return { q: q, tag: "유지", tone: "amber",
       head: flow + " · " + usTxt + " 역풍 — 추가 매수 없이 " + stopTxt + "만 확인." };
     if (tail) return { q: q, tag: "유지", tone: "up",
-      head: flow + " · " + usTxt + " 순풍 — 지지 위면 그대로." };
+      head: flow + " · " + usTxt + " 순풍 — " + stopTxt + " 위면 그대로." };
     return { q: q, tag: "유지", tone: "slate",
       head: flow + " · 재료·수급 중립 — " + stopTxt + " 위면 그대로." };
   }
@@ -27022,7 +27038,9 @@ const REPORT_DATA = [
       bits.push("<b>" + num(res.v) + "원</b>" + (res.lab ? "(" + esc(res.lab) + ")" : "") +
         " 부근 " + (pos === "entry" ? "추격 금지" : "분할 매도"));
     }
-    if (!bits.length) bits.push("위쪽 유효 저항 없음 — 신고가 부근, 추격 대신 분할");
+    if (!bits.length) bits.push(ln.all.length
+      ? "위쪽 유효 저항 없음 — 신고가 부근, 추격 대신 분할"
+      : "일봉이 없어 저항을 계산하지 못했습니다 — 오늘 고가만 확인");
     return '<div class="dxs-line cut"><span class="k">🔴 정리 · 경계 기준</span><p>' + bits.join(" · ") + "</p></div>";
   }
   /* ---------- render ---------- */
