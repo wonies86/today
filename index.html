@@ -88,6 +88,21 @@
        · 2026-12-08 v1.42 — admin.html `🧵 스레드` 탭이 Supabase `admin_get_threads` RPC(최근 14일)로
          스레드를 읽는다 — 공개 data.json 에 threads 가 빠진 뒤(v1.38) 비어 보이던 것을 복구.
          (이 페이지의 관리자 스레드 모드는 그대로)
+       · 2026-12-08 v1.45 — `진단` 카드를 '채팅 요약처럼 1초에 읽히는 카드'로 다시 짰다.
+         (1) 과열 판정 — 회전율 하나 대신 RSI(리포트 값 → 없으면 일봉 14일 계산) · 3·5거래일 급등률 ·
+             KRX 경고 문구(featuredStocks 배지·사유, investorNews 키워드)를 같이 본다. RSI 70↑ ·
+             3거래일 +25%↑ · 경고 문구가 있으면 '과열 / 경고·과열'로 판정하고 추격 금지를 적는다.
+         (2) 첫 화면 = 신호등 결론(유지 / 주의·분할정리 / 관망·진입자제 / 진입 가능) + 사람 말투 1~2줄 +
+             '지금 대응' 한 줄 + 근거 3줄(오늘 흐름 · 수급·과열 · 업종·미장) + 기준선 2칸(버팀 / 정리).
+             세부 지표·미장↔국장 막대·지지저항 전체·실전 체크 3은 `<details>` 로 접었다.
+         (3) 상단 판정과 하단 '내 상황' 카드가 같은 결론을 두 번 적던 중복 제거 — 결론은 한 곳뿐이다.
+         (4) 체크 머리글 '20:00 실전 체크 · 장 마감 전' 하드코딩 제거 — 장 구간별 시각·이름
+             (장전 09:00 / 장중 15:30 / 장후 18:00 / NXT 20:00 / 야간 익일 09:00).
+         (5) 지지·저항을 현재가 기준으로 다시 가른다 — 현재가 위만 저항, 아래만 지지.
+             넘어선 값(현재가 11,070원인데 저항 10,940원)은 지지로 옮겨 계산한다.
+         (6) 미장 매핑 — IT서비스 → 하이퍼스케일러 억지 매핑을 빼고, 보안·인증 키워드 종목은
+             미 '보안' 섹터로 본다(한국정보인증이 미 하이퍼스케일러 '+1.6% 순풍'으로 뜨던 문제).
+         (7) 장중에는 일봉 마지막 봉 종가 대신 현재가로 '고가 대비'를 계산한다(11,070원 / -6.3%).
          (2026-11-28 숨은 탭 · 2026-11-29 쿠폰별 권한 · 2026-12-05 진단 신설·스레드 관리자 전용 · 진단 전체 공개 · 진단 노출 스위치) */
     var allowSc = false, allowTh = false, allowDg = true, appP = null;
     var admOn = false;
@@ -5947,6 +5962,64 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   .dx-ab{margin:4px 0 0;font-size:10.5px;font-weight:800;color:var(--ink);line-height:1.5;letter-spacing:-.025em}
   .dx-an{margin:4px 0 0;font-size:8.5px;font-weight:700;color:var(--mute);line-height:1.45;letter-spacing:-.02em}
 
+  /* ---- v1.45 (2026-12-08) 1초 요약 — 결론 1줄 + 근거 3줄 + 기준선 2칸 ----
+     · 첫 화면은 이 세 덩어리만. 세부 지표(3축·막대·지지저항 전체·실전 체크)는 <details> 로 접는다.
+     · 신호등 4색: 유지(up) · 주의·분할정리(amber·down) · 관망·진입자제(down) · 진입 가능(up) */
+  .dxs-hero{padding:11px 11px 10px;border-bottom:1px solid var(--line-2);
+    background:linear-gradient(135deg,rgba(139,92,246,.14),transparent 70%)}
+  .dxs-hero.up{background:linear-gradient(135deg,var(--up-soft),transparent 72%)}
+  .dxs-hero.amber{background:linear-gradient(135deg,var(--amber-soft),transparent 72%)}
+  .dxs-hero.down{background:linear-gradient(135deg,var(--down-soft),transparent 74%)}
+  .dxs-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .dxs-pos{flex:0 0 auto;padding:1px 6px;border-radius:5px;background:var(--violet);color:#fff;
+    font-size:8px;font-weight:900;letter-spacing:-.02em;white-space:nowrap}
+  .dxs-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:8px;
+    font-size:12px;font-weight:900;letter-spacing:-.035em;white-space:nowrap}
+  .dxs-badge i{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:currentColor;
+    box-shadow:0 0 0 3px rgba(0,0,0,.06)}
+  .dxs-badge.up{background:var(--up-soft);color:var(--up)}
+  .dxs-badge.amber{background:var(--amber-soft);color:var(--amber)}
+  .dxs-badge.down{background:var(--down-soft);color:var(--down)}
+  .dxs-badge.slate{background:var(--slate-soft);color:var(--slate)}
+  .dxs-q{margin-left:auto;font-size:9px;font-weight:800;color:var(--mute);letter-spacing:-.02em}
+  .dxs-head{margin:7px 0 0;font-size:13px;font-weight:850;line-height:1.45;letter-spacing:-.035em;
+    color:var(--ink);word-break:keep-all}
+  .dxs-head b{font-weight:900;font-variant-numeric:tabular-nums}
+  .dxs-todo{margin:6px 0 0;padding:5px 8px;border-radius:8px;border:1px solid var(--line-2);
+    background:var(--card);font-size:10px;font-weight:800;color:var(--ink-2);line-height:1.45;
+    letter-spacing:-.025em}
+  .dxs-todo b{color:var(--violet);font-weight:900;margin-right:3px}
+
+  .dxs-3{list-style:none;margin:0;padding:8px 11px 0;display:grid;gap:6px}
+  .dxs-3 li{display:grid;grid-template-columns:50px minmax(0,1fr);gap:8px;align-items:baseline}
+  .dxs-3 .k{font-size:8.5px;font-weight:900;color:var(--mute);letter-spacing:-.03em;line-height:1.6}
+  .dxs-3 .v{font-size:10px;font-weight:750;color:var(--ink-2);line-height:1.45;letter-spacing:-.025em;
+    word-break:keep-all}
+  .dxs-3 .v b{font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+  .dxs-3 .v b.up{color:var(--up)}.dxs-3 .v b.down{color:var(--down)}.dxs-3 .v b.flat{color:var(--mute)}
+  .dxs-3 .v b.dxs-hot{color:var(--down)}
+
+  .dxs-lines{display:grid;gap:6px;padding:10px 11px 0}
+  .dxs-line{padding:8px 10px 9px;border-radius:11px;border:1px solid var(--line-3);background:var(--card)}
+  .dxs-line.hold{background:linear-gradient(135deg,var(--up-soft),var(--card) 84%)}
+  .dxs-line.cut{background:linear-gradient(135deg,var(--down-soft),var(--card) 84%)}
+  .dxs-line .k{display:block;font-size:8.5px;font-weight:900;letter-spacing:-.02em}
+  .dxs-line.hold .k{color:var(--up)}
+  .dxs-line.cut .k{color:var(--down)}
+  .dxs-line p{margin:3px 0 0;font-size:11px;font-weight:800;line-height:1.45;letter-spacing:-.03em;
+    color:var(--ink);word-break:keep-all}
+  .dxs-line p b{font-weight:900;font-variant-numeric:tabular-nums}
+  .dxs-line.hold p b{color:var(--up)}
+  .dxs-line.cut p b{color:var(--down)}
+
+  .dxs-more{margin:11px 11px 0;border-top:1px dashed var(--line-2)}
+  .dxs-more > summary{list-style:none;display:flex;align-items:center;gap:5px;padding:9px 0 8px;
+    font-size:9.5px;font-weight:900;color:var(--mute);letter-spacing:-.02em;cursor:pointer}
+  .dxs-more > summary::-webkit-details-marker{display:none}
+  .dxs-more > summary::after{content:"▾";margin-left:auto;font-size:9px;opacity:.8}
+  .dxs-more[open] > summary{color:var(--violet)}
+  .dxs-more[open] > summary::after{content:"▴"}
+  .dxs-more .dx-prac{border-top:1px dashed var(--line-2);margin-top:3px}
   @media (min-width:641px){
     .dx-ch{width:96px}
     .dx-lr{grid-template-columns:96px minmax(0,1fr) 50px}
@@ -6970,7 +7043,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.44 · 2026.12.08<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.45 · 2026.12.08<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -26155,10 +26228,10 @@ const REPORT_DATA = [
   function chartDay() {
     if (!CH.data) return null;
     var want = (SRC && SRC.date) || D.date;
-    if (want && CH.data[want]) return CH.data[want];
+    if (want && CH.data[want]) { CH.key = want; return CH.data[want]; }
     var day = null;
     var ks = Object.keys(CH.data).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k); }).sort();
-    for (var i = 0; i < ks.length; i++) if (ks[i] <= (want || "9999")) day = CH.data[ks[i]];
+    for (var i = 0; i < ks.length; i++) if (ks[i] <= (want || "9999")) { day = CH.data[ks[i]]; CH.key = ks[i]; }
     return day;
   }
   function chartBars(s) {
@@ -26192,12 +26265,20 @@ const REPORT_DATA = [
       var b = chartBar(s);
       if (b) {
         lv = b; close = b.close; basis = "종가";
+        /* 오늘 봉이면 그 봉의 종가는 장중 스냅샷값이다 — 현재가와 갈리지 않게 현재가로 바꾼다(v1.45) */
+        var sk = sessionOf().k;
+        if (CH.key && CH.key === ((SRC && SRC.date) || D.date) &&
+            (sk === "pre" || sk === "reg" || sk === "post") &&
+            s.price != null && !isNaN(Number(s.price))) {
+          close = Number(s.price); basis = "현재가";
+        }
         /* 기준가는 리포트 등락률에서 되돌려 잡는다 — 머리말 -5.57%와 일봉 -5.10%가 갈리지 않게 */
         prev = (s.chg && s.chg !== 0) ? close / (1 + s.chg / 100) : b.prevClose;
       }
     }
     if (!lv || !close || !lv.high) return null;
     return {
+      open: lv.open != null ? lv.open : null,
       high: lv.high, low: lv.low, close: close, prev: prev, basis: basis,
       fromHigh: (close / lv.high - 1) * 100,
       peak: prev ? (lv.high / prev - 1) * 100 : null,
@@ -26407,9 +26488,14 @@ const REPORT_DATA = [
   /* ---------- US reference ---------- */
   var SECMAP = {
     "반도체": "SOX", "전자장비": "파운드리·장비", "소프트웨어": "보안·양자암호",
-    "IT서비스": "하이퍼스케일러", "통신장비": "보안·양자암호", "제약": "헬스케어·바이오",
+    "통신장비": "보안·양자암호", "제약": "헬스케어·바이오",
     "헬스케어": "헬스케어·바이오", "자동차": "소비재·음식료"
   };
+  /* v1.45 — IT서비스 → 하이퍼스케일러 매핑을 뺐다. 한국정보인증처럼 'IT서비스'로 분류된
+     보안·인증 종목이 미 하이퍼스케일러(+1.6%)를 순풍으로 달고 '지지 위면 그대로'가 되던 원인.
+     보안·인증 글자가 잡히면 미 '보안' 섹터로 보고, 아니면 대응 업종 없음(나스닥)으로 둔다. */
+  var SEC_KW = /보안|인증|사이버|해킹|pqc|암호|제로트러스트|망분리|백신|방화벽/i;
+  var QNT_KW = /양자|quantum/i;
   /* 리포트의 미장 업종 이름과 data.json 섹터 키가 다를 때 실제 키를 찾는다(v1.37) */
   var SECALIAS = {
     "보안·양자암호": ["보안", "양자컴퓨팅"],
@@ -26426,11 +26512,15 @@ const REPORT_DATA = [
     return null;
   }
   function usRef(s) {
-    var blob = [s.sector, s.wl && s.wl.sector, s.wl && s.wl.why, s.feat && s.feat.reason]
-      .join(" ").toLowerCase();
+    var blob = [s.name, s.sector, s.wl && s.wl.sector, s.wl && s.wl.why, s.feat && s.feat.reason,
+      s.feat && s.feat.badge].join(" ").toLowerCase();
     var base;
-    if (/보안|pqc|양자|암호/.test(blob) && USX["보안·양자암호"]) {
-      base = { key: "보안·양자암호", label: "보안·양자암호", pct: USX["보안·양자암호"].avgPct };
+    var secKey = usSector("보안·양자암호");
+    if (QNT_KW.test(blob) && USX["양자컴퓨팅"]) {
+      base = { key: "양자컴퓨팅", label: "양자컴퓨팅", pct: USX["양자컴퓨팅"].avgPct };
+    } else if (SEC_KW.test(blob) && secKey) {
+      /* 미 이름이 '보안·양자암호'가 아니라 '보안'인 날도 있다 — usSector 별칭으로 실제 키를 찾는다 */
+      base = { key: secKey, label: "보안", pct: USX[secKey].avgPct };
     } else {
       var want = SECMAP[s.sector] || null;
       var key = usSector(want);
@@ -26465,21 +26555,71 @@ const REPORT_DATA = [
     });
   }
 
-  /* ---------- heat ---------- */
+  /* ---------- 과열 · 경고 판정 (v1.45) ----------
+     · 회전율 하나로만 보던 판정을 RSI · 3·5거래일 급등률 · KRX 경고 문구까지 넓혔다.
+       (한국정보인증 = RSI 88 · 이틀 상한가인데 '과열도: 보통 · 순풍 — 지지 위면 그대로'가 나오던 자리)
+     · RSI: 리포트 기술 지표에 있으면 그 값, 없으면 일봉 종가로 14일 RSI 를 직접 계산한다.
+       일봉이 모자라면 null — 숫자를 지어내지 않는다.
+     · KRX 경고는 data.json 에 적힌 문구만 읽는다(featuredStocks 배지·사유, watchlist 사유,
+       investorNews 키워드). 데이터에 없으면 '경고 없음'이지 추정해서 붙이지 않는다. */
+  var KRX_RE = /투자경고|투자주의|단기과열|경고예고|위탁증거금|매매거래정지|거래정지/;
+  function rsiOf(s) {
+    if (s.wl && s.wl.technical && s.wl.technical.signals) {
+      var r0 = null;
+      s.wl.technical.signals.forEach(function (x) {
+        if (r0 == null && /RSI/.test(x.k)) r0 = parseFloat(String(x.v).replace(/[^\d.]/g, ""));
+      });
+      if (r0 != null && !isNaN(r0)) return r0;
+    }
+    var arr = chartBars(s);
+    if (!arr || arr.length < 16) return null;
+    var n = 14, gain = 0, loss = 0, i;
+    for (i = arr.length - n; i < arr.length; i++) {
+      var d = arr[i][3] - arr[i - 1][3];
+      if (d >= 0) gain += d; else loss -= d;
+    }
+    if (!loss) return 100;
+    return Math.round((100 - 100 / (1 + gain / loss)) * 10) / 10;
+  }
+  /* 급등률 — 오늘(장중이면 현재가)을 3·5거래일 전 종가와 비교 */
+  function surgeOf(s) {
+    var arr = chartBars(s);
+    if (!arr || arr.length < 5) return { d3: null, d5: null };
+    var last = (s.price != null && !isNaN(Number(s.price))) ? Number(s.price) : arr[arr.length - 1][3];
+    var c3 = arr[arr.length - 4] ? arr[arr.length - 4][3] : null;
+    var c5 = arr[arr.length - 6] ? arr[arr.length - 6][3] : null;
+    return { d3: c3 ? (last / c3 - 1) * 100 : null, d5: c5 ? (last / c5 - 1) * 100 : null };
+  }
+  function krxOf(s) {
+    var words = [];
+    function scan(t) {
+      var m = String(t == null ? "" : t).match(KRX_RE);
+      if (m && words.indexOf(m[0]) < 0) words.push(m[0]);
+    }
+    scan(s.feat && s.feat.badge); scan(s.feat && s.feat.reason);
+    scan(s.wl && s.wl.badge); scan(s.wl && s.wl.why);
+    scan(s.wl && s.wl.technical && s.wl.technical.checkpoint);
+    var iv = (D && D.investorNews && D.investorNews.stocks) ? D.investorNews.stocks[s.code] : null;
+    if (iv) (iv.keywords || []).forEach(scan);
+    return { on: words.length > 0, words: words };
+  }
   function heatOf(s) {
     var t = s.turn;
     if (s.wl && s.wl.turnoverPct != null) t = s.wl.turnoverPct;
-    var rsi = null;
-    if (s.wl && s.wl.technical && s.wl.technical.signals) {
-      s.wl.technical.signals.forEach(function (x) {
-        if (/RSI/.test(x.k)) rsi = parseFloat(String(x.v).replace(/[^\d.]/g, ""));
-      });
-    }
-    var label = "낮음", tone = "slate";
-    if (t >= 50) { label = "매우 높음"; tone = "amber"; }
-    else if (t >= 25) { label = "높음"; tone = "amber"; }
-    else if (t >= 10) { label = "보통"; tone = "slate"; }
-    return { pct: t, rsi: rsi, label: label, tone: tone };
+    var rsi = rsiOf(s), sg = surgeOf(s), kx = krxOf(s);
+    var why = [], over = false;
+    if (kx.on) { over = true; why.push(kx.words.join("·")); }
+    if (rsi != null && rsi >= 70) { over = true; why.push("RSI " + rsi); }
+    if (sg.d3 != null && sg.d3 >= 25) { over = true; why.push("3거래일 " + ps1(sg.d3)); }
+    else if (sg.d5 != null && sg.d5 >= 40) { over = true; why.push("5거래일 " + ps1(sg.d5)); }
+    if (t != null && t >= 50) { over = true; why.push("회전 " + p1(t)); }
+    var label, tone;
+    if (kx.on) { label = "경고·과열"; tone = "down"; }
+    else if (over) { label = "과열"; tone = "down"; }
+    else if ((rsi != null && rsi >= 60) || (sg.d3 != null && sg.d3 >= 15) || (t != null && t >= 25)) { label = "주의"; tone = "amber"; }
+    else if (t != null && t >= 10) { label = "보통"; tone = "slate"; }
+    else { label = "낮음"; tone = "slate"; }
+    return { pct: t, rsi: rsi, d3: sg.d3, d5: sg.d5, kx: kx, over: over, why: why, label: label, tone: tone };
   }
 
   /* ---------- verdict ---------- */
@@ -26527,7 +26667,7 @@ const REPORT_DATA = [
   }
 
   /* ---------- 실전 체크 3 ---------- */
-  function pracHTML(s, us, hz, sh) {
+  function pracHTML(s, us, hz, sh, sess) {
     var items = [];
 
     /* ① 윗꼬리 · 단기 과열 */
@@ -26578,7 +26718,17 @@ const REPORT_DATA = [
         " 시초가. 시초 갭은 " + (fri ? "월요일" : "다음 날") + " 09:00에 확인"
     });
 
-    return '<div class="dx-prac"><div class="dx-ph"><span class="tm">20:00</span>실전 체크 · 장 마감 전' +
+    /* v1.45 — 20:00 하드코딩 제거. 지금 장 구간에 맞는 체크 시각·이름을 쓴다
+       (장중 10:15 인데 '20:00 실전 체크 · 장 마감 전'이 뜨던 문제). */
+    var TM = {
+      pre: ["09:00", "개장 전 체크"],
+      reg: ["15:30", "정규장 마감 전 체크"],
+      post: ["18:00", "NXT 전 체크"],
+      nxt: ["20:00", "NXT 마감 전 체크"],
+      night: ["익일 09:00", "개장 전 체크"]
+    };
+    var tm = TM[(sess && sess.k) || "reg"] || TM.reg;
+    return '<div class="dx-prac"><div class="dx-ph"><span class="tm">' + tm[0] + "</span>" + tm[1] +
       '<b class="dx-cnt" id="dxCkCnt">0/3</b></div>' +
       items.map(function (it) {
         return '<label class="dx-ck dx-pi"><input type="checkbox" data-dxck><span>' +
@@ -26590,10 +26740,10 @@ const REPORT_DATA = [
   /* ---------- 내 상황 액션 ----------
      · 시간대(장전/장중/장후/NXT/야간)와 미장 방향(역풍 -2%↓ / 순풍 +1.5%↑)을 같이 본다(v1.37).
        아직 열지도 않은 시간대 문구('오늘 밤 NXT …')를 아침 장전에 내지 않는다. */
-  function actionOf(s, us, hz, sh, sess, lv) {
-    var level = tokenOf(lv && lv.sup);
-    var sup = level ? level + " 지지" : "5일 저점 지지";
-    var overheat = (hz.pct >= 40) || (sh && sh.fromHigh <= -8);
+  function actionOf(s, us, hz, sh, sess, ln) {
+    var sup = (ln && ln.stop != null) ? num(ln.stop) + "원" : "지지선";
+    var overheat = !!(hz && hz.over);   /* v1.45 — 회전율만이 아니라 RSI·급등률·경고까지 본 과열 */
+
     var head = (us.pct != null && us.pct <= -2);
     var tail = (us.pct != null && us.pct >= 1.5);
     var wind = "미 " + us.label + " " + ps1(us.pct);
@@ -26630,7 +26780,7 @@ const REPORT_DATA = [
         return "시초가 눌림에서만 소액 추매 — " + sup + " 위에서 분할";
       }
       if (k === "reg") {
-        if (overheat) return "추매 없음 — 지금은 눌림을 기다립니다 (" + sup + " 확인)";
+        if (overheat) return "추매 없음 — 눌림을 기다립니다 (" + sup + " 확인)";
         if (head) return wind + " 역풍 — 추매 보류, " + sup + " 확인 뒤 분할";
         return sup + " 확인 뒤 소액 추매, 이탈이면 보류";
       }
@@ -26652,7 +26802,7 @@ const REPORT_DATA = [
       return "시초가 갭 확인 — " + sup + " 위면 그대로 유지";
     }
     if (k === "reg") {
-      if (overheat) return "추가 매수 없이 보유 — " + sup + " 유지 여부만 확인, 이탈이면 관망";
+      if (overheat) return "반등은 분할 정리 기회 — " + sup + " 이탈이면 나머지도 정리";
       if (head) return "추가 매수 없이 보유 — " + wind + " 역풍, " + sup + " 지켜보기";
       return "보유 유지 — " + sup + " 위면 그대로, 이탈이면 일부 정리";
     }
@@ -26662,65 +26812,219 @@ const REPORT_DATA = [
       return "보유 유지 — 종가 " + sup + " 위 확인, 밤 미장 방향만 보기";
     }
     if (k === "nxt") {
-      if (overheat) return "추가 매수 없이 보유 — " + sup + " 유지 여부만 확인, 이탈 시 다음 거래일 시초까지 관망";
+      if (overheat) return "NXT 반등은 분할 정리 기회 — " + sup + " 이탈이면 다음 거래일 시초까지 관망";
       return "보유 유지 — 20:00 공시와 밤 미장 마감 방향만 확인";
     }
     return "야간은 판단하지 않습니다 — 다음 거래일 시초가와 미장 마감 확인";
   }
 
-  /* ---------- 행동 판정 배지·1줄 결론 (카드 상단) ----------
-     · 상단 `종목 검색`(시세·차트·뉴스)과 달리 여기는 '지금 살까/버틸까/손절할까'만 답한다.
-     · 과열·미장 방향·5일 저점 이탈을 같이 보고 결론을 하나로 떨어뜨린다. */
-  function callOf(us, hz, sh, lv, s) {
-    var overheat = (hz.pct >= 40) || (sh && sh.fromHigh <= -8);
-    var head = (us.pct != null && us.pct <= -2);
-    var tail = (us.pct != null && us.pct >= 1.5);
-    var floor = lv ? (lv.low != null ? lv.low : firstNum(lv.sup)) : null;
-    var price = (s && s.price != null) ? Number(s.price) : null;
-    var broken = (floor != null && price != null && price < floor);
+  /* ---------- 1초 요약 — 결론·근거·기준선 (v1.45) ----------
+     · 카드 첫 화면: 신호등 결론 1개 + 근거 3줄 + 기준선 2칸. 나머지는 <details> 로 접는다.
+     · 숫자는 전부 화면 데이터에서만 가져오고, 없는 값은 문장에서 뺀다. */
+  function todayBarOf(s) {
+    var arr = chartBars(s);
+    return (arr && arr.length) ? arr[arr.length - 1] : null;
+  }
+  /* 오늘 흐름 — 시가·저가·현재가만으로 한 줄 (없는 값은 건너뛴다) */
+  function flowPhrase(s) {
+    var b = todayBarOf(s);
+    var p = (s.price != null && !isNaN(Number(s.price))) ? Number(s.price) : (b ? b[3] : null);
+    if (p == null) return "시세 없음";
+    if (!b) return "현재 <b>" + num(p) + "원</b>";
+    var open = b[0], lo = b[2];
+    if (open != null && lo != null && p >= open) {
+      return "저점 <b>" + num(lo) + "원</b> 찍고 시가(<b>" + num(open) + "원</b>) " +
+        (open && p > open * 1.003 ? "위 회복" : "부근 회복");
+    }
+    if (open != null) return "시가 <b>" + num(open) + "원</b> 아래" + (lo != null ? " — 저점 <b>" + num(lo) + "원</b>" : "");
+    return "현재 <b>" + num(p) + "원</b>";
+  }
+  function flowOf(s, sh) {
+    var bits = [flowPhrase(s)];
+    if (sh && sh.high) bits.push("고가 " + num(sh.high) + "원 대비 <b>" + ps1(sh.fromHigh) + "</b>");
+    if (s.value) bits.push("대금 <b>" + eok(s.value) + "</b>");
+    return bits.join(" · ");
+  }
+  /* 종목 수급 — 리포트 사유에 적힌 외인/기관 문구만 (없으면 '표기 없음') */
+  function supplyOf(s) {
+    var txt = [s.feat && s.feat.reason, s.wl && s.wl.why].filter(Boolean).join(" · ");
+    var m = txt.match(/(?:외국인|외인|기관)[^—,]{0,26}/);
+    return m ? m[0].replace(/\s+$/, "") : null;
+  }
+  function heatLine(s, hz) {
+    var sp = supplyOf(s);
+    var bits = [sp ? "<b>" + esc(sp) + "</b>" : "종목 수급 표기 없음"];
+    if (hz.rsi != null) bits.push("RSI <b>" + hz.rsi + "</b>");
+    if (hz.d3 != null) bits.push("3거래일 <b>" + ps1(hz.d3) + "</b>");
+    else if (hz.d5 != null) bits.push("5거래일 <b>" + ps1(hz.d5) + "</b>");
+    if (hz.pct != null && hz.pct >= 0.1) bits.push("회전 " + p1(hz.pct));
+    var lab = (hz.tone === "down") ? '<b class="dxs-hot">' + esc(hz.label) + "</b>" : esc(hz.label);
+    return bits.join(" · ") + " — " + lab;
+  }
+  function relWord(us, krT) {
+    if (us.pct == null || krT == null) return "";
+    if (us.pct >= 0.5 && krT >= 0.5) return "같은 방향";
+    if (us.pct <= -0.5 && krT <= -0.5) return "같이 밀림";
+    if (us.pct <= -0.5 && krT >= 0.5) return "미장 역풍 속 국장은 버팀";
+    if (us.pct >= 0.5 && krT <= -0.5) return "미장 순풍에도 국장은 밀림";
+    return "방향 엇갈림";
+  }
+  function secLine(s, us, krT) {
+    var bits = ["국 " + esc(s.sector || "업종") + ' <b class="' + cls(krT) + '">' + pct(krT) + "</b>",
+      "미 " + esc(us.label) + ' <b class="' + cls(us.pct) + '">' + pct(us.pct) + "</b>"];
+    var w = relWord(us, krT);
+    return bits.join(" · ") + (w ? " — " + w : "");
+  }
+
+  /* ---------- 지지 · 저항 — 현재가 기준으로 다시 가른다 ----------
+     · 리포트 문장에는 '10,940원(12/7 종가)'처럼 이미 넘어선 값이 저항에 들어 있다.
+       그대로 쓰면 현재가 11,070원인데 저항이 10,940원으로 뜬다(사용자가 짚은 버그).
+     · 현재가 아래면 지지, 위면 저항으로만 쓰고, 넘어선 자리는 지지 쪽으로 넘겨 계산한다. */
+  function techLevels(txt) {
+    var out = [];
+    String(txt == null ? "" : txt).split("·").forEach(function (part) {
+      var m = String(part).match(/([\d][\d,]{2,})\s*원/);
+      if (!m) return;
+      var lab = (String(part).match(/\(([^)]*)\)/) || [])[1] || "";
+      out.push({ v: numOf(m[1]), lab: lab });
+    });
+    return out;
+  }
+  function maOf(arr, n, k) {
+    if (!arr || arr.length < n) return null;
+    var sum = 0;
+    for (var i = arr.length - n; i < arr.length; i++) sum += Number(arr[i][k]);
+    return sum / n;
+  }
+  function levelCands(s, lv) {
+    var out = [], seen = {};
+    function add(v, lab) {
+      if (v == null || isNaN(v) || v <= 0) return;
+      var k = Math.round(v);
+      if (seen[k]) { if (!seen[k].lab && lab) seen[k].lab = lab; return; }
+      var o = { v: Number(v), lab: lab || "" };
+      seen[k] = o; out.push(o);
+    }
+    var b = todayBarOf(s);
+    if (b) { add(b[2], "오늘 저가"); add(b[0], "오늘 시가"); add(b[1], "오늘 고가"); }
+    if (lv) {
+      techLevels(lv.sup).forEach(function (x) { add(x.v, x.lab); });
+      techLevels(lv.res).forEach(function (x) { add(x.v, x.lab); });
+    }
+    var arr = chartBars(s);
+    if (arr && arr.length >= 5) {
+      var lo5 = null, hi20 = null;
+      arr.slice(-5).forEach(function (x) { if (lo5 == null || x[2] < lo5) lo5 = x[2]; });
+      arr.slice(-20).forEach(function (x) { if (hi20 == null || x[1] > hi20) hi20 = x[1]; });
+      add(lo5, "5일 저점");
+      add(hi20, arr.length >= 20 ? "20일 고점" : arr.length + "일 고점");
+      add(maOf(arr, 20, 3), "20일선");
+    }
+    return out;
+  }
+  function linesOf(s, lv) {
+    var price = (s.price != null && !isNaN(Number(s.price))) ? Number(s.price) : null;
+    var cands = levelCands(s, lv);
+    var out = { sups: [], ress: [], stop: null, res: null, all: cands, src: lv ? lv.src : "일봉 실측" };
+    if (price == null) return out;
+    out.sups = cands.filter(function (x) { return x.v < price * 0.9995; })
+      .sort(function (a, b) { return b.v - a.v; });
+    out.ress = cands.filter(function (x) { return x.v > price * 1.0005; })
+      .sort(function (a, b) { return a.v - b.v; });
+    var b = todayBarOf(s);
+    if (b && b[2] != null && b[2] < price * 0.9995) out.stop = b[2];
+    else if (out.sups.length) out.stop = out.sups[0].v;
+    out.res = out.ress.length ? out.ress[0] : null;
+    return out;
+  }
+  function labOf(ln, v) {
+    if (v == null) return "";
+    for (var i = 0; i < ln.all.length; i++) if (Math.abs(ln.all[i].v - v) < 0.6) return ln.all[i].lab;
+    return "";
+  }
+
+  /* ---------- 결론 — 신호등 4가지 ----------
+     유지 / 주의·분할정리 / 관망·진입자제 / 진입 가능. 포지션(보유·종배·추매)에 따라 같은 자리도 다르게 말한다. */
+  function guideOf(s, us, hz, sh, ln) {
+    var price = (s.price != null && !isNaN(Number(s.price))) ? Number(s.price) : null;
+    var stop = (ln && ln.stop != null) ? ln.stop : null;
+    var broken = (stop != null && price != null && price < stop);
+    var head = (us.pct != null && us.pct <= -1.5);
+    var tail = (us.pct != null && us.pct >= 1);
     var q = pos === "hold" ? "지금 버틸까?" : pos === "entry" ? "지금 살까?" : "더 살까?";
-    var lvTxt = floor != null ? num(floor) + "원" : null;
+    var flow = flowPhrase(s);
+    var whyTxt = hz.why.length ? hz.why.join(" · ") : "";
+    var overTxt = "단기 과열" + (whyTxt ? "(" + whyTxt + ")" : "");
+    var stopTxt = stop != null ? "<b>" + num(stop) + "원</b>" : "지지";
+    var usTxt = "미 " + esc(us.label) + " " + pct(us.pct);
 
     if (pos === "entry") {
-      if (broken) return { q: q, a: "진입 관망", tone: "down", line: (lvTxt || "5일 저점") + " 아래 — 지지가 깨진 자리에 새로 사지 않습니다." };
-      if (head) return { q: q, a: "진입 보류", tone: "amber", line: "미 " + esc(us.label) + " " + pct(us.pct) + " 역풍 — 지지 확인 전 종배는 보류." };
-      if (overheat) return { q: q, a: "추격 금지", tone: "amber", line: "과열권(회전 " + p1(hz.pct) + ") — 눌림에서만 분할, 추격 없음." };
-      if (tail) return { q: q, a: "분할 진입", tone: "up", line: "미 " + esc(us.label) + " " + pct(us.pct) + " 순풍 — 지지 확인 뒤 분할." };
-      return { q: q, a: "눌림 대기", tone: "slate", line: "재료는 중립 — " + (lvTxt || "5일 저점") + " 확인 뒤 분할." };
+      if (broken) return { q: q, tag: "관망·진입자제", tone: "down",
+        head: flow + " · " + stopTxt + " 아래 — 지지가 깨진 자리에 새로 사지 않습니다." };
+      if (hz.over) return { q: q, tag: "관망·진입자제", tone: "amber",
+        head: flow + " · " + overTxt + " — 추격 금지, 눌림 확인 뒤에만." };
+      if (head) return { q: q, tag: "관망·진입자제", tone: "amber",
+        head: flow + " · " + usTxt + " 역풍 — 지지 확인 전 종배는 보류." };
+      if (tail) return { q: q, tag: "진입 가능", tone: "up",
+        head: flow + " · " + usTxt + " 순풍 + " + stopTxt + " 위 — 분할 진입 자리." };
+      return { q: q, tag: "관망·진입자제", tone: "slate",
+        head: flow + " · 재료는 중립 — " + stopTxt + " 확인 뒤 분할." };
     }
     if (pos === "add") {
-      if (broken) return { q: q, a: "추매 금지", tone: "down", line: (lvTxt || "5일 저점") + " 아래 — 추가 매수 대신 기존 물량 손절선부터." };
-      if (head) return { q: q, a: "추매 보류", tone: "amber", line: "미 " + esc(us.label) + " " + pct(us.pct) + " 역풍 — 추가 매수는 보류." };
-      if (overheat) return { q: q, a: "추매 보류", tone: "amber", line: "과열권(회전 " + p1(hz.pct) + ") — 추가 매수 없이 기존 물량만." };
-      if (tail) return { q: q, a: "분할 추매", tone: "up", line: "미 " + esc(us.label) + " " + pct(us.pct) + " 순풍 — " + (lvTxt || "지지") + " 확인 뒤 분할." };
-      return { q: q, a: "추매 신중", tone: "slate", line: "재료는 중립 — " + (lvTxt || "5일 저점") + " 확인 뒤 소액으로." };
+      if (broken) return { q: q, tag: "관망·진입자제", tone: "down",
+        head: flow + " · " + stopTxt + " 아래 — 추매 대신 기존 물량 정리 기준부터." };
+      if (hz.over) return { q: q, tag: "관망·진입자제", tone: "amber",
+        head: flow + " · " + overTxt + " — 추가 매수 없이 기존 물량만." };
+      if (head) return { q: q, tag: "관망·진입자제", tone: "amber",
+        head: flow + " · " + usTxt + " 역풍 — 추매는 보류." };
+      if (tail) return { q: q, tag: "진입 가능", tone: "up",
+        head: flow + " · " + usTxt + " 순풍 + " + stopTxt + " 위 — 소액 분할 추매." };
+      return { q: q, tag: "관망·진입자제", tone: "slate",
+        head: flow + " · 재료는 중립 — " + stopTxt + " 확인 뒤 소액으로." };
     }
-    if (broken) return { q: q, a: "손절 검토", tone: "down", line: (lvTxt || "5일 저점") + " 아래 — 손절 기준을 먼저 정합니다." };
-    if (overheat && (head || hz.pct >= 40)) return { q: q, a: "일부 정리", tone: "amber", line: (head ? "과열 + 미장 역풍" : "회전 과열(" + p1(hz.pct) + ")") + " — 절반 익절 뒤 나머지는 지지 확인." };
-    if (head) return { q: q, a: "버틴다", tone: "amber", line: "미 " + esc(us.label) + " " + pct(us.pct) + " 역풍 — 추가 매수 없이 " + (lvTxt || "지지") + "만 확인." };
-    if (tail) return { q: q, a: "버틴다", tone: "up", line: "미 " + esc(us.label) + " " + pct(us.pct) + " 순풍 — 지지 위면 그대로." };
-    return { q: q, a: "버틴다", tone: "slate", line: "재료·수급 모두 중립 — " + (lvTxt || "지지") + " 위면 그대로." };
-  }
-  /* 판정 근거 1줄 — 지어내지 않고 화면 숫자만 나열한다 */
-  function whyOf(us, hz, sh) {
-    var bits = [];
-    if (us.pct != null) bits.push("미 " + esc(us.label) + " " + ps1(us.pct));
-    if (hz.pct != null) bits.push("회전 " + p1(hz.pct));
-    if (sh) bits.push("고가 대비 " + ps1(sh.fromHigh));
-    return bits.join(" · ");
-  }
-  function actionNote(s, us, krT, sh, lv) {
-    var bits = [];
-    if (lv && lv.sup) bits.push("지지 " + tokenOf(lv.sup));
-    if (lv && lv.res) bits.push("저항 " + tokenOf(lv.res));
-    if (!bits.length) {
-      if (sh) bits.push("오늘 고가 " + num(sh.high) + "원 · " + sh.basis + " " + num(sh.close) + "원");
-      if (s.value) bits.push("대금 " + eok(s.value));
-      if (krT != null) bits.push("업종 " + pct(krT));
-    }
-    return bits.join(" · ");
+    if (broken) return { q: q, tag: "주의·분할정리", tone: "down",
+      head: flow + " · " + stopTxt + " 이탈 — 반등이 와도 정리 기준부터 지킵니다." };
+    if (hz.over) return { q: q, tag: "주의·분할정리", tone: "amber",
+      head: flow + " · " + overTxt + " — 반등은 분할 정리 쪽." };
+    if (head) return { q: q, tag: "유지", tone: "amber",
+      head: flow + " · " + usTxt + " 역풍 — 추가 매수 없이 " + stopTxt + "만 확인." };
+    if (tail) return { q: q, tag: "유지", tone: "up",
+      head: flow + " · " + usTxt + " 순풍 — 지지 위면 그대로." };
+    return { q: q, tag: "유지", tone: "slate",
+      head: flow + " · 재료·수급 중립 — " + stopTxt + " 위면 그대로." };
   }
 
+  /* 기준선 두 칸 — 버팀/진입(초록) · 정리/경계(빨강) */
+  function greenOf(ln, s) {
+    var stop = ln.stop, near = null;
+    for (var i = 0; i < ln.sups.length; i++) {
+      if (stop == null || ln.sups[i].v > stop + 0.6) { near = ln.sups[i]; break; }
+    }
+    var act = pos === "entry" ? "위에서만 분할 진입" : pos === "add" ? "위에서만 소액 추매" : "위면 유지";
+    var parts = [];
+    if (near) parts.push("<b>" + num(near.v) + "원</b>" + (near.lab ? "(" + esc(near.lab) + ")" : "") + " " + act);
+    if (stop != null) {
+      var lab = labOf(ln, stop);
+      var pre = near ? (pos === "hold" ? "마지노선 " : "기준 ") : "";
+      var post = (!near && pos === "hold") ? " 안 깨지면 유지" : "";
+      parts.push(pre + "<b>" + num(stop) + "원</b>" + (lab ? "(" + esc(lab) + ")" : "") + post);
+    }
+    if (!parts.length) parts.push("유효 지지 없음 — 지지가 계산되지 않아 새 진입은 보류");
+    return '<div class="dxs-line hold"><span class="k">🟢 버팀 · 진입 기준</span><p>' + parts.join(" · ") + "</p></div>";
+  }
+  function redOf(ln, s) {
+    var stop = ln.stop, res = ln.res;
+    var bits = [];
+    if (stop != null) {
+      bits.push("<b>" + num(stop) + "원</b> 이탈 시 " + (pos === "entry" ? "진입 취소" : pos === "add" ? "추매 중단 · 기존 물량 정리 검토" : "정리"));
+    }
+    if (res) {
+      bits.push("<b>" + num(res.v) + "원</b>" + (res.lab ? "(" + esc(res.lab) + ")" : "") +
+        " 부근 " + (pos === "entry" ? "추격 금지" : "분할 매도"));
+    }
+    if (!bits.length) bits.push("위쪽 유효 저항 없음 — 신고가 부근, 추격 대신 분할");
+    return '<div class="dxs-line cut"><span class="k">🔴 정리 · 경계 기준</span><p>' + bits.join(" · ") + "</p></div>";
+  }
   /* ---------- render ---------- */
   function stripNote(extra) {
     var d = mmdd(D.usMarket && D.usMarket.date);
@@ -26774,19 +27078,20 @@ const REPORT_DATA = [
 
   function render(stock) {
     var s = stock, us = usRef(s), krT = SECTOR[s.sector] ? SECTOR[s.sector].avg : null;
-    var hz = heatOf(s), vd = verdictOf(s, us, krT), sh = shadowOf(s);
-    var lv = levelsOf(s), sess = sessionOf(), ck = callOf(us, hz, sh, lv, s);
+    var hz = heatOf(s), sh = shadowOf(s), lv = levelsOf(s), sess = sessionOf();
+    var ln = linesOf(s, lv), gd = guideOf(s, us, hz, sh, ln);
     var chgCls = cls(s.chg);
     var turnTxt = (hz.pct != null) ? "회전 " + p1(hz.pct) : "";
-    var rsiTxt = hz.rsi ? "RSI " + hz.rsi : "";
+    var rsiTxt = (hz.rsi != null) ? "RSI " + hz.rsi : "";
     var sub = [turnTxt, rsiTxt].filter(Boolean).join(" · ") || "회전 데이터 없음";
+    var hzColor = hz.tone === "down" ? "down" : hz.tone === "amber" ? "amber" : "slate";
 
     var axis = '<div class="dx-axes">' +
       '<div class="dx-ax"><span class="k">미장 재료' + (us.live ? '<i class="dx-lv">실시간</i>' : '') + '</span><span class="v ' + cls(us.pct) + '">' + pct(us.pct) + "</span>" +
       '<span class="s">' + esc(us.label) + "</span></div>" +
       '<div class="dx-ax"><span class="k">국장 업종</span><span class="v ' + cls(krT) + '">' + pct(krT) + "</span>" +
       '<span class="s">' + esc(s.sector || "—") + " 대금가중</span></div>" +
-      '<div class="dx-ax"><span class="k">과열도</span><span class="v" style="color:var(--' + (hz.tone === "amber" ? "amber" : "slate") + ')">' +
+      '<div class="dx-ax"><span class="k">과열도</span><span class="v" style="color:var(--' + hzColor + ')">' +
       esc(hz.label) + '</span><span class="s">' + esc(sub) + "</span></div></div>";
 
     var maxAbs = Math.max(Math.abs(us.pct || 0), Math.abs(krT || 0), 4) * 1.06;
@@ -26808,47 +27113,55 @@ const REPORT_DATA = [
     var basisTxt = s.dxBasis || BASIS || ((asOfTxt || "16:50") + " 기준");
     var basShort = (s.dxBasis || BASIS) ? String(s.dxBasis || BASIS).replace(" 기준", "") : "";
 
-    /* 상단 행동 판정 — 포지션에 맞춘 배지 + 1줄 결론(먼저 눈에 들어오게) */
-    var callHTML = '<div class="dx-call ' + ck.tone + '">' +
-      '<div class="dx-callh"><span class="dx-callpos">' + POSNAME[pos] + "</span>" +
-      '<span class="dx-callq">' + esc(ck.q) + "</span>" +
-      '<b class="dx-callv ' + ck.tone + '">' + esc(ck.a) + "</b></div>" +
-      '<p class="dx-calll">' + ck.line + "</p>" +
-      '<p class="dx-callw">' + whyOf(us, hz, sh) + "</p></div>";
+    /* ① 결론 — 신호등 배지 + 사람 말투 1~2줄 + 지금 대응 한 줄 (상·하단 중복 없이 한 곳에서만) */
+    var hero = '<div class="dxs-hero ' + gd.tone + '">' +
+      '<div class="dxs-top"><span class="dxs-pos">' + POSNAME[pos] + "</span>" +
+      '<span class="dxs-badge ' + gd.tone + '"><i aria-hidden="true"></i>' + esc(gd.tag) + "</span>" +
+      '<span class="dxs-q">' + esc(gd.q) + "</span></div>" +
+      '<p class="dxs-head">' + gd.head + "</p>" +
+      '<p class="dxs-todo"><b>지금 대응</b> ' + esc(actionOf(s, us, hz, sh, sess, ln)) + "</p></div>";
 
-    /* 지지·저항 — 실측값만. 일봉이 없으면 숫자를 만들지 않는다 */
+    /* ② 근거 3줄 — 오늘 흐름 / 수급·과열 / 업종·미장 */
+    var rows = '<ul class="dxs-3">' +
+      '<li><span class="k">오늘 흐름</span><span class="v">' + flowOf(s, sh) + "</span></li>" +
+      '<li><span class="k">수급·과열</span><span class="v">' + heatLine(s, hz) + "</span></li>" +
+      '<li><span class="k">업종·미장</span><span class="v">' + secLine(s, us, krT) + "</span></li></ul>";
+
+    /* ③ 기준선 2칸 — 버팀(초록) / 정리(빨강) */
+    var linesHTML = '<div class="dxs-lines">' + greenOf(ln, s) + redOf(ln, s) + "</div>";
+
+    /* 접힘 — 지지·저항 전체 (현재가 기준으로 다시 가른 값만) */
     var lvBody;
-    if (lv) {
-      var lo = (lv.low != null) ? lv.low : firstNum(lv.sup);
-      var hi = (lv.high != null) ? lv.high : firstNum(lv.res);
-      var px = (s.price != null && !isNaN(Number(s.price))) ? Number(s.price) : null;
-      var dist = [];
-      if (px && lo) dist.push("지지까지 " + ps1((lo / px - 1) * 100));
-      if (px && hi) dist.push("저항까지 " + ps1((hi / px - 1) * 100));
-      lvBody = (lv.sup ? '<div class="dx-lvr"><span class="k sup">지지</span><span class="v">' + esc(lv.sup) + "</span></div>" : "") +
-        (lv.res ? '<div class="dx-lvr"><span class="k res">저항</span><span class="v">' + esc(lv.res) + "</span></div>" : "") +
-        (dist.length ? '<p class="dx-lvn">' + esc(dist.join(" · ")) + "</p>" : "");
+    if (ln.all.length) {
+      var pxNow = (s.price != null && !isNaN(Number(s.price))) ? Number(s.price) : null;
+      function lvTxt(list) {
+        var near = list.filter(function (x) { return !pxNow || Math.abs(x.v / pxNow - 1) <= 0.2; }).slice(0, 3);
+        var t = near.map(function (x) {
+          return num(x.v) + "원" + (x.lab ? "(" + x.lab + ")" : "");
+        }).join(" · ");
+        if (list.length > near.length) t += (t ? " · " : "") + "외 " + (list.length - near.length) + "개";
+        return t;
+      }
+      var supTxt = lvTxt(ln.sups), resTxt = lvTxt(ln.ress);
+      lvBody = (supTxt ? '<div class="dx-lvr"><span class="k sup">지지</span><span class="v">' + esc(supTxt) + "</span></div>" : "") +
+        (resTxt ? '<div class="dx-lvr"><span class="k res">저항</span><span class="v">' + esc(resTxt) + "</span></div>" : "") +
+        '<p class="dx-lvn">현재가 기준 — 아래는 지지, 위는 저항만 씁니다 (이미 넘어선 자리는 지지로 옮겨 계산)' +
+        (lv && lv.src ? " · " + esc(lv.src) : "") + "</p>";
     } else {
       lvBody = '<p class="dx-lvn">' + (CH.data ? "일봉 데이터 없음 — 지지·저항 숫자를 만들지 않습니다." : "일봉 불러오는 중…") + "</p>";
     }
-    var lvTag = lv ? lv.src : (CH.data ? "일봉 없음" : "불러오는 중");
-    var lvHTML = '<div class="dx-lvbox"><div class="dx-lvh">지지 · 저항 <i>' + esc(lvTag) + "</i></div>" + lvBody + "</div>";
+    var lvHTML = '<div class="dx-lvbox"><div class="dx-lvh">지지 · 저항 전체 <i>' + esc(ln.src) + "</i></div>" + lvBody + "</div>";
+
+    var more = '<details class="dxs-more"><summary>세부 지표·체크 보기</summary>' +
+      axis + link + lvHTML + pracHTML(s, us, hz, sh, sess) + "</details>";
 
     var html = '<div class="dx-res" id="dxRes">' +
       '<div class="dx-rh"><div class="dx-rh-main">' +
       '<p class="dx-rn">' + esc(s.name) + "<span>" + esc(s.code) + " · " + esc(s.market) + "</span></p>" +
       '<p class="dx-rmeta">' + esc(meta) + esc(meta2) + " · " + esc(basisTxt) + "</p></div>" +
-      '<div class="dx-rp"><b>' + num(s.price) + "</b><em class=\"" + chgCls + "\">" + pct(s.chg) + "</em>" +
-      (basShort ? '<i class="dx-bs">' + esc(basShort) + "</i>" : "") + "</div>" +
-      '<span class="dx-vb ' + vd.tone + '">' + vd.tag + "</span></div>" +
-      callHTML +
-      '<p class="dx-verdict">' + vd.line + "</p>" +
-      axis + link + lvHTML +
-      pracHTML(s, us, hz, sh) +
-      '<div class="dx-act"><div class="dx-ah"><span class="dx-ak">내 상황</span><b>' + POSNAME[pos] + "</b>" +
-      '<span class="dx-when">' + esc(sess.label) + " · " + esc(sess.time) + "</span></div>" +
-      '<p class="dx-ab">' + esc(actionOf(s, us, hz, sh, sess, lv)) + "</p>" +
-      '<p class="dx-an">' + esc(actionNote(s, us, krT, sh, lv)) + "</p></div>" +
+      '<div class="dx-rp"><b>' + num(s.price) + '</b><em class="' + chgCls + '">' + pct(s.chg) + "</em>" +
+      (basShort ? '<i class="dx-bs">' + esc(basShort) + "</i>" : "") + "</div></div>" +
+      hero + rows + linesHTML + more +
       '<p class="dx-foot"><b>' + esc(basisTxt) + "</b> · 룰 기반 진단(투자 추천 아님)" +
       (BASIS && !s.dxBasis ? '<br><span class="dx-bsnt">오늘 시세가 아니라 ' + esc(basShort) + " 숫자입니다</span>" : "") +
       '<br><span class="dx-ai">✦ Gemini API 연동 시 종목 뉴스·공시까지 문장 진단으로 확장</span></p>' +
