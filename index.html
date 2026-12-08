@@ -607,15 +607,9 @@
      ============================================================ */
   /* ============================================================
      세션 스위처
+     · 2026-12-09 — 상세의 `.session` 카드·`.seg-btn`(보라 그라데이션)·`.rail` 타임라인은 걷었다.
+       이제 심플·상세가 같은 `.sess-nav > .seg > button` 을 쓴다(아래 #viewSimple·#viewDetail 공통 규칙).
      ============================================================ */
-  .session{
-    margin:10px 0 0;
-    padding:10px;
-    background:#fff;
-    border:1px solid var(--line);
-    border-radius:var(--radius);
-    box-shadow:var(--shadow);
-  }
   .seg{
     display:grid;
     grid-template-columns:1fr 1fr 1fr;
@@ -625,49 +619,6 @@
     border:1px solid var(--line-2);
     border-radius:11px;
   }
-  .seg-btn{
-    appearance:none;
-    border:1px solid transparent;
-    background:transparent;
-    border-radius:8px;
-    padding:7px 2px;
-    cursor:pointer;
-    text-align:center;
-    line-height:1.15;
-    color:var(--ink-2);
-    transition:background .16s ease,color .16s ease,box-shadow .16s ease;
-  }
-  .seg-btn b{display:block;font-size:12px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
-  .seg-btn i{display:block;margin-top:2px;font-style:normal;font-size:9.5px;font-weight:650;color:var(--mute);font-variant-numeric:tabular-nums}
-  .seg-btn:hover{background:rgba(255,255,255,.8)}
-  .seg-btn[aria-selected="true"]{
-    background:linear-gradient(135deg,#6d28d9,#8b5cf6);
-    color:#fff;
-    box-shadow:0 6px 16px -10px rgba(109,40,217,.9);
-  }
-  .seg-btn[aria-selected="true"] i{color:rgba(255,255,255,.82)}
-
-  .rail{position:relative;margin:14px 2px 0}
-  .rail-track{display:flex;height:9px;gap:3px;border-radius:999px;background:var(--line-2);overflow:hidden}
-  .rz{height:100%;background:#dde2ee;border-radius:3px;transition:background .2s ease}
-  .rz.on{background:linear-gradient(90deg,#6d28d9,#a855f7)}
-  .rz.gap{background:transparent;border-radius:0}
-  .rail-mark{
-    position:absolute;
-    top:-3px;
-    width:3px;
-    height:15px;
-    border-radius:2px;
-    background:var(--violet);
-    box-shadow:0 0 0 2.5px rgba(109,40,217,.16);
-    transform:translateX(-50%);
-    transition:left .26s cubic-bezier(.4,0,.2,1);
-  }
-  .rail-axis{position:relative;height:15px;margin-top:5px;font-size:10px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
-  .rail-axis span{position:absolute;top:2px;white-space:nowrap}
-  .rail-axis .a0{left:0}
-  .rail-axis .a1{left:62.5%;transform:translateX(-50%)}
-  .rail-axis .a2{left:100%;transform:translateX(-100%)}
 
   .strip{
     display:flex;
@@ -2312,19 +2263,20 @@
   border-radius:6px;padding:1px 6px
 }
 :is(#viewSimple,#viewDetail) .mk-state.down{background:var(--down)}
-#viewSimple .seg{
+/* 2026-12-09 — 세션 스위처는 심플·상세가 같은 .sess-nav 다. 상세 #viewDetail 의 #dSessions 도 같은 규칙을 쓴다 */
+:is(#viewSimple,#viewDetail) .seg{
   display:flex;gap:3px;padding:3px;background:#e9ecf4;border-radius:12px
 }
-#viewSimple .seg button{
+:is(#viewSimple,#viewDetail) .seg button{
   flex:1;min-width:0;border:0;background:transparent;color:var(--ink-2);
   font-size:13px;font-weight:650;padding:7px 4px;border-radius:9px;cursor:pointer;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   transition:background .15s, color .15s, box-shadow .15s;
 }
-#viewSimple .seg button[aria-selected="true"]{
+:is(#viewSimple,#viewDetail) .seg button[aria-selected="true"]{
   background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(16,24,40,.1)
 }
-#viewSimple .seg button:focus-visible{
+:is(#viewSimple,#viewDetail) .seg button:focus-visible{
   outline:2px solid var(--accent);outline-offset:1px
 }
 /* 5탭(관찰 5선·수급 시나리오·스레드 관점·상승·거래대금·관련 기사)
@@ -2344,10 +2296,10 @@
 @media (max-width:345px){
   #viewSimple .seg.seg-5 button{font-size:10.5px;padding:7px 3px;letter-spacing:-.05em}
 }
-#viewSimple .sess-nav{
+:is(#viewSimple,#viewDetail) .sess-nav{
   margin-top:12px
 }
-#viewSimple .sess-meta{
+:is(#viewSimple,#viewDetail) .sess-meta{
   margin:7px 2px 0;font-size:10.5px;color:var(--mute);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis
 }
@@ -2919,8 +2871,8 @@
   /* 진단 숨김 — 탭뿐 아니라 화면·바로가기 배너까지 모든 경로에서 가린다 */
   html:not([data-allow-diagnosis="on"]) #viewDiagnosis,
   html:not([data-allow-diagnosis="on"]) #dxJump{display:none !important}
-  /* 세션 탭은 지수·세션·섹터를 다루는 심플·상세에만 — 리포트·진단은 자체 머리를 쓴다 */
-  body.mode-simple .topbar .tabs,body.mode-scanner .topbar .tabs,body.mode-report .topbar .tabs,body.mode-diagnosis .topbar .tabs,body.mode-threads .topbar .tabs{display:none}
+  /* 세션 탭(상단 한 줄)은 이제 쓰지 않는다 — 2026-12-09 심플·상세 모두 `.sess-nav`(🌅 장전 | 🔥 정규장 | 🌙 애프터)로 통일 */
+  body.mode-simple .topbar .tabs,body.mode-detail .topbar .tabs,body.mode-scanner .topbar .tabs,body.mode-report .topbar .tabs,body.mode-diagnosis .topbar .tabs,body.mode-threads .topbar .tabs{display:none}
   body.mode-simple .wrap,body.mode-scanner .wrap,body.mode-report .wrap{padding-bottom:0}
 
   /* ============================================================
@@ -4325,8 +4277,8 @@ html[data-theme="dark"] .pm-badge{color:#ffc87f;background:#2a2011;border-color:
 #viewSimple .s-wrap > .sess-nav{margin-top:0}
 :is(#viewSimple,#viewDetail) .mk-tag{font-size:8.5px;font-weight:800;color:var(--mute);border:1px solid var(--line-2);
   border-radius:5px;padding:0 4px;line-height:1.5;margin-left:1px}
-#viewSimple .seg button .seg-ico{margin-right:3px;font-size:11px}
-#viewSimple .seg button .seg-now{display:inline-block;width:5px;height:5px;border-radius:50%;
+:is(#viewSimple,#viewDetail) .seg button .seg-ico{margin-right:3px;font-size:11px}
+:is(#viewSimple,#viewDetail) .seg button .seg-now{display:inline-block;width:5px;height:5px;border-radius:50%;
   background:var(--up);margin-left:4px;vertical-align:middle}
 /* 점유율 카드의 섹터 재료 1줄 (세션 카드 issueSummary 통합) */
 .dsec-x{margin:0 0 5px;font-size:9px;line-height:1.4;color:var(--ink-2);background:#faf9ff;
@@ -4334,25 +4286,13 @@ html[data-theme="dark"] .pm-badge{color:#ffc87f;background:#2a2011;border-color:
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 
   /* ============================================================
-     2026-12-09 — 🔄 복기 요약 · 📊 주도테마·주도주 · 상세 수급 쏠림/급등 카드
+     2026-12-09 — 📊 주도테마·주도주 · 상세 수급 쏠림/급등 카드
      ------------------------------------------------------------
-     · 심플 최상단 `오늘의 한마디(유동성 체온)` 자리 → 2~3줄 `복기`
      · 심플 주도 섹터 점유율 아래 `테마바통` 1줄 → `주도테마·주도주` 압축 카드
      · 숫자는 data.json 실측값만 쓰고, 없으면 카드째 숨긴다
+     · 심플 상단 3줄 `복기` 카드는 걷었다 — 복기(주도테마 캘린더 · 테마 바통터치)가
+       심플·상세 공통 블록(#recSec)으로 내려왔다(2026-12-09)
      ============================================================ */
-  .recap{padding:12px 13px 11px}
-  .recap-head{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin:0 0 7px}
-  .recap-title{margin:0;font-size:13.5px;font-weight:850;letter-spacing:-.025em;color:var(--ink)}
-  .recap-sub{margin-left:auto;font-size:10px;font-weight:750;color:var(--mute);letter-spacing:-.02em}
-  .recap-state{font-size:9.5px;font-weight:850;color:#fff;background:var(--up);border-radius:6px;padding:1px 6px}
-  .recap-state.down{background:var(--down)}
-  .recap-list{margin:0;padding:0;list-style:none;display:grid;gap:4px}
-  .recap-list li{position:relative;padding-left:11px;font-size:12px;font-weight:650;line-height:1.5;
-    letter-spacing:-.025em;color:var(--ink-2);word-break:keep-all;overflow-wrap:anywhere}
-  .recap-list li::before{content:"";position:absolute;left:1px;top:6px;width:4px;height:4px;border-radius:50%;
-    background:var(--violet)}
-  .recap-list li:first-child{font-size:12.5px;font-weight:800;color:var(--ink)}
-  .recap-foot{margin:7px 0 0;font-size:9.5px;line-height:1.45;color:var(--mute);letter-spacing:-.02em}
 
   .tlead{padding:12px 13px 11px;margin-top:12px}
   .tlead-head{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin:0 0 9px}
@@ -4633,8 +4573,8 @@ html[data-theme="dark"] .issue[data-tone="info"]{border-color:#4a3678}
 html[data-theme="dark"] .ifchip.up{border-color:#773646}
 html[data-theme="dark"] .ifchip.down{border-color:#364a77}
 html[data-theme="dark"] .issue-links a{border-bottom:1px solid #4a3678}
-html[data-theme="dark"] #viewSimple .seg{background:#141924}
-html[data-theme="dark"] #viewSimple .seg button[aria-selected="true"]{background:#161c28}
+html[data-theme="dark"] :is(#viewSimple,#viewDetail) .seg{background:#141924}
+html[data-theme="dark"] :is(#viewSimple,#viewDetail) .seg button[aria-selected="true"]{background:#161c28}
 html[data-theme="dark"] #viewSimple .sec-rank.rose{background:#141924;color:#fb8fa6}
 html[data-theme="dark"] #viewSimple .sec-rank.teal{background:#141924;color:#5eead4}
 html[data-theme="dark"] #viewSimple .sec-rank.violet{background:#211933;color:#b39cfb}
@@ -6243,11 +6183,18 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
     <p class="flock-note" id="flockDetailNote">무료체험이 남아 있다면 3일 동안 열 수 있어요</p>
   </section>
 
+  <!-- ======================= 코스피 · 코스닥 지수 카드 (심플·상세 제일 상단) =======================
+       2026-12-09 — 심플 둘째 줄(지수·수급 2칸 카드)과 같은 컴포넌트(renderChrome → marketStripHTML).
+       복기보다 위, 화면 맨 위에 온다 -->
+  <div class="strip card" id="statusbar" role="group" aria-label="지수·수급 요약"></div>
+
   <!-- ======================= 복기 — 주도테마 캘린더 · 테마 바통터치 =======================
-       · 2026-12-03: 상세 탭 최상단. data.json 기록이 있는 날짜만 칸을 채운다(없는 날은 비운다)
+       · 2026-12-09: 심플·상세 공통 노드 — JS(recPlace)가 지금 보이는 뷰의 자리(#recHostSimple·#recHostDetail)로 옮긴다
+       · data.json 기록이 있는 날짜만 칸을 채운다(없는 날은 비운다)
        · 칸을 누르면 그날 주도 섹터와 관찰 5선 D+1 결과를 아래 패널에 보여준다
        · D+1 = charts.json 정규장 종가 → 다음 거래일 종가. 다음 봉이 없으면 '대기'
        ======================================================================================== -->
+  <div id="recHostDetail">
   <section class="sec" id="recSec" aria-labelledby="h-rec">
     <div class="sechead">
       <h2 id="h-rec">복기</h2>
@@ -6274,32 +6221,22 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
     </div>
     <div id="recRelay" hidden></div>
   </section>
+  </div><!-- /#recHostDetail -->
 
-  <!-- ======================= 시장 상태 · 지수·수급 2칸 카드 =======================
-       2026-12-09 — 심플 둘째 줄(지수·수급 2칸 카드)과 같은 컴포넌트로 통일했다(renderChrome → marketStripHTML) -->
-  <div class="strip card" id="statusbar" role="group" aria-label="지수·수급 요약"></div>
-
-  <!-- 2026-12-09 섹션 순서 — 복기(캘린더 · 구간 브리핑) → 시장 맥락 → 주도 섹터
-       → 관찰 5선 → 수급×조건식 → 연속 순매수 → 상한가·NXT → 관련 기사 → 내일 체크포인트 → 유의사항.
+  <!-- 2026-12-09 섹션 순서 — 지수 카드 → 복기(캘린더 · 테마 바통터치) → 세션 스위처 → 구간 브리핑
+       → 시장 맥락 → 주도 섹터 → 관찰 5선 → 수급×조건식 → 연속 순매수 → 상한가·NXT → 관련 기사
+       → 내일 체크포인트 → 유의사항.
        섹션 번호 배지(01~04)는 의미가 없다고 보아 걷어내고, 제목을 17px·850으로 키워 구분한다.
        구간 역할 안내 박스(#roleDetail·#sRole) · 세션별 팩트(#factCards) · 랭킹표 · 전날 마감 박스는 걷어냈다 -->
 
-  <!-- ======================= 세션 스위처 ======================= -->
-  <section class="session" aria-label="세션 타임라인">
-    <div class="seg" id="seg" role="tablist" aria-label="프리장 · 정규장 · 애프터장"></div>
-    <div class="rail" aria-hidden="true">
-      <div class="rail-track" id="railTrack">
-        <span class="rz" data-z="pre" style="flex:50 1 0"></span>
-        <span class="rz gap" style="flex:10 1 0"></span>
-        <span class="rz" data-z="krx" style="flex:390 1 0"></span>
-        <span class="rz gap" style="flex:10 1 0"></span>
-        <span class="rz" data-z="aft" style="flex:260 1 0"></span>
-      </div>
-      <span class="rail-mark" id="railMark" style="left:100%"></span>
-      <div class="rail-axis"><span class="a0">08:00</span><span class="a1">15:30</span><span class="a2">20:00</span></div>
-    </div>
-    <div class="strip" id="strip"></div>
-  </section>
+  <!-- ======================= 세션 스위처 (심플과 같은 .sess-nav) =======================
+       2026-12-09 — 상세도 심플의 `🌅 장전 | 🔥 정규장 | 🌙 애프터` 컴포넌트를 그대로 쓴다.
+       세션을 고르면 심플·상세 모두 그 구간으로 다시 그린다(setSession).
+       타임라인 레일(.rail)·한 줄 상태(#strip)는 걷어냈다 -->
+  <div class="sess-nav">
+    <nav class="seg" id="dSessions" role="tablist" aria-label="세션 선택"></nav>
+    <p class="sess-meta" id="dSessMeta"></p>
+  </div>
 
   <!-- 구간별 핵심 (상세) — 장전: 전일 수급·해외·야간 / 애프터: 마감 결산·패턴·NXT -->
   <div id="sessBriefDetail"></div>
@@ -6407,20 +6344,12 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
         <p class="sess-meta" id="sSessMeta"></p>
       </div>
 
-      <!-- 🔄 복기 요약 — 2026-12-09: 7줄짜리 `오늘의 한마디(유동성 체온)` 자리를 2~3줄 복기로 바꿨다.
-           · 첫 줄 `report.label`(그날 마감 한 줄 서사) → 둘째 수급 → 셋째 주도 섹터 (data.json 실측값)
-           · 세 줄을 만들 수 없으면 카드째 숨긴다 -->
-      <section class="recap card" id="sRecap" aria-labelledby="sRecapTitle" hidden>
-        <div class="recap-head">
-          <h2 class="recap-title" id="sRecapTitle"><span aria-hidden="true">🔄</span> 복기</h2>
-          <span class="recap-state" id="sRecapState" hidden></span>
-          <span class="recap-sub" id="sRecapSub"></span>
-        </div>
-        <ul class="recap-list" id="sRecapList"></ul>
-        <p class="recap-foot" id="sRecapFoot"></p>
-      </section>
-
+      <!-- 코스피 · 코스닥 2칸 지수 카드 — 심플 제일 상단(세션 바 아래). 상세 #statusbar 와 같은 컴포넌트 -->
       <section class="card strip" id="sStrip" aria-label="지수·수급 요약"></section>
+
+      <!-- 📅 복기 (주도테마 캘린더 · 🏃 테마 바통터치) — 상세와 같은 노드(#recSec)가 JS(recPlace)로 이 자리에 온다
+           · 심플·상세가 한 노드를 쓰므로 탭 상태·고른 날짜·그린 내용이 저절로 같다 -->
+      <div id="recHostSimple"></div>
 
       <!-- 구간별 핵심 — 장전: 전일 수급·해외·야간 / 정규장: 신선도 / 애프터: 마감 결산·패턴·NXT -->
       <div id="sessBriefSimple"></div>
@@ -9418,19 +9347,6 @@ const REPORT_DATA = [
 
   const num = (n) => Number(n).toLocaleString("ko-KR");
 
-  /* 세션별 타임라인 마커 위치 (08:00~20:00 = 720분) */
-  const MARK = { pre: 5.4, krx: 62.5, aft: 100 };
-  /* 수능일처럼 거래시간이 밀린 날은 세션 창 기준으로 마커를 다시 계산 */
-  const MARK_BY_WINDOW = (win) => {
-    const m = String(win || "").match(/(\d{1,2}):(\d{2})\s*~\s*(\d{1,2}):(\d{2})/);
-    if (!m) return null;
-    const start = Number(m[1]) * 60 + Number(m[2]);
-    const end = Number(m[3]) * 60 + Number(m[4]);
-    const base = 8 * 60;
-    const pct = ((start + end) / 2 - base) / (20 * 60 - base) * 100;
-    return Math.max(2, Math.min(98, pct));
-  };
-
   let activeDate = REPORT_DATA.length ? REPORT_DATA[0].date : null;
   let activeSession = (REPORT_DATA.length && REPORT_DATA[0].defaultSession) || "aft";
   let sessionTouched = false;   /* 사용자가 구간을 직접 골랐으면 시각에 따른 자동 선택을 멈춘다 */
@@ -9450,13 +9366,6 @@ const REPORT_DATA = [
     $("#dateChip").setAttribute("title", (report.label || report.date || "") + " · 날짜 선택");
     $("#stampChip").textContent = report.stamp || report.asOf || "";
     document.title = "🇰🇷 국내 증시 수급 대시보드 · " + report.label;
-
-    /* 타임라인 축 라벨 — 날짜별 거래시간 반영 */
-    const axis = report.axis || ["08:00", "15:30", "20:00"];
-    [".rail-axis .a0", ".rail-axis .a1", ".rail-axis .a2"].forEach((sel, i) => {
-      const node = $(sel);
-      if (node && axis[i]) node.textContent = axis[i];
-    });
 
     /* 탭 */
     const tabs = $("#tabs");
@@ -9651,42 +9560,19 @@ const REPORT_DATA = [
   }
 
   /* ---------------- 세션 스위처 ---------------- */
+  /* 상세 세션 스위처 — 2026-12-09: 심플과 같은 .sess-nav 컴포넌트를 같은 렌더러(renderSessNav)로 그린다 */
   function renderSwitcher(report) {
-    const seg = $("#seg");
-    seg.innerHTML = "";
-    (report.sessions || []).forEach((s) => {
-      const b = el("button", "seg-btn");
-      b.type = "button";
-      b.setAttribute("role", "tab");
-      b.setAttribute("aria-selected", String(s.key === activeSession));
-      b.innerHTML = "<b>" + esc(s.code) + "</b><i>" + esc(s.window) + "</i>";
-      b.addEventListener("click", () => setSession(s.key));
-      seg.appendChild(b);
-    });
+    renderSessNav($("#dSessions"), $("#dSessMeta"), report);
     syncSwitcher(report);
   }
 
   function syncSwitcher(report) {
     const s = sessionOf(report);
     if (!s) return;
-    Array.prototype.forEach.call($("#seg").children, (node) => {
-      node.setAttribute("aria-selected", String(node.querySelector("b").textContent === s.code));
-    });
     Array.prototype.forEach.call($("#tabs").children, (node) => {
       const tabName = s.tab || s.name;
       node.setAttribute("aria-selected", String(node.textContent === tabName));
     });
-    Array.prototype.forEach.call($("#railTrack").children, (node) => {
-      const z = node.getAttribute("data-z");
-      if (!z) return;
-      if (z === s.key) node.classList.add("on");
-      else node.classList.remove("on");
-    });
-    const mark = $("#railMark");
-    const fromWin = MARK_BY_WINDOW(s.window);
-    const left = fromWin != null ? fromWin : (MARK[s.key] == null ? 100 : MARK[s.key]);
-    mark.style.left = left + "%";
-    $("#strip").innerHTML = '<span class="dot" aria-hidden="true"></span><span>' + esc(s.strip || "") + "</span>";
   }
 
   function setSession(key, resetDate) {
@@ -14362,9 +14248,10 @@ const REPORT_DATA = [
     box.innerHTML = marketStripHTML(report, { state: report.marketState || "" });
   }
 
-  /* ---------------- 세션 스위처 ---------------- */
-  function renderSimpleSessions(report) {
-    const nav = $("#sSessions");
+  /* ---------------- 세션 스위처 (심플·상세 공통) ----------------
+     · 2026-12-09: 심플 #sSessions 와 상세 #dSessions 가 같은 마크업(🌅 장전 | 🔥 정규장 | 🌙 애프터)과
+       같은 둘째 줄(구간 · 역할 · 신선도)을 쓴다. 누르면 setSession 이 두 뷰를 함께 다시 그린다 */
+  function renderSessNav(nav, meta, report) {
     if (!nav) return;
     const latest = REPORT_DATA[0];
     const isLatest = !!(latest && report.date === latest.date);
@@ -14384,13 +14271,16 @@ const REPORT_DATA = [
       nav.appendChild(b);
     });
     const cur = sessionOf(report);
-    const meta = $("#sSessMeta");
     if (meta) {
       const role = cur && ROLE[cur.key];
       meta.textContent = [cur ? (cur.window || "") : "", role ? role.tag : "",
         freshText(report, { static: !!(cur && cur.key === "pre") })].filter(Boolean).join(" · ");
       meta.title = cur ? (cur.strip || cur.window || "") : "";
     }
+  }
+
+  function renderSimpleSessions(report) {
+    renderSessNav($("#sSessions"), $("#sSessMeta"), report);
   }
 
   /* ---------------- 주도 섹터 카드 ---------------- */
@@ -16322,7 +16212,8 @@ const REPORT_DATA = [
             esc(s.name) + (s.chg == null ? "" : ' <b class="' + sDir(s.chg) + '">' + sPct(s.chg) + "</b>")).join(" · ") +
           (d1 && d1.avg != null ? ' · 관찰 5선 D+1 <b class="' + sDir(d1.avg) + '">' + irPct(d1.avg, 2) + "</b>" : "") + "</p>"
         : '<p class="rec-tlp">' + (weak ? "하락장 — 그날 주도 섹터 없음"
-          : (String(r.stamp || "").indexOf("장전") >= 0 ? "장전 기록 — 정규장 집계 전" : "주도 섹터 기록 없음")) + "</p>";
+          : (sec ? "대장주 기록 없음"
+            : (String(r.stamp || "").indexOf("장전") >= 0 ? "장전 기록 — 정규장 집계 전" : "주도 섹터 기록 없음"))) + "</p>";
       return '<li class="rec-tli"><div class="rec-tlh">' +
         '<span class="rec-tld">' + esc(barDate(String(r.date).replace(/-/g, ""))) + "</span>" +
         (weak ? '<span class="rec-tls hold">—</span>' +
@@ -16336,10 +16227,25 @@ const REPORT_DATA = [
       "교체/유지는 직전 기록일과 비교 · D+1은 다음 거래일 종가가 나오면 자동으로 채워집니다</p>";
   }
 
+  /* 복기 블록(#recSec)을 지금 보이는 뷰의 자리로 옮긴다 — 점유율·조건식 패널과 같은 방식(2026-12-09)
+     · 한 노드를 그대로 쓰므로 탭 상태(REC.view)·고른 날짜·그린 내용이 심플과 상세에서 같은 것이 된다
+     · node 이동이라 wireRec 의 클릭 핸들러도 그대로 살아 있다 */
+  function recPlace() {
+    const sec = $("#recSec");
+    if (!sec) return;
+    const simple = $("#viewSimple");
+    const wantSimple = !!(simple && !simple.hidden);
+    const host = wantSimple ? $("#recHostSimple") : $("#recHostDetail");
+    if (host && sec.parentNode !== host) host.appendChild(sec);
+  }
+
   function renderRec() {
     const grid = $("#recGrid");
     if (!grid || !$("#recSec")) return;
-    REC_FULL = dashMode === "detail";
+    recPlace();
+    /* 심플·상세가 같은 블록이므로 D+1(관찰 5선 다음 거래일)도 양쪽에서 똑같이 계산한다.
+       charts.json 은 첫 화면 뒤 idle 에 한 번 받고(chartsArrived → render), 그 전에는 '대기'로 둔다 */
+    REC_FULL = true;
     const latest = recLatest();
     /* 처음 그릴 땐 내장 데이터(며칠 전)로 시작한다 — data.json 이 도착하면 최신 날짜로 다시 맞춘다
        (사용자가 직접 넘긴 뒤에는 auto=false 라 보던 달을 그대로 둔다) */
@@ -16971,54 +16877,9 @@ const REPORT_DATA = [
     return report;
   };
 
-  /* ---------------- 🔄 복기 요약 (심플 최상단) ---------------- */
-  function renderRecap(report) {
-    const box = $("#sRecap");
-    if (!box) return;
-    const src = wrapSourceOf(report);
-    const issue = (src && src.issue) || {},
-      facts = (issue.facts || []).map((f) => String((f && f.label) || "").trim()).filter(Boolean);
-    const label = String((src && src.label) || "");
-    const headline = label.indexOf("—") >= 0 ? label.split("—").pop().trim() : "";
-
-    const lines = [];
-    if (headline) lines.push(esc(headline));
-    if (facts.length) {
-      const flow = facts.find((t) => /(외국인|기관)/.test(t) && /[-+][\d,]+/.test(t));
-      const sector = facts.find((t) => t !== flow && !/^(코스피|코스닥)/.test(t) && /[-+]\d+(\.\d+)?%/.test(t));
-      if (flow) lines.push(esc(flow));
-      if (sector) lines.push(esc(sector));
-    }
-    /* `issue`가 없는 날(예전 기록) — 지수·수급·섹터 점유율로 2줄만 만든다 */
-    if (lines.length < 2) {
-      const ix = src.indices || [];
-      const idxText = ix.slice(0, 2).map((i) => esc(i.name) + " " + esc(i.value || "") + " " + sPct(i.chg)).join(" · ");
-      if (idxText) lines.push(idxText);
-      const fl = (src.flows || [])[0];
-      if (fl && (fl.rows || []).length) {
-        lines.push(fl.rows.slice(0, 3).map((r) => esc(r.name) + " " + sEok(r.eok) + "억").join(" · "));
-      }
-      const sd = (src.sectorDominance && src.sectorDominance.sectors) || [];
-      const top2 = sd.slice(0, 2).map((s) => esc(s.name) + " " + sPct(s.chg));
-      if (top2.length && lines.length < 3) lines.push(top2.join(" · "));
-    }
-
-    if (!lines.length) { box.hidden = true; return; }
-    box.hidden = false;
-    const sub = $("#sRecapSub");
-    if (sub) sub.textContent = mdDowLabel(src) ? mdDowLabel(src) + " 장 정리" : "";
-    const st = $("#sRecapState");
-    const state = String(src.marketState || "");
-    if (st) {
-      st.textContent = state;
-      st.className = "recap-state" + (state.indexOf("하락") >= 0 ? " down" : "");
-      st.hidden = !state;
-    }
-    const list = $("#sRecapList");
-    if (list) list.innerHTML = lines.slice(0, 3).map((t) => "<li>" + t + "</li>").join("");
-    const foot = $("#sRecapFoot");
-    if (foot) foot.textContent = "근거 · " + (src.stamp || src.priceBasis || src.asOf || "") + " · 매수 추천 아님";
-  }
+  /* ---------------- 🔄 복기 요약(3줄)은 없다 ----------------
+     2026-12-09: 심플 상단 3줄 `복기` 카드(#sRecap)를 걷고, 상세의 `복기`
+     (📅 주도테마 캘린더 · 🏃 테마 바통터치) 블록을 심플·상세 공통으로 내려 왔다 */
 
   /* ---------------- 📊 주도테마·주도주 (심플) ----------------
      · 테마·사유 = 그날 `sessions[krx].cards`(마감 업데이트가 적은 실제 문장 + 숫자)
@@ -17210,7 +17071,6 @@ const REPORT_DATA = [
 
   function renderSimple(report) {
     if (!$("#viewSimple")) return;
-    renderRecap(report);            /* 🔄 복기 요약 — 오늘의 한마디 자리 */
     renderThemeLeaders(report);     /* 📊 주도테마·주도주 — 테마바통 자리 */
     renderSimpleStrip(report);
     renderSimpleSessions(report);
@@ -17451,6 +17311,7 @@ const REPORT_DATA = [
     document.documentElement.setAttribute("data-mode", dashMode);
     document.body.classList.toggle("mode-report", report);
     document.body.classList.toggle("mode-simple", simple);
+    document.body.classList.toggle("mode-detail", detail);
     document.body.classList.toggle("mode-diagnosis", diagnosis);
     document.body.classList.toggle("mode-scanner", scanner);
     document.body.classList.toggle("mode-threads", threads);
@@ -17475,6 +17336,7 @@ const REPORT_DATA = [
     });
     scanPlace();
     domPlace();
+    recPlace();
     render();
   }
 
