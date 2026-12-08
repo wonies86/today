@@ -5356,7 +5356,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   /* ============================================================
      🧭 심플(결론) vs 상세(전수) 역할 분리 — 2026-12-01
      · 심플: 주도 섹터 점유율은 **막대·범례·기준까지만** (종목 카드·정렬·잠금 안내는 상세 몫)
-     · 상세: 세션별 팩트 · 시장 맥락 · 관찰 5선 · 전문가 분석 차트 입구
+     · 상세: 세션별 팩트 · 시장 맥락 · 관찰 5선
      ============================================================ */
   #viewSimple #domBox .dom-cards,#viewSimple #preBox .dom-cards,
   #viewSimple #domBox .dom-sort,#viewSimple #preBox .dom-sort,
@@ -5390,19 +5390,9 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   .fc-issue{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 6px;margin-top:5px;font-size:9.5px;font-weight:800;color:var(--violet)}
   .fc-issue em{font-style:normal;font-weight:650;color:var(--mute)}
 
-  /* 상세 — 빈 안내 · 각주 (세션별 팩트 · 전문가 분석 차트 입구에서 쓴다) */
+  /* 상세 — 빈 안내 (세션별 팩트에서 쓴다) */
   .lab-empty{margin:0 2px;padding:12px;font-size:11px;font-weight:650;color:var(--mute);text-align:center;
     background:var(--card);border:1px dashed var(--line-3);border-radius:11px}
-  .lab-note{margin:7px 2px 0;font-size:9px;font-weight:650;line-height:1.5;color:var(--mute);word-break:keep-all}
-
-  /* 상세 — 전문가 분석 차트 입구 */
-  .xchips{display:flex;flex-wrap:wrap;gap:5px}
-  .xchip{appearance:none;display:flex;align-items:baseline;gap:5px;font-family:inherit;cursor:pointer;
-    padding:6px 9px;background:var(--card);border:1px solid var(--line);border-radius:999px;color:var(--ink)}
-  .xchip b{font-size:11px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
-  .xchip i{font-style:normal;font-size:10px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .xchip em{font-style:normal;font-size:9px;font-weight:700;color:var(--mute);white-space:nowrap}
-  .xchip:active{transform:translateY(1px)}
 
   /* ============================================================
      종목별 미니 위치 바 · 조건식 충족 게이지 (v1.16)
@@ -6362,25 +6352,13 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
     <div class="picks" id="watchList"></div>
   </section>
 
-  <!-- ======================= 05 · 전문가 분석 차트 =======================
-       카드를 누르면 기본 차트를 건너뛰고 🎯 전문가 분석 차트(추세·패턴·지지저항 4단계·VOL·RS)가 바로 열린다
-       · 재료는 관찰 5선 + 당일 거래대금 상위(300억↑) 종목 이름뿐 — 새 숫자를 만들지 않는다 -->
-  <section class="sec" aria-labelledby="h-expert">
-    <div class="sechead">
-      <span class="no">05</span>
-      <h2 id="h-expert">전문가 분석 차트</h2>
-      <p>관찰 5선 · 거래대금 상위 — 누르면 리포트가 바로 열립니다</p>
-    </div>
-    <div class="xchips" id="expertChips"></div>
-  </section>
-
   <!-- 조건식 × 수급 교집합 패널 자리 (상세 뷰) — JS가 #scanPanel 을 여기로 옮긴다 -->
   <div id="scanHostDetail"></div>
 
   <!-- ======================= 기사 ======================= -->
   <section class="sec" aria-labelledby="h-news">
     <div class="sechead">
-      <span class="no">06</span>
+      <span class="no">05</span>
       <h2 id="h-news">관련 기사 원문</h2>
       <p>실제 확인한 출처만 수록</p>
     </div>
@@ -13816,7 +13794,8 @@ const REPORT_DATA = [
     ensureChartsFor(TA.report, () => { const d = txDialog(); if (d && d.open) txRender(); });
   }
 
-  /* 상세 `전문가 분석 차트` 입구 — 기본 차트 모달을 거치지 않고 리포트만 바로 연다 */
+  /* 리포트만 바로 여는 헬퍼 — 지금 부르는 곳은 없다(상세 칩 입구는 2026-12-08에 삭제).
+     기본 차트 팝업의 🎯 버튼(data-act="expert" → openTaExpert)은 그대로 살아 있다. */
   function openExpertChart(name) {
     const rep = findReport(activeDate);
     const w = stockTarget(name, rep);
@@ -16618,21 +16597,16 @@ const REPORT_DATA = [
   }
 
   /* ============================================================
-     🧭 상세 전용 — 세션별 팩트 · 전문가 분석 차트 입구
+     🧭 상세 전용 — 세션별 팩트
      ------------------------------------------------------------
      · 2026-12-01 `심플 = 30초 결론` / `상세 = 전수 데이터` 로 역할을 나누면서
        심플에 있던 종목 나열(섹터 카드·상승·거래대금 랭킹·기사 목록)을 상세로 옮겼다.
      · 숫자는 data.json(allStocks 599종목·sectorDominance·investorStreak·sessions) 실측값만 쓴다.
-     · 2026-12-08 상세의 `03 · 전수 데이터` 블록(거래대금 300억↑·회전율·연속 수급·업종 전체)을 걷어냈다.
-       allStocks 는 전문가 분석 차트 입구(거래대금 상위)와 세션 카드의 연속 수급 배지가 계속 쓰므로
-       labRows·labVal·LAB_VALUE_MIN 은 남긴다.
+     · 2026-12-08 상세의 `03 · 전수 데이터` 블록(거래대금 300억↑·회전율·연속 수급·업종 전체)과
+       하단 `전문가 분석 차트` 칩 입구(#h-expert·#expertChips)를 걷어냈다.
+       리포트는 종목 카드 → 분석 팝업 → 🎯 전문가 분석 차트 버튼으로 그대로 열린다.
+       (칩 입구가 없어져 labRows·labVal·LAB_VALUE_MIN 도 함께 지웠다)
      ============================================================ */
-  const LAB_VALUE_MIN = 300;      /* 거래대금 300억↑ — 사용자가 정한 기준(100억은 너무 작다는 판단, 11-27) */
-
-  function labRows(report) {
-    return ((report && report.allStocks) || []).filter((a) => a && a[1]);
-  }
-  function labVal(a) { return sNull(a[5]) ? 0 : Number(a[5]); }
 
   /* ---------------- 세션별 팩트 카드 ---------------- */
   function renderFacts(report) {
@@ -16659,34 +16633,6 @@ const REPORT_DATA = [
           (iss.time ? "<em>" + esc(qaStripTags(iss.time)) + "</em>" : "") + "</span>" : "") +
       "</button>";
     }).join("");
-  }
-
-  /* ---------------- 전문가 분석 차트 입구 (관찰 5선 + 거래대금 상위) ---------------- */
-  function renderExpertChips(report) {
-    const box = $("#expertChips");
-    if (!box) return;
-    const seen = Object.create(null);
-    const items = [];
-    ((report && report.watchlist) || []).forEach((w) => {
-      if (!w || !w.name || seen[w.name]) return;
-      seen[w.name] = 1;
-      items.push({ name: w.name, chg: w.chg, tag: "관찰" });
-    });
-    labRows(report).filter((a) => labVal(a) >= LAB_VALUE_MIN)
-      .sort((x, y) => labVal(y) - labVal(x)).slice(0, 8).forEach((a) => {
-        if (seen[a[1]]) return;
-        seen[a[1]] = 1;
-        items.push({ name: a[1], chg: a[4], tag: "거래대금" });
-      });
-    if (!items.length) {
-      box.innerHTML = '<p class="lab-empty">오늘 분석할 종목이 없습니다</p>';
-      return;
-    }
-    box.innerHTML = items.slice(0, 12).map((it) =>
-      '<button type="button" class="xchip" data-expert-stock="' + esc(it.name) + '" ' +
-        'aria-label="' + esc(it.name) + ' 전문가 분석 차트 열기"><b>' + esc(it.name) + "</b>" +
-        '<i class="' + sDir(it.chg) + '">' + sPct(it.chg) + "</i><em>🎯 " + esc(it.tag) + "</em></button>").join("") +
-      '<p class="lab-note">추세·패턴·지지저항 4단계·VOL·RS 리포트가 바로 열립니다 · 일봉은 실측값</p>';
   }
 
   /* ---------------- 하단 안내 ---------------- */
@@ -18614,7 +18560,7 @@ const REPORT_DATA = [
   /* ---------------- 🔐 기능별 유료 권한 6종 (v1.11, 2026-12-01) --------------
      allow_overnight  🧭 간밤 관련주    리포트 · 간밤 테마 재료 → 국내 관련주
      allow_watchlist  📌 관찰5선·시나리오  심플 · 관찰 5선 / 수급 시나리오 · 상세·프리장 섹터별 종목 카드
-     allow_detail     📊 상세           상세 탭 전체(세션별 팩트·시장 맥락·관찰 5선·전문가 분석 차트)
+     allow_detail     📊 상세           상세 탭 전체(세션별 팩트·시장 맥락·관찰 5선)
      allow_portfolio  📒 내 종목         매매일지 탭 전체
      allow_scanner    🔍 조건식         숨은 탭(조건식)
      allow_threads    🧵 스레드         숨은 탭(스레드 관점)
@@ -18628,7 +18574,7 @@ const REPORT_DATA = [
   const PERM_INFO = {
     overnight: { name: "🧭 간밤 관련주", area: "리포트 · 간밤 테마 재료 → 국내 관련주" },
     watchlist: { name: "📌 관찰5선·시나리오", area: "심플 · 관찰 5선 & 수급 순환 시나리오 · 섹터별 종목 카드" },
-    detail: { name: "📊 상세", area: "상세 탭 전체(세션별 팩트 · 시장 맥락 · 관찰 5선 · 전문가 분석 차트)" },
+    detail: { name: "📊 상세", area: "상세 탭 전체(세션별 팩트 · 시장 맥락 · 관찰 5선)" },
     portfolio: { name: "📒 내 종목", area: "내 종목(매매일지) 탭" },
     scanner: { name: "🔍 조건식", area: "조건식 탭" },
     threads: { name: "🧵 스레드", area: "스레드 관점 탭" }
@@ -21352,7 +21298,6 @@ const REPORT_DATA = [
     renderFacts(report);
     renderContext(report);
     renderWatchlist(report);
-    renderExpertChips(report);
     renderArticles(report);
     renderPipe(report);
     renderFooter(report);
@@ -21373,14 +21318,6 @@ const REPORT_DATA = [
   }
 
   /* 어느 뷰에서든 [data-stock] 을 누르면 같은 종목 분석 모달 */  function wireStockClicks() {
-    /* 전문가 분석 차트 입구 — 기본 차트를 거치지 않고 리포트가 바로 열린다 */
-    document.addEventListener("click", (e) => {
-      const node = e.target.closest && e.target.closest("[data-expert-stock]");
-      if (!node) return;
-      e.preventDefault();
-      if (trialLocked()) { trialOpen({ kind: "stock", name: node.getAttribute("data-expert-stock") }); return; }
-      openExpertChart(node.getAttribute("data-expert-stock"));
-    });
     document.addEventListener("click", (e) => {
       const node = e.target.closest("[data-stock]");
       if (!node) return;
