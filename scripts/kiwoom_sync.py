@@ -50,6 +50,8 @@ TR
     · 금액 단위는 백만원 → `kiwoom_flow` 화면은 억원(÷100), 실시간 조회 표는 백만원 그대로
     · 토큰은 만료 전 재사용한다(`KIWOOM_TOKEN_FILE`, 기본 /var/lib/kiwoom-sync/token.json —
       쓰기 권한이 없으면 메모리만). cron 과 watch 가 같은 토큰을 나눠 쓴다.
+    · 502·503·504 와 네트워크 오류는 0.5초 기다렸다가 최대 2회 더 부른다(v1.46).
+      Supabase 쓰기는 재시도하지 않는다(중복 저장 방지). 오류 문장은 HTML 태그를 걷어내 짧게 남긴다.
 """
 
 from __future__ import annotations
@@ -75,6 +77,9 @@ SUPABASE_ENV_FILES = (
 DATA_PATH = Path(__file__).resolve().parent.parent / "data.json"
 API_SLEEP = 0.25          # 키움 호출 간격(초) — 초당 5회 제한 준수
 HTTP_TIMEOUT = 20
+RETRY_STATUS = (502, 503, 504)   # 키움 게이트웨이 일시 오류 — 같은 요청을 다시 보낸다
+RETRY_MAX = 2             # 재시도 횟수(처음 호출 + 2회 = 최대 3번)
+RETRY_WAIT = 0.5          # 재시도 전 대기(초)
 KEEP_DAYS = 30            # Supabase 보관 기간
 MAX_TARGETS = 50          # 자동 수집 종목 상한
 HOT_QRY_TP = "5"          # ka00198 구분 — 5=30초 단위(비어 있으면 "1" 1분으로 한 번 더)
@@ -130,16 +135,26 @@ class KiwoomError(RuntimeError):
 
 
 # ----------------------------------------------------------------------------- http
-def http_json(url, method="GET", headers=None, body=None, timeout=HTTP_TIMEOUT):
-    """(status, response_headers, parsed_json_or_text) — HTTP 오류도 본문을 돌려준다."""
-    data = None
-    hdrs = dict(headers or {})
-    hdrs.setdefault("User-Agent", "kiwoom-sync/1.41")
-    hdrs.setdefault("Accept", "application/json, text/plain, */*")
-    if body is not None:
-        data = json.dumps(body, ensure_ascii=False).encode("utf-8")
-        hdrs.setdefault("Content-Type", "application/json;charset=UTF-8")
-    req = Request(url, data=data, headers=hdrs, method=method)
+_TAG_RE = re.compile(r"<[^>]+>")
+
+
+def clean_text(v, n=300):
+    """로그·DB에 남길 짧은 문장 — HTML 태그(<html>·<body>·<style> …)와 줄바꿈을 걷어낸다.
+
+    502·503 을 내는 프록시가 HTML 오류 페이지를 본문으로 돌려주면 그대로 남으면
+    error 칸이 태그로 가득 찬다 — 태그를 공백으로 바꾸고 공백을 하나로 접어 자른다.
+    """
+    if v is None:
+        return ""
+    s = v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)
+    s = _TAG_RE.sub(" ", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    return s[:n]
+
+
+def _http_raw(url, method, headers, data, timeout):
+    """HTTP 1회 호출 — (status, headers, body_text). 네트워크 실패는 KiwoomError(stage='network')."""
+    req = Request(url, data=data, headers=headers, method=method)
     try:
         with urlopen(req, timeout=timeout) as res:
             raw = res.read().decode("utf-8", "replace")
@@ -150,7 +165,41 @@ def http_json(url, method="GET", headers=None, body=None, timeout=HTTP_TIMEOUT):
         status = e.code
         rh = {k.lower(): v for k, v in e.headers.items()}
     except (URLError, TimeoutError, OSError) as e:
-        raise KiwoomError("네트워크 오류: %s" % e, stage="network")
+        raise KiwoomError("네트워크 오류: %s" % clean_text(e, 200), stage="network")
+    return status, rh, raw
+
+
+def http_json(url, method="GET", headers=None, body=None, timeout=HTTP_TIMEOUT):
+    """(status, response_headers, parsed_json_or_text) — HTTP 오류도 본문을 돌려준다.
+
+    키움 API(BASE) 호출이 502·503·504(게이트웨이 일시 오류)나 네트워크 오류면
+    0.5초 대기 후 최대 RETRY_MAX(2)회 다시 보낸다.
+    Supabase 등 다른 호스트는 재시도하지 않는다 — 502 뒤에 실제로 저장됐을 수 있어
+    같은 POST 를 두 번 보내면 스냅샷·큐 행이 중복된다.
+    """
+    data = None
+    hdrs = dict(headers or {})
+    hdrs.setdefault("User-Agent", "kiwoom-sync/1.41")
+    hdrs.setdefault("Accept", "application/json, text/plain, */*")
+    if body is not None:
+        data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+        hdrs.setdefault("Content-Type", "application/json;charset=UTF-8")
+
+    tries = (RETRY_MAX + 1) if str(url).startswith(BASE) else 1
+    for attempt in range(tries):
+        net_err = None
+        try:
+            status, rh, raw = _http_raw(url, method, hdrs, data, timeout)
+        except KiwoomError as e:
+            net_err = e
+            status, rh, raw = 0, {}, ""
+        retryable = net_err is not None or status in RETRY_STATUS
+        if not retryable or attempt + 1 >= tries:
+            break
+        time.sleep(RETRY_WAIT)
+    if net_err is not None:
+        raise net_err
+
     try:
         parsed = json.loads(raw) if raw else None
     except ValueError:
@@ -163,12 +212,12 @@ def _msg_of(j):
         for k in ("return_msg", "message", "error_description", "error", "detail"):
             v = j.get(k)
             if v:
-                return str(v)
+                return clean_text(v)
         rc = j.get("return_code")
         if rc not in (None, 0, "0"):
             return "return_code=%s" % rc
     if isinstance(j, str) and j.strip():
-        return re.sub(r"\s+", " ", j).strip()[:300]
+        return clean_text(j)
     return ""
 
 
@@ -221,9 +270,9 @@ def kiwoom_call(api_id, path, body, token, *, stage="", extra_headers=None):
 
 
 def _safe_detail(j):
-    """로그·DB 에 남겨도 되는 응답만 (토큰·키 제외)."""
+    """로그·DB 에 남겨도 되는 응답만 (토큰·키 제외). HTML 태그는 걷어낸다."""
     if not isinstance(j, dict):
-        return str(j)[:300] if j is not None else ""
+        return clean_text(j)
     return {k: v for k, v in j.items() if k.lower() not in ("token", "appkey", "secretkey", "app_secret")}
 
 

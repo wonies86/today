@@ -103,6 +103,15 @@
          (6) 미장 매핑 — IT서비스 → 하이퍼스케일러 억지 매핑을 빼고, 보안·인증 키워드 종목은
              미 '보안' 섹터로 본다(한국정보인증이 미 하이퍼스케일러 '+1.6% 순풍'으로 뜨던 문제).
          (7) 장중에는 일봉 마지막 봉 종가 대신 현재가로 '고가 대비'를 계산한다(11,070원 / -6.3%).
+       · 2026-12-08 v1.46 — 종목 팝업 `📝 글 요약` 탭을 **1~4번으로 끝낸다**.
+         (1) `📖 대응 시나리오 (공부용)`(①지금 자리~⑤상승·하락 사유)와 그 CSS 를 완전히 걷어냈다 —
+             글 요약 탭은 🔍 수급·하락 4체크(1 악재 뉴스 · 2 다른 테마 · 3 시장 흐름·상대강도 · 4 수급)로 끝난다.
+         (2) 4번 `외인·기관 5일 수급` 표에 **투신 · 사모 · 연기금 · 금투**를 더했다 — 공개 RPC
+             `get_stock_flow_detail(code)` 가 키움 `kiwoom_flow` 최근 스냅샷의 그 종목 5거래일
+             `외인 | 기관 | 투신 | 사모 | 연기금 | 금투`(백만원)를 돌려준다(SQL 1회 — supabase/stock_flow_detail.sql).
+         (3) 키움 수집분(관찰·특징·거래대금 상위·연속수급·순매수 상위 50종목)에 없는 종목이거나
+             SQL 을 아직 안 돌렸으면 기존 네이버 외국인·기관 5일 표가 그대로 남는다(빈 표·오류 문구 없음).
+         (4) 키움 세부 수급 502·503·504 는 0.5초 뒤 최대 2회 다시 부르고, 실패 문장에서 HTML 태그를 걷어낸다.
          (2026-11-28 숨은 탭 · 2026-11-29 쿠폰별 권한 · 2026-12-05 진단 신설·스레드 관리자 전용 · 진단 전체 공개 · 진단 노출 스위치) */
     var allowSc = false, allowTh = false, allowDg = true, appP = null;
     var admOn = false;
@@ -1414,48 +1423,6 @@
   .ta-pat-badge .pat-dot{width:4px;height:4px;border-radius:50%;background:#fff;flex:0 0 auto;opacity:.85}
   .ta-pat-line .ta-pat-when{font-size:9px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
 
-  /* ============================================================
-     📖 대응 시나리오 (공부용) — 모달 안, 실측값 자동 계산
-     · 390px 한 줄: 라벨(종류) + 핵심 가격, 근거는 아래 줄로
-     · 색: 지금 자리(보라) / 돌파(빨강) / 눌림(회색) / 이탈(파랑)
-     ============================================================ */
-  .tsn-sec{margin-bottom:13px;padding:10px 10px 9px;border:1px solid #e5dcf7;border-radius:12px;
-    background:linear-gradient(180deg,#fbf8ff,#fff)}
-  .tsn-top{display:flex;align-items:center;gap:6px;margin-bottom:7px;flex-wrap:wrap}
-  .tsn-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:850;letter-spacing:-.02em;
-    line-height:1.15;color:#fff;background:linear-gradient(135deg,#5b21b6,#8b5cf6);border-radius:7px;padding:3px 8px;
-    box-shadow:0 4px 10px -6px rgba(91,33,182,.9)}
-  .tsn-now{margin-left:auto;display:inline-flex;align-items:baseline;gap:4px;font-size:10.5px;font-weight:850;
-    color:var(--ink);font-variant-numeric:tabular-nums}
-  .tsn-now .chg{font-size:10px;font-weight:850}
-  .tsn-rows{display:flex;flex-direction:column;gap:5px}
-  .tsn-row{padding:7px 8px 6px;background:#fff;border:1px solid var(--line-2);border-radius:9px;min-width:0}
-  .tsn-h{display:flex;align-items:baseline;gap:6px;margin-bottom:2px;flex-wrap:wrap}
-  .tsn-k{font-size:9.5px;font-weight:850;letter-spacing:-.02em;color:var(--violet)}
-  .tsn-p{margin-left:auto;font-size:10.5px;font-weight:850;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
-  .tsn-l{margin:0;font-size:9.5px;line-height:1.5;font-weight:650;color:var(--ink-2);font-variant-numeric:tabular-nums}
-  .tsn-l + .tsn-l{margin-top:1px}
-  .tsn-l b{font-weight:850;color:var(--ink)}
-  .tsn-l .up{color:#e11d48}
-  .tsn-l .down{color:#2563eb}
-  .tsn-row.is-up{border-color:#fbd9e1;background:#fff7f9}
-  .tsn-row.is-up .tsn-k{color:#be123c}
-  .tsn-row.is-dn{border-color:#d5e3fd;background:#f7faff}
-  .tsn-row.is-dn .tsn-k{color:#1e40af}
-  .tsn-row.is-why{border-color:#e8e2f3;background:#fdfcff}
-  .tsn-why{margin:0 0 4px;font-size:9.5px;line-height:1.5;font-weight:750;color:var(--ink)}
-  .tsn-why + .tsn-news{margin-top:2px}
-  .tsn-news{list-style:none;margin:0;padding:0;display:grid;gap:3px}
-  .tsn-news a{display:flex;gap:4px;align-items:baseline;text-decoration:none;min-width:0}
-  .tsn-news .of{flex:0 0 auto;font-size:8px;font-weight:750;color:#6b7280;background:#f3f4f6;border-radius:3px;padding:0 3px}
-  .tsn-news .ti{font-size:9.5px;line-height:1.4;font-weight:600;color:#334155;
-    overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-  .tsn-news .bad{flex:0 0 auto;font-size:8px;font-weight:850;color:#fff;background:#e11d48;border-radius:3px;padding:0 3px}
-  .tsn-news .ta-bad{background:#fff1a8;color:#8a4b00;border-radius:2px;padding:0 1px}
-  .tsn-link{display:inline-flex;align-items:center;gap:3px;margin-top:4px;font-size:9.5px;font-weight:850;
-    color:#5b21b6;background:#f3e8ff;border:1px solid #ddd0f7;border-radius:6px;padding:3px 7px;
-    text-decoration:none;line-height:1.2}
-  .tsn-note{margin:7px 0 0;font-size:9px;line-height:1.5;color:var(--mute);font-weight:600}
 
   /* ============================================================
      🔍 수급·하락 4체크 (모달 안) — 강한데 빠질 때
@@ -1495,6 +1462,14 @@
   .chk-tbl td{font-weight:750;padding:1.5px 2px;text-align:right;color:var(--ink-2)}
   .chk-tbl tbody th{font-weight:700;color:var(--ink-2);font-size:8.5px}
   .chk-tbl td.up{color:#e11d48}
+  /* v1.46 — ④ 키움 세부 수급 7열 표 (일자 · 외인 · 기관 · 투신 · 사모 · 연기금 · 금투)
+     360px 폰에서도 카드 안에서 한 번에 읽히고, 넘치면 표만 가로로 미끄러진다. */
+  .chk-flow{margin-top:2px;min-width:0}
+  .chk-flow-cap{margin:0 0 2px}
+  .chk-flow-cap b{font-weight:850;color:var(--ink-2)}
+  .chk-flow-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+  .chk-tbl-flow{font-size:8.5px}
+  .chk-tbl-flow th,.chk-tbl-flow td{padding:1.5px 1px;white-space:nowrap}
   .chk-tbl td.down{color:#2563eb}
   .chk-bad2{color:#6d28d9;font-weight:850}
 
@@ -4567,19 +4542,6 @@ html[data-theme="dark"] .ta-block.is-key{border-color:#47327b}
 html[data-theme="dark"] .ta-block.is-key .k{color:#b39cfb}
 html[data-theme="dark"] .ta-pat-sec{border:1px solid #47327b;background:linear-gradient(180deg,#141924,#161c28)}
 html[data-theme="dark"] .ta-pat-badge .pat-dot{background:#161c28}
-html[data-theme="dark"] .tsn-sec{border:1px solid #4f3e6f;background:linear-gradient(180deg,#141924,#161c28)}
-html[data-theme="dark"] .tsn-row{background:#161c28}
-html[data-theme="dark"] .tsn-l .up{color:#f08aa0}
-html[data-theme="dark"] .tsn-l .down{color:#86a8f4}
-html[data-theme="dark"] .tsn-row.is-up{border-color:#763746;background:#141924}
-html[data-theme="dark"] .tsn-row.is-up .tsn-k{color:#fb8fa6}
-html[data-theme="dark"] .tsn-row.is-dn{border-color:#334c7a;background:#141924}
-html[data-theme="dark"] .tsn-row.is-dn .tsn-k{color:#93b4ff}
-html[data-theme="dark"] .tsn-row.is-why{border-color:#524767;background:#161c28}
-html[data-theme="dark"] .tsn-news .of{color:#a8b2c2;background:#141924}
-html[data-theme="dark"] .tsn-news .ti{color:#c6cfdd}
-html[data-theme="dark"] .tsn-news .ta-bad{background:#706429;color:#f9cd85}
-html[data-theme="dark"] .tsn-link{color:#c4b5fd;background:#261933;border:1px solid #4d3b72}
 html[data-theme="dark"] .ta-chk-sec{border:1px solid #44516a;background:linear-gradient(180deg,#141924,#161c28)}
 html[data-theme="dark"] .ta-chk{background:#161c28}
 html[data-theme="dark"] .ta-chk-h .num{background:#1c2331;color:#9db9e8}
@@ -6933,7 +6895,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
       </div>
       <ul class="tgate-list" id="tgateList">
         <li>간밤 테마 재료 → 국내 관련주</li>
-        <li>관찰 5선 · 종목 차트 · 대응 시나리오</li>
+        <li>관찰 5선 · 종목 차트 · 수급 4체크</li>
         <li>상세 시황 · 수급 시나리오</li>
         <li>내 종목(매매일지) · 수익 인증 캡처</li>
       </ul>
@@ -7043,7 +7005,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.45 · 2026.12.08<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.46 · 2026.12.08<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -11973,6 +11935,7 @@ const REPORT_DATA = [
     syncSums(box);
     box.scrollTop = 0;
     if (TA.view === "chart") tvMount(box, "modal");
+    else hydrateFlowDetail();      /* ④ 표를 키움 세부 수급(투신·사모·연기금·금투)으로 — v1.46 */
   }
 
   function taTextHTML(w, report, pack) {
@@ -12009,7 +11972,6 @@ const REPORT_DATA = [
       "</div>" +
       rangeBar(w.day, report.rangeLabels) +
       taChecksHTML(w, report) +
-      taScenarioHTML(w, report, pack) +
       scanBlockHTML(scanOf(report, w), report) +
       (pat ? taPatternHTML(pat, report) : "") +
       '<div class="ta-sec">' +
@@ -12114,6 +12076,109 @@ const REPORT_DATA = [
     return sign + body;
   }
 
+  /* ---- ④ 네이버 수급 5일 표 (수량·주) — 기존 화면 그대로 ----
+     키움 세부 수급(get_stock_flow_detail)이 도착하면 이 표를 7열 표로 바꾼다(아래). */
+  function naverFlowTable(s) {
+    const rec = (s.recent5 || []).slice().reverse();          /* 최신 → 과거 */
+    return '<table class="chk-tbl"><thead><tr><th>일자</th><th>외국인</th><th>기관</th></tr></thead><tbody>' +
+      rec.map((r) => {
+        const d = String(r.dt || "");
+        const dt = d.length === 8 ? d.slice(4, 6) + "/" + d.slice(6) : esc(d);
+        const cell = (v) => '<td class="' + (sNull(v) ? "" : Number(v) > 0 ? "up" : Number(v) < 0 ? "down" : "") + '">' + taQty(v) + "</td>";
+        return "<tr><th>" + dt + "</th>" + cell(r.frgn) + cell(r.orgn) + "</tr>";
+      }).join("") + "</tbody></table>";
+  }
+
+  /* ---------------- 키움 세부 수급 5일 — 공개 RPC `get_stock_flow_detail` (v1.46) ----------------
+     4번 표에 `투신 · 사모 · 연기금 · 금투`를 더한다.
+       · 서버(supabase/stock_flow_detail.sql)는 kiwoom_flow 의 **최근 스냅샷**에서 그 종목의
+         최근 5거래일 숫자만 돌려준다 — 외인 · 기관 · 투신 · 사모 · 연기금 · 금투(백만원).
+       · 값이 없으면(수집 대상 아님 · SQL 미실행) 위 네이버 표를 그대로 둔다 — 빈 표·오류 문구 없음.
+       · 결과는 종목코드별로 5분 캐시 — 모달을 다시 열어도 같은 요청을 반복하지 않는다.
+       · 개인 계좌·PIN 등 비공개 값은 부르지도 받지도 않는다(공개 수급 숫자뿐). */
+  const FLOW_DET = { byCode: Object.create(null), pending: Object.create(null), TTL: 5 * 60 * 1000 };
+
+  /* 백만원 → "+8,085" · "-1,342" · 없으면 "–" */
+  function flowDetM(v) {
+    if (v === null || v === undefined || v === "" || isNaN(Number(v))) return "–";
+    const n = Math.round(Number(v));
+    return (n > 0 ? "+" : n < 0 ? "-" : "") + Math.abs(n).toLocaleString("ko-KR");
+  }
+
+  /* "2026-12-08" · "20261208" → "12/08" */
+  function flowDayLabel(v) {
+    const s = String(v || "").replace(/[^0-9]/g, "");
+    return s.length === 8 ? s.slice(4, 6) + "/" + s.slice(6) : String(v || "");
+  }
+
+  function flowDetTableHTML(d) {
+    const rows = ((d && d.rows) || []).slice().reverse();      /* 최신 → 과거 */
+    if (!rows.length) return "";
+    const cell = (v) => '<td class="' +
+      (v === null || v === undefined || isNaN(Number(v)) ? "" : Number(v) > 0 ? "up" : Number(v) < 0 ? "down" : "") +
+      '">' + flowDetM(v) + "</td>";
+    const latest = flowDayLabel(rows[0].date || rows[0].dt);
+    return '<p class="chk-line2 chk-flow-cap">키움 세부 수급 · <b>백만원</b> · ' + esc(latest) + " 기준</p>" +
+      '<div class="chk-flow-scroll"><table class="chk-tbl chk-tbl-flow">' +
+        "<thead><tr><th>일자</th><th>외인</th><th>기관</th><th>투신</th><th>사모</th><th>연기금</th><th>금투</th></tr></thead><tbody>" +
+        rows.map((r) => "<tr><th>" + esc(flowDayLabel(r.date || r.dt)) + "</th>" +
+          cell(r.frgn) + cell(r.orgn) + cell(r.invtrt) + cell(r.samo) + cell(r.penfnd) + cell(r.fnnc) + "</tr>").join("") +
+        "</tbody></table></div>";
+  }
+
+  /* 캐시에 있으면 {data} — 없으면 null(요청 필요). data 가 null 이면 '그 종목 없음' */
+  function flowDetailFor(code) {
+    const hit = FLOW_DET.byCode[code];
+    if (hit && Date.now() - hit.at < FLOW_DET.TTL) return hit;
+    return null;
+  }
+
+  function fetchFlowDetail(code) {
+    if (!code) return Promise.resolve(null);
+    if (FLOW_DET.pending[code]) return FLOW_DET.pending[code];
+    let call = null;
+    try { call = sbRpc("get_stock_flow_detail", { p_code: code }); } catch (eF) { call = null; }
+    const req = (call || Promise.resolve(null)).then((d) => {
+      FLOW_DET.pending[code] = null;
+      const ok = !!(d && d.ok !== false && !d.empty && d.rows && d.rows.length);
+      FLOW_DET.byCode[code] = { at: Date.now(), data: ok ? d : null };
+      return ok ? d : null;
+    }).catch(() => {
+      FLOW_DET.pending[code] = null;
+      FLOW_DET.byCode[code] = { at: Date.now(), data: null };
+      return null;
+    });
+    FLOW_DET.pending[code] = req;
+    return req;
+  }
+
+  /* 모달이 그려진 뒤 4번 표 자리를 찾아 키움 세부 수급으로 바꾸고, 머리 배지의 기준일도 맞춘다. */
+  function paintFlowDetail(code, d) {
+    const box = $("#taScroll");
+    if (!box || !d || !(d.rows || []).length) return;
+    const node = box.querySelector('[data-flow-code="' + code + '"]');
+    if (node) node.innerHTML = flowDetTableHTML(d);
+    const lbl = box.querySelector('[data-flow-asof="' + code + '"]');
+    const rows = d.rows || [];
+    const last = rows[rows.length - 1];
+    if (lbl && last) lbl.textContent = String(last.date || last.dt || "").replace(/-/g, ".") + " 기준";
+  }
+
+  function hydrateFlowDetail() {
+    const box = $("#taScroll");
+    if (!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll("[data-flow-code]"), (el) => {
+      const code = String(el.getAttribute("data-flow-code") || "").trim();
+      if (!code) return;
+      const hit = flowDetailFor(code);
+      if (hit) {
+        if (hit.data) paintFlowDetail(code, hit.data);
+        return;
+      }
+      fetchFlowDetail(code).then((d) => { if (d) paintFlowDetail(code, d); });
+    });
+  }
+
   function taChecksHTML(w, report) {
     if (!report) return "";
     const code = w.ticker ? String(w.ticker) : (streakIndexOf(report)[String(w.name)] || "");
@@ -12191,24 +12256,23 @@ const REPORT_DATA = [
         : "지수는 상승 — 이 종목 하락이면 개별 이탈 가능성") + "</p>";
     }
 
-    /* ④ 외인·기관 5일 수급 + 당일 고가 대비 위치 */
+    /* ④ 외인·기관 5일 수급 + 당일 고가 대비 위치
+       · 먼저 네이버 수급(investorStreak · 주 수량) 표를 그린다.
+       · 모달이 붙은 뒤 hydrateFlowDetail() 이 키움 세부 수급 RPC 결과로 이 표를 바꾼다(v1.46) —
+         실패·미수집이면 위 네이버 표가 그대로 남는다. */
+    const flowBox = code
+      ? '<div class="chk-flow" data-flow-code="' + esc(code) + '">' + (s ? naverFlowTable(s) : "") + "</div>"
+      : "";
     let n4;
     if (!s) {
-      n4 = '<p class="chk-line">이 종목은 수급 5일 표를 수집하지 않았습니다 — 주도 섹터 카드·관찰 5선·조건식 포착 종목만 수집합니다.</p>';
+      n4 = '<p class="chk-line">이 종목은 네이버 수급 5일 표를 수집하지 않았습니다 — 주도 섹터 카드·관찰 5선·조건식 포착 종목만 수집합니다.</p>' + flowBox;
     } else {
-      const rec = (s.recent5 || []).slice().reverse();          /* 최신 → 과거 */
       const fs = Number(s.frgnStreak) || 0;
       const is = Number(s.instStreak) || 0;
       const word = (v) => (v > 0 ? v + "일 연속 순매수" : v < 0 ? Math.abs(v) + "일 연속 순매도" : "연속 없음");
       n4 = '<p class="chk-line">외국인 <b>' + word(fs) + "</b> · 기관 <b>" + word(is) + "</b>" +
         (s.dualStreak ? ' · <span class="chk-bad2">쌍끌이 ' + s.dualStreak + "일</span>" : "") + "</p>" +
-        '<table class="chk-tbl"><thead><tr><th>일자</th><th>외국인</th><th>기관</th></tr></thead><tbody>' +
-        rec.map((r) => {
-          const d = String(r.dt || "");
-          const dt = d.length === 8 ? d.slice(4, 6) + "/" + d.slice(6) : esc(d);
-          const cell = (v) => '<td class="' + (sNull(v) ? "" : Number(v) > 0 ? "up" : Number(v) < 0 ? "down" : "") + '">' + taQty(v) + "</td>";
-          return "<tr><th>" + dt + "</th>" + cell(r.frgn) + cell(r.orgn) + "</tr>";
-        }).join("") + "</tbody></table>";
+        flowBox;
       const pack = code ? barsOf(report, code) : null;
       let high = w.day && !sNull(w.day.high) ? Number(w.day.high) : null;
       if (high == null && pack && pack.bars.length) high = pack.bars[pack.bars.length - 1][1];
@@ -12230,320 +12294,11 @@ const REPORT_DATA = [
         '<div class="ta-chk"><div class="ta-chk-h"><span class="num">2</span><span class="ttl">다른 테마 등장</span></div>' + n2 + "</div>" +
         '<div class="ta-chk"><div class="ta-chk-h"><span class="num">3</span><span class="ttl">시장 흐름 · 상대강도</span></div>' + n3 + "</div>" +
         '<div class="ta-chk"><div class="ta-chk-h"><span class="num">4</span><span class="ttl">외인·기관 5일 수급</span>' +
-          (asOf ? '<span class="st">' + esc(barDate(asOf)) + " 기준</span>" : "") + "</div>" + n4 + "</div>" +
+          (asOf ? '<span class="st" data-flow-asof="' + esc(code) + '">' + esc(barDate(asOf)) + " 기준</span>" : "") + "</div>" + n4 + "</div>" +
       "</div>" +
-      '<p class="ta-note">①②④는 네이버 종목 수급·뉴스 실측값입니다. 수급 수량은 그날 확정치가 올라온 뒤 바뀌므로 기준일을 함께 적었습니다. ' +
-        "③ 상대강도 = 이 종목 등락률 − 소속 지수 등락률(%p).</p>" +
+      '<p class="ta-note">①②는 네이버 종목 뉴스·주도 섹터 점유율, ④는 네이버 수급(주)입니다 — 키움 세부 수급 수집분이면 ④가 백만원 7열 표로 바뀝니다. ' +
+        "수급은 그날 확정치가 올라온 뒤 바뀌므로 기준일을 함께 적었습니다. ③ 상대강도 = 이 종목 등락률 − 소속 지수 등락률(%p).</p>" +
     "</div>";
-  }
-
-  /* ---- 📖 대응 시나리오 (공부용) ----
-     모달에 이미 있는 실측값만 쓴다:
-       · technical.signals (20·60일선·RSI·%B·ATR) · technical.support / resistance 문장
-       · charts.json 일봉 120개 — 5일선·20거래일 고저·최근 5일 등락·ATR(없을 때만)
-       · 당일 시·고·저·종, 지수 등락률(지수 대비 상대강도), investorStreak(외인·기관 연속)
-     계산할 수 없는 항목은 값을 만들지 않고 '대기'로 적는다. 매매 추천이 아닌 공부용 프레임. */
-
-  /* "773,000원(오늘 저가) · 742,000원(60일 최저)" → [{v,label}, ...] (같은 자리는 한 번만) */
-  function taLevelList(str) {
-    const out = [];
-    const re = /([\d,]{3,})\s*원\s*(?:\(([^)]{1,40})\))?/g;
-    let m;
-    while ((m = re.exec(String(str || "")))) {
-      const v = Number(String(m[1]).replace(/,/g, ""));
-      if (!v || isNaN(v)) continue;
-      if (out.some((x) => Math.abs(x.v - v) / v < 0.003)) continue;
-      out.push({ v: v, label: String(m[2] || "").trim() });
-    }
-    return out;
-  }
-
-  /* 지표 스냅샷 한 줄 뽑기 — 가격(큰 수)과 지수(작은 수)를 구분한다 */
-  function taSigPick(w, keys, small) {
-    const sigs = ((w.technical || {}).signals) || [];
-    for (let i = 0; i < sigs.length; i += 1) {
-      const k = String(sigs[i].k || "");
-      if (!keys.some((key) => k.indexOf(key) >= 0)) continue;
-      const nums = String(sigs[i].v || "").match(/-?\d[\d,]*(?:\.\d+)?/g) || [];
-      for (let j = 0; j < nums.length; j += 1) {
-        const n = Number(String(nums[j]).replace(/,/g, ""));
-        if (!isFinite(n)) continue;
-        if (small ? (n > 0 && n < 100) : n >= 100) return n;
-      }
-    }
-    return null;
-  }
-
-  /* 일봉 120개 — 기술 스냅샷이 없을 때만 채우는 값(실측 종가·고저만 사용) */
-  function taBarsCalc(pack) {
-    if (!pack || !pack.bars || pack.bars.length < 21) return null;
-    const bars = pack.bars, n = bars.length, cl = bars.map((b) => b[3]);
-    const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
-    const ma = (k) => (n >= k ? avg(cl.slice(-k)) : null);
-    let ag = 0, al = 0, tr = 0;
-    for (let i = n - 14; i < n; i += 1) {
-      const d = cl[i] - cl[i - 1];
-      if (d > 0) ag += d; else al -= d;
-      const pc = cl[i - 1], h = bars[i][1], l = bars[i][2];
-      tr += Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc));
-    }
-    const m20 = ma(20);
-    const sd = m20 ? Math.sqrt(avg(cl.slice(-20).map((c) => (c - m20) * (c - m20)))) : null;
-    return {
-      ma5: ma(5), ma20: m20, ma60: ma(60),
-      rsi: (ag + al) ? Math.round(ag / (ag + al) * 1000) / 10 : null,
-      atr: Math.round(tr / 14 / cl[n - 1] * 1000) / 10,
-      atrWon: Math.round(tr / 14),
-      pb: sd ? Math.round((cl[n - 1] - (m20 - 2 * sd)) / (4 * sd) * 100) : null,
-      hi20: Math.max.apply(null, bars.slice(-20).map((b) => b[1])),
-      lo20: Math.min.apply(null, bars.slice(-20).map((b) => b[2])),
-      ret5: n > 5 ? (cl[n - 1] / cl[n - 6] - 1) * 100 : null
-    };
-  }
-
-  /* 문장 → 한 줄(첫 문장만, 길면 잘라서) — 5선 why 처럼 긴 글에서 사유만 뽑는다 */
-  function taFirstLine(txt) {
-    const s = String(txt || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-    if (!s) return "";
-    const m = s.match(/^(.{8,}?[.다])\s/);
-    let line = m ? m[1] : (s.split(". ")[0] || s);
-    line = line.replace(/\s*(?:매수|매도)\s*추천이?\s*아닙니다\.?$/, "").trim();
-    if (line.length > 110) line = line.slice(0, 110).replace(/[\s,·]+$/, "") + "…";
-    return line;
-  }
-
-  /* 모달 종목 1개 → 시나리오 재료 (값이 없으면 그 항목은 null) */
-  function taScenario(w, report, pack) {
-    if (!w) return null;
-    const bc = taBarsCalc(pack);
-    const bars = pack && pack.bars && pack.bars.length ? pack.bars : null;
-    const last = bars ? bars[bars.length - 1] : null;
-    const price = taNum(w.price) != null ? taNum(w.price) : (last ? last[3] : null);
-    if (!price) return null;
-    const day = (w.day && w.day.high)
-      ? { open: w.day.open, high: Number(w.day.high), low: Number(w.day.low), close: Number(w.day.close) }
-      : (last ? { open: last[0], high: last[1], low: last[2], close: last[3] } : null);
-    const prev = taNum(w.prevClose) != null ? taNum(w.prevClose)
-      : (w.krxClose ? taNum(w.krxClose) : (bars && bars.length > 1 ? bars[bars.length - 2][3] : null));
-
-    const row = taStockRow(report, w.ticker, w.name);
-    const chg = w.chg != null && !isNaN(Number(w.chg)) ? Number(w.chg) : (row ? taNum(row[4]) : null);
-
-    /* 이동평균·지표 — 손으로 기록한 스냅샷이 있으면 그 값을 먼저 쓴다(같은 모달 안 숫자 일치) */
-    const sp20 = taSigPick(w, ["20일선"], false);
-    const sp60 = taSigPick(w, ["60일선"], false);
-    const ma5 = bc ? bc.ma5 : null;
-    const ma20 = sp20 != null ? sp20 : (bc ? bc.ma20 : null);
-    const ma60 = sp60 != null ? sp60 : (bc ? bc.ma60 : null);
-    const rsi = taSigPick(w, ["RSI"], true) != null ? taSigPick(w, ["RSI"], true) : (bc ? bc.rsi : null);
-    const pb = taSigPick(w, ["볼린저"], true) != null ? taSigPick(w, ["볼린저"], true) : (bc ? bc.pb : null);
-    const atrPct = taSigPick(w, ["ATR"], true) != null ? taSigPick(w, ["ATR"], true) : (bc ? bc.atr : null);
-
-    const t = w.technical || {};
-    const kl = t.keyLevels || {};
-    let sup = taLevelList(t.support || kl.support).filter((x) => x.v < price * 0.999).sort((a, b) => b.v - a.v);
-    let res = taLevelList(t.resistance || kl.resistance).filter((x) => x.v > price * 1.001).sort((a, b) => a.v - b.v);
-    if (bc) {
-      const add = (arr, v, label) => {
-        if (!v || isNaN(v)) return;
-        if (arr.some((x) => Math.abs(x.v - v) / v < 0.003)) return;
-        arr.push({ v: Math.round(v), label: label });
-      };
-      if (bc.lo20 && bc.lo20 < price * 0.999) add(sup, bc.lo20, "20거래일 저가");
-      if (ma20 && ma20 < price * 0.999) add(sup, ma20, "20일선");
-      if (bc.hi20 && bc.hi20 > price * 1.001) add(res, bc.hi20, "20거래일 고가");
-      if (ma20 && ma20 > price * 1.001) add(res, ma20, "20일선");
-      sup.sort((a, b) => b.v - a.v);
-      res.sort((a, b) => a.v - b.v);
-    }
-
-    /* 지수 대비 상대강도 · 외인·기관 연속 */
-    const mk = (w.market || (row ? row[2] : "")) === "KOSDAQ" ? "코스닥" : "코스피";
-    const idx = ((report && report.indices) || []).find((x) => x.name === mk) || null;
-    const idxChg = idx && !sNull(idx.chg) ? Number(idx.chg) : null;
-    const s = streakOf(report, w.name, w.ticker ? String(w.ticker) : "");
-
-    const gap20 = ma20 ? (price / ma20 - 1) * 100 : null;
-    const gap60 = ma60 ? (price / ma60 - 1) * 100 : null;
-    const fromHigh = day && day.high ? (price / day.high - 1) * 100 : null;
-    const stack = (ma5 && ma20 && ma60)
-      ? (ma5 > ma20 && ma20 > ma60 ? "up" : (ma5 < ma20 && ma20 < ma60 ? "down" : "mix")) : null;
-
-    /* 지금 자리 — 확인된 배치(이동평균 배열·20일선 괴리·최근 5일)만으로 고른다 */
-    let label;
-    if (bc && bc.ret5 != null && bc.ret5 >= 8 && fromHigh != null && fromHigh <= -1.5) label = "급등 뒤 차익실현 눌림";
-    else if (stack === "up" && gap20 != null && gap20 >= 0) label = (bc && bc.hi20 && price >= bc.hi20 * 0.995) ? "정배열 · 20일 고가 돌파 시도" : "정배열 상승 추세";
-    else if (stack === "up") label = "정배열 꺾임 · 20일선 이탈";
-    else if (stack === "down" && chg != null && chg > 0 && ma5 && price >= ma5) label = "역배열 반등 시도 · 5일선 회복";
-    else if (stack === "down") label = "역배열 이탈 지속";
-    else if (gap20 != null) label = Math.abs(gap20) <= 2 ? "20일선 공방" : (gap20 > 0 ? "20일선 위 강세" : "20일선 아래 조정");
-    else label = chg != null && chg > 0 ? "상승 출발" : (chg != null && chg < 0 ? "하락 출발" : "보합");
-
-    return {
-      price: price, chg: chg, day: day, prev: prev,
-      ma5: ma5, ma20: ma20, ma60: ma60, gap20: gap20, gap60: gap60,
-      rsi: rsi, pb: pb, atrPct: atrPct, atrWon: atrPct != null ? price * atrPct / 100 : null,
-      hi20: bc ? bc.hi20 : null, lo20: bc ? bc.lo20 : null, ret5: bc ? bc.ret5 : null,
-      indexName: mk, indexChg: idxChg, rs: (chg != null && idxChg != null) ? chg - idxChg : null,
-      frgn: s ? Number(s.frgnStreak) || 0 : null, inst: s ? Number(s.instStreak) || 0 : null,
-      sup: sup, res: res, turnover: w.turnover || "", label: label
-    };
-  }
-
-  /* 시나리오 → 화면 (390px에서 라벨+가격 한 줄, 근거는 아래 줄) */
-  function taScenarioHTML(w, report, pack) {
-    const S = taScenario(w, report, pack);
-    if (!S) return "";
-    const won = (v) => (v == null || isNaN(v) ? "—" : Number(Math.round(v)).toLocaleString("ko-KR") + "원");
-    const pcT = (v) => (v == null || isNaN(v) ? "—" : (v > 0 ? "+" : v < 0 ? "-" : "") + Math.abs(v).toFixed(1) + "%");
-    const boldT = (v) => '<b>' + pcT(v) + "</b>";
-    const lvT = (x) => "<b>" + won(x.v) + "</b>" + (x.label ? "(" + esc(x.label) + ")" : "");
-    const sup1 = S.sup[0] || null, res1 = S.res[0] || null, res2 = S.res[1] || null;
-
-    /* 1) 지금 자리 */
-    const l1 = [];
-    if (S.ma20 != null && S.gap20 != null) l1.push("20일선 " + won(S.ma20) + " " + boldT(S.gap20));
-    if (S.ma60 != null && S.gap60 != null) l1.push("60일선 " + won(S.ma60) + " " + boldT(S.gap60));
-    if (S.ma5 != null) l1.push("5일선 " + won(S.ma5) + (S.price >= S.ma5 ? " 위" : " 아래"));
-    const l2 = [];
-    if (S.rs != null) {
-      l2.push(esc(S.indexName) + " " + pcT(S.indexChg) + " 대비 <b class=\"" + (S.rs >= 0 ? "up" : "down") + "\">" +
-        (S.rs > 0 ? "+" : "") + S.rs.toFixed(2) + "%p " + (S.rs >= 0 ? "강세" : "약세") + "</b>");
-    }
-    if (S.rsi != null) l2.push("RSI " + Number(S.rsi).toFixed(1) + (S.rsi >= 70 ? " 과열" : S.rsi <= 30 ? " 과매도" : " 중립"));
-    if (S.pb != null) l2.push("%B " + Math.round(S.pb) + (S.pb >= 70 ? " 밴드 상단" : S.pb <= 30 ? " 밴드 하단" : " 밴드 중간"));
-    const streakTxt = (v) => (v > 0 ? v + "일 연속 순매수" : v < 0 ? Math.abs(v) + "일 연속 순매도" : "연속 없음");
-    if (S.frgn != null || S.inst != null) {
-      l2.push("외국인 " + streakTxt(S.frgn || 0) + " · 기관 " + streakTxt(S.inst || 0));
-    }
-    const r1 = '<div class="tsn-row is-now">' +
-        '<div class="tsn-h"><span class="tsn-k">① 지금 자리</span><span class="tsn-p">' + esc(S.label) + "</span></div>" +
-        (l1.length ? '<p class="tsn-l">' + l1.join(" · ") + "</p>" : "") +
-        (l2.length ? '<p class="tsn-l">' + l2.join(" · ") + "</p>" : "") +
-      "</div>";
-
-    /* 2) 돌파 시나리오 — 1차 저항은 당일 고가가 있으면 그쪽이 먼저 */
-    let r2;
-    if (!res1) {
-      r2 = '<div class="tsn-row is-up">' +
-          '<div class="tsn-h"><span class="tsn-k">② 돌파 시</span><span class="tsn-p">대기</span></div>' +
-          '<p class="tsn-l">위쪽 저항 값이 기록에 없습니다 — 20거래일 고가·전고점이 확인되면 채웁니다.</p></div>';
-    } else {
-      const cond = S.turnover ? "거래대금 " + esc(S.turnover) + " 이상 유지" : "거래량 동반";
-      const nxt = res2 ? "다음 " + lvT(res2) : (S.hi20 && S.hi20 > res1.v ? "다음 " + lvT({ v: S.hi20, label: "20거래일 고가" }) : "위쪽에 기록된 다음 저항 없음");
-      r2 = '<div class="tsn-row is-up">' +
-          '<div class="tsn-h"><span class="tsn-k">② 돌파 시</span><span class="tsn-p">' + won(res1.v) + "</span></div>" +
-          '<p class="tsn-l">1차 ' + lvT(res1) + " 넘고 " + cond + " → " + nxt + "</p>" +
-          (S.day && S.day.high ? '<p class="tsn-l">지금 당일 고가 대비 ' + boldT((S.price / S.day.high - 1) * 100) +
-            (S.price >= S.day.high ? " — 고가권 유지" : " — 고가 돌파 전") + "</p>" : "") +
-        "</div>";
-    }
-
-    /* 3) 눌림·대기 — 5일선 → 1차 지지 순서 */
-    let r3;
-    {
-      const near = [];
-      if (S.ma5 != null && S.ma5 < S.price * 0.999) near.push("5일선 " + won(S.ma5));
-      if (sup1) near.push("1차 지지 " + lvT(sup1));
-      const back = (S.ma20 != null && S.ma20 > S.price * 1.001) ? "20일선 " + won(S.ma20) + "은 위 — 회복 전엔 반등으로만 보는 자리"
-        : (res1 ? "1차 저항 " + won(res1.v) + "까지 재도전" : "");
-      r3 = '<div class="tsn-row">' +
-          '<div class="tsn-h"><span class="tsn-k">③ 눌림·대기</span><span class="tsn-p">' + (sup1 ? won(sup1.v) : (S.ma5 ? won(S.ma5) : "대기")) + "</span></div>" +
-          (near.length
-            ? '<p class="tsn-l">' + near.join(" → ") + " 지지 확인 뒤 접근" + (back ? " · " + back : "") + "</p>"
-            : '<p class="tsn-l">지지선 값이 기록에 없습니다 — 일봉 20거래일 저가가 확인되면 채웁니다.</p>') +
-        "</div>";
-    }
-
-    /* 4) 이탈·손절 기준선 — 가장 가까운 아래 선(당일 저가·전일 종가·1차 지지) */
-    let r4;
-    {
-      const cand = [];
-      if (S.day && S.day.low && S.day.low < S.price) cand.push({ v: S.day.low, label: "당일 저가" });
-      if (S.prev && S.prev < S.price) cand.push({ v: S.prev, label: "전일 종가" });
-      if (sup1) cand.push({ v: sup1.v, label: sup1.label || "1차 지지" });
-      cand.sort((a, b) => b.v - a.v);
-      const stop = cand[0] || null;
-      const lines = [];
-      if (stop) {
-        lines.push("<b>" + won(stop.v) + "</b>(" + esc(stop.label) + ") 이탈 시 단기 수급 종료");
-      } else {
-        lines.push("아래 지지·전일 종가 값이 기록에 없습니다 — 대기");
-      }
-      if (S.atrPct != null) {
-        lines.push("ATR " + Number(S.atrPct).toFixed(2) + "% ≈ ±" + (S.atrWon != null ? won(S.atrWon) : "—") +
-          " — 이 폭 넘는 음봉이면 기준선 재확인");
-      }
-      const sup2 = S.sup[1] || null;
-      if (stop && sup1 && sup2 && sup2.v < stop.v && Math.abs(sup1.v - stop.v) / sup1.v < 0.003) {
-        lines.push("그 아래 <b>" + won(sup2.v) + "</b>" + (sup2.label ? "(" + esc(sup2.label) + ")" : "") + "까지 지지 공백");
-      }
-      if (S.ma20 != null && S.ma20 < S.price * 0.999 && Math.abs(S.ma20 - (stop ? stop.v : 0)) / S.ma20 > 0.01) {
-        lines.push("20일선 " + won(S.ma20) + " 이탈이면 추세 자체 훼손");
-      }
-      r4 = '<div class="tsn-row is-dn">' +
-          '<div class="tsn-h"><span class="tsn-k">④ 이탈·손절</span><span class="tsn-p">' + (stop ? won(stop.v) : "대기") + "</span></div>" +
-          lines.map((x) => '<p class="tsn-l">' + x + "</p>").join("") +
-        "</div>";
-    }
-
-    /* 5) 상승·하락 사유 — 모달의 why(관찰 5선) + data.json investorNews 수집 기사만
-          · 5선: whySummary(없으면 why 첫 문장) 1줄 → 최신 기사 2~3건
-          · 그 밖: 수집 기사 2~3건 (악재 키워드 감지 시 배지)
-          · 둘 다 없으면 수집 대상 밖임을 적고 네이버 금융 뉴스로 보낸다
-          · 기타 종목의 why 는 종목 사유가 아닌 시장·섹터 맥락이라 사유로 쓰지 않는다 */
-    let r5;
-    {
-      const code = w.ticker ? String(w.ticker) : (streakIndexOf(report)[String(w.name)] || "");
-      const wl = (report.watchlist || []).find((x) => x &&
-        ((w.ticker && String(x.ticker) === String(w.ticker)) || String(x.name) === String(w.name)));
-      const newsAll = (report.investorNews && report.investorNews.stocks) || {};
-      const news = (code && newsAll[code]) || null;
-      const items = ((news && news.items) || []).slice()
-        .sort((a, b) => String(b.dt || "").localeCompare(String(a.dt || "")))
-        .slice(0, 3);
-      const summary = wl ? taFirstLine(wl.whySummary || wl.why) : "";
-      const pool = Object.keys(newsAll).length;
-      const bad = !!(news && (news.flagged || items.some((it) => (it.hit || []).length)));
-      const navUrl = code
-        ? "https://finance.naver.com/item/news.naver?code=" + encodeURIComponent(String(code)) : "";
-
-      let body = "";
-      if (summary) body += '<p class="tsn-why">' + esc(summary) + "</p>";
-      if (items.length) {
-        body += '<ul class="tsn-news">' + items.map((it) =>
-          '<li><a href="' + esc(it.url || navUrl) + '" target="_blank" rel="noopener noreferrer">' +
-            '<span class="of">' + esc(it.office || "뉴스") + "</span>" +
-            ((it.hit || []).length ? '<span class="bad">악재</span>' : "") +
-            '<span class="ti">' + markBadWords(it.title || "", it.hit) + "</span></a></li>").join("") + "</ul>";
-      }
-      if (!summary && !items.length) {
-        body += '<p class="tsn-l">' + (pool
-          ? "수집 대상(" + pool + "종목) 외 — 위 종목 검색으로 차트를 보거나 네이버 뉴스에서 확인"
-          : "이 날짜에는 종목 뉴스 수집 기록이 없습니다 — 네이버 뉴스에서 확인") + "</p>";
-      }
-      if (!items.length && navUrl) {
-        body += '<a class="tsn-link" href="' + esc(navUrl) +
-          '" target="_blank" rel="noopener noreferrer">네이버 금융 뉴스 열기 ↗</a>';
-      }
-      r5 = '<div class="tsn-row is-why">' +
-          '<div class="tsn-h"><span class="tsn-k">⑤ 상승·하락 사유</span>' +
-            (bad ? '<span class="chk-bad">⚠️ 악재 키워드</span>' : "") +
-            '<span class="tsn-p">' + (items.length ? "뉴스 " + items.length + "건" : "뉴스 없음") + "</span></div>" +
-          body +
-        "</div>";
-    }
-
-    return '<div class="tsn-sec">' +
-        '<div class="tsn-top">' +
-          '<span class="tsn-badge">📖 대응 시나리오 (공부용)</span>' +
-          '<span class="tsn-now">' + esc(w.price ? String(w.price).replace(/원$/, "") + "원" : won(S.price)) +
-            (S.chg == null ? "" : '<span class="chg ' + dir(S.chg) + '">' + pct(S.chg) + "</span>") + "</span>" +
-        "</div>" +
-        '<div class="tsn-rows">' + r1 + r2 + r3 + r4 + r5 + "</div>" +
-        '<p class="tsn-note">모달의 실측값(지표 스냅샷 · 지지·저항 · 일봉 120개 · 지수 등락)만으로 계산한 공부용 프레임입니다. ' +
-          "기록이 없는 값은 추정하지 않고 대기로 둡니다. ⑤ 사유는 기록된 why·투자자 뉴스 수집분만 인용합니다. 매수·매도 추천 아닙니다.</p>" +
-      "</div>";
   }
 
   /* ---- 그 밖 종목: data.json 실측값 + 일봉 자동 계산 ---- */
@@ -12567,7 +12322,6 @@ const REPORT_DATA = [
         { title: barDate(st.lastDate) + " 일봉 범위", close: "종가" });
     }
     h += taChecksHTML(w, report);
-    h += taScenarioHTML(w, report, pack);
     h += scanBlockHTML(scanOf(report, w), report);
 
     h += '<div class="ta-sec">' +
@@ -19036,7 +18790,7 @@ const REPORT_DATA = [
 
   /* ---------------- 🎁 첫 진입 — 3일 무료체험 / 이용권 팝업 게이트 (v1.8, 2026-11-30) -------------
      · 앱(TodayApp) 미인증 · 웹 브라우저(쿠폰 없음) 에서 동작한다(trialLocked).
-     · 잠그는 곳: `상세` · `내 종목` 탭, `심플` 의 `관찰 5선` · `수급 시나리오` 탭, 종목 카드(차트·대응 시나리오)
+     · 잠그는 곳: `상세` · `내 종목` 탭, `심플` 의 `관찰 5선` · `수급 시나리오` 탭, 종목 카드(차트·수급 4체크)
      · 잠긴 자리는 CSS(html[data-trial-lock="on"])가 가리고 .tlock 안내를 남긴다.
      · 팝업 뒤 화면은 backdrop-filter: blur(6px). ✕ 닫기 = 요청했던 화면을 열지 않고 즉시 `리포트`로.
      · 앱이 결과를 돌려주는 자리: window.onTodayAccessChanged(state) · onTodayTrialError(msg) · onTodayCouponError(msg)
@@ -21819,7 +21573,7 @@ const REPORT_DATA = [
       const name = node.getAttribute("data-stock");
       if (!name) return;
       e.preventDefault();
-      /* 앱이 미인증이면 종목 분석(차트·대응 시나리오)도 팝업부터 */
+      /* 앱이 미인증이면 종목 분석(차트·수급 4체크)도 팝업부터 */
       if (trialLocked()) {
         trialOpen({ kind: "stock", name: name });
         return;
@@ -25706,7 +25460,7 @@ const REPORT_DATA = [
      ====================================================================== */
   const NOTICE_CLOSED_KEY = "kr_notice_closed_v1";
   const NOTICE = { cur: null };
-  const DASH_VER = "v1.44";
+  const DASH_VER = "v1.46";
 
   function noticeFingerprint(n) {
     const t = String((n && n.text) || "");

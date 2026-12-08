@@ -616,5 +616,123 @@ class MasterAndWindowTest(unittest.TestCase):
         self.assertEqual(fake.diag_patches, [])
 
 
+# --------------------------------------------- 502 재시도 · HTML 제거 (v1.46)
+class RetryAndCleanTest(unittest.TestCase):
+    """키움 ka10059 가 502(HTML 오류 페이지)를 돌려줄 때 — 0.5초 대기 후 2회 재시도, 오류 문장에서 HTML 제거."""
+
+    def setUp(self):
+        self._orig_raw = ks._http_raw
+        self._orig_sleep = ks.time.sleep
+
+    def tearDown(self):
+        ks._http_raw = self._orig_raw
+        ks.time.sleep = self._orig_sleep
+
+    def test_kiwoom_call_retries_502_then_succeeds(self):
+        seen, sleeps = [], []
+
+        def fake_raw(url, method, headers, data, timeout):
+            seen.append(url)
+            if len(seen) < 3:
+                return 502, {}, "<html><body><h1>502 Bad Gateway</h1></body></html>"
+            return 200, {}, json.dumps({"return_code": 0, "stk_invsr_orgn": []})
+
+        ks._http_raw = fake_raw
+        ks.time.sleep = lambda s: sleeps.append(s)
+        j, _h = ks.kiwoom_call("ka10059", "/api/dostk/stkinfo", {"stk_cd": "005930"}, "tok")
+        self.assertEqual(len(seen), 3)                      # 처음 1회 + 재시도 2회
+        self.assertEqual(sleeps, [ks.RETRY_WAIT, ks.RETRY_WAIT])
+        self.assertEqual(j["return_code"], 0)
+
+    def test_persistent_502_is_three_tries_and_no_html(self):
+        seen = []
+
+        def fake_raw(url, method, headers, data, timeout):
+            seen.append(url)
+            return 502, {}, ("<html>\n<head><style>body{margin:0}</style></head>\n"
+                             "<body><h1>502 Bad Gateway</h1><hr>nginx</body></html>")
+
+        ks._http_raw = fake_raw
+        ks.time.sleep = lambda s: None
+        with self.assertRaises(ks.KiwoomError) as cm:
+            ks.kiwoom_call("ka10059", "/api/dostk/stkinfo", {"stk_cd": "005930"}, "tok")
+        msg = str(cm.exception)
+        self.assertEqual(len(seen), 3)                      # 최대 2회까지만 더 부른다
+        self.assertIn("502", msg)
+        for bad in ("<", ">", "<html>", "<style>", "\n"):
+            self.assertNotIn(bad, msg)
+        self.assertIn("502 Bad Gateway", msg)
+
+    def test_503_and_504_are_retried(self):
+        for code in (503, 504):
+            seen = []
+
+            def fake_raw(url, method, headers, data, timeout, _c=code):
+                seen.append(url)
+                if len(seen) < 2:
+                    return _c, {}, ""
+                return 200, {}, json.dumps({"return_code": 0})
+
+            ks._http_raw = fake_raw
+            ks.time.sleep = lambda s: None
+            j, _h = ks.kiwoom_call("ka00198", "/api/dostk/stkinfo", {"qry_tp": "5"}, "tok")
+            self.assertEqual(len(seen), 2)
+            self.assertEqual(j["return_code"], 0)
+
+    def test_network_error_is_retried_then_raised(self):
+        seen = []
+
+        def flaky(url, method, headers, data, timeout):
+            seen.append(url)
+            if len(seen) < 2:
+                raise ks.KiwoomError("네트워크 오류: timed out", stage="network")
+            return 200, {}, json.dumps({"return_code": 0})
+
+        ks._http_raw = flaky
+        ks.time.sleep = lambda s: None
+        j, _h = ks.kiwoom_call("ka10059", "/api/dostk/stkinfo", {}, "tok")
+        self.assertEqual(len(seen), 2)
+        self.assertEqual(j["return_code"], 0)
+
+        def dead(url, method, headers, data, timeout):
+            raise ks.KiwoomError("네트워크 오류: timed out", stage="network")
+
+        calls = []
+        ks._http_raw = lambda *a, **k: (calls.append(1), dead(*a, **k))[1]
+        with self.assertRaises(ks.KiwoomError) as cm:
+            ks.kiwoom_call("ka10059", "/api/dostk/stkinfo", {}, "tok")
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(cm.exception.stage, "network")
+
+    def test_supabase_write_is_not_retried(self):
+        """Supabase POST 는 502 뒤에 이미 저장됐을 수 있다 — 한 번만 보낸다(기본 retries=0)."""
+        calls = []
+
+        def fake_raw(url, method, headers, data, timeout):
+            calls.append(method)
+            return 502, {}, "<html>502</html>"
+
+        ks._http_raw = fake_raw
+        ks.time.sleep = lambda s: None
+        status, _h, _j = ks.http_json("https://example.supabase.co/rest/v1/kiwoom_flow",
+                                      "POST", {}, {"payload": {}})
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(status, 502)
+
+    def test_clean_text_strips_tags_and_collapses_space(self):
+        html = ("<html>\n <head><style>x{}</style></head>\n<body>\n"
+                "<h1>502 Bad Gateway</h1><hr>nginx</body></html>")
+        out = ks.clean_text(html)
+        for bad in ("<", ">", "\n"):
+            self.assertNotIn(bad, out)
+        self.assertIn("502 Bad Gateway", out)
+        self.assertEqual(out, out.strip())
+        self.assertNotIn("  ", out)
+        self.assertEqual(len(ks.clean_text("x" * 500)), 300)
+        self.assertEqual(ks.clean_text(None), "")
+        # 응답 dict 안의 HTML 메시지도 걷어낸다
+        self.assertNotIn("<", ks._msg_of({"return_msg": "<b>실패</b>"}))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

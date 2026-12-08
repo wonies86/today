@@ -26,6 +26,8 @@ Supabase SQL Editor에서 순서대로 실행합니다.
 2. `supabase/kiwoom_lookup.sql` — 표 + `admin_request_kiwoom_lookup` · `admin_get_kiwoom_lookup` RPC (실시간 조회)
 3. `supabase/kiwoom_hot_rank.sql` — 표 + **공개** `get_hot_rank` RPC (웹 심플 탭 `🏆 실시간 인기 종목`)
 4. `supabase/diag_lookup.sql` — 표 + **공개** `request_diag_lookup` · `get_diag_lookup` RPC (v1.44 · 진단 탭 599종목 밖 종목)
+5. `supabase/stock_flow_detail.sql` — 표 없이 **공개 RPC `get_stock_flow_detail(code)`** 하나만 (v1.46 · 종목 팝업 4번
+   `일자 | 외인 | 기관 | 투신 | 사모 | 연기금 | 금투` 5거래일 표 · `kiwoom_flow` 를 읽기만 한다)
 
 확인:
 
@@ -33,6 +35,7 @@ Supabase SQL Editor에서 순서대로 실행합니다.
 select count(*) from public.kiwoom_flow;
 select count(*) from public.kiwoom_lookup;
 select public.get_hot_rank();   -- 웹 카드가 읽는 마지막 한 벌(처음에는 empty)
+select public.get_stock_flow_detail('053300');  -- 종목 팝업 4번 표(최근 5거래일 외인·기관·투신·사모·연기금·금투)
 ```
 
 둘 다 오류 없이 0을 돌려주면 됩니다. (표를 만든 직후라면 `kiwoom_flow.sql` 의 `grant` 3줄을 다시 실행해도 됩니다)
@@ -120,6 +123,9 @@ curl -fsSL https://raw.githubusercontent.com/wonies86/today/main/deploy/kiwoom-v
 끝나면 `systemctl status kiwoom-lookup` · `systemctl status kiwoom-hot` 이 `active (running)` 인지 확인합니다.
 `--update` 는 `/etc/kiwoom-sync.env` 가 없으면 멈춥니다(먼저 최초 설치).
 
+> v1.46 은 `kiwoom_sync.py` 만 바뀝습니다(키움 502·503·504 재시도 + 오류 문장 HTML 제거) — 설정·cron·서비스 변경 없이
+> `--update` 한 번이면 새 스크립트로 갱신됩니다.
+
 ---
 
 ## 5. 확인
@@ -154,4 +160,5 @@ curl -fsSL https://raw.githubusercontent.com/wonies86/today/main/deploy/kiwoom-v
 - `supabase/kiwoom_flow.sql` — 5분 자동 수집 표 + `admin_kiwoom_flow` RPC + service_role 권한
 - `supabase/kiwoom_lookup.sql` — 실시간 조회 큐 표 + 요청·조회 RPC + service_role 권한
 - `supabase/kiwoom_hot_rank.sql` — 실시간 인기(ka00198) 표 + 공개 `get_hot_rank` RPC + service_role 권한
+- `supabase/stock_flow_detail.sql` — 종목 팝업 4번 표용 공개 `get_stock_flow_detail(code)` RPC (v1.46)
 - `_tests/test_kiwoom_sync.py` — 네트워크 없이 도는 단위 테스트 (`python3 _tests/test_kiwoom_sync.py`)

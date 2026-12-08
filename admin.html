@@ -1307,13 +1307,23 @@
         <summary>
           <span class="cp-histico" aria-hidden="true">📦</span>
           <span>버전 업데이트 히스토리</span>
-          <span class="cp-histnow">v1.45 · APK v1.0.8</span>
+          <span class="cp-histnow">v1.46 · APK v1.0.8</span>
           <span class="cp-histchev" aria-hidden="true"></span>
         </summary>
         <div class="cp-histbody">
           <h3 class="cp-histsub">웹 대시보드 <span>wonies86.github.io/today</span></h3>
           <ol class="cp-histlist">
             <li class="cp-histitem cur">
+              <div class="cp-histv"><b>v1.46</b><i>2026.12.08</i></div>
+              <ul>
+                <li><b>🧹 글 요약 탭 1~4번으로 정리</b> — 종목 팝업 <code>📝 글 요약</code> 맨 아래 <code>📖 대응 시나리오 (공부용)</code>(①지금 자리~⑤상승·하락 사유)를 CSS 까지 완전히 걷어냈다. 이제 <b>🔍 수급·하락 4체크</b>(1 악재 뉴스 · 2 다른 테마 · 3 시장 흐름·상대강도 · 4 수급)로 끝난다</li>
+                <li><b>📊 4번 표에 투신 · 사모 · 연기금 · 금투 추가</b> — <code>일자 | 외인 | 기관 | 투신 | 사모 | 연기금 | 금투</code>(백만원) 5거래일 표. Supabase 공개 RPC <code>get_stock_flow_detail(code)</code> 가 <code>kiwoom_flow</code> 최근 스냅샷의 그 종목 수급 숫자만 돌려준다</li>
+                <li><b>↩️ 폴백</b> — 키움 수집 50종목 밖 종목이거나 SQL 미실행이면 기존 네이버 외국인·기관 5일 표가 그대로 남는다(빈 표·오류 문구 없음). 360px 폰에서 표만 가로 스크롤</li>
+                <li><b>🔁 키움 502 재시도</b> — <code>ka10059</code> 등 키움 호출이 <b>502·503·504</b>면 0.5초 뒤 최대 2회 다시 부른다. 실패 문장은 HTML 태그를 걷어내 짧게(오류 칸이 <code>&lt;html&gt;</code> 로 차지 않는다)</li>
+                <li>SQL 1회 더 필요 — <code>supabase/stock_flow_detail.sql</code> (SQL Editor). 서버는 <code>setup.sh --update</code> 1회</li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
               <div class="cp-histv"><b>v1.45</b><i>2026.12.08</i></div>
               <ul>
                 <li><b>⚡ 진단 탭 '1초 요약' 개편</b> — 첫 화면이 <b>신호등 결론(유지 / 주의·분할정리 / 관망·진입자제 / 진입 가능) + 사람 말투 1~2줄 + 지금 대응 한 줄 + 근거 3줄 + 기준선 2칸</b>으로 바뀌었다. 세부 지표·미장↔국장 막대·지지저항 전체·실전 체크 3은 <code>세부 지표·체크 보기</code>로 접힘</li>
