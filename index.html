@@ -769,12 +769,23 @@
     min-height:52px;
     padding:8px 10px 7px;
     color:#fff;
+    /* 폴백 — data.json 의 accent 값이 아래 목록에 없어도 흰 바탕에 흰 글씨가 되지 않게 */
+    background:linear-gradient(135deg,#334155,#64748b);
   }
   .scard.a-violet .scard-head{background:linear-gradient(135deg,#6d28d9,#a855f7)}
   .scard.a-rose .scard-head{background:linear-gradient(135deg,#9f1239,#f43f5e)}
   .scard.a-teal .scard-head{background:linear-gradient(135deg,#0f766e,#14b8a6)}
   .scard.a-amber .scard-head{background:linear-gradient(135deg,#b45309,#f59e0b)}
   .scard.a-indigo .scard-head{background:linear-gradient(135deg,#312e81,#6366f1)}
+  .scard.a-slate .scard-head{background:linear-gradient(135deg,#334155,#64748b)}
+  .scard.a-red .scard-head{background:linear-gradient(135deg,#991b1b,#ef4444)}
+  .scard.a-orange .scard-head{background:linear-gradient(135deg,#9a3412,#f97316)}
+  .scard.a-emerald .scard-head{background:linear-gradient(135deg,#065f46,#10b981)}
+  .scard.a-blue .scard-head{background:linear-gradient(135deg,#1e3a8a,#3b82f6)}
+  .scard.a-cyan .scard-head{background:linear-gradient(135deg,#155e75,#06b6d4)}
+  .scard.a-purple .scard-head{background:linear-gradient(135deg,#581c87,#a855f7)}
+  .scard.a-pink .scard-head{background:linear-gradient(135deg,#9d174d,#ec4899)}
+  .scard.a-crimson .scard-head{background:linear-gradient(135deg,#7f1d1d,#dc2626)}
   .scard-head .medal{font-size:16px;line-height:1.1;flex:0 0 auto;margin-top:-1px}
   .scard-head .cname{
     flex:1 1 auto;
@@ -2176,13 +2187,22 @@
     .tab{font-size:11.5px;padding:7px 3px}
     .statusbar{padding:8px 10px;gap:5px 8px;font-size:11.5px}
     .idxline .v{font-size:12px}
-    .grid2{gap:7px}
-    .scard-head{padding:7px 8px 6px}
-    .scard-head .cname{font-size:11.5px}
-    .scard-head .cmain{font-size:12px}
-    .scard-rows{padding:3px 8px 2px}
-    .srow{grid-template-columns:minmax(0,1fr) 32px auto;gap:5px}
-    .sname b{font-size:11px}
+    /* 2열이면 181px 폭에 제목·수치가 짜부라져 줄바꿈이 겹친다 — 모바일은 카드 한 장을 폭 전체로 */
+    .grid2{grid-template-columns:1fr;gap:10px}
+    .scard-head{padding:9px 11px 8px;min-height:0;gap:2px 8px}
+    .scard-head .cname{font-size:13px}
+    .scard-head .cmain{font-size:13.5px}
+    .scard-head .csub{font-size:10px}
+    /* 폭이 넓어졌으니 수치·부연은 제목 아래 한 줄에 왼쪽 정렬로 — 오른쪽으로 밀리는 줄과 들쭉날쭉한 왼쪽 끝을 없앤다 */
+    .scard-head .cmetric{flex:1 1 100%;margin-left:0;text-align:left;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
+    .scard-head .csub{margin-top:0;flex:1 1 auto;min-width:0;color:rgba(255,255,255,.9)}
+    .scard-issue{padding:8px 11px 7px;font-size:11.5px}
+    .scard-rows{padding:4px 11px 3px}
+    .srow{grid-template-columns:minmax(0,1fr) 44px auto;gap:8px;padding:6px 0}
+    .sname b{font-size:12px}
+    .sval b{font-size:12px}
+    .scard-stats{padding:2px 11px 5px}
+    .scard-foot{padding:7px 11px 9px}
     .share{padding:7px 8px}
     .rk{padding:6px 8px 6px 7px}
     .rk-nm{font-size:11px}
