@@ -5404,10 +5404,13 @@ def merge_entry(new, old):
     #     old 값을 그대로 되돌려 놓는다(2026-12-03, 푸시 직후 심플 탭에서 두 섹션이 사라지던 문제).
     #   · featuredAsOf(특징주 기준시각)·watchlistAsOf(관찰 5선 마지막 교체 시각)도 같은 서사다 —
     #     스크립트가 만들지 않으므로 보존하지 않으면 5분 크론이 매번 지운다(2026-12-03).
+    #   · tomorrowEvents(심플·상세 공통 `내일 장 일정·재료 체크포인트`)도 리포트 업데이트가 채우는 서사다
+    #     — 심플(무료)에서도 보이므로 공개본에 그대로 두되, 크론이 지우지 않게 여기서 보존한다(2026-12-09).
     for key in ("label", "shortLabel", "context", "articles",
                 "disclaimer", "rangeLabels", "axis", "stages", "issue", "threads",
                 "preMarket", "usMarket", "overnightThemes",
-                "liquidityNote", "featuredStocks", "featuredAsOf", "watchlistAsOf"):
+                "liquidityNote", "featuredStocks", "featuredAsOf", "watchlistAsOf",
+                "tomorrowEvents"):
         if key in old:
             out[key] = old[key]
 
