@@ -75,7 +75,7 @@ SUPABASE_ENV_FILES = (
     Path(__file__).resolve().parent.parent.parent / "android-build" / "supabase_service.env",
 )
 DATA_PATH = Path(__file__).resolve().parent.parent / "data.json"
-API_SLEEP = 0.25          # 키움 호출 간격(초) — 초당 5회 제한 준수
+API_SLEEP = 0.40          # 키움 호출 간격(초) — 초당 3회 일시 감축 대응(2.5회/초)
 HTTP_TIMEOUT = 20
 RETRY_STATUS = (502, 503, 504)   # 키움 게이트웨이 일시 오류 — 같은 요청을 다시 보낸다
 RETRY_MAX = 2             # 재시도 횟수(처음 호출 + 2회 = 최대 3번)
