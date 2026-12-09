@@ -1,5 +1,495 @@
 [
   {
+    "date": "2026-12-10",
+    "updatedAt": "2026-12-10T06:07:59+09:00",
+    "defaultSession": "pre",
+    "label": "2026-12-10 (목) · 장전 — 매파 연준에 밀렸다 막판에 되돌린 장, 반도체만 고점 마감",
+    "shortLabel": "12/10",
+    "asOf": "미국 12/9(수) 정규장 종가 반영 · 12/10 06:00 KST",
+    "stamp": "장전 준비",
+    "indicatorBasis": "2026-12-09 종가",
+    "usMarket": {
+      "asOf": "미국 12/9(수) 마감 · 정규장 (16:00 ET / 12/10 06:00 KST)",
+      "date": "2026-12-09",
+      "note": "연준이 25bp 인상(4.00~4.25%)에 2027년 2회 추가 인상 점도를 붙이자 발표 직후 다우 -1.2%·S&P -1.4%까지 밀렸는데, 장기금리가 오히려 내리며 마지막 30분에 되돌려 다우 -0.01%·S&P500 +0.01%·나스닥 +0.16% 보합 마감. 반도체는 반대로 장중 고점에서 끝났다 — SOX +3.29%(9,228)로 9,000선 회복, 마이크론 +11.13%(CHIPS법 자사주 제한 12/9 만료)에 메모리 4/4 +6.42%. 어제 급등한 보안은 0/6 -4.63%·MSFT -3.98%로 하루 만에 반납. 삼성전자의 모덱서스 인수 확정으로 전력·냉각 8/8 +4.98%(MOD +22.8%). 비트코인 5만달러 회복에 크립토 6/6 +9.74%, 금 +1.88%. 10년물 4.937%(-6.7bp)·VIX 21.44(-1.8%)·WTI $82.01(-0.34%)",
+      "indices": [
+        {
+          "name": "다우",
+          "value": "50,735.17",
+          "chg": -0.01
+        },
+        {
+          "name": "S&P500",
+          "value": "7,258.07",
+          "chg": 0.01
+        },
+        {
+          "name": "나스닥",
+          "value": "24,063.38",
+          "chg": 0.16
+        },
+        {
+          "name": "SOX",
+          "value": "9,228.14",
+          "chg": 3.29
+        }
+      ],
+      "sectors": [
+        {
+          "name": "크립토",
+          "upCount": 6,
+          "totalCount": 6,
+          "avgPct": 9.74,
+          "stocks": [
+            {
+              "ticker": "MARA",
+              "pct": 16.58
+            },
+            {
+              "ticker": "RIOT",
+              "pct": 10.09
+            },
+            {
+              "ticker": "GLXY",
+              "pct": 8.99
+            },
+            {
+              "ticker": "MSTR",
+              "pct": 8.85
+            },
+            {
+              "ticker": "COIN",
+              "pct": 8.84
+            },
+            {
+              "ticker": "CRCL",
+              "pct": 5.12
+            }
+          ]
+        },
+        {
+          "name": "메모리·스토리지",
+          "upCount": 4,
+          "totalCount": 4,
+          "avgPct": 6.42,
+          "stocks": [
+            {
+              "ticker": "MU",
+              "pct": 11.13
+            },
+            {
+              "ticker": "WDC",
+              "pct": 5.58
+            },
+            {
+              "ticker": "STX",
+              "pct": 4.7
+            },
+            {
+              "ticker": "SNDK",
+              "pct": 4.26
+            }
+          ]
+        },
+        {
+          "name": "전력·냉각",
+          "upCount": 8,
+          "totalCount": 8,
+          "avgPct": 4.98,
+          "stocks": [
+            {
+              "ticker": "MOD",
+              "pct": 22.77
+            },
+            {
+              "ticker": "NRG",
+              "pct": 4.53
+            },
+            {
+              "ticker": "VRT",
+              "pct": 3.42
+            },
+            {
+              "ticker": "PWR",
+              "pct": 3.11
+            },
+            {
+              "ticker": "BE",
+              "pct": 2.54
+            },
+            {
+              "ticker": "ETN",
+              "pct": 2.29
+            },
+            {
+              "ticker": "CEG",
+              "pct": 0.92
+            },
+            {
+              "ticker": "GEV",
+              "pct": 0.25
+            }
+          ]
+        },
+        {
+          "name": "광통신",
+          "upCount": 5,
+          "totalCount": 5,
+          "avgPct": 4.53,
+          "stocks": [
+            {
+              "ticker": "FN",
+              "pct": 8.17
+            },
+            {
+              "ticker": "AAOI",
+              "pct": 5.1
+            },
+            {
+              "ticker": "LITE",
+              "pct": 4.56
+            },
+            {
+              "ticker": "COHR",
+              "pct": 4.47
+            },
+            {
+              "ticker": "CIEN",
+              "pct": 0.36
+            }
+          ]
+        },
+        {
+          "name": "클라우드·서버",
+          "upCount": 5,
+          "totalCount": 5,
+          "avgPct": 3.95,
+          "stocks": [
+            {
+              "ticker": "SMCI",
+              "pct": 6.85
+            },
+            {
+              "ticker": "CRWV",
+              "pct": 4.61
+            },
+            {
+              "ticker": "DELL",
+              "pct": 3.48
+            },
+            {
+              "ticker": "NTAP",
+              "pct": 2.58
+            },
+            {
+              "ticker": "ORCL",
+              "pct": 2.24
+            }
+          ]
+        },
+        {
+          "name": "AI 칩·설계",
+          "upCount": 7,
+          "totalCount": 7,
+          "avgPct": 3.53,
+          "stocks": [
+            {
+              "ticker": "ARM",
+              "pct": 5.03
+            },
+            {
+              "ticker": "MRVL",
+              "pct": 4.83
+            },
+            {
+              "ticker": "AMD",
+              "pct": 4.51
+            },
+            {
+              "ticker": "INTC",
+              "pct": 3.97
+            },
+            {
+              "ticker": "QCOM",
+              "pct": 2.72
+            },
+            {
+              "ticker": "NVDA",
+              "pct": 2.28
+            },
+            {
+              "ticker": "AVGO",
+              "pct": 1.39
+            }
+          ]
+        },
+        {
+          "name": "우주·양자",
+          "upCount": 5,
+          "totalCount": 6,
+          "avgPct": 2.07,
+          "stocks": [
+            {
+              "ticker": "IONQ",
+              "pct": 3.8
+            },
+            {
+              "ticker": "RGTI",
+              "pct": 3.29
+            },
+            {
+              "ticker": "QBTS",
+              "pct": 2.57
+            },
+            {
+              "ticker": "SPCX",
+              "pct": 2.11
+            },
+            {
+              "ticker": "RKLB",
+              "pct": 1.61
+            },
+            {
+              "ticker": "ASTS",
+              "pct": -0.96
+            }
+          ]
+        },
+        {
+          "name": "반도체 장비",
+          "upCount": 6,
+          "totalCount": 7,
+          "avgPct": 1.73,
+          "stocks": [
+            {
+              "ticker": "TER",
+              "pct": 3.26
+            },
+            {
+              "ticker": "AMAT",
+              "pct": 3.03
+            },
+            {
+              "ticker": "KLAC",
+              "pct": 2.78
+            },
+            {
+              "ticker": "ACMR",
+              "pct": 2.07
+            },
+            {
+              "ticker": "LRCX",
+              "pct": 1.46
+            },
+            {
+              "ticker": "ONTO",
+              "pct": 1.04
+            },
+            {
+              "ticker": "ASML",
+              "pct": -1.53
+            }
+          ]
+        },
+        {
+          "name": "네트워킹·연결",
+          "upCount": 4,
+          "totalCount": 5,
+          "avgPct": 0.15,
+          "stocks": [
+            {
+              "ticker": "CRDO",
+              "pct": 3.73
+            },
+            {
+              "ticker": "CSCO",
+              "pct": 3.04
+            },
+            {
+              "ticker": "ANET",
+              "pct": 0.7
+            },
+            {
+              "ticker": "HPE",
+              "pct": 0.23
+            },
+            {
+              "ticker": "NET",
+              "pct": -6.95
+            }
+          ]
+        },
+        {
+          "name": "금융",
+          "upCount": 2,
+          "totalCount": 7,
+          "avgPct": -0.03,
+          "stocks": [
+            {
+              "ticker": "GS",
+              "pct": 1.27
+            },
+            {
+              "ticker": "JPM",
+              "pct": 0.37
+            },
+            {
+              "ticker": "MS",
+              "pct": -0.04
+            },
+            {
+              "ticker": "WFC",
+              "pct": -0.06
+            },
+            {
+              "ticker": "BAC",
+              "pct": -0.24
+            },
+            {
+              "ticker": "C",
+              "pct": -0.74
+            },
+            {
+              "ticker": "KRE",
+              "pct": -0.78
+            }
+          ]
+        },
+        {
+          "name": "자동차·배터리",
+          "upCount": 2,
+          "totalCount": 6,
+          "avgPct": -0.42,
+          "stocks": [
+            {
+              "ticker": "LCID",
+              "pct": 10.78
+            },
+            {
+              "ticker": "ALB",
+              "pct": 2.7
+            },
+            {
+              "ticker": "GM",
+              "pct": -0.75
+            },
+            {
+              "ticker": "F",
+              "pct": -2.25
+            },
+            {
+              "ticker": "TSLA",
+              "pct": -4.3
+            },
+            {
+              "ticker": "RIVN",
+              "pct": -8.7
+            }
+          ]
+        },
+        {
+          "name": "소프트웨어·SaaS",
+          "upCount": 1,
+          "totalCount": 4,
+          "avgPct": -0.58,
+          "stocks": [
+            {
+              "ticker": "SNPS",
+              "pct": 8.94
+            },
+            {
+              "ticker": "IBM",
+              "pct": -0.9
+            },
+            {
+              "ticker": "CRM",
+              "pct": -4.7
+            },
+            {
+              "ticker": "ADBE",
+              "pct": -5.66
+            }
+          ]
+        },
+        {
+          "name": "하이퍼스케일러",
+          "upCount": 0,
+          "totalCount": 5,
+          "avgPct": -1.47,
+          "stocks": [
+            {
+              "ticker": "AAPL",
+              "pct": -0.5
+            },
+            {
+              "ticker": "GOOGL",
+              "pct": -0.71
+            },
+            {
+              "ticker": "AMZN",
+              "pct": -0.72
+            },
+            {
+              "ticker": "META",
+              "pct": -1.43
+            },
+            {
+              "ticker": "MSFT",
+              "pct": -3.98
+            }
+          ]
+        },
+        {
+          "name": "보안",
+          "upCount": 0,
+          "totalCount": 6,
+          "avgPct": -4.63,
+          "stocks": [
+            {
+              "ticker": "PANW",
+              "pct": -3.23
+            },
+            {
+              "ticker": "CRWD",
+              "pct": -4.22
+            },
+            {
+              "ticker": "ZS",
+              "pct": -4.28
+            },
+            {
+              "ticker": "S",
+              "pct": -4.65
+            },
+            {
+              "ticker": "FTNT",
+              "pct": -4.74
+            },
+            {
+              "ticker": "OKTA",
+              "pct": -6.67
+            }
+          ]
+        }
+      ]
+    },
+    "indices": [],
+    "flows": [],
+    "sessions": [
+      {
+        "key": "pre",
+        "tab": "장전 이슈",
+        "code": "PRE",
+        "name": "프리장",
+        "window": "08:00~08:50",
+        "mode": "full",
+        "strip": ""
+      }
+    ],
+    "disclaimer": "본 대시보드는 당일 거래대금·수급·재료 기반 객관적 관찰 정리이며, 특정 종목 매수·투자 추천이 아닙니다.",
+    "publicView": true
+  },
+  {
     "date": "2026-12-09",
     "updatedAt": "2026-12-09T20:50:47+09:00",
     "defaultSession": "aft",
