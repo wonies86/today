@@ -124,6 +124,17 @@
          (5) 섹터 확장 대비 — 우주(RKLB·ASTS·LUNR·RDW) · 자동차·배터리(TSLA·ALB·F·GM·RIVN·SQM) ·
              제약·바이오(ABBV·NVO·JNJ·LLY) · 금융(JPM·GS·C·WFC·BAC·MS·BRK-B/BRK.B) 티커도 사전에 넣었다.
              내일 테마판에 이 섹터가 올라와도 그대로 한글명으로 뜨고, 사전에 없는 티커만 티커로 남는다.
+       · 2026-12-10 v1.48 — 심플·상세 `🗓 장 일정` 을 **실제 증시 일정 캘린더**로 바꿨다.
+         (1) 장전·장중엔 `🗓 오늘 장 일정 · 주요 이벤트`(`todayEvents`), 마감 후엔
+             `🗓 내일 장 일정 · 재료 체크포인트`(`tomorrowEvents`) — 제목·날짜 칩이 세션 따라 바뀐다.
+         (2) 한 줄 = 중요도 띠(★★★ 로즈 · ★★ 앰버 · ★ 회색) + 제목 + 설명 + 금색 별 + 카테고리 색 칩
+             (실적발표 녹색 · 美 경제지표 파랑 · 컨퍼런스·전시 보라 · 상장·공모 로즈 · 지수·리밸런싱 회색)
+             + 시각 배지(`15:20` · `22:30` · `오늘`).
+         (3) `context.next` 임시 문구 폴백을 걷어냈다 — `+0억` · `(-)` 같은 빈 문구가 새어 나오던 원인.
+             일정이 없는 날은 카드째 숨기고 빈 박스를 남기지 않는다.
+         (4) 12/10 실제 일정 7건 반영(TSMC 11월 매출 · 선물·옵션 동시만기/코스피200 정기변경 · 美 11월 CPI 22:30 ·
+             바클레이스 테크 컨퍼런스 · 코리아 테크 페스티벌 · 다비오/인터엑스 공모청약).
+         (5) 5분 시세 갱신이 일정을 지우지 않게 `merge_entry` 가 `todayEvents`·`marketEvents` 도 보존한다.
          (2026-11-28 숨은 탭 · 2026-11-29 쿠폰별 권한 · 2026-12-05 진단 신설·스레드 관리자 전용 · 진단 전체 공개 · 진단 노출 스위치) */
     var allowSc = false, allowTh = false, allowDg = true, appP = null;
     var admOn = false;
@@ -1171,27 +1182,51 @@
   .article-title{display:block;font-size:11.5px;font-weight:750;line-height:1.45;color:var(--ink);margin:1px 0 2px;letter-spacing:-.02em}
   .article-url{display:block;font-size:9.5px;color:var(--mute);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-  /* 🗓 내일 장 일정·재료 체크포인트 (심플·상세 공통) — data.json tomorrowEvents · context.next */
-  .tmr{
-    margin-top:16px;padding:11px 12px 12px;background:var(--card);border:1px solid var(--line);
-    border-radius:var(--radius);box-shadow:var(--shadow)
+  /* 🗓 장 일정 캘린더 (심플·상세 공통) — data.json todayEvents(장중) · tomorrowEvents(마감 후)
+     · 제목은 세션에 따라 `오늘 장 일정` ↔ `내일 장 일정`으로 바뀌고, 일정이 없는 날은 카드째 숨긴다
+     · 한 줄 = [중요도 왼쪽 띠] 제목 / 설명 / ★★★ + 카테고리 칩 · 시각 배지 */
+  .tmc{
+    margin-top:16px;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden
   }
-  .tmr-head{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:6px}
-  .tmr-title{margin:0;font-size:13px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
-  .tmr-sub{margin-left:auto;flex:0 0 auto;font-size:9px;font-weight:800;color:var(--violet);
-    background:var(--violet-soft);border-radius:6px;padding:1px 6px;white-space:nowrap}
-  .tmr-list{list-style:none;margin:0;padding:0}
-  .tmr-list li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px;align-items:start;
-    padding:7px 0;border-top:1px solid var(--line-2);font-size:11.5px;line-height:1.5;color:var(--ink-2);
-    font-weight:600;word-break:keep-all}
-  .tmr-list li:first-child{border-top:0;padding-top:2px}
-  .tmr-t{flex:0 0 auto;align-self:start;font-size:9px;font-weight:850;color:var(--ink);background:var(--bg-soft);
-    border:1px solid var(--line-2);border-radius:5px;padding:1px 5px;white-space:nowrap;
-    font-variant-numeric:tabular-nums;line-height:1.5}
-  .tmr-t.none{color:var(--violet);background:var(--violet-soft);border-color:var(--violet-soft)}
-  .tmr-x{min-width:0;overflow-wrap:anywhere}
-  .tmr-x b{font-weight:800;color:var(--ink)}
-  #viewDetail .tmr{margin-top:22px}
+  .tmc-head{display:flex;align-items:center;gap:7px;padding:11px 12px 9px;
+    background:linear-gradient(180deg,var(--violet-soft),transparent);border-bottom:1px solid var(--line-2)}
+  .tmc-title{margin:0;min-width:0;font-size:13px;font-weight:850;letter-spacing:-.03em;color:var(--ink);
+    line-height:1.35;word-break:keep-all}
+  .tmc-date{margin-left:auto;flex:0 0 auto;font-size:10px;font-weight:850;color:var(--violet);
+    background:var(--violet-soft);border:1px solid var(--line-3);border-radius:999px;padding:2px 8px;
+    white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .tmc-list{list-style:none;margin:0;padding:0}
+  .tmc-row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:start;
+    padding:9px 12px 10px 14px;border-top:1px solid var(--line-2)}
+  .tmc-row:first-child{border-top:0}
+  .tmc-row::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;
+    background:var(--line-3)}
+  .tmc-row.s3::before{background:var(--rose)}
+  .tmc-row.s2::before{background:var(--amber)}
+  .tmc-b{min-width:0}
+  .tmc-name{display:block;font-size:12px;font-weight:750;line-height:1.45;letter-spacing:-.02em;
+    color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+  .tmc-row.s3 .tmc-name{font-weight:850}
+  .tmc-name b{font-weight:850;color:var(--ink)}
+  .tmc-desc{display:block;margin-top:1px;font-size:10.5px;font-weight:600;line-height:1.5;
+    color:var(--mute);word-break:keep-all}
+  .tmc-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:4px}
+  .tmc-stars{font-size:9.5px;font-weight:850;letter-spacing:.6px;color:var(--amber);
+    font-variant-numeric:tabular-nums;line-height:1.4}
+  .tmc-stars i{font-style:normal;color:var(--line-3)}
+  .tmc-cat{font-size:9px;font-weight:850;letter-spacing:-.01em;border-radius:5px;padding:1px 6px;white-space:nowrap;
+    color:var(--slate);background:var(--slate-soft);border:1px solid transparent;line-height:1.6}
+  .tmc-cat.c-earn{color:var(--green);background:var(--green-soft)}
+  .tmc-cat.c-idx{color:var(--slate);background:var(--slate-soft)}
+  .tmc-cat.c-us{color:var(--down);background:var(--down-soft)}
+  .tmc-cat.c-conf{color:var(--violet);background:var(--violet-soft)}
+  .tmc-cat.c-ipo{color:var(--rose);background:var(--rose-soft)}
+  .tmc-t{flex:0 0 auto;align-self:start;margin-top:1px;font-size:9px;font-weight:850;color:var(--ink-2);
+    background:var(--bg-soft);border:1px solid var(--line-2);border-radius:5px;padding:1px 5px;
+    white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.6}
+  .tmc-t.today{color:var(--violet);background:var(--violet-soft);border-color:var(--violet-soft)}
+  #viewDetail .tmc{margin-top:22px}
 
   .foot{margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
   .disclaimer{font-size:10.5px;line-height:1.6;color:var(--mute);font-weight:600;margin:0 0 8px}
@@ -5466,7 +5501,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
 
   /* 상세 — 주도 섹터 (점유율 #domBox + 세션 상위 2개 카드 #sessionBody) */
 
-  /* 🗓 내일 장 일정·재료 체크포인트 — 심플·상세 공통 카드
+  /* 🗓 장 일정 캘린더(.tmc) 스타일은 위쪽 공통 블록에 있다 — 여기서 다시 선언하지 않는다 */
 
   /* ============================================================
      종목별 미니 위치 바 · 조건식 충족 게이지 (v1.16)
@@ -6464,15 +6499,15 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
     <div class="articles" id="articleList"></div>
   </section>
 
-  <!-- ======================= 🗓 내일 장 일정·재료 체크포인트 (심플과 같은 컴포넌트) =======================
-       · data.json `tomorrowEvents`(마감·NXT 업데이트가 채우는 목록) → 없으면 `context.next`
-       · 비어 있는 날은 카드째 숨긴다(빈 박스 없음) -->
-  <section class="tmr" id="tomorrowCard" aria-labelledby="tmrTitle" hidden>
-    <div class="tmr-head">
-      <h3 class="tmr-title" id="tmrTitle">🗓 내일 장 일정·재료 체크포인트</h3>
-      <span class="tmr-sub" id="tmrSub"></span>
+  <!-- ======================= 🗓 장 일정 캘린더 (심플과 같은 컴포넌트) =======================
+       · data.json `todayEvents`(장전·장중 = 오늘 일정) · `tomorrowEvents`(마감 후 = 내일 일정)
+       · 임시 문구 폴백(context.next)은 없다 — 데이터가 없으면 카드째 숨긴다(빈 박스 없음) -->
+  <section class="tmc" id="tomorrowCard" aria-labelledby="tmrTitle" hidden>
+    <div class="tmc-head">
+      <h3 class="tmc-title" id="tmrTitle">🗓 오늘 장 일정 · 주요 이벤트</h3>
+      <span class="tmc-date" id="tmrSub"></span>
     </div>
-    <ul class="tmr-list" id="tmrList"></ul>
+    <ul class="tmc-list" id="tmrList"></ul>
   </section>
 
   <footer class="foot">
@@ -6676,13 +6711,13 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   </section>
       </div>
 
-      <!-- 🗓 내일 장 일정·재료 체크포인트 — 상세와 같은 컴포넌트(데이터 없으면 숨김) -->
-      <section class="tmr" id="sTomorrowCard" aria-labelledby="sTmrTitle" hidden>
-        <div class="tmr-head">
-          <h3 class="tmr-title" id="sTmrTitle">🗓 내일 장 일정·재료 체크포인트</h3>
-          <span class="tmr-sub" id="sTmrSub"></span>
+      <!-- 🗓 장 일정 캘린더 — 상세와 같은 컴포넌트(데이터 없으면 숨김) -->
+      <section class="tmc" id="sTomorrowCard" aria-labelledby="sTmrTitle" hidden>
+        <div class="tmc-head">
+          <h3 class="tmc-title" id="sTmrTitle">🗓 오늘 장 일정 · 주요 이벤트</h3>
+          <span class="tmc-date" id="sTmrSub"></span>
         </div>
-        <ul class="tmr-list" id="sTmrList"></ul>
+        <ul class="tmc-list" id="sTmrList"></ul>
       </section>
 
       <p class="fine" id="sFine"></p>
@@ -7060,7 +7095,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.47 · 2026.12.09<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.48 · 2026.12.10<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -11243,7 +11278,11 @@ const REPORT_DATA = [
     const names = (report.watchlist || []).map((w) => w.name).filter(Boolean);
     const hit = items.slice(0, 4).filter((s) =>
       names.some((n) => String(s).indexOf(n) >= 0))[0];
-    return shotText(hit || items[0] || "");
+    const plain = shotText(hit || items[0] || "");
+    if (plain) return plain;
+    /* 장 일정 카드의 가장 중요한 일정 — 캡처 하단 체크포인트가 빈칸으로 남지 않게 */
+    const ev = tomorrowData(report).items[0];
+    return ev ? shotText(ev.title) : "";
   }
 
   function shotHTML(report, sess) {
@@ -15834,68 +15873,160 @@ const REPORT_DATA = [
   }
 
   /* ======================================================================
-     🗓 내일 장 일정·재료 체크포인트 — 심플·상세 공통 (-2026-12-09)
-     · data.json `tomorrowEvents`(마감·NXT 업데이트가 채우는 목록) → 없으면 `context.next`
-     · 문자열·객체 모두 받는다 — "09:00 시초 — …" · {time,tag,title|text} · {title, items:[…]}
-     · 비어 있는 날은 카드째 숨긴다(빈 박스 없음) · 데이터가 들어오면 다시 보인다
+     🗓 장 일정 캘린더 — 심플·상세 공통 (-2026-12-10 개편)
+     · 데이터: data.json `todayEvents`(장전·장중 = 오늘 일정) · `tomorrowEvents`(마감 후 = 내일 일정)
+       — `marketEvents` 는 두 자리 공통 키로 받되 `when`("today"|"tomorrow")이 맞을 때만 쓴다
+     · 제목: pre·krx → `🗓 오늘 장 일정 · 주요 이벤트` / aft → `🗓 내일 장 일정 · 재료 체크포인트`
+     · 아이템: {time, cat, stars, title, desc} — 문자열("22:30 美 CPI — …")·{title, items:[…]} 도 받는다
+     · ★ 중요도는 왼쪽 띠(★★★ 로즈 · ★★ 앰버)와 금색 별로, 카테고리는 색 칩으로 그린다
+     · context.next 임시 문구 폴백은 2026-12-10 에 걷어냈다 — `+0억`·`(-)` 같은 빈 문구가 새어 나왔다
+     · 그릴 일정이 없는 날은 카드째 숨긴다(빈 박스 없음) · 데이터가 들어오면 다시 보인다
      · 심플은 #sTomorrowCard, 상세는 #tomorrowCard — 같은 함수가 둘 다 그린다
      ====================================================================== */
-  function tomorrowData(report) {
-    const items = [];
-    const push = (it) => {
-      if (it == null) return;
-      if (typeof it === "string") { const t = it.trim(); if (t) items.push({ text: t }); return; }
-      if (Array.isArray(it)) { it.forEach(push); return; }
-      if (typeof it !== "object") return;
-      if (Array.isArray(it.items)) { it.items.forEach(push); return; }
-      const text = String(it.text || it.title || it.label || it.v || "").trim();
-      if (text) items.push({ text: text, time: String(it.time || "").trim(), tag: String(it.tag || "").trim() });
-    };
-    let tag = "";
-    const ev = report && report.tomorrowEvents;
-    if (ev) push(ev);
-    if (!items.length) {
-      const nx = report && report.context && report.context.next;
-      if (nx && Array.isArray(nx.items)) { nx.items.forEach(push); tag = String(nx.tag || ""); }
+  const TMC_TITLE = {
+    today: "🗓 오늘 장 일정 · 주요 이벤트",
+    tomorrow: "🗓 내일 장 일정 · 재료 체크포인트"
+  };
+
+  /* "2026-12-10" → `12.10 (목)` · 하루 뒤(주말은 건너뜀) → `12.11 (금)` */
+  function tmcDateLabel(dateStr, plusDay) {
+    const d = new Date(String(dateStr || "") + "T12:00:00");
+    if (isNaN(d.getTime())) return "";
+    if (plusDay) {
+      d.setDate(d.getDate() + 1);
+      while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
     }
-    return { items: items, tag: tag };
+    const ymd = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") +
+                "-" + String(d.getDate()).padStart(2, "0");
+    return String(d.getMonth() + 1) + "." + String(d.getDate()).padStart(2, "0") +
+           " (" + (DOW_KO[d.getDay()] || "") + ")";
   }
 
-  /* "08:00~08:50 NXT 프리마켓 — …" → 배지 `08:00~08:50` + 본문 `NXT 프리마켓 — …`
-     "12/10 04:00 FOMC …" → 배지 `12/10 04:00` · 시간이 없으면 배지 없이 글머리만 */
-  function tomorrowParts(it) {
-    const raw = String(it.text || "").trim();
-    if (it.time) {
-      const rest = raw.indexOf(it.time) === 0 ? raw.slice(it.time.length).replace(/^[\s—–-]+/, "") : raw;
-      return { t: it.time, x: rest };
+  /* 카테고리 → 칩 색 — 실적(녹색) · 美 지표(파랑) · 컨퍼런스(보라) · 상장·공모(로즈) · 지수·리밸런싱(회색) */
+  function tmcCatClass(cat) {
+    const c = String(cat || "");
+    if (!c) return "";
+    if (/실적|매출|어닝|잠정/.test(c)) return "c-earn";
+    if (/경제지표|CPI|PPI|고용|금리|FOMC|연준|소비|물가/.test(c)) return "c-us";
+    if (/컨퍼런스|전시|포럼|박람회|페스티벌/.test(c)) return "c-conf";
+    if (/공모|상장|IPO|청약|공개매수/.test(c)) return "c-ipo";
+    if (/지수|리밸런싱|만기|선물|옵션|휴장|개장/.test(c)) return "c-idx";
+    return "";
+  }
+
+  /* 3 · "3" · "★★★" · "★★☆" → 1~3 (없으면 0) */
+  function tmcStarN(v) {
+    if (typeof v === "number" && isFinite(v)) return Math.max(0, Math.min(3, Math.round(v)));
+    const s = String(v == null ? "" : v);
+    const full = (s.match(/★/g) || []).length;
+    if (full) return Math.min(3, full);
+    const n = parseInt(s.replace(/[^0-9]/g, ""), 10);
+    return isNaN(n) ? 0 : Math.max(0, Math.min(3, n));
+  }
+
+  function tmcStarsHTML(n) {
+    if (!n) return "";
+    let h = '<span class="tmc-stars" aria-label="중요도 ' + n + '/3">';
+    for (let i = 0; i < 3; i++) h += i < n ? "★" : "<i>★</i>";
+    return h + "</span>";
+  }
+
+  /* 여러 모양을 {title, cat, stars, time, desc} 하나로 — 문자열은 앞머리 시각만 떼어 낸다 */
+  function tmcItems(block) {
+    const out = [];
+    const push = (it) => {
+      if (it == null) return;
+      if (Array.isArray(it)) { it.forEach(push); return; }
+      if (typeof it === "string") {
+        let t = it.trim();
+        if (!t) return;
+        let time = "";
+        const m = t.match(/^(\d{1,2}:\d{2}(?:~\d{1,2}:\d{2})?)\s*/);
+        if (m) { time = m[1]; t = t.slice(m[0].length).replace(/^[—–-]+\s*/, ""); }
+        if (t) out.push({ title: t, time: time });
+        return;
+      }
+      if (typeof it !== "object") return;
+      if (Array.isArray(it.items)) { it.items.forEach(push); return; }
+      const title = String(it.title || it.text || it.label || it.v || "").trim();
+      if (!title) return;
+      out.push({
+        title: title,
+        cat: String(it.cat || it.tag || "").trim(),
+        stars: tmcStarN(it.stars != null ? it.stars : it.star),
+        time: String(it.time || "").trim(),
+        desc: String(it.desc || it.summary || it.note || "").trim()
+      });
+    };
+    push(block);
+    return out;
+  }
+
+  /* 지금 세션에 맞는 자리 — 장전·정규장은 오늘, 마감 후(aft)는 내일 */
+  function tmcMode() {
+    return (activeSession === "krx" || activeSession === "pre") ? "today" : "tomorrow";
+  }
+
+  function marketEventBlock(report, mode) {
+    const keys = mode === "today" ? ["todayEvents", "marketEvents"] : ["tomorrowEvents", "marketEvents"];
+    for (let i = 0; i < keys.length; i++) {
+      const b = report && report[keys[i]];
+      if (!b) continue;
+      if (keys[i] === "marketEvents") {
+        const when = String((b && b.when) || "today");
+        if (when !== mode) continue;      /* 엉뚱한 날 일정을 다른 제목 아래 두지 않는다 */
+      }
+      const items = tmcItems(b);
+      if (items.length) return { block: b, items: items };
     }
-    let m = raw.match(/^(\d{1,2}\/\d{1,2})\s+(\d{1,2}:\d{2})\s*/);
-    if (m) return { t: m[1] + " " + m[2], x: raw.slice(m[0].length) };
-    m = raw.match(/^(\d{1,2}:\d{2}(?:~\d{1,2}:\d{2})?)\s*/);
-    if (m) return { t: m[1], x: raw.slice(m[0].length) };
-    return { t: "", x: raw };
+    return { block: null, items: [] };
+  }
+
+  /* 이 함수가 그리는 것이 곧 `오늘/내일 장 일정` — 발행 스크립트·캡처 카드도 이 결과를 쓴다 */
+  function tomorrowData(report) {
+    const mode = tmcMode();
+    const { block, items } = marketEventBlock(report, mode);
+    const base = (block && (block.date || block.day)) || (report && report.date) || "";
+    const dateLabel = (block && String(block.label || "").trim()) ||
+                      tmcDateLabel(base, mode === "tomorrow");
+    return {
+      mode: mode,
+      title: TMC_TITLE[mode],
+      dateLabel: dateLabel,
+      items: items
+    };
   }
 
   function renderTomorrow(report) {
     const data = tomorrowData(report);
     const html = data.items.map((it) => {
-      const p = tomorrowParts(it);
-      return "<li>" +
-        (p.t ? '<span class="tmr-t">' + esc(p.t) + "</span>"
-             : '<span class="tmr-t none" aria-hidden="true">·</span>') +
-        '<span class="tmr-x">' + rich(p.x) + "</span>" +
+      const n = it.stars || 0;
+      /* 내일 카드에서는 `오늘`이라는 배지가 어색하니 `종일`로 — 하루 종일 있는 일정이라는 뜻은 같다 */
+      const time = (it.time === "오늘" && data.mode === "tomorrow") ? "종일" : it.time;
+      const meta = (n ? tmcStarsHTML(n) : "") +
+        (it.cat ? '<span class="tmc-cat ' + tmcCatClass(it.cat) + '">' + esc(it.cat) + "</span>" : "");
+      return '<li class="tmc-row' + (n ? " s" + n : "") + '">' +
+        '<span class="tmc-b">' +
+          '<span class="tmc-name">' + rich(it.title) + "</span>" +
+          (it.desc ? '<span class="tmc-desc">' + rich(it.desc) + "</span>" : "") +
+          (meta ? '<span class="tmc-meta">' + meta + "</span>" : "") +
+        "</span>" +
+        (time ? '<span class="tmc-t' + (/오늘/.test(time) ? " today" : "") + '">' +
+                esc(time) + "</span>" : "") +
       "</li>";
     }).join("");
     [
-      { card: "#tomorrowCard", sub: "#tmrSub", list: "#tmrList" },
-      { card: "#sTomorrowCard", sub: "#sTmrSub", list: "#sTmrList" }
+      { card: "#tomorrowCard", title: "#tmrTitle", sub: "#tmrSub", list: "#tmrList" },
+      { card: "#sTomorrowCard", title: "#sTmrTitle", sub: "#sTmrSub", list: "#sTmrList" }
     ].forEach((h) => {
       const card = $(h.card);
       const list = $(h.list);
       if (!card || !list) return;
       list.innerHTML = html;
+      const t = $(h.title);
+      if (t) t.textContent = data.title;
       const sub = $(h.sub);
-      if (sub) sub.textContent = data.tag || "마감 · NXT 업데이트";
+      if (sub) { sub.textContent = data.dateLabel; sub.hidden = !data.dateLabel; }
       card.hidden = !data.items.length;
     });
   }

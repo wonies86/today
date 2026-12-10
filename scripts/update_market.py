@@ -5406,11 +5406,13 @@ def merge_entry(new, old):
     #     스크립트가 만들지 않으므로 보존하지 않으면 5분 크론이 매번 지운다(2026-12-03).
     #   · tomorrowEvents(심플·상세 공통 `내일 장 일정·재료 체크포인트`)도 리포트 업데이트가 채우는 서사다
     #     — 심플(무료)에서도 보이므로 공개본에 그대로 두되, 크론이 지우지 않게 여기서 보존한다(2026-12-09).
+    #   · todayEvents(장전·장중 `오늘 장 일정 · 주요 이벤트`)·marketEvents(두 자리 공통 키)도 같은 서사다
+    #     — 5분 시세 갱신이 지우면 장중에 일정 카드가 사라진다(2026-12-10).
     for key in ("label", "shortLabel", "context", "articles",
                 "disclaimer", "rangeLabels", "axis", "stages", "issue", "threads",
                 "preMarket", "usMarket", "overnightThemes",
                 "liquidityNote", "featuredStocks", "featuredAsOf", "watchlistAsOf",
-                "tomorrowEvents"):
+                "tomorrowEvents", "todayEvents", "marketEvents"):
         if key in old:
             out[key] = old[key]
 
