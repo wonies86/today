@@ -184,6 +184,11 @@
              를 `allStocks`·`sectorTimeline`·당일 일봉에서 자동 계산. 진단 카드(🛡️ KRX 시장경보 아래)와
              종목 팝업에 1개면 `추격 주의`, 2개↑면 `고점 경계` + 켜진 사유 칩. 0개면 팝업은 숨김,
              진단 카드는 `특이 과열 없음` 한 줄.
+         (4) 캡쳐 등록 `실현손익 상세` 2장 — 오른쪽(`평균매입가·평균매도가`) 사진의 종목명이
+             잘리거나 머리글(`평균매입가 평균매도가`)과 한 줄로 붙어 읽혀 행이 통째로 버려지고
+             미리보기에 **매입가·매도체결가만 빈칸**으로 남던 문제. 이름이 안 읽힌 줄은 숫자 2개가
+             가격 모양(100원↑)일 때만 살려 위치·순서로 짝짓고, 이름에 붙은 머리글 단어는 걷어낸다.
+             (`LG씨엔에스` 48 · 87,225 · 85,450 로 채워지는 것 검증)
          (2026-11-28 숨은 탭 · 2026-11-29 쿠폰별 권한 · 2026-12-05 진단 신설·스레드 관리자 전용 · 진단 전체 공개 · 진단 노출 스위치) */
     var allowSc = false, allowTh = false, allowDg = true, appP = null;
     var admOn = false;
@@ -25102,7 +25107,17 @@ const REPORT_DATA = [
       detail: !!((m || (title && (qtyCols || priceCols))) && dated <= 1)
     };
   }
-  /* 일자가 없는 한 줄 → { name, nums } — 이름(한글) 뒤 숫자열만 본다 */
+  /* 일자가 없는 한 줄 → { name, nums, weak } — 이름(한글) 뒤 숫자열만 본다
+     · weak = 이름 칸이 안 읽혔거나 머리글 조각만 남은 줄(가격 칸에서만 쓴다) (v1.52)
+     · 2026-12-10 — 오른쪽(평균매입가·평균매도가) 사진에서 종목명 칸이 잘리거나
+       `◀` 구분선·넓은 공백에 이름이 묻혀 `key` 가 비면 이 줄을 통째로 버려
+       미리보기에 매입가·매도체결가가 빈칸으로 남았다 → 이름이 없어도 숫자 2개가
+       가격 모양이면 `weak` 줄로 살린다(짝짓기는 위치·순서로). 머리글 단어가 같은 줄에
+       붙어 읽힌 경우(`평균매입가 평균매도가 LG씨엔에스 87,225 85,450`)는 머리글만 걷어낸다 */
+  const PF_OCR_DET_HEAD = /(평균매입가|평균매도가|평균단가|매입단가|매수단가|매도체결가|매도체결|매도가|매입가|실현손익|수익률|종목명|체결합|체결별|합계|조회|단가|수량)/g;
+  function pfOcrDetailCleanName(raw) {
+    return String(raw || "").replace(PF_OCR_DET_HEAD, " ").replace(/\s+/g, " ").trim();
+  }
   function pfOcrDetailLine(t) {
     const s = String(t || "").replace(/\s+/g, " ").trim();
     if (!s) return null;
@@ -25112,12 +25127,21 @@ const REPORT_DATA = [
     let cut = d.index;
     const pre = s.slice(Math.max(0, cut - 3), cut).match(/[+\-−–—=~]\s*$/);
     if (pre) cut -= pre[0].length;
-    const name = s.slice(0, cut).replace(/[+\-−–—=~]/g, " ").replace(PF_OCR_JUNK, " ").replace(/\s+/g, " ").trim();
+    const nameRaw = s.slice(0, cut).replace(/[+\-−–—=~]/g, " ").replace(PF_OCR_JUNK, " ").replace(/\s+/g, " ").trim();
+    const name = pfOcrDetailCleanName(nameRaw);      /* 같은 줄에 붙은 머리글 단어를 걷어낸다 */
+    const nums = pfOcrNums(s.slice(cut));
     const key = name.replace(/\s+/g, "");
-    if (!key || key.length > 12) return null;
-    if (!/[가-힣]/.test(key)) return null;
-    if (PF_OCR_DET_SKIP.test(key)) return null;
-    return { name: name, nums: pfOcrNums(s.slice(cut)) };
+    /* 이름이 쓸 만한가 — 한글·영문이 있고 머리글 단어가 아니며 12자 이하 */
+    const strong = !!key && key.length <= 12 && /[가-힣A-Za-z]/.test(key) && !PF_OCR_DET_SKIP.test(key);
+    if (!strong) return { name: name, nums: nums, weak: true };   /* 이름이 없어도 숫자는 살린다 */
+    return { name: name, nums: nums, weak: false };
+  }
+  /* 이름이 안 읽힌 가격 줄인가 — 시각(`13:45`)·날짜·% 줄은 표의 가격 줄이 아니다 (v1.52) */
+  function pfOcrDetailPriceOnly(nums) {
+    const v = (nums || []).filter((n) => !n.pct);
+    if (v.length !== 2) return null;
+    if (!(Math.abs(v[0].v) >= 100) || !(Math.abs(v[1].v) >= 100)) return null;
+    return [{ v: v[0].v, pct: false }, { v: v[1].v, pct: false }];
   }
   /* 읽은 숫자를 열에 맞춰 넣는다 — 수량 쪽은 수량·실현손익, 매입가 쪽은 매입가·매도체결가(체결합은 평균매입가·평균매도가) */
   function pfOcrDetailRowOf(name, nums, cols, date) {
@@ -25152,6 +25176,21 @@ const REPORT_DATA = [
     }
     return row;
   }
+  /* 줄 하나 → 표의 한 줄. 이름이 안 읽힌 줄(weak)은 **가격 칸에서만** 살린다 (v1.52)
+     · 가격 칸인데 이름이 없으면 숫자 2개가 가격 모양(100원↑)일 때만 받는다 — 시각·날짜·%는 버려진다
+     · 이름 있는 줄은 지금까지대로(수량·가격·한장 모두) */
+  function pfOcrDetailRowFromLine(p, cols, date) {
+    if (!p) return null;
+    if (p.weak) {
+      if (cols !== "price") return null;
+      const two = pfOcrDetailPriceOnly(p.nums);
+      if (!two) return null;
+      const row = pfOcrDetailRowOf(p.name || "", two, cols, date);
+      if (row) row.blind = true;
+      return row;
+    }
+    return pfOcrDetailRowOf(p.name, p.nums, cols, date);
+  }
   /* 블록 줄을 세로 위치로 묶어 한 행의 칸들을 왼쪽→오른쪽으로 모은다 */
   function pfOcrRowClusters(lines) {
     const ls = (lines || []).filter((l) => String(l.text || "").trim() && (+l.y1 || 0) > (+l.y0 || 0))
@@ -25185,7 +25224,7 @@ const REPORT_DATA = [
         else if (c.t) toks.push({ t: c.t, x0: c.x, x1: c.x1 || c.x, y0: c.y0, y1: c.y1 });
       });
       const p = pfOcrDetailLine(pfOcrJoinToks(toks, "  "));   /* 끊긴 쉼표숫자는 단어 간격으로 다시 잇는다 (v1.28) */
-      const row = p ? pfOcrDetailRowOf(p.name, p.nums, cols, date) : null;
+      const row = pfOcrDetailRowFromLine(p, cols, date);
       if (!row) return;
       row.y0 = Math.min.apply(null, r.cells.map((c) => +c.y0 || 0));
       row.y1 = Math.max.apply(null, r.cells.map((c) => +c.y1 || 0));
@@ -25197,7 +25236,7 @@ const REPORT_DATA = [
     const alt = [];
     String((rd && (rd.b || rd.a)) || "").split(/\n/).forEach((ln) => {
       const p = pfOcrDetailLine(ln);
-      const row = p ? pfOcrDetailRowOf(p.name, p.nums, cols, date) : null;
+      const row = pfOcrDetailRowFromLine(p, cols, date);
       if (row) alt.push(row);
     });
     const rows = alt.length > out.length ? alt : out;
@@ -25227,7 +25266,7 @@ const REPORT_DATA = [
     const lines = (r && r.lines) || [];
     const push = (txt) => {
       const p = pfOcrDetailLine(txt);
-      const row = p ? pfOcrDetailRowOf(p.name, p.nums, cols, date) : null;
+      const row = pfOcrDetailRowFromLine(p, cols, date);
       if (row) out.push(row);
     };
     if (lines.length) lines.forEach((li) => push(li.words && li.words.length ? pfOcrJoinToks(li.words, " ") : String(li.text || "")));
@@ -25394,6 +25433,17 @@ const REPORT_DATA = [
     let qRows = [], pRows = [], full = [];
     if (ka === "both") full = rowsA; else if (ka === "qty") qRows = rowsA; else if (ka === "price") pRows = rowsA;
     if (kb === "both") full = full.length ? full : rowsB; else if (kb === "qty") qRows = qRows.length ? qRows : rowsB; else if (kb === "price") pRows = pRows.length ? pRows : rowsB;
+    /* v1.52 — 이름이 안 읽힌 가격 줄(blind)은 이름 있는 줄로 다 메운 뒤 남는 것만 버린다(유령 행 방지) */
+    if (pRows.some((r) => r.blind)) {
+      const named = pRows.filter((r) => !r.blind);
+      const need = Math.max(qRows.length, named.length, 1);
+      const keep = named.slice();
+      for (let i = 0; i < pRows.length && keep.length < need; i += 1) {
+        if (pRows[i].blind) keep.push(pRows[i]);
+      }
+      keep.sort((a, b) => (+a.yn || 0) - (+b.yn || 0));
+      pRows = keep;
+    }
     if (!qRows.length && !pRows.length && !full.length) return null;
     let pairs = [];
     if (qRows.length && pRows.length) {
