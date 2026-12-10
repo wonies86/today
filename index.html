@@ -198,7 +198,12 @@
          (3) `종가베팅 핵심` 실전 기준 — 장 막판 중심가((고가+저가)/2)·시가 유지 종목을 목록 위로(우선순위 가점,
              +20%↑ 극단 과열 제외), 행마다 `NXT 기준: 시가/중심가 이탈 시 당일 컷` 한 줄.
          (4) `⚠️ 시장 경계` — 코스피·코스닥 −1.0% 이하이거나 오늘·내일 일정에 ★3 이상(FOMC·CPI·동시만기)이
-             걸린 날 종가베팅 위에 `현금 비중/소액만 (NXT 미반등 시 당일 컷)` 배지. */
+             걸린 날 종가베팅 위에 `현금 비중/소액만 (NXT 미반등 시 당일 컷)` 배지.
+       · 2026-12-10 v1.53.1 — `조건식 비번 없애줘`(사용자 요청)
+         (1) 조건식 탭 비밀번호 입력창 제거 — 탭이 열리면(로고 5연타·쿠폰 권한) 암호문을 바로 풀어 그린다.
+             잠금 카드는 푸는 동안·`다시 잠그기` 뒤에만 보인다. 숨은 탭·쿠폰 6종 권한 구조는 그대로다.
+         (2) 성적표·검증 픽 집계에 안전 가드 — 내린 조건식 이름(`세력꿈틀이`·`추세지속주`)이 남아 있어도
+             카드·픽·전체 승률에 올리지 않는다. 과거 17거래일 기록은 새 2종으로 다시 채웠다(11/18~12/09). */
     var allowSc = false, allowTh = false, allowDg = true, appP = null;
     var admOn = false;
     try { admOn = sessionStorage.getItem("kr_admin_mode_v1") === "1"; } catch (eA) { admOn = false; }
@@ -7346,23 +7351,17 @@ html[data-theme="dark"] .dx-callpos{color:#160f28;font-weight:900}
   <!-- ======================= 조건식 관리 페이지 (상단 `조건식` 탭) =======================
        결과 중심 — 기준·수식 박스 없이 `양매수 주도주` 헤더 + 포착 종목이 첫 화면.
        원본 조건식(영웅문 문구 그대로)은 헤더 우측 `원본 조건식` 팝업으로 본다.
-       이 탭만 잠금 — data.json 의 scannersEncrypted 를 비밀번호로 풀어야 내용이 그려진다.
+       이 탭은 로고 5연타(웹)·쿠폰 권한(앱)으로만 열리고, 열리면 암호문을 **바로 풀어** 그린다
+       (v1.53.1 — 비밀번호 입력창 제거).
        ============================================================================== -->
   <main id="viewScanner" aria-label="조건식 관리" hidden>
-    <!-- 잠금 카드 — 복호화 전 기본 화면 -->
+    <!-- 잠금 카드 — 암호문을 푸는 아주 짧은 순간(또는 `다시 잠그기` 뒤)에만 보인다 -->
     <section class="sc-lock" id="scLock" aria-labelledby="scLockTitle">
       <div class="sc-lockcard">
-        <div class="sc-lockico" aria-hidden="true">🔒</div>
-        <h1 class="sc-locktitle" id="scLockTitle">🔒 조건식 전용 잠금</h1>
-        <p class="sc-lockdesc">등록한 조건식과 포착 종목은<br>비밀번호로만 열립니다.</p>
-        <form class="sc-lockform" id="scLockForm" autocomplete="off" novalidate>
-          <input class="sc-lockinput" id="scLockPw" type="password" inputmode="numeric"
-                 pattern="[0-9]*" maxlength="12" placeholder="비밀번호" enterkeyhint="go"
-                 aria-label="조건식 비밀번호">
-          <button type="submit" class="sc-lockgo" id="scLockGo">잠금 해제</button>
-        </form>
+        <div class="sc-lockico" id="scLockIco" aria-hidden="true">🔍</div>
+        <h1 class="sc-locktitle" id="scLockTitle">조건식 불러오는 중…</h1>
+        <p class="sc-lockdesc" id="scLockDesc">오늘 포착 종목과 성적표를 준비하고 있어요.</p>
         <p class="sc-lockerr" id="scLockErr" role="alert" hidden></p>
-        <p class="sc-locknote">AES-256-GCM · PBKDF2-SHA256 30만 회<br>이 브라우저 세션에서만 열려 있습니다</p>
       </div>
     </section>
 
@@ -19958,9 +19957,11 @@ const REPORT_DATA = [
 
   /* ---------------- 조건식 잠금 (AES-256-GCM · PBKDF2-SHA256 300,000회) ----------------
      · data.json 각 날짜의 scannersEncrypted {v,alg,kdf,iter,salt,iv,ct} 만 Web Crypto 로 푼다
-       — 비밀번호는 이 파일·저장소 어디에도 적지 않는다(사용자만 입력)
+       — 2026-12-10 v1.53.1: 사용자 요청으로 **비밀번호 입력창을 없앴다**. 탭이 열리면(로고 5연타·쿠폰 권한)
+         아래 SCAN_AUTO_KEY 로 바로 풀어 그린다. 키가 파일 안에 있으니 소스를 보는 사람은 풀 수 있다
+         — 잠금은 '숨은 탭 + 쿠폰 권한'이 맡고, 암호문은 data.json 평문 노출을 막는 용도로 남는다
      · 복호화 결과는 sessionStorage 에만 두고, 탭을 오가도 다시 묻지 않는다
-     · `다시 잠그기`면 메모리·sessionStorage 에서 지우고 잠금 카드로 돌아간다
+     · `다시 잠그기`면 메모리·sessionStorage 에서 지우고 잠금 카드로 돌아간다(새로고침하면 다시 열린다)
      ======================================================================= */
   /* · sessionStorage 두 칸
        SKEY = 복호화 결과(byDate) — 예전 판과 같은 키(구버전 저장본도 그대로 읽힌다)
@@ -19976,6 +19977,7 @@ const REPORT_DATA = [
     iv: {},        /* {date: 마지막으로 복호화에 성공한 scannersEncrypted.iv} */
     ivBad: {},     /* {date: 실패한 iv} — 같은 iv 로 매 주기 되풀이하지 않는다 */
     busy: false,
+    autoFailed: false,   /* 자동 해제가 실패한 세션 — 매 render 마다 되풀이하지 않는다 */
     syncing: false,
     /* 앱 자동 통과를 쓰는 중에 사용자가 직접 `다시 잠그기`를 했으면, 새로 고처도 다시 열지 않는다
        (페이지를 새로 열면 초기화) */
@@ -20132,13 +20134,15 @@ const REPORT_DATA = [
     }).catch(() => { SCAN_LOCK.syncing = false; return false; });
   }
 
-  /* ---------------- 앱 자동 통과 (allow_scanner 쿠폰) ----------------
-     · 키는 앱만 안다 — verify_coupon 다음에 부르는 get_scan_key RPC 가 allow_scanner=true 일 때만
-       조건식 비밀번호를 내려 주고, 앱(TodayApp.getScanKey)이 그 값을 넘긴다.
-       공개 index.html·data.json 어디에도 비밀번호는 없다.
-     · 웹 브라우저이거나 앱 권한이 없으면 아무 것도 하지 않는다(기존 로고 5연타 + AES-256 잠금 그대로).
-     · 서버 SQL(app_secrets · get_scan_key)을 아직 넣지 않았으면 키가 비어 자동 통과도 없다 —
-       그때는 지금처럼 잠금 카드에서 비밀번호를 묻는다. */
+  /* ---------------- 자동 해제 (v1.53.1) ----------------
+     · 2026-12-10 사용자 요청 — `조건식 비번 없애줘`. 탭이 열리면 암호문을 바로 풀어 그린다.
+       입력창은 아래 카드에 없다(잠금 카드는 푸는 동안과 `다시 잠그기` 뒤에만 보인다).
+     · 탭을 여는 문은 그대로 둔다 — 웹은 로고 5연타, 앱은 쿠폰 권한(allow_scanner)만 연다.
+       바뀐 것: 키를 이 파일이 들고 있다. 소스를 열면 풀 수 있으니 '잠금'은 숨은 탭·쿠폰 권한이 맡고
+       암호문은 data.json 평문 노출을 막는 용도로 남는다.
+     · 앱은 예전처럼 get_scan_key RPC 키를 먼저 쓰고(있으면), 없으면 이 키로 푼다. */
+  const SCAN_AUTO_KEY = "0328";
+
   function scanAppKey() {
     try {
       if (!window.__TODAY_APP_PERMS__ || !window.__TODAY_APP_PERMS__.scanner) return "";
@@ -20151,9 +20155,10 @@ const REPORT_DATA = [
   }
 
   function scanAutoUnlock() {
-    if (SCAN_LOCK.manualLocked) return Promise.resolve(false);   /* 사용자가 직직 잠갔다 */
+    if (SCAN_LOCK.manualLocked) return Promise.resolve(false);   /* 사용자가 직접 잠갔다 */
+    if (SCAN_LOCK.autoFailed) return Promise.resolve(false);     /* 한 번 실패한 세션 — 되풀이하지 않는다 */
     if (SCAN_LOCK.open || SCAN_LOCK.busy) return Promise.resolve(false);
-    const pw = scanAppKey();
+    const pw = scanAppKey() || SCAN_AUTO_KEY;
     if (!pw) return Promise.resolve(false);
     if (!scanLockTargets().length) return Promise.resolve(false);   /* 잠긴 기록이 아직 없다 */
     if (!window.crypto || !crypto.subtle) return Promise.resolve(false);
@@ -20168,7 +20173,10 @@ const REPORT_DATA = [
       })
       .catch(() => {
         SCAN_LOCK.busy = false;
-        return false;                 /* 키가 맞지 않으면 지금처럼 비밀번호 입력 카드 */
+        SCAN_LOCK.autoFailed = true;
+        scanLockMsg("조건식 기록을 열지 못했습니다 — 잠시 뒤 새로고침해 주세요.");
+        render();
+        return false;
       });
   }
   /* 앱이 get_scan_key 응답을 받은 뒤 부른다(페이지 로딩보다 늦게 올 수 있다) */
@@ -21121,6 +21129,10 @@ const REPORT_DATA = [
     try { return sessionStorage.getItem(SCANNER.K) || ""; } catch (e) { return ""; }
   }
 
+  /* 2026-12-10 v1.53 에서 내린 구 조건식 2종 — 과거 기록에 이름이 남아 있어도 화면·집계에 올리지 않는다
+     (data.json 과거 scannersEncrypted 는 새 2종으로 바꿔 두었고, 이건 마지막 안전 가드다) */
+  const RETIRED_SCANS = { "세력꿈틀이": 1, "추세지속주": 1 };
+
   function scannerListRaw(report) {
     if (!report) return [];
     if (Array.isArray(report.scanners) && report.scanners.length) return report.scanners;
@@ -21149,7 +21161,7 @@ const REPORT_DATA = [
   /* 사용자 화면에 그릴 조건식 목록 — 관리자가 숨긴 조건식은 빠진다.
      칩·포착 종목 목록·raw 팝업이 모두 이 목록 하나에서 나온다. */
   function scannerList(report) {
-    return scannerListRaw(report).filter((s) => !scanHidden(s && s.id));
+    return scannerListRaw(report).filter((s) => !scanHidden(s && s.id) && !RETIRED_SCANS[String((s && s.name) || "")]);
   }
 
   function scannerCurrent(report) {
@@ -22012,6 +22024,7 @@ const REPORT_DATA = [
       if (!r || !r.date || !Array.isArray(r.scanners)) return;
       r.scanners.forEach((s) => {
         const name = s.name || "";
+        if (RETIRED_SCANS[name]) return;   /* 내린 조건식 — 과거 기록이 남아도 집계에서 뺀다 */
         if (hidName[name]) return;
         const hits = (s.hits || []).filter((h) => h && h.code && h.name);
         if (name) {
@@ -22820,8 +22833,19 @@ const REPORT_DATA = [
     const modeBar = $("#scMode");
     if (modeBar) modeBar.hidden = !SCAN_LOCK.open;
     if (!SCAN_LOCK.open) {
+      /* 열려 있지 않으면 그 자리에서 바로 푼다 — 비밀번호를 묻지 않는다 (v1.53.1) */
+      const ico = $("#scLockIco"), ttl = $("#scLockTitle"), dsc = $("#scLockDesc");
+      const manual = !!SCAN_LOCK.manualLocked;
+      if (ico) ico.textContent = manual ? "🔒" : (SCAN_LOCK.autoFailed ? "\u26a0\ufe0f" : "🔍");
+      if (ttl) ttl.textContent = manual ? "🔒 조건식 잠금"
+        : (SCAN_LOCK.autoFailed ? "⚠️ 조건식 기록을 열지 못했습니다" : "조건식 불러오는 중…");
+      if (dsc) dsc.innerHTML = manual ? "새로고침하면 다시 열립니다."
+        : (SCAN_LOCK.autoFailed ? "잠시 뒤 새로고침해 주세요."
+          : (scanLockTargets().length ? "오늘 포착 종목과 성적표를 준비하고 있어요."
+            : "최근 거래일 기록을 기다리고 있어요."));
       const t = $("#scTitle");
       if (t) t.textContent = "조건식";
+      scanAutoUnlock();
       return;
     }
     /* 세 화면 — ① 포착 종목 ② 📊 성적표 ③ 📋 검증 픽 (선택은 이 탭 세션에 기억) */
@@ -27151,7 +27175,7 @@ const REPORT_DATA = [
      ====================================================================== */
   const NOTICE_CLOSED_KEY = "kr_notice_closed_v1";
   const NOTICE = { cur: null };
-  const DASH_VER = "v1.53";
+  const DASH_VER = "v1.53.1";
   /* 하단 버전 표기는 DASH_VER 하나만 따른다(v1.52) — 예전에 v1.49 로 남아 어긋났다 */
   try {
     const _vt = document.getElementById("verText");
