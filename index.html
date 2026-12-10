@@ -135,6 +135,16 @@
          (4) 12/10 실제 일정 7건 반영(TSMC 11월 매출 · 선물·옵션 동시만기/코스피200 정기변경 · 美 11월 CPI 22:30 ·
              바클레이스 테크 컨퍼런스 · 코리아 테크 페스티벌 · 다비오/인터엑스 공모청약).
          (5) 5분 시세 갱신이 일정을 지우지 않게 `merge_entry` 가 `todayEvents`·`marketEvents` 도 보존한다.
+       · 2026-12-10 v1.49 — 성적표 `진행중(잠정)` · 진단 `내 매입가` · 캡처 등록 이름 교정 3건.
+         (1) 성적표·검증 픽 — 매도 기준일이 오늘이고 15:35 전이면 오늘 봉은 종가가 아니다.
+             `15:35 종가` 가짜 라벨·승/패 대신 `진행중 · 현재가(잠정)` 배지로 두고 승률·평균에서 뺐다
+             (15:35 이후 새로고침하면 그 봉이 종가가 되어 자동으로 채점). 각 줄에 `D+1 장중 최고 +X%` 보조 표기.
+         (2) 진단 — 결과 카드에 `내 매입가` 입력칸 1개. 입력하면 현재가 대비 손익률·본절 필요 %와 함께
+             `[추매 판정]`(추매 가능/보류/물타기 금지) + `[손절·청산 기준선]`(5일 저점·20일선·본절선) 두 블록이
+             바로 펼쳐진다. API 비용 0 — 화면 숫자로만 계산하고 매입가는 이 브라우저에만 남는다.
+         (3) 내 종목 캡처 등록 — 영문+한글 이름 오인식(`ㄴ씨엔에스`)을 전 종목 마스터(2,777) 한글 꼬리로
+             교정, 2장 줄 맞춤 실패 시 행 순서(1행↔1행) 폴백(`순서 맞춤` 태그), 키움 토스트·계산기 문구 제외.
+         (4) 12/10 `todayEvents` 에서 공모청약 2건 제거(7→5건) — 앞으로 일정에 공모청약은 넣지 않는다.
          (2026-11-28 숨은 탭 · 2026-11-29 쿠폰별 권한 · 2026-12-05 진단 신설·스레드 관리자 전용 · 진단 전체 공개 · 진단 노출 스위치) */
     var allowSc = false, allowTh = false, allowDg = true, appP = null;
     var admOn = false;
@@ -3927,6 +3937,15 @@ html[data-theme="dark"] #viewScanner .scx-trade b{color:#cbd5e1}
 #viewScanner .scx-bd.flat{color:#475569;background:#f4f6fa;border-color:#e2e8f2}
 #viewScanner .scx-bd.wait{color:#64748b;background:#f4f6fa;border-color:#e2e8f2}
 #viewScanner .scx-bd.nod{color:#a16207;background:#fffbeb;border-color:#fde68a}
+/* v1.49 — 오늘 장중(15:35 종가 전) 진행중 행: 승/패 대신 잠정 표시 */
+#viewScanner .scx-bd.live{color:#6d28d9;background:#f3ecff;border-color:#ddd0fb}
+#viewScanner .scx-lv{flex:0 0 auto;font-size:8px;font-weight:800;color:var(--mute);letter-spacing:-.02em}
+#viewScanner .scx-hi{flex:0 1 auto;font-size:8.5px;font-weight:800;color:var(--mute);letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+#viewScanner .scx-hi b{font-weight:850}
+#viewScanner .scx-hi b.up{color:var(--up)}
+#viewScanner .scx-hi b.down{color:var(--down)}
+#viewScanner .scx-liveN{color:#6d28d9;font-weight:850}
+#viewScanner .scx-row.live{background:linear-gradient(90deg,rgba(139,92,246,.07),transparent 62%)}
 #viewScanner .scx-more{display:block;width:100%;appearance:none;border:0;border-top:1px solid var(--line-2);background:transparent;padding:9px;font-family:inherit;font-size:10.5px;font-weight:850;color:#5b21b6;cursor:pointer}
 #viewScanner .scx-empty{margin:10px 2px;font-size:11px;line-height:1.55;color:var(--mute)}
 #viewScanner .scx-note{margin:9px 2px 0;font-size:9px;line-height:1.55;color:var(--mute)}
@@ -3951,6 +3970,9 @@ html[data-theme="dark"] #viewScanner .scx-bd.loss{color:#fb7185;background:#2b14
 html[data-theme="dark"] #viewScanner .scx-bd.flat{color:#94a3b8;background:#171e2b;border-color:#2c3646}
 html[data-theme="dark"] #viewScanner .scx-bd.wait{color:#94a3b8;background:#171e2b;border-color:#2c3646}
 html[data-theme="dark"] #viewScanner .scx-bd.nod{color:#fbbf24;background:#2a2010;border-color:#5b4527}
+html[data-theme="dark"] #viewScanner .scx-bd.live{color:#c4b5fd;background:#241a3d;border-color:#41306b}
+html[data-theme="dark"] #viewScanner .scx-liveN{color:#c4b5fd}
+html[data-theme="dark"] #viewScanner .scx-row.live{background:linear-gradient(90deg,rgba(139,92,246,.16),transparent 62%)}
 html[data-theme="dark"] #viewScanner .scx-card.on{border-color:#a78bfa;box-shadow:inset 0 0 0 1px #7c3aed}
 html[data-theme="dark"] #viewScanner .scx-more{color:#c4b5fd}
 /* 📋 검증 픽 — 조건식 필터 칩 (전체 · 조건식별 · 관찰 5선) */
@@ -6063,6 +6085,45 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   .dxs-more[open] > summary{color:var(--violet)}
   .dxs-more[open] > summary::after{content:"▴"}
   .dxs-more .dx-prac{border-top:1px dashed var(--line-2);margin-top:3px}
+
+  /* ---- v1.49 (2026-12-10) 내 매입가 — 입력칸 + 추매 판정/손절 기준선 두 블록 ---- */
+  .dxs-avg{margin:10px 11px 0;padding:7px 9px;border:1px solid var(--line-3);border-radius:11px;
+    background:var(--bg-soft);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .dxs-avg.on{background:linear-gradient(135deg,var(--violet-soft),var(--card) 82%);border-color:#ddd0fb}
+  .dxs-avg .k{flex:0 0 auto;font-size:9px;font-weight:900;color:var(--ink-2);letter-spacing:-.02em;white-space:nowrap}
+  .dxs-avg input{appearance:none;-webkit-appearance:none;flex:1 1 84px;min-width:0;font-family:inherit;
+    font-size:12px;font-weight:850;padding:5px 8px;border:1px solid var(--line-3);border-radius:8px;
+    background:var(--card);color:var(--ink);text-align:right;letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums}
+  .dxs-avg input:focus{border-color:var(--violet);outline:none}
+  .dxs-avg input::placeholder{font-weight:700;color:var(--mute);text-align:right}
+  .dxs-avg .u{flex:0 0 auto;font-size:10px;font-weight:800;color:var(--mute)}
+  .dxs-avg .x{appearance:none;flex:0 0 auto;border:0;background:transparent;color:var(--mute);
+    font-family:inherit;font-size:9px;font-weight:800;cursor:pointer;padding:2px 4px;border-radius:6px}
+  .dxs-avg .x[hidden]{display:none}
+  .dxs-avg .x:hover{background:var(--card);color:var(--ink)}
+  .dxs-avg .h{flex:1 1 100%;font-size:8.5px;font-weight:750;color:var(--mute);line-height:1.4;letter-spacing:-.02em;
+    word-break:keep-all}
+  .dxs-avgs{display:grid;gap:6px;padding:8px 11px 0}
+  .dxs-avgline{padding:8px 10px 9px;border-radius:11px;border:1px solid var(--line-3);background:var(--card)}
+  .dxs-avgline.up{background:linear-gradient(135deg,var(--up-soft),var(--card) 84%)}
+  .dxs-avgline.amber{background:linear-gradient(135deg,var(--amber-soft),var(--card) 84%)}
+  .dxs-avgline.down{background:linear-gradient(135deg,var(--down-soft),var(--card) 84%)}
+  .dxs-avgline .k{display:block;font-size:8.5px;font-weight:900;letter-spacing:-.02em;color:var(--mute)}
+  .dxs-avgline.up .k{color:var(--up)}
+  .dxs-avgline.amber .k{color:var(--amber)}
+  .dxs-avgline.down .k{color:var(--down)}
+  .dxs-avgline p{margin:3px 0 0;font-size:11px;font-weight:800;line-height:1.45;letter-spacing:-.03em;
+    color:var(--ink);word-break:keep-all}
+  .dxs-avgline p b{font-weight:900;font-variant-numeric:tabular-nums}
+  .dxs-avgline p b.up{color:var(--up)}.dxs-avgline p b.down{color:var(--down)}
+  .dxs-avgline ul{list-style:none;margin:5px 0 0;padding:0;display:block}
+  .dxs-avgline li{position:relative;margin:0 0 2px;padding-left:9px;font-size:9.5px;font-weight:750;
+    line-height:1.45;color:var(--ink-2);letter-spacing:-.02em;word-break:keep-all}
+  .dxs-avgline li:last-child{margin-bottom:0}
+  .dxs-avgline li::before{content:"·";position:absolute;left:1px;top:0;color:var(--mute);font-weight:900}
+  .dxs-avgline li b{font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+
   @media (min-width:641px){
     .dx-ch{width:96px}
     .dx-lr{grid-template-columns:96px minmax(0,1fr) 50px}
@@ -7095,7 +7156,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.48 · 2026.12.10<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.49 · 2026.12.10<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -20556,6 +20617,27 @@ const REPORT_DATA = [
     const m = String(ymd || "").replace(/-/g, "").match(/^(\d{4})(\d{2})(\d{2})$/);
     return m ? m[2] + "/" + m[3] : String(ymd || "");
   }
+  /* ---------------- 오늘 장중 판정 (v1.49, 2026-12-10) ----------------
+     charts.json 의 오늘 봉은 장중에 받으면 `종가`가 아니라 `지금까지의 가격`이다.
+     매도 기준일이 오늘인데 아직 15:35 정규장 종가가 확정되지 않았으면
+       · `15:35 종가`라는 가짜 라벨로 승/패를 찍지 않고 `진행중 · 현재가(잠정)`으로 두고
+       · 승률·평균 집계에서 뺀다(15:35이 지나면 같은 봉이 확정 종가가 되어 자동으로 채점된다).
+     ------------------------------------------------------------------ */
+  function sbClosePassed(now) {
+    const n = now || new Date();
+    const d = n.getDay();
+    if (d === 0 || d === 6) return true;          /* 주말엔 장이 없다 — 확정으로 본다 */
+    return n.getHours() * 60 + n.getMinutes() >= 15 * 60 + 35;
+  }
+  function sbLiveDay(ymd) {
+    const y = String(ymd || "").replace(/-/g, "");
+    return !!y && y === todayKey().replace(/-/g, "") && !sbClosePassed();
+  }
+  /* 그 행의 D+1 장중 최고 수익률 — 당일 고가 기준 보조 값 */
+  function sbHiPct(r) {
+    if (!r || !(r.entry > 0) || !(r.d1High > 0)) return null;
+    return Math.round((r.d1High / r.entry - 1) * 10000) / 100;
+  }
   /* 참고용 다음 평일 — 마지막 포착일 뒤 거래일이 아직 없을 때만 ‘예:’로 병기한다(휴장은 모른다) */
   function sbNextWeekday(date) {
     const m = String(date || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -20584,6 +20666,7 @@ const REPORT_DATA = [
     row.entryClose = c0 != null;
     row.entry = c0 != null ? c0 : row.hitPrice;
     row.nd = ""; row.exit = null; row.ret = null; row.exitDay = 0; row.exitKind = "";
+    row.d1High = null; row.d1Low = null;
     /* 포착일이 차트의 마지막 날보다 뒤면 아직 일봉이 안 올라온 것 — 무데이터가 아니라 대기 */
     if (di == null) {
       row.state = idx.dates.length && ymd > idx.dates[idx.dates.length - 1] ? "wait" : "nodata";
@@ -20600,6 +20683,10 @@ const REPORT_DATA = [
       row.exitDay = 1;
       row.exitKind = "close";
       row.ret = Math.round((c / row.entry - 1) * 10000) / 100;
+      /* D+1 장중 최고·최저 — 당일 고가 기준 보조 수익률(v1.49) */
+      row.d1High = sH(s, j); row.d1Low = sL(s, j);
+      /* 오늘이 매도 기준일이고 15:35 전이면 오늘 봉은 종가가 아니다 — 진행중(잠정) */
+      if (sbLiveDay(row.nd)) { row.state = "live"; return; }
       row.state = row.ret > 0 ? "win" : (row.ret < 0 ? "loss" : "flat");
       return;
     }
@@ -20614,6 +20701,7 @@ const REPORT_DATA = [
       if (j >= idx.dates.length) { full = false; break; }
       row.nd = idx.dates[j];
       const h = sH(s, j), l = sL(s, j), c = sC(s, j);
+      if (k === 1) { row.d1High = h; row.d1Low = l; }
       if (c != null) lastClose = c;
       if (h == null || l == null) continue;
       bars++;
@@ -20632,6 +20720,8 @@ const REPORT_DATA = [
       if (k === maxD && c != null) {
         row.exit = c; row.exitKind = "close";
         row.ret = Math.round((c / row.entry - 1) * 10000) / 100;
+        /* 기간 마지막 날이 오늘이고 15:35 전이면 종가가 아니다 — 진행중(잠정) */
+        if (sbLiveDay(idx.dates[j])) { row.state = "live"; return; }
         row.state = row.ret > 0 ? "win" : (row.ret < 0 ? "loss" : "flat");
         return;
       }
@@ -20803,7 +20893,7 @@ const REPORT_DATA = [
     names.sort((a, b) => rankOf(a) - rankOf(b));
     const stats = names.map((name) => {
       const d = scan[name] || null;
-      return { name: name, n: 0, win: 0, loss: 0, flat: 0, wait: 0, nodata: 0, rets: [],
+      return { name: name, n: 0, win: 0, loss: 0, flat: 0, wait: 0, live: 0, nodata: 0, rets: [],
         days: d ? d.days : 0, zero: d ? d.zero : 0, custom: d ? d.custom : null,
         watch: !!(d && d.watch) };
     });
@@ -20816,6 +20906,7 @@ const REPORT_DATA = [
       if (r.state === "win") s.win++;
       else if (r.state === "loss") s.loss++;
       else if (r.state === "flat") s.flat++;
+      else if (r.state === "live") { s.live++; return; }   /* 15:35 전 잠정 — 집계 제외 (v1.49) */
       else if (r.state === "wait") { s.wait++; return; }
       else { s.nodata++; return; }
       s.rets.push(r.ret);
@@ -20851,16 +20942,17 @@ const REPORT_DATA = [
       if (s.watch) s.rateLabel = ruleLabel(rl) + " · 비교";
     });
     const allRets = [];
-    let win = 0, wait = 0, nodata = 0, fallback = 0;
+    let win = 0, wait = 0, live = 0, nodata = 0, fallback = 0;
     builtin.forEach((r) => {
       if (!r.entryClose) fallback++;
       if (r.state === "wait") { wait++; return; }
+      if (r.state === "live") { live++; return; }
       if (r.state === "nodata") { nodata++; return; }
       allRets.push(r.ret);
       if (r.state === "win") win++;
     });
     const totals = {
-      n: builtin.length, verified: allRets.length, win: win, wait: wait, nodata: nodata,
+      n: builtin.length, verified: allRets.length, win: win, wait: wait, live: live, nodata: nodata,
       fallback: fallback, zeroDays: zeroDays,
       rate: allRets.length ? (win / allRets.length) * 100 : null,
       avg: allRets.length ? allRets.reduce((a, b) => a + b, 0) / allRets.length : null,
@@ -20914,7 +21006,9 @@ const REPORT_DATA = [
       '<div class="scx-kv"><span>평균</span><b class="' + (s.avg > 0 ? "up" : s.avg < 0 ? "down" : "") + '">' + sbPct(s.avg) + '</b></div>' +
       '<div class="scx-kv"><span>최고</span><b class="up">' + sbPct(s.best, 1) + '</b></div>' +
       '<div class="scx-kv"><span>최저</span><b class="down">' + sbPct(s.worst, 1) + '</b></div>' +
-      '<div class="scx-fine">검증 ' + s.verified + ' · 대기 ' + s.wait + (s.nodata ? " · 무데이터 " + s.nodata : "") +
+      '<div class="scx-fine">검증 ' + s.verified + ' · 대기 ' + s.wait +
+        (s.live ? ' · <span class="scx-liveN">진행중 ' + s.live + '</span>' : "") +
+        (s.nodata ? " · 무데이터 " + s.nodata : "") +
         (s.zero > 0 ? ' · <span class="scx-wd">관망 ' + s.zero + '일</span>' : "") + '</div>' +
       (s.caps && s.caps.length
         ? '<div class="scx-cap" title="포착 시각은 update_market.py 가 그날 처음 잡은 때를 남깁니다">⏱ ' +
@@ -20973,6 +21067,10 @@ const REPORT_DATA = [
   }
   function sbSellBasis(r, rule) {
     if (!r) return { day: "", label: "—", px: "—" };
+    /* 오늘 장중 진행중 — 매도 봉이 아직 확정 종가가 아니다 (v1.49) */
+    if (r.state === "live") {
+      return { day: r.nd ? sbDay(r.nd) : "", label: "진행중 · 현재가(잠정)", px: sbWon(r.exit), note: "15:35 종가 전" };
+    }
     const done = r.state === "win" || r.state === "loss" || r.state === "flat";
     if (!done) {
       return r.state === "wait"
@@ -20993,7 +21091,8 @@ const REPORT_DATA = [
     const s = sbSellBasis(r, rule);
     return "매수 " + b.day + " " + b.label + " " + b.px + "원 → 매도 " +
       (s.day ? s.day + " " : "") + s.label + (s.px !== "—" ? " " + s.px + "원" : "") +
-      (s.note ? " (" + s.note + ")" : "");
+      (s.note ? " (" + s.note + ")" : "") +
+      (sbHiPct(r) != null ? " · D+1 장중 최고 " + sbPct(sbHiPct(r)) + "(" + sbWon(r.d1High) + "원)" : "");
   }
   function sbTradeHTML(r, rule) {
     if (!r) return "";
@@ -21023,12 +21122,18 @@ const REPORT_DATA = [
 
   function scoreRowHTML(r) {
     const done = r.state === "win" || r.state === "loss" || r.state === "flat";
+    const live = r.state === "live";
     const badge = r.state === "win" ? '<span class="scx-bd win">승</span>'
       : r.state === "loss" ? '<span class="scx-bd loss">패</span>'
         : r.state === "flat" ? '<span class="scx-bd flat">보합</span>'
-          : r.state === "wait" ? '<span class="scx-bd wait">대기</span>'
-            : '<span class="scx-bd nod">무데이터</span>';
-    const pct = done ? sbPct(r.ret) : "—";
+          : r.state === "live" ? '<span class="scx-bd live">진행중</span>'
+            : r.state === "wait" ? '<span class="scx-bd wait">대기</span>'
+              : '<span class="scx-bd nod">무데이터</span>';
+    const pct = (done || live) ? sbPct(r.ret) : "—";
+    const hi = sbHiPct(r);
+    const hiHTML = hi == null ? "" :
+      '<span class="scx-hi" title="다음 거래일(D+1) 장중 고가 ' + sbWon(r.d1High) + '원 기준 수익률 — 종가 채점과 별개의 보조 값">D+1 장중 최고 <b class="' +
+        (hi > 0 ? "up" : hi < 0 ? "down" : "") + '">' + sbPct(hi) + '</b></span>';
     /* 같은 날·같은 종목이 여러 조건식에 걸린 1줄(합친 줄) — 걸린 조건식 배지를 함께 붙인다 (v1.24) */
     const scanners = Array.isArray(r.scanners) && r.scanners.length > 1 ? r.scanners : null;
     const scHTML = scanners
@@ -21039,10 +21144,12 @@ const REPORT_DATA = [
       '<span class="scx-date">' + sbDay(r.date) + '</span>' +
       '<div class="scx-main">' +
         '<div class="scx-l1">' + badge + '<b class="scx-nm">' + esc(r.name) + '</b>' +
-          '<span class="scx-pct ' + (r.state === "win" ? "up" : r.state === "loss" ? "down" : "") + '">' + pct + '</span></div>' +
+          '<span class="scx-pct ' + (r.state === "win" || (live && r.ret > 0) ? "up" : r.state === "loss" || (live && r.ret < 0) ? "down" : "") + '">' + pct + '</span>' +
+          (live ? '<span class="scx-lv">현재가(잠정)</span>' : "") + '</div>' +
         '<div class="scx-l2">' + scHTML +
           '<span class="scx-time" title="' + esc(sbCaptureTitle(r)) + '">⏱ ' + esc(sbCaptureTime(r)) +
-            (String(r.capturedAt || "").match(/^\d{1,2}:\d{2}$/) ? " 포착" : " 기록") + '</span></div>' +
+            (String(r.capturedAt || "").match(/^\d{1,2}:\d{2}$/) ? " 포착" : " 기록") + '</span>' +
+          hiHTML + '</div>' +
         /* 매매일지식 기준 시각 — 수익률을 낸 매수 봉·매도 봉의 시각과 가격을 그대로 (v1.21) */
         sbTradeHTML(r, r.rule || scoreRuleGet()) +
       '</div></div>';
@@ -21146,6 +21253,7 @@ const REPORT_DATA = [
     return '<p class="scx-sub"><b>정규장 종가 마감(15:35) 기준</b> → <b>' +
       esc(rule.kind === "tp" ? ruleLong(rule) : "다음 거래일 종가 채점") + '</b> · ' +
       "포착 <b>" + t.n + "건</b> · 스캔 <b>" + data.dates.length + "회</b> (" + period + ")" +
+      (t.live ? " · <span class=\"scx-liveN\">진행중 <b>" + t.live + "건</b></span>" : "") +
       (data.customs ? " · 내 조건 <b>" + data.customs + "개</b>" : "") + ' · 관찰 5선 <b>비교</b></p>';
   }
 
@@ -21188,6 +21296,7 @@ const REPORT_DATA = [
           : "D+1 = <b>포착일 정규장 종가(15:35 마감)</b> → <b>다음 거래일 정규장 종가</b> 등락률 (0% 초과 = 승). ") +
         "개별 픽과 날짜 범위는 <b>📋 검증 픽</b> 탭에 있고, 조건식 카드를 누르면 그 조건식 픽으로 바로 넘어갑니다. " +
         "카드 아래 <b>최근 픽 매수 → 매도</b>는 그 조건식에서 가장 최근에 채점된 한 건의 기준 시각입니다. " +
+        (t.live ? "오늘(" + sbDay(todayKey()) + ")이 매도 기준일인 " + t.live + "건은 15:35 종가 전이라 <b>진행중·현재가(잠정)</b>으로 두고 승률·평균에서 뺐습니다. " : "") +
         "표본이 적어 통계라기보다 기록에 가깝습니다(테스트).</p>";
   }
 
@@ -21249,6 +21358,7 @@ const REPORT_DATA = [
     const singleDay = !!(rg.from && rg.to && rg.from === rg.to);
     const shown = (SCAN_VIEW.all || singleDay) ? ordered : ordered.slice(0, SB_PAGE);
     const waitRows = data.last ? data.rows.filter((r) => r.date === data.last && r.state === "wait").length : 0;
+    const liveRows = list.filter((r) => r.state === "live").length;
 
     host.innerHTML =
       scoreSubHTML(data, rule) +
@@ -21261,7 +21371,8 @@ const REPORT_DATA = [
       scxDateBarHTML(rg, rowDates, data) +
       '<div class="scx-list">' + shown.map((r, i) =>
         (i === done.length && pend.length
-          ? '<div class="scx-div">' + (rule.kind === "tp" ? "채점 대기" : "D+1 대기") + " " + pend.length +
+          ? '<div class="scx-div">' + (liveRows ? "진행중 " + liveRows + "건 포함 · " : "") +
+            (rule.kind === "tp" ? "채점 대기" : "D+1 대기") + " " + pend.length +
             "건 · 다음 거래일 봉이 나오면 자동으로 채워집니다</div>" : "") +
         scoreRowHTML(r)).join("") +
         (!shown.length
@@ -21290,6 +21401,8 @@ const REPORT_DATA = [
           (rule.kind === "tp" ? "채점 기간이 끝나면" : "다음 거래일" +
             (sbNextWeekday(data.last) ? "(예: " + sbNextWeekday(data.last) + ")" : "") + " 종가가 나오면") +
           " 자동으로 채워집니다. " : "") +
+        (liveRows ? "오늘(" + sbDay(todayKey()) + ")이 매도 기준일인 " + liveRows + "건은 15:35 정규장 종가 전이라 " +
+          "<b>진행중 · 현재가(잠정)</b>으로 두고 승률·평균에서 뺐습니다 — 15:35 이후에 열면 그 봉이 종가가 되어 그대로 채점됩니다. " : "") +
         (t.nodata ? "차트에 일봉이 없는 종목 " + t.nodata + "건은 승률·평균에서 뺐습니다. " : "") +
         (t.zeroDays ? "관망(0종목) 스캔 " + t.zeroDays + "일은 이기지도 지지도 않은 날이라 승률·평균에서 뺐습니다. " : "") +
         (data.customs ? "`내 조건`은 기본 조건식과 같은 일봉·같은 채점 규칙으로 화면에서 다시 계산한 값이고, 위 전체 요약은 기본 조건식만 셉니다. " : "") +
@@ -23043,6 +23156,7 @@ const REPORT_DATA = [
   function pfOcrOpen(kind) {
     const dlg = $("#pfOcrDlg");
     if (!dlg) return;
+    pfOcrMasterLoad();          /* 전 종목 마스터 — 인식을 누를 때 바로 쓸 수 있게 미리 받아 둔다 (v1.49) */
     pfOcrKind(kind === "hold" ? "hold" : "jr");
     pfOcrProg(PF_OCR_READY);
     if (typeof dlg.showModal === "function") { if (!dlg.open) dlg.showModal(); }
@@ -23421,9 +23535,18 @@ const REPORT_DATA = [
   }
   const PF_OCR_JUNK = /[\s_|·、,，.;:：〜~'"`\[\](){}<>/\\]/g;
   const PF_OCR_LINE_DATE = /(20\d{2})\s*[\/.\-년]\s*(\d{1,2})\s*[\/.\-월]\s*(\d{1,2})/;
+  /* 키움 토스트·시스템 안내 — 표의 종목 줄이 아니다 (v1.49)
+     `조회가 완료되었습니다` · `계산기` 팝업 · `저장되었습니다` 같은 줄에 숫자가 하나라도 섞여 있으면
+     종목 줄로 읽혀 미리보기에 유령 행이 생겼다 → 파싱 전에 걷어낸다. */
+  const PF_OCR_NOISE = /(조회가?완료|조회완료|조회되었|조회가끝|완료되었|저장되었|복사되었|등록되었|삭제되었|취소되었|계산기|다시조회|네트워크|로그인|비밀번호|고객센터|공지사항|업데이트|버전|종목을?선택|선택하세요|잔고조회|주문가능|체결알림|문의)/;
+  function pfOcrNoiseLine(s) {
+    const t = String(s == null ? "" : s).replace(/\s+/g, "");
+    return !t || PF_OCR_NOISE.test(t);
+  }
   /* 한 줄 → { date, nameRaw, nums } · 날짜가 없는 줄(머리글·합계·하단 메뉴)은 버린다 */
   function pfOcrLine(line) {
     const s = String(line || "");
+    if (pfOcrNoiseLine(s)) return null;
     const m = s.match(/(20\d{2})\s*[\/.\-년]\s*(\d{1,2})\s*[\/.\-월]\s*(\d{1,2})/);
     if (!m) return null;
     const date = m[1] + "-" + pfPad(m[2]) + "-" + pfPad(m[3]);
@@ -23509,7 +23632,7 @@ const REPORT_DATA = [
       return L.map((l, i) => Object.assign({}, l, { qty: R[i].qty, buy: R[i].buy, sell: R[i].sell }));
     }
     const used = {};
-    return L.map((l) => {
+    const out = L.map((l) => {
       const cands = R.map((r, i) => ({ r: r, i: i })).filter((x) => !used[x.i] && x.r.date === l.date);
       let pick = null;
       if (l.pnl != null && cands.length > 1) {
@@ -23526,6 +23649,17 @@ const REPORT_DATA = [
       const r = pick ? pick.r : null;
       return Object.assign({}, l, { qty: r ? r.qty : 0, buy: r ? r.buy : 0, sell: r ? r.sell : 0, unmatched: !r });
     });
+    /* v1.49 — 날짜로 못 붙여 짝이 빈 줄이 양쪽에 같은 수만큼 남으면 행 순서(1행↔1행)로 붙인다.
+       (실현손익 상세처럼 한쪽 사진에 날짜가 없거나 두 장의 날짜 표기가 달라 전부 빗나가는 날) */
+    const noPair = [], rest = R.map((r, i) => i).filter((i) => !used[i]);
+    out.forEach((o, i) => { if (o.unmatched) noPair.push(i); });
+    if (noPair.length && noPair.length === rest.length) {
+      noPair.forEach((li, k) => {
+        const r = R[rest[k]];
+        out[li] = Object.assign(out[li], { qty: r.qty, buy: r.buy, sell: r.sell, unmatched: false, byIndex: true });
+      });
+    }
+    return out;
   }
 
   /* 종목명 보정 — 이 페이지가 아는 종목명(전 종목 시세 + 내 기록)에서 한두 글자 차이만 고친다 */
@@ -23583,6 +23717,73 @@ const REPORT_DATA = [
     }
     return prev[n];
   }
+  /* ---- 전 종목 마스터(stocks_master.json · 2,777종목) — 이름 교정 기준 (v1.49) ----
+     data.json 의 allStocks 는 그날 리포트에 오른 종목만이라, 키움 표에는 있는데 리포트에는 없는
+     종목명(예: LG씨엔에스)은 아는 이름 목록에 없어 교정도 안 됐다. 5분 갱신과 무관한 정적 파일이라
+     한 번만 받아 두고(첫 인식 전에 받는다), 실패하면 지금까지처럼 data.json·내 기록만 쓴다. */
+  let PF_OCR_MASTER = null, PF_OCR_MASTER_P = null;
+  function pfOcrMasterLoad() {
+    if (PF_OCR_MASTER_P) return PF_OCR_MASTER_P;
+    /* 진단 탭과 같은 두 경로 — 저장소 루트·상위 어느 쪽에서 열려도 받게 */
+    const paths = /\/today\/?$/.test(location.pathname)
+      ? ["./stocks_master.json"]
+      : ["./stocks_master.json", "./today-repo/stocks_master.json"];
+    let i = 0;
+    const take = () => {
+      if (i >= paths.length) return Promise.resolve(null);
+      const p = paths[i++];
+      return fetch(p, { cache: "force-cache" })
+        .then((r) => (r && r.ok ? r.json() : null))
+        .then((j) => {
+          const rows = j && (j.rows || (Array.isArray(j) ? j : null));
+          return (rows && rows.length) ? rows : take();
+        })
+        .catch(() => take());
+    };
+    PF_OCR_MASTER_P = take()
+      .then((rows) => {
+        PF_OCR_MASTER = (rows || []).map((r) => ({
+          code: String((r && r[0]) || ""), name: String((r && r[1]) || ""),
+          market: String((r && r[2]) || "").toUpperCase()
+        })).filter((x) => x.name);
+        return PF_OCR_MASTER;
+      })
+      .catch(() => { PF_OCR_MASTER = []; return PF_OCR_MASTER; });
+    return PF_OCR_MASTER_P;
+  }
+  /* 이름을 `앞 영문/기호` + `뒤 한글` 로 가른다 — `LG씨엔에스` → { pre:"LG", kor:"씨엔에스" } */
+  function pfOcrNameSplit(nm) {
+    const t = String(nm || "");
+    const m = t.match(/^([^가-힣]*)([가-힣][\s\S]*)$/);
+    if (!m) return { pre: t, kor: "" };
+    return { pre: m[1], kor: m[2].replace(/\s+/g, "") };
+  }
+  /* 영문+한글 이름의 앞부분이 깨져도(`ㄴ씨엔에스` · `LC씨엔에스`) 뒤 한글 꼬리로 마스터에서 찾는다.
+     · 같은 한글 꼬리를 가진 후보가 하나뿐이면 그 이름으로 고친다 — `ㄴ씨엔에스` → LG씨엔에스
+     · 여럿이면(삼일·샘·티이엠씨…) 앞부분을 비교해 하나로 좁혀지고 나머지와 차이가 날 때만 고친다
+     · 앞부분이 아예 없으면(한글 꼬리만) 후보가 하나뿐일 때만 — 짐작으로 붙이지 않는다 */
+  function pfOcrMasterFix(raw) {
+    if (!PF_OCR_MASTER || !PF_OCR_MASTER.length) return null;
+    const key = pfOcrNormName(raw);
+    if (key.length < 3) return null;
+    const sp = pfOcrNameSplit(key);
+    if (!sp.kor || sp.kor.length < 2) return null;
+    const cands = [];
+    PF_OCR_MASTER.forEach((m) => {
+      const mk = pfOcrNormName(m.name);
+      if (!mk || mk === key) return;
+      const ms = pfOcrNameSplit(mk);
+      if (!ms.kor || ms.kor !== sp.kor) return;
+      cands.push({ m: m, pre: ms.pre });
+    });
+    if (!cands.length) return null;
+    if (!sp.pre) return cands.length === 1 ? cands[0].m : null;
+    const latin = cands.filter((c) => /^[A-Z0-9]+$/.test(c.pre));
+    if (latin.length === 1 && !/[가-힣]/.test(sp.pre)) return latin[0].m;
+    const scored = cands.map((c) => ({ c: c, d: pfLev(sp.pre, c.pre) })).sort((a, b) => a.d - b.d);
+    if (scored[0].d <= 1.2 && (scored.length < 2 || scored[1].d - scored[0].d >= 1)) return scored[0].c.m;
+    return null;
+  }
   function pfOcrNameIndex() {
     const map = new Map();
     const add = (name, code, market) => {
@@ -23593,6 +23794,8 @@ const REPORT_DATA = [
     (REPORT_DATA || []).forEach((rep) => {
       (((rep || {}).allStocks) || []).forEach((r) => add(r[1], r[0], r[2]));
     });
+    /* 전 종목 마스터 — 표에만 있는 종목명도 아는 이름으로 본다 (v1.49) */
+    (PF_OCR_MASTER || []).forEach((m) => add(m.name, m.code, m.market));
     PF.pos.forEach((p) => add(p.name, p.code, p.market));
     PF.jr.forEach((t) => add(t.name, t.code, t.market));
     return map;
@@ -23665,7 +23868,16 @@ const REPORT_DATA = [
     const seen = pfOcrJrKeys();
     const mine = {};
     return pairs.map((r) => {
-      const m = pfOcrMatch(r.name, map);
+      let m = pfOcrMatch(r.name, map);
+      let nameFixed = false;
+      if (!m.hit) {
+        /* 영문+한글 이름의 앞부분이 깨진 줄 — 마스터의 한글 꼬리로 되찾는다 (v1.49) */
+        const fx = pfOcrMasterFix(r.name);
+        if (fx) {
+          m = { hit: true, exact: false, name: fx.name, code: fx.code, market: fx.market, master: true };
+          nameFixed = true;
+        }
+      }
       const name = m.hit ? m.name : String(r.name || "");
       const market = m.hit ? m.market : "";
       const code = m.hit ? m.code : "";
@@ -23679,7 +23891,9 @@ const REPORT_DATA = [
       return {
         on: !dup && !need, date: r.date, name: name, code: code, market: market,
         qty: qty, buy: buy, sell: sell, pnl: r.pnl, dup: dup, need: need,
-        fixed: !!fit.fixed, nameOk: m.hit, unmatched: !!r.unmatched
+        fixed: !!fit.fixed, nameOk: m.hit, nameFixed: nameFixed,
+        byIndex: !!r.byIndex, guess: !!r.guess,
+        unmatched: !!r.unmatched
       };
     });
   }
@@ -23802,6 +24016,7 @@ const REPORT_DATA = [
   function pfOcrDetailLine(t) {
     const s = String(t || "").replace(/\s+/g, " ").trim();
     if (!s) return null;
+    if (pfOcrNoiseLine(s)) return null;
     const d = s.match(/[0-9]/);
     if (!d) return null;
     let cut = d.index;
@@ -24036,6 +24251,7 @@ const REPORT_DATA = [
     /* 남은 줄 — 양쪽이 같은 수이고 이름으로 다른 종목임을 알 수 없을 때만 순서로 붙인다 */
     const ra = a.map((_, i) => i).filter((i) => !usedA[i]);
     const rb = b.map((_, j) => j).filter((j) => !usedB[j]);
+    const guess = {};
     if (ra.length && ra.length === rb.length) {
       const ok = ra.every((i, k) => {
         const bj = b[rb[k]];
@@ -24044,8 +24260,13 @@ const REPORT_DATA = [
         return false;
       });
       if (ok) ra.forEach((i, k) => { hit[i] = rb[k]; usedA[i] = 1; usedB[rb[k]] = 1; });
+      else {
+        /* v1.49 — 이름·위치로도 못 붙였는데 양쪽에 같은 수가 남으면 행 순서(1행↔1행)로 붙인다.
+           짐작으로 붙인 줄은 `guess` 로 표시해 미리보기에 `순서 맞춤` 태그가 붙는다 */
+        ra.forEach((i, k) => { hit[i] = rb[k]; guess[i] = 1; usedA[i] = 1; usedB[rb[k]] = 1; });
+      }
     }
-    const out = a.map((x, i) => ({ q: x, p: hit[i] != null ? b[hit[i]] : null }));
+    const out = a.map((x, i) => ({ q: x, p: hit[i] != null ? b[hit[i]] : null, guess: !!guess[i] }));
     b.forEach((y, j) => { if (!usedB[j]) out.push({ q: null, p: y }); });
     return out;
   }
@@ -24093,6 +24314,7 @@ const REPORT_DATA = [
         buy: p.p ? p.p.buy : 0,
         sell: p.p ? p.p.sell : 0,
         pnl: p.q && p.q.pnl != null ? p.q.pnl : (p.p && p.p.pnl != null ? p.p.pnl : null),
+        guess: !!p.guess,
         unmatched: !(p.q && p.p)
       }));
     } else {
@@ -24141,6 +24363,8 @@ const REPORT_DATA = [
       (r.dup ? pfOcrTag("dup", "이미 등록됨") : "") +
       (r.need ? pfOcrTag("chk", r.unmatched ? "짝 없음" : "확인 필요") : "") +
       (r.fixed ? pfOcrTag("fix", "수량 보정") : "") +
+      (r.nameFixed ? pfOcrTag("fix", "이름 교정") : "") +
+      ((r.byIndex || r.guess) ? pfOcrTag("chk", "순서 맞춤") : "") +
       (!r.need && !r.nameOk ? pfOcrTag("chk", "종목명 확인") : "");
   }
   function pfOcrRowHTML(r, i) {
@@ -24470,6 +24694,7 @@ const REPORT_DATA = [
     pfOcrErr("");
     pfOcrSync();
     try {
+      await pfOcrMasterLoad();          /* 이름 교정 기준 — 2,777종목 마스터 (v1.49) */
       const map = pfOcrNameIndex();
       let pairs = [];
       let note = "";
@@ -24583,6 +24808,7 @@ const REPORT_DATA = [
   function pfHoldLine(s) {
     const t = String(s || "").trim();
     if (!t) return null;
+    if (pfOcrNoiseLine(t)) return null;
     const m = t.match(/[0-9]/);
     const head = m ? t.slice(0, m.index) : t;
     const name = head.replace(/[+\-−–—=~]/g, " ").replace(PF_OCR_JUNK, " ").replace(/\s+/g, " ").trim();
@@ -24681,7 +24907,12 @@ const REPORT_DATA = [
     const sole = rows.length === 1 && total > 0 && rows[0].buy > 0
       ? Math.max(1, Math.round(total / rows[0].buy)) : 0;
     return rows.map((r, i) => {
-      const m = pfOcrMatch(r.name, map);
+      let m = pfOcrMatch(r.name, map);
+      let nameFixed = false;
+      if (!m.hit) {
+        const fx = pfOcrMasterFix(r.name);
+        if (fx) { m = { hit: true, exact: false, name: fx.name, code: fx.code, market: fx.market }; nameFixed = true; }
+      }
       const name = m.hit ? m.name : String(r.name || "");
       let qty = 0;
       if (named) {
@@ -24698,7 +24929,7 @@ const REPORT_DATA = [
         on: !need && !dup, date: pfToday(), name: name,
         code: m.hit ? m.code : "", market: m.hit ? m.market : "",
         qty: qty, buy: r.buy, pnl: r.pnl, pct: r.pct,
-        need: need, dup: dup, derived: derived, nameOk: m.hit
+        need: need, dup: dup, derived: derived, nameOk: m.hit, nameFixed: nameFixed
       };
     });
   }
@@ -24736,6 +24967,7 @@ const REPORT_DATA = [
     pfOcrErr("");
     pfOcrSync();
     try {
+      await pfOcrMasterLoad();          /* 이름 교정 기준 — 2,777종목 마스터 (v1.49) */
       const map = pfOcrNameIndex();
       let rows = [], total = 0, qtyRows = [];
       if (single) {
@@ -25658,7 +25890,7 @@ const REPORT_DATA = [
      ====================================================================== */
   const NOTICE_CLOSED_KEY = "kr_notice_closed_v1";
   const NOTICE = { cur: null };
-  const DASH_VER = "v1.47";
+  const DASH_VER = "v1.49";
 
   function noticeFingerprint(n) {
     const t = String((n && n.text) || "");
@@ -26995,6 +27227,108 @@ const REPORT_DATA = [
       : "일봉이 없어 저항을 계산하지 못했습니다 — 오늘 고가만 확인");
     return '<div class="dxs-line cut"><span class="k">🔴 정리 · 경계 기준</span><p>' + bits.join(" · ") + "</p></div>";
   }
+  /* ---------- 내 매입가 → 추매 판정 · 손절 기준선 (v1.49, 2026-12-10) ----------
+     · API 비용 0 — 입력한 매입가와 화면에 이미 있는 현재가 · 일봉(5일 저점·20일선·저항)만 쓴다
+     · 비어 있으면 기존 1초 요약만, 값이 있으면 두 블록이 한 화면에 바로 펼쳐진다
+     · 매입가는 이 브라우저(localStorage)에만 종목 코드별로 남는다 — 서버로 나가지 않는다 */
+  var AVG_KEY = "kr_dx_avg_v1", AVG_MAP = null, CURX = null;
+  function avgMap() {
+    if (AVG_MAP) return AVG_MAP;
+    try { AVG_MAP = JSON.parse(localStorage.getItem(AVG_KEY) || "{}") || {}; } catch (e) { AVG_MAP = {}; }
+    return AVG_MAP;
+  }
+  function avgGet(code) {
+    var v = Number(avgMap()[String(code || "")]);
+    return v > 0 ? v : 0;
+  }
+  function avgSet(code, v) {
+    var m = avgMap(), k = String(code || "");
+    if (!k) return;
+    if (v > 0) m[k] = Math.round(v); else delete m[k];
+    try { localStorage.setItem(AVG_KEY, JSON.stringify(m)); } catch (e) {}
+  }
+  function lvOf(ln, lab) {
+    var out = null;
+    ((ln && ln.all) || []).forEach(function (x) { if (out == null && x.lab === lab) out = x.v; });
+    return out;
+  }
+  function dxAvgOf(s, us, hz, ln, avg) {
+    var price = Number(s.price);
+    if (!(price > 0) || !(avg > 0)) return null;
+    var gain = (price / avg - 1) * 100;                 /* 매입가 대비 현재 손익률 */
+    var need = (avg / price - 1) * 100;                 /* 본절까지 필요한 상승률 */
+    var me = (avg + price) / 2;                         /* 같은 수량 한 번 더 살 때 평단 */
+    var need2 = (me / price - 1) * 100;
+    var stop = (ln && ln.stop != null) ? ln.stop : null;
+    var lo5 = lvOf(ln, "5일 저점"), ma20 = lvOf(ln, "20일선");
+    var res = (ln && ln.res) ? ln.res : null;
+    var broken = stop != null && price < stop;
+    var dump = (s.chg != null && Number(s.chg) <= -7) || (hz.d3 != null && hz.d3 <= -15);
+    var wind = (us.pct != null && us.pct <= -1.5);
+    var near = res ? (res.v / price - 1) * 100 : null;
+    var tag, tone, head;
+    if (broken) {
+      tag = "물타기 금지"; tone = "down";
+      head = "지지 <b>" + num(stop) + "원</b>" + (labOf(ln, stop) ? "(" + labOf(ln, stop) + ")" : "") +
+        " 아래 — 추매가 아니라 기존 물량 정리 기준부터 봅니다.";
+    } else if (dump) {
+      tag = "물타기 금지"; tone = "down";
+      head = "급락 진행(오늘 " + pct(s.chg) + (hz.d3 != null ? " · 3거래일 " + ps1(hz.d3) : "") +
+        ") — 반등 확인 전에는 추가 매수 없음.";
+    } else if (hz.over) {
+      tag = "추매 보류"; tone = "amber";
+      head = "단기 과열" + (hz.rsi != null ? "(RSI " + hz.rsi + ")" : "") + " — 눌림이 확인된 뒤에만 분할.";
+    } else if (wind) {
+      tag = "추매 보류"; tone = "amber";
+      head = "미 " + esc(us.label) + " " + pct(us.pct) + " 역풍 — 지지 확인 전에는 보류.";
+    } else if (gain >= 0) {
+      tag = "추매 가능"; tone = "up";
+      head = "이미 매입가 위(" + pct(gain) + ") — " + (stop != null ? "<b>" + num(stop) + "원</b> 위에서만 " : "") +
+        (pos === "hold" ? "추가 매수는 분할로." : "분할.");
+    } else {
+      tag = "추매 가능"; tone = "up";
+      head = "매입가 아래 " + pct(gain) + "지만 " + (stop != null ? "지지 <b>" + num(stop) + "원</b> 위" : "지지가 살아 있어") +
+        " — 같은 수량 이내 소액 분할.";
+    }
+    var lines = [];
+    if (near != null && near > 0 && near <= 2.5 && tone !== "down") {
+      lines.push("저항 <b>" + num(res.v) + "원</b>" + (res.lab ? "(" + esc(res.lab) + ")" : "") +
+        "이 <b>" + near.toFixed(1) + "%</b> 앞 — 추격보다 분할.");
+    }
+    lines.push("같은 수량 한 번 더 사면 평단 <b>" + num(me) + "원</b> · 본절까지 <b>" + ps1(need2) + "</b>");
+    if (gain <= -10) lines.push("손실 <b>" + pct(gain) + "</b> — 물타기보다 손절 기준선을 먼저 확인.");
+    if (stop != null && !broken) lines.push("지지 <b>" + num(stop) + "원</b> 이탈 시 추매 중단" + (pos === "hold" ? " · 정리 검토" : ""));
+    var cut = [];
+    if (lo5 != null) {
+      cut.push("5일 저점 <b>" + num(lo5) + "원</b>" + (price < lo5 ? " — 이미 아래" : " 이탈") +
+        " → 매입가 대비 <b>" + pct((lo5 / avg - 1) * 100) + "</b> · " +
+        (price < lo5 ? "반등 시 분할 정리, 추가 매수 금지" : "추매 중단·정리 검토"));
+    }
+    if (ma20 != null) {
+      cut.push("20일선 <b>" + num(ma20) + "원</b> 아래 종가 → 매입가 대비 <b>" + pct((ma20 / avg - 1) * 100) +
+        "</b> · 추세 이탈로 청산");
+    }
+    if (!cut.length && stop != null) {
+      cut.push("오늘 저가 <b>" + num(stop) + "원</b> 이탈 → 매입가 대비 <b>" + pct((stop / avg - 1) * 100) + "</b> · 정리");
+    }
+    if (!cut.length) cut.push("일봉이 없어 기준선을 계산하지 못했습니다 — 오늘 저가만 확인");
+    return { gain: gain, need: need, tag: tag, tone: tone, head: head, lines: lines, cut: cut };
+  }
+  function dxAvgHTML(s, us, hz, ln, avg) {
+    var j = dxAvgOf(s, us, hz, ln, avg);
+    if (!j) return "";
+    var sg = j.gain > 0 ? "up" : j.gain < 0 ? "down" : "";
+    var li = function (arr) { return arr.length ? "<ul>" + arr.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ul>" : ""; };
+    return '<div class="dxs-avgs">' +
+      '<div class="dxs-avgline ' + j.tone + '"><span class="k">➕ 추매 판정</span>' +
+        '<p><b>' + j.tag + "</b> · " + j.head + "</p>" + li(j.lines) +
+      '</div>' +
+      '<div class="dxs-avgline down"><span class="k">🛑 손절 · 청산 기준선</span>' +
+        '<p>내 매입가 <b>' + num(avg) + '원</b> · 현재가 <b class="' + sg + '">' + pct(j.gain) +
+        '</b> · 본절까지 <b>' + ps1(j.need) + "</b></p>" + li(j.cut) +
+      "</div></div>";
+  }
+
   /* ---------- render ---------- */
   function stripNote(extra) {
     var d = mmdd(D.usMarket && D.usMarket.date);
@@ -27125,13 +27459,27 @@ const REPORT_DATA = [
     var more = '<details class="dxs-more"><summary>세부 지표·체크 보기</summary>' +
       axis + link + lvHTML + pracHTML(s, us, hz, sh, sess) + "</details>";
 
+    /* ①-1 내 매입가 — 값이 있으면 아래 두 블록이 바로 펼쳐진다 (v1.49) */
+    var avgNow = avgGet(s.code);
+    var avgRow = '<div class="dxs-avg' + (avgNow > 0 ? " on" : "") + '" id="dxAvgRow">' +
+      '<label class="k" for="dxAvgIn">내 매입가</label>' +
+      '<input id="dxAvgIn" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 12,400" value="' +
+        (avgNow > 0 ? num(avgNow) : "") + '" aria-label="내 매입가(원)">' +
+      '<span class="u">원</span>' +
+      '<button type="button" class="x" id="dxAvgClr"' + (avgNow > 0 ? "" : " hidden") + ' aria-label="내 매입가 지우기">지우기</button>' +
+      '<span class="h">' + (avgNow > 0
+        ? "내 매입가 기준 수익률·본절 필요 %와 추매 판정·손절선을 계산했습니다"
+        : "입력하면 내 매입가 기준 추매 판정과 손절·청산 기준선이 바로 펼쳐집니다 (이 브라우저에서만 계산)") +
+      "</span></div>" +
+      '<div id="dxAvgOut">' + (avgNow > 0 ? dxAvgHTML(s, us, hz, ln, avgNow) : "") + "</div>";
+
     var html = '<div class="dx-res" id="dxRes">' +
       '<div class="dx-rh"><div class="dx-rh-main">' +
       '<p class="dx-rn">' + esc(s.name) + "<span>" + esc(s.code) + " · " + esc(s.market) + "</span></p>" +
       '<p class="dx-rmeta">' + esc(meta) + esc(meta2) + " · " + esc(basisTxt) + "</p></div>" +
       '<div class="dx-rp"><b>' + num(s.price) + '</b><em class="' + chgCls + '">' + pct(s.chg) + "</em>" +
       (basShort ? '<i class="dx-bs">' + esc(basShort) + "</i>" : "") + "</div></div>" +
-      hero + rows + linesHTML + more +
+      hero + avgRow + rows + linesHTML + more +
       '<p class="dx-foot"><b>' + esc(basisTxt) + "</b> · 룰 기반 진단(투자 추천 아님)" +
       (BASIS && !s.dxBasis ? '<br><span class="dx-bsnt">오늘 시세가 아니라 ' + esc(basShort) + " 숫자입니다</span>" : "") +
       '<br><span class="dx-ai">✦ Gemini API 연동 시 종목 뉴스·공시까지 문장 진단으로 확장</span></p>' +
@@ -27139,6 +27487,27 @@ const REPORT_DATA = [
 
     var out = $("dxOut");
     out.innerHTML = html;
+
+    /* 내 매입가 입력 — 다시 그리지 않고 두 블록만 갈아 끼운다(입력 포커스·커서 유지) */
+    CURX = { s: s, us: us, hz: hz, ln: ln };
+    var avgIn = out.querySelector("#dxAvgIn");
+    if (avgIn) {
+      var avgPaint = function () {
+        var v = Number(String(avgIn.value || "").replace(/[^0-9.]/g, ""));
+        if (!isFinite(v) || v <= 0) v = 0;
+        avgSet(s.code, v);
+        var box = out.querySelector("#dxAvgOut");
+        if (box) box.innerHTML = v > 0 ? dxAvgHTML(CURX.s, CURX.us, CURX.hz, CURX.ln, v) : "";
+        var rowEl = out.querySelector("#dxAvgRow");
+        if (rowEl) rowEl.classList.toggle("on", v > 0);
+        var clr = out.querySelector("#dxAvgClr");
+        if (clr) clr.hidden = !(v > 0);
+      };
+      avgIn.addEventListener("input", avgPaint);
+      avgIn.addEventListener("change", avgPaint);
+      var avgClr = out.querySelector("#dxAvgClr");
+      if (avgClr) avgClr.addEventListener("click", function () { avgIn.value = ""; avgPaint(); avgIn.focus(); });
+    }
 
     var boxes = out.querySelectorAll("[data-dxck]");
     var cnt = $("dxCkCnt");
