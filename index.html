@@ -189,7 +189,16 @@
              미리보기에 **매입가·매도체결가만 빈칸**으로 남던 문제. 이름이 안 읽힌 줄은 숫자 2개가
              가격 모양(100원↑)일 때만 살려 위치·순서로 짝짓고, 이름에 붙은 머리글 단어는 걷어낸다.
              (`LG씨엔에스` 48 · 87,225 · 85,450 로 채워지는 것 검증)
-         (2026-11-28 숨은 탭 · 2026-11-29 쿠폰별 권한 · 2026-12-05 진단 신설·스레드 관리자 전용 · 진단 전체 공개 · 진단 노출 스위치) */
+         (2026-11-28 숨은 탭 · 2026-11-29 쿠폰별 권한 · 2026-12-05 진단 신설·스레드 관리자 전용 · 진단 전체 공개 · 진단 노출 스위치)
+       · 2026-12-10 v1.53 — 조건식 2종 교체(세력꿈틀이→양매수 주도주 · 추세지속주→눌림 후 재돌파)
+         (1) `양매수 주도주` — 외인·기관이 같은 날 동반 순매수(최근 발표일) + 당일 주도섹터 상위 3개 테마 +
+             등락률 +1.5~+15% + 당일 고점 대비 −3.5% 이내 · 거래대금 300억↑. 수급은 후보만 그 자리에서 받는다.
+         (2) `눌림 후 재돌파` — 강한 거래대금(300억↑) 고점 뒤 1~3일 눌림(−12~−2%) → 당일 고점 종가·5일선을
+             거래량 5일 평균 1.2배로 재돌파 + 등락률 +3~+15% · 고점 −3% 이내 · 5·20 이격 20% 미만(과열 제외).
+         (3) `종가베팅 핵심` 실전 기준 — 장 막판 중심가((고가+저가)/2)·시가 유지 종목을 목록 위로(우선순위 가점,
+             +20%↑ 극단 과열 제외), 행마다 `NXT 기준: 시가/중심가 이탈 시 당일 컷` 한 줄.
+         (4) `⚠️ 시장 경계` — 코스피·코스닥 −1.0% 이하이거나 오늘·내일 일정에 ★3 이상(FOMC·CPI·동시만기)이
+             걸린 날 종가베팅 위에 `현금 비중/소액만 (NXT 미반등 시 당일 컷)` 배지. */
     var allowSc = false, allowTh = false, allowDg = true, appP = null;
     var admOn = false;
     try { admOn = sessionStorage.getItem("kr_admin_mode_v1") === "1"; } catch (eA) { admOn = false; }
@@ -3696,6 +3705,25 @@
 #viewScanner .sc-pbg[hidden]{display:none}
 #viewScanner .sc-pbg b{margin-right:2px;font-weight:900;color:#5b21b6}
 #viewScanner .sc-pbg em{font-style:normal;font-weight:900;color:#a78bfa;margin:0 1px}
+/* ⚠️ 종가베팅 시장 경계 — 지수 약세·큰 일정이 걸린 날만 (v1.53) */
+#viewScanner .sc-guard{
+  margin:6px 2px 0;padding:7px 9px;border-radius:9px;
+  background:#fff7ed;border:1px solid #fed7aa;
+  font-size:9.5px;font-weight:800;line-height:1.55;letter-spacing:-.02em;
+  color:#9a3412;word-break:keep-all;
+}
+#viewScanner .sc-guard[hidden]{display:none}
+#viewScanner .sc-guard b{display:block;font-weight:900;color:#9a3412}
+#viewScanner .sc-guard i{font-style:normal;font-weight:750;color:#b45309}
+/* 종가베팅 행 — NXT 기준 청산 가이드 한 줄 (v1.53) */
+#viewScanner .sc-xg{
+  display:flex;flex-wrap:wrap;gap:2px 6px;margin:3px 2px 0;
+  font-size:9px;font-weight:750;letter-spacing:-.02em;color:#9a3412;
+}
+#viewScanner .sc-xg b{font-weight:900}
+#viewScanner .sc-xg i{font-style:normal;font-weight:700;color:#b45309}
+#viewScanner .sc-xg.ok b{color:#166534}
+#viewScanner .sc-xg.ok i{color:#15803d}
 /* 첫 화면은 결과 중심 — 기준·수식 박스 없이 한 줄 메타만 남긴다 */
 #viewScanner .sc-meta{
   margin:5px 2px 0;font-size:9.5px;line-height:1.5;color:var(--mute);
@@ -4917,6 +4945,13 @@ html[data-theme="dark"] #viewScanner .sc-l2{color:#c4b5fd}
 html[data-theme="dark"] #viewScanner .sc-pbg{color:#c4b5fd;background:#1c1530;border-color:#46327b}
 html[data-theme="dark"] #viewScanner .sc-pbg b{color:#ddd0ff}
 html[data-theme="dark"] #viewScanner .sc-pbg em{color:#8b5cf6}
+html[data-theme="dark"] #viewScanner .sc-guard{background:#2a1a08;border-color:#7c4a12;color:#fdba74}
+html[data-theme="dark"] #viewScanner .sc-guard b{color:#fdba74}
+html[data-theme="dark"] #viewScanner .sc-guard i{color:#fbbf24}
+html[data-theme="dark"] #viewScanner .sc-xg{color:#fdba74}
+html[data-theme="dark"] #viewScanner .sc-xg i{color:#fbbf24}
+html[data-theme="dark"] #viewScanner .sc-xg.ok b,
+html[data-theme="dark"] #viewScanner .sc-xg.ok i{color:#86efac}
 html[data-theme="dark"] #viewScanner .sc-pbz.best{color:#5eead4;background:#10231f;border-color:#1d4a41}
 html[data-theme="dark"] #viewScanner .sc-pbz.high{color:#fda4af;background:#2b1420;border-color:#6b2436}
 html[data-theme="dark"] #viewScanner .sc-pbz.mid{color:#b2bbc8;background:#141924;border-color:#3a4453}
@@ -7309,7 +7344,7 @@ html[data-theme="dark"] .dx-callpos{color:#160f28;font-weight:900}
   </main>
 
   <!-- ======================= 조건식 관리 페이지 (상단 `조건식` 탭) =======================
-       결과 중심 — 기준·수식 박스 없이 `세력꿈틀이` 헤더 + 포착 종목이 첫 화면.
+       결과 중심 — 기준·수식 박스 없이 `양매수 주도주` 헤더 + 포착 종목이 첫 화면.
        원본 조건식(영웅문 문구 그대로)은 헤더 우측 `원본 조건식` 팝업으로 본다.
        이 탭만 잠금 — data.json 의 scannersEncrypted 를 비밀번호로 풀어야 내용이 그려진다.
        ============================================================================== -->
@@ -7334,7 +7369,7 @@ html[data-theme="dark"] .dx-callpos{color:#160f28;font-weight:900}
     <div class="sc-body" id="scBody" hidden>
       <div class="sc-head">
         <span class="sc-eyebrow">조건식</span>
-        <h1 class="sc-h1" id="scTitle">세력꿈틀이</h1>
+        <h1 class="sc-h1" id="scTitle">양매수 주도주</h1>
         <span class="scx-test" id="scTest" hidden>테스트</span>
         <button type="button" class="sc-raw" id="scRawBtn" aria-haspopup="dialog">원본 조건식</button>
         <button type="button" class="sc-lockbtn" id="scLockBtn" title="조건식을 다시 잠급니다">🔒 다시 잠그기</button>
@@ -7353,6 +7388,8 @@ html[data-theme="dark"] .dx-callpos{color:#160f28;font-weight:900}
         <!-- 💡 급등후 눌림목 타점 체크 — 이 조건식에서만 보이는 3단계 가이드 (v1.26) -->
         <p class="sc-pbg" id="scPbGuide" hidden><b>💡 눌림목 타점 체크</b>① 급등일 대비 거래량 급감 <em>→</em> ② 고점 -4~-8% · 5·10·20일선 지지 <em>→</em> ③ 120봉 80~90%면 매물 부담↓ 최적</p>
         <p class="sc-meta" id="scMeta"></p>
+        <!-- ⚠️ 종가베팅 시장 경계 — 지수 약세나 FOMC·CPI·동시만기 같은 큰 일정이 걸린 날만 뜼다 (v1.53) -->
+        <p class="sc-guard" id="scGuard" hidden></p>
 
         <div class="sc-sec">
           <h2>포착 종목</h2><span class="n" id="scCount">—</span>
@@ -7662,7 +7699,7 @@ html[data-theme="dark"] .dx-callpos{color:#160f28;font-weight:900}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span><span id="verText">v1.52 · 2026.12.10</span><span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span><span id="verText">v1.53 · 2026.12.10</span><span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -7715,7 +7752,7 @@ html[data-theme="dark"] .dx-callpos{color:#160f28;font-weight:900}
           <input class="pf-inp" id="pfJeSellDate" type="date"></label>
       </div>
       <label class="pf-field"><span>메모 <em>선택 · 카드에 그대로 보입니다</em></span>
-        <input class="pf-inp" id="pfJeReason" type="text" maxlength="90" placeholder="예: 세력꿈틀이 · 거래대금 급증"></label>
+        <input class="pf-inp" id="pfJeReason" type="text" maxlength="90" placeholder="예: 양매수 주도주 · 외인·기관 동반"></label>
       <p class="pf-preview" id="pfJePreview"></p>
       <p class="pf-err" id="pfJeErr" role="alert" hidden></p>
       <div class="pf-actions">
@@ -7871,7 +7908,7 @@ html[data-theme="dark"] .dx-callpos{color:#160f28;font-weight:900}
   <div class="raw-head">
     <div class="raw-head-main">
       <span class="raw-eyebrow" id="scRawSource">키움증권 영웅문 조건검색식</span>
-      <h3 class="raw-title" id="scRawTitle">세력꿈틀이</h3>
+      <h3 class="raw-title" id="scRawTitle">양매수 주도주</h3>
     </div>
     <button type="button" class="ta-x" id="scRawClose" aria-label="원본 조건식 닫기">✕</button>
   </div>
@@ -12463,7 +12500,7 @@ const REPORT_DATA = [
     TA.report = rep;
     TA.view = "text";             /* 기본은 지금처럼 글로 나오는 화면 */
     /* 조건식 목록(#scList·#scanList)에서 눌렸으면 그 목록의 카드를 우선한다 —
-       여러 조건식에 걸친 종목(예: 안랩 = 추세지속주 + 급등후 눌림목)이 누른 목록과
+       여러 조건식에 걸친 종목(예: 안랩 = 눌림 후 재돌파 + 급등후 눌림목)이 누른 목록과
        다른 카드(이평선 이격도·점수 없음)로 열리던 문제 (2026-11-28) */
     TA.preferScan = (opener && opener.closest && opener.closest("#scList, #scanList"))
       ? (((scannerCurrent(rep) || {}).id) || "") : "";
@@ -19827,7 +19864,7 @@ const REPORT_DATA = [
     if (!item) return "";
     const meta = (report && report.conditionScan) || {};
     const list = scannerList(report);
-    const name = item.scannerName || (list[0] && list[0].name) || meta.name || "세력꿈틀이";
+    const name = item.scannerName || (list[0] && list[0].name) || meta.name || "양매수 주도주";
     const edge = item.scannerId === "closing-edge" || name === "종가베팅 핵심";
     /* 급등후 눌림목은 gap 이 '고점 대비 눌림 폭'이라 20·60 이격으로 쓰면 안 된다 — line2 를 그대로 */
     const pbk = item.scannerId === "pullback" || name === "급등후 눌림목";
@@ -19880,7 +19917,7 @@ const REPORT_DATA = [
     /* 상단 제목은 등록된 첫 조건식 이름 — 조건식을 늘리면 그대로 따라간다 */
     const first = scannerList(report)[0] || null;
     const title = $("#scanTitle");
-    if (title) title.textContent = "🔍 조건식 포착 · " + ((first && first.name) || meta.name || "세력꿈틀이");
+    if (title) title.textContent = "🔍 조건식 포착 · " + ((first && first.name) || meta.name || "양매수 주도주");
     $("#scanCount").textContent = hits.length + "종목";
     $("#scanList").innerHTML = hits.map((h, i) =>
       '<div class="scan-row" data-stock="' + esc(h.name) + '" role="button" tabindex="0" ' +
@@ -21091,8 +21128,8 @@ const REPORT_DATA = [
       const m = report.conditionScan || {};
       const hits = report.conditionHits || [];
       return [{
-        id: m.id || "power-wiggle",
-        name: m.name || "세력꿈틀이",
+        id: m.id || "dual-buy-lead",
+        name: m.name || "양매수 주도주",
         summary: "",
         formula: m.rule || "",
         minValue: m.minValue || 100,
@@ -21402,11 +21439,78 @@ const REPORT_DATA = [
     return out.length ? '<div class="sc-pbz-row">' + out.join("") + "</div>" : "";
   }
 
+  /* ⚠️ 종가베팅 시장 경계 — data.json 의 그날 지수·오늘/내일 일정으로 그 자리에서 판단 (v1.53)
+     · 지수: 코스피 또는 코스닥 -1.0% 이하  · 일정: 중요도 ★3 이상 또는 FOMC·CPI·동시만기 같은 말이 제목에
+     · 화면 값이 우선이다(스캔 스냅샷의 marketGuard 는 스캔 시점 값이라 지수가 밀리면 늦다).
+       화면에 지수 자료가 아예 없을 때만 스캔 스냅샷을 따른다. 판정(포착)에는 쓰지 않는다. */
+  const GUARD = { idxDrop: -1.0, stars: 3,
+    words: ["FOMC", "CPI", "PCE", "고용", "실업", "금리", "연준", "동시만기",
+            "만기", "리밸런싱", "선거", "관세", "GDP"] };
+  const GUARD_TEXT = "⚠️ 시장 경계 · 현금 비중/소액만 (NXT 미반등 시 당일 컷)";
+  function edgeGuardInfo(report, cur) {
+    const snap = (cur && cur.marketGuard) || null;
+    const out = { active: false, reasons: [], text: (snap && snap.text) || GUARD_TEXT };
+    const chg = {};
+    let hasIdx = false;
+    ((report && report.indices) || []).forEach((it) => {
+      if (!it || it.chg == null) return;
+      const nm = String(it.name || "");
+      const v = Number(it.chg);
+      if (!isFinite(v)) return;
+      if (nm.indexOf("코스닥") >= 0) { chg.KOSDAQ = v; hasIdx = true; }
+      else if (nm.indexOf("코스피") >= 0) { chg.KOSPI = v; hasIdx = true; }
+    });
+    const fmt = (v) => (v > 0 ? "+" : "") + v.toFixed(1) + "%";
+    const reasons = [];
+    const weak = [];
+    if (chg.KOSPI != null && chg.KOSPI <= GUARD.idxDrop) weak.push("코스피 " + fmt(chg.KOSPI));
+    if (chg.KOSDAQ != null && chg.KOSDAQ <= GUARD.idxDrop) weak.push("코스닥 " + fmt(chg.KOSDAQ));
+    if (weak.length) reasons.push("지수 약세 " + weak.join(" · "));
+    const hot = [];
+    ["todayEvents", "tomorrowEvents"].forEach((k) => {
+      const blk = report && report[k];
+      ((blk && blk.items) || []).forEach((ev) => {
+        const title = String((ev && ev.title) || "");
+        if (!title) return;
+        const stars = Number((ev && ev.stars) || 0);
+        const byWord = GUARD.words.some((w) => title.indexOf(w) >= 0);
+        if (stars >= GUARD.stars || title.indexOf("★") >= 0 || byWord) {
+          if (hot.indexOf(title) < 0) hot.push(title);
+        }
+      });
+    });
+    if (hot.length) reasons.push("큰 일정 " + hot.slice(0, 3).join(" · ") + (hot.length > 3 ? " 외" : ""));
+    if (!reasons.length && !hasIdx && snap && snap.active) {
+      /* 화면에 지수 자료가 없고 일정도 없을 때만 스캔 때 판단을 그대로 */
+      out.active = true;
+      out.reasons = (snap.reasons || []).slice(0, 3);
+      return out;
+    }
+    out.active = reasons.length > 0;
+    out.reasons = reasons;
+    return out;
+  }
+
+  /* 종가베팅 — NXT 기준 청산 가이드 한 줄 (v1.53)
+     · 중심가·시가 유지 여부는 조건식이 실측해 실어 보낸 값만 쓴다(화면 계산 없음) */
+  function edgeCutHTML(h) {
+    if (!h) return "";
+    const bits = [];
+    if (h.center != null) bits.push("중심가 " + taWon(h.center));
+    if (h.openPrice != null) bits.push("시가 " + taWon(h.openPrice));
+    const kept = h.edgePriority === 2 ? "유지" : (h.edgePriority === 1 ? "이탈" : "");
+    return '<div class="sc-xg' + (kept === "유지" ? " ok" : "") + '">' +
+      '<b>' + esc((h.exitGuide || "NXT 기준: 시가/중심가 이탈 시 당일 컷")) + "</b>" +
+      (bits.length || kept
+        ? "<i>" + esc(bits.join(" · ") + (kept ? (bits.length ? " · " : "") + kept : "")) + "</i>"
+        : "") + "</div>";
+  }
+
   function scannerRowHTML(h, i, report, scannerId, cur) {
     const bt = h.backtest || {};
     const gap = h.gap == null ? "—" : Number(h.gap).toFixed(2) + "%";
-    /* 조건식마다 보여줄 요약이 다르다 — data.json 이 준 line2(추세지속주 등)를 우선 쓰고,
-       없으면 세력꿈틀이의 20·60 이격으로 채운다. 종가베팅은 줄이 길어 과거 반응을 줄인다 */
+    /* 조건식마다 보여줄 요약이 다르다 — data.json 이 준 line2(양매수·재돌파 등)를 우선 쓰고,
+       없으면 20일선 이격으로 채운다. 종가베팅은 줄이 길어 과거 반응을 줄인다 */
     const edge = scannerId === "closing-edge" || !!h.pending;
     const score = isScoreScanner(cur, h);
     const line2 = score ? scoreRelText(h)
@@ -21429,6 +21533,7 @@ const REPORT_DATA = [
       "</div>" +
       (score ? scoreLineHTML(h) : "") +
       (line2 ? '<div class="sc-l2">' + esc(line2) + "</div>" : "") +
+      (edge && scannerId === "closing-edge" ? edgeCutHTML(h) : "") +
       pullbackMaHTML(h, scannerId, cur) +
       (score ? scorePartsHTML(h) : "") +
       edgeBadges(h) +
@@ -21465,9 +21570,9 @@ const REPORT_DATA = [
   /* 기본 조건식 정의 — 이 목록 하나가 카드 순서(SB_ORDER)와 `ℹ️ 조건식 · 채점 기준표`의
      ① 표를 함께 만든다. 조건식을 더하거나 빼면 두 곳이 같이 따라간다(따로 적지 않는다). */
   const SB_DEFS = [
-    { id: "power-wiggle", name: "세력꿈틀이", min: "당일 거래대금 300억↑ · 고점 −5% 이내", body: "20<60<115 이평 배열(A) · 5일 평균 거래량·거래대금 중 하나(B/C) · 종가 > 20이평(D) · 20·60이평 2% 이내(E) · 당일 고점 대비 −5% 이내(F, 장대 윗꼬리 제외)" },
-    { id: "trend-follow", name: "추세지속주", min: "당일 거래대금 300억↑ · 주도섹터 5위 · +2~12% · 고점 −3%", body: "최근 5거래일 중 3일 이상 상승 · 20/60일선 정배열 · 20일 고점 근접 · 당일 주도섹터 상위 5개 테마 안(E) · 당일 등락률 +2~+12%(F) · 당일 고점 대비 −3% 이내(G)" },
-    { id: "closing-edge", name: "종가베팅 핵심", min: "당일 거래대금 300억↑ · 주도섹터 3위 · +3~15% · 고점 −3%", body: "52주 신고가 −10% 이내 · 60일 최대 거래량 매물대 소화 · 13:00 이후 오후장 수급(13:00 전엔 대기) · 당일 주도섹터 상위 3개 테마 안(E) · 등락률 +3~+15%(F) · 당일 고점 대비 −3% 이내(G, 윗꼬리 제외)" },
+    { id: "dual-buy-lead", name: "양매수 주도주", min: "당일 거래대금 300억↑ · 주도섹터 3위 · +1.5~15% · 고점 −3.5%", body: "외국인·기관 같은 날 동반 순매수(A) · 당일 주도섹터 상위 3개 테마(B) · 등락률 +1.5~+15%(C) · 당일 고점 대비 −3.5% 이내(D, 윗꼬리 제외)" },
+    { id: "pullback-rebreak", name: "눌림 후 재돌파", min: "당일 거래대금 300억↑ · 고점일 거래대금 300억↑", body: "강한 거래대금 고점 뒤 1~3일 눌림(A·B: 고점 대비 −12~−2%) → 당일 고점 종가·5일선 재돌파(C) · 거래량 5일 평균 1.2배(D) · 등락률 +3~+15%(E) · 고점 −3% 이내(F) · 5·20 이격 20% 미만(G, 과열 제외)" },
+    { id: "closing-edge", name: "종가베팅 핵심", min: "당일 거래대금 300억↑ · 주도섹터 3위 · +3~15% · 고점 −3%", body: "52주 신고가 −10% 이내 · 60일 최대 거래량 매물대 소화 · 13:00 이후 오후장 수급(13:00 전엔 대기) · 당일 주도섹터 상위 3개 테마 안(E) · 등락률 +3~+15%(F, +20%↑ 극단 과열 제외) · 당일 고점 대비 −3% 이내(G) — 장 막판 중심가·시가 유지 종목 우선 표시 · NXT 기준 시가/중심가 이탈 시 당일 컷" },
     { id: "breakout-100", name: "주도돌파 100점", min: "당일 거래대금 300억↑", body: "정배열(종가>20>60) · 지수 초과 상승 → 100점 채점(주도 40 · 정배열 25 · 과거 승률 25 · 수급 10), 51점 초과만 · 점수 상위 7종목까지 표시" },
     { id: "pullback", name: "급등후 눌림목", min: "당일 거래대금 150억↑ · 5일 주도섹터 이력", body: "오늘을 뺀 2~7거래일 전 +10%↑ 양봉 · 당일 거래량 감소 · 10일 고점 대비 −4~−10% · 20일선 지지(97%) · 5>10>20 정배열 · 최근 5거래일 주도섹터 이력(F)" },
     { id: "sector-leader", name: "주도섹터 대장주", icon: "👑", min: "당일 거래대금 300억↑ · 고점 −4% 이내", body: "주도 섹터(점유율 상위)·시총 대비 회전율 상위 2종목↑ 섹터 안 거래대금 1~3위 · 당일 +3%↑ · 당일 고점 대비 −4% 이내 · 네이버 실시간 검색 상위 표시" }
@@ -22242,7 +22347,7 @@ const REPORT_DATA = [
 
   /* 조건식 배지의 짧은 이름 — 합친 줄에서 `추세 · 종배 · 5선`처럼 한눈에 읽히게 (v1.24) */
   const SCX_SHORT = {
-    "세력꿈틀이": "세력", "추세지속주": "추세", "종가베팅 핵심": "종배",
+    "양매수 주도주": "양매수", "눌림 후 재돌파": "재돌파", "종가베팅 핵심": "종배",
     "주도돌파 100점": "돌파", "급등후 눌림목": "눌림", "주도섹터 대장주": "대장", "관찰 5선": "5선"
   };
   function scxShortName(n) {
@@ -22773,6 +22878,8 @@ const REPORT_DATA = [
       $("#scCount").textContent = "0종목";
       $("#scBasis").textContent = "";
       $("#scList").innerHTML = "";
+      const gEmpty = $("#scGuard");
+      if (gEmpty) { gEmpty.hidden = true; gEmpty.innerHTML = ""; }
       if (empty) {
         empty.hidden = false;
         empty.textContent = scannerListRaw(report).length
@@ -22782,6 +22889,16 @@ const REPORT_DATA = [
       }
       $("#scNote").textContent = "";
       return;
+    }
+    /* ⚠️ 시장 경계 — 종가베팅 핵심에서만, 걸린 날에만 (v1.53) */
+    const gEl = $("#scGuard");
+    if (gEl) {
+      const guard = cur.id === "closing-edge" ? edgeGuardInfo(report, cur) : null;
+      gEl.hidden = !(guard && guard.active);
+      gEl.innerHTML = (guard && guard.active)
+        ? "<b>" + esc(guard.text) + "</b>" +
+          (guard.reasons.length ? "<i>" + esc(guard.reasons.join(" · ")) + "</i>" : "")
+        : "";
     }
     const hits = cur.hits || [];
     $("#scTitle").textContent = cur.name || "조건식";
@@ -22817,6 +22934,10 @@ const REPORT_DATA = [
       " 일봉 실측값 계산입니다(추정·보정 없음). 행을 누르면 차트와 함께 상세가 열립니다." +
       (cur.id === "closing-edge" && cur.phase
         ? " " + cur.phase + " — " + (cur.pmBasis || "13:00 이후 거래대금 비중") + "는 13:00부터 반영합니다."
+        : "") +
+      (cur.id === "closing-edge" && cur.priorityRule
+        ? " " + cur.priorityRule + ". " + (cur.exitGuide || "NXT 기준: 시가/중심가 이탈 시 당일 컷") +
+          " — 중심가·시가 유지 종목을 목록 위에 먼저 놓습니다."
         : "") +
       (cur.id === "sector-leader"
         ? " 섹터 종목·순서는 그날 점유율·회전율 카드 그대로이고, `검색 N위`는 네이버 증권 " +
@@ -26236,12 +26357,12 @@ const REPORT_DATA = [
       pfPosNorm({ id: pfId(), name: "한미반도체", code: "042700", market: "KOSPI",
         buyPrice: han ? r100(han * 1.062) : 171000, qty: 5,
         target: han ? r100(han * 1.24) : 200000, stop: han ? r100(han * 0.93) : 150000,
-        reason: "추세지속주 · 20일선 정배열", buyDate: today })
+        reason: "눌림 후 재돌파 · 5일선 재돌파", buyDate: today })
     ];
     const calc = pfTradeCalc({ buyPrice: 160800, sellPrice: 165600, qty: 20, market: "KOSDAQ", auto: PF.cfg.auto });
     PF.jr = [pfTradeNorm({ id: pfId(), name: "안랩", code: "053800", market: "KOSDAQ",
       buyPrice: 160800, sellPrice: 165600, qty: 20, buyDate: yest, sellDate: today,
-      reason: "세력꿈틀이 · 거래대금 급증", feeTax: calc.feeTax, net: calc.net, netPct: calc.netPct })];
+      reason: "양매수 주도주 · 외인·기관 동반", feeTax: calc.feeTax, net: calc.net, netPct: calc.netPct })];
     pfSaveAll();
     PF.open = null;
     PF.jrMonth = ""; PF.jrFrom = ""; PF.jrTo = "";
@@ -27030,7 +27151,7 @@ const REPORT_DATA = [
      ====================================================================== */
   const NOTICE_CLOSED_KEY = "kr_notice_closed_v1";
   const NOTICE = { cur: null };
-  const DASH_VER = "v1.52";
+  const DASH_VER = "v1.53";
   /* 하단 버전 표기는 DASH_VER 하나만 따른다(v1.52) — 예전에 v1.49 로 남아 어긋났다 */
   try {
     const _vt = document.getElementById("verText");

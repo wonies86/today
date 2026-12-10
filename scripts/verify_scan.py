@@ -9,7 +9,7 @@
   · 최신 항목의 scannersEncrypted(평문이 없는 경우)를 키로 풀어 검사 — 키는 저장소 밖
     `../.scanner_key` 또는 환경변수 SCANNER_KEY(키가 없으면 조건식 검사는 건너뛴다)
   · 최신 항목에 conditionScan / conditionHits / chartReactions 가 있고 규칙이 맞는지
-  · 포착 종목마다 A·D·E·F 참, B 또는 C 참, 거래대금 300억 이상, 거래대금 내림차순
+  · 포착 종목마다 A·B·C·D 참(양매수 주도주), 거래대금 300억 이상, 거래대금 내림차순
   · charts(charts.json) stocks 는 [시,고,저,종] 4개만 (용량 규칙)
   · data.json 에는 charts 가 없고 charts.json 에 따로 있는지(분리 규칙)
   · 과거 반응 수치(0<=M<=N, 평균이 최소~최대 사이)가 맞는지
@@ -33,8 +33,8 @@ UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36")
 HEADERS = {"User-Agent": UA, "Referer": "https://m.stock.naver.com/"}
 
-# v1.24(2026-12-04) — 세력꿈틀이: 당일 고점 대비 -5% 이내(F) 추가 · 거래대금 하한 100 → 300억
-RULE = "A and (B or C) and D and E and F"
+# v1.53(2026-12-10) — 첫 조건식이 세력꿈틀이 → 양매수 주도주로 바뀜(A 수급·B 섹터·C 등락률·D 고점)
+RULE = "A and B and C and D"
 MIN_VALUE = 300
 PM_WAIT_STATES = ("오전장 진행 중", "오후장 초반", "휴장")   # 판정 전(대기)
 PM_MISS_STATE = "분봉 미측정"                                  # 분봉 한도·실패
@@ -146,6 +146,11 @@ def check_scanner(s: dict) -> None:
         keys = [(-(h.get("score") or 0), -(h.get("value_eok") or 0)) for h in hits]
         check(keys == sorted(keys), f"[{name}] {len(hits)}종목 점수 내림차순",
               f"[{name}] 점수 정렬 안 됨: {[h.get('score') for h in hits]}")
+    elif s.get("sortBy") == "edge":
+        # 종가베팅 — 우선순위(중심가·시가 유지) 내림차순, 같으면 거래대금 내림차순
+        keys = [(-(h.get("edgePriority") or 0), -(h.get("value_eok") or 0)) for h in hits]
+        check(keys == sorted(keys), f"[{name}] {len(hits)}종목 우선순위 정렬",
+              f"[{name}] 우선순위 정렬 안 됨: {[h.get('edgePriority') for h in hits]}")
     else:
         check(vals == sorted(vals, reverse=True), f"[{name}] {len(hits)}종목 거래대금 내림차순",
               f"[{name}] 정렬 안 됨: {vals}")
@@ -369,13 +374,13 @@ def main(argv) -> int:
           f"조건식 id 이상 {ids}")
     if scanners:
         first = scanners[0]
-        check(first.get("name") == "세력꿈틀이", "첫 조건식 이름 '세력꿈틀이'",
+        check(first.get("name") == "양매수 주도주", "첫 조건식 이름 '양매수 주도주'",
               f"첫 조건식 이름 다름: {first.get('name')!r}")
         check(first.get("hits") == hits, "scanners[0].hits == conditionHits (하위 호환)",
               "scanners[0].hits 와 conditionHits 불일치")
         check(first.get("formula") == RULE and first.get("minValue") == MIN_VALUE,
-              f"세력꿈틀이 수식 {RULE} · {MIN_VALUE}억", "세력꿈틀이 수식/기준 다름")
-        check(len(first.get("rules") or []) == 6, "세력꿈틀이 필터 기준 6개(A~F)",
+              f"양매수 주도주 수식 {RULE} · {MIN_VALUE}억", "양매수 주도주 수식/기준 다름")
+        check(len(first.get("rules") or []) == 5, "양매수 주도주 필터 기준 5개(A~E)",
               f"필터 기준 개수 다름: {len(first.get('rules') or [])}")
     for s in scanners:
         check_scanner(s)
@@ -639,10 +644,9 @@ def main(argv) -> int:
     for h in hits:
         cnd = h.get("conditions") or {}
         name = h.get("name")
-        check(all(cnd.get(k) for k in ("A", "D", "E")), f"{name}: A·D·E 충족",
-              f"{name}: A·D·E 미충족 {cnd}")
-        check(bool(cnd.get("B") or cnd.get("C")), f"{name}: B 또는 C 충족",
-              f"{name}: B·C 모두 미충족 {cnd}")
+        # v1.53 — 첫 조건식이 양매수 주도주로 바뀜: A 수급·B 섹터·C 등락률·D 고점
+        check(all(cnd.get(k) for k in ("A", "B", "C", "D")), f"{name}: A·B·C·D 충족",
+              f"{name}: A·B·C·D 미충족 {cnd}")
         bt = h.get("backtest") or {}
         n, m = bt.get("n"), bt.get("m")
         plausible = (isinstance(n, int) and isinstance(m, int) and 0 <= m <= n
@@ -656,8 +660,9 @@ def main(argv) -> int:
 
     for code, item in rx.items():
         cnd = item.get("conditions") or {}
-        hit_like = (cnd.get("A") and (cnd.get("B") or cnd.get("C"))
-                    and cnd.get("D") and cnd.get("E") and (item.get("value_eok") or 0) >= MIN_VALUE)
+        # v1.53 — 첫 조건식(양매수 주도주)의 통과 조건과 같은 모양으로 본다
+        hit_like = (all(cnd.get(k) for k in ("A", "B", "C", "D"))
+                    and (item.get("value_eok") or 0) >= MIN_VALUE)
         check(not hit_like, f"참고용 {item.get('name')}: 포착 목록과 중복 없음",
               f"참고용 {item.get('name')}가 300억+ 조건 충족인데 conditionHits에 없음")
         check(isinstance(item.get("backtest"), dict), f"참고용 {item.get('name')}: 반응 수치 있음",
