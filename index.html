@@ -169,6 +169,21 @@
          (4) 데스크톱 — 세션 스위처와 복기 달력이 화면 끝까지 늘어나지 않게 폭 제한, 내 종목은 상단 바와
              같은 폭으로, 달력 칸 글자를 키워 넓은 화면에서도 읽히게.
          (5) 하단 버전 표기가 v1.49 로 남아 있던 것을 DASH_VER 과 자동 동기화.
+       · 2026-12-10 v1.52 — 진단 프리장 그리드 · 타임라인 슬라이더/재생 · 테마 고점 체크.
+         (1) 진단 `미장 프리장 스냅샷` — 390px 폰에서 5번째 카드가 잘리고 가로 스크롤이 생기던 문제.
+             가로 스크롤 스트립을 접고 3열 그리드(6칸 = 3+3, 5칸 = 3+2)로 펴서 가로 넘침 0,
+             데스크톱은 한 줄(칸 너비 자동). 숫자·이름은 말줄임 없이 한눈에.
+         (2) `🕒 주도테마 타임라인` — 시간 칩 위에 드래그 슬라이더(`input[type=range]`)를 넣어
+             손가락으로 좌우로만 밀어도 그 순간의 점유율 막대·1~4위 증감·열지도·바통터치가 즉시 바뀐다.
+             `▶ 재생`을 누르면 0.9초 간격으로 첫 시점→최신 시점까지 자동 재생, 마지막에서 스스로 정지
+             (마지막에서 다시 누르면 처음부터 · 칩·슬라이더를 건드리면 즉시 정지).
+         (3) `🔥 테마 고점 체크` — @s_siik04 고점 신호 중 데이터로 검증 가능한 3가지
+             ① 후발주 동반 과열(섹터 상승 75%↑ + 후발 평균 > 대형 평균+0.5%p)
+             ② 다른 강세 테마 등장(1위 바통터치 또는 섹터 점유율 당일 최고 대비 -8%p)
+             ③ 2등주 추월(후발주가 대장주보다 +1.0%p↑) / 이 종목 윗꼬리 -4%↑
+             를 `allStocks`·`sectorTimeline`·당일 일봉에서 자동 계산. 진단 카드(🛡️ KRX 시장경보 아래)와
+             종목 팝업에 1개면 `추격 주의`, 2개↑면 `고점 경계` + 켜진 사유 칩. 0개면 팝업은 숨김,
+             진단 카드는 `특이 과열 없음` 한 줄.
          (2026-11-28 숨은 탭 · 2026-11-29 쿠폰별 권한 · 2026-12-05 진단 신설·스레드 관리자 전용 · 진단 전체 공개 · 진단 노출 스위치) */
     var allowSc = false, allowTh = false, allowDg = true, appP = null;
     var admOn = false;
@@ -6621,6 +6636,66 @@ html[data-theme="dark"] .dx-callpos{color:#160f28;font-weight:900}
 #viewScanner .sc-lockdesc{font-size:11.5px}
 .pf-shotdlg{border-radius:16px}
 
+/* ============================================================
+   🔥 v1.52 (2026-12-10) 프리장 스냅샷 그리드 · 타임라인 슬라이더/재생 · 테마 고점 체크
+   1) 진단 `미장 프리장 스냅샷` — 390px 폰에서 5번째 칸이 잘리던 가로 스크롤 스트립을
+      접고, 가로 넘침 0의 3열 그리드(6칸=3+3, 5칸=3+2)로 편다. 데스크톱은 한 줄.
+   2) 🕒 주도테마 타임라인 — 시간 칩 위에 손가락 드래그 슬라이더 + ▶ 재생/⏸ 정지.
+   3) 🔥 테마 고점 체크 — 진단 카드·종목 팝업의 배지·사유 칩.
+   · 앞선 규칙을 덮어쓴다 — 되돌리려면 이 블록만 지우면 된다.
+   ============================================================ */
+
+/* ---------- 1. 미장 프리장 스냅샷 — 가로 스크롤 없이 전부 보이게 ---------- */
+.dx-strip{display:flex;flex-wrap:wrap;gap:6px;overflow:visible;
+  padding:7px 12px 9px 15px;scroll-snap-type:none;
+  -webkit-mask-image:none;mask-image:none}
+.dx-ch{flex:1 1 calc(33.333% - 6px);width:auto;min-width:0;scroll-snap-align:none}
+/* 데스크톱은 한 줄에 다 — 칸이 모자라면 그 칸만 넓어진다 */
+@media (min-width:641px){ .dx-ch{flex:1 1 calc(16.666% - 6px)} }
+
+/* ---------- 2. 주도테마 타임라인 — 드래그 슬라이더 · ▶ 재생 ---------- */
+.tl-scrub{display:flex;align-items:center;gap:8px;margin:0 0 7px}
+.tl-play{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 11px;
+  border:1px solid var(--line-3);border-radius:10px;background:var(--card);color:var(--ink-2);
+  font-family:inherit;font-size:11px;font-weight:900;letter-spacing:-.01em;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+.tl-play i{font-style:normal;font-size:10px;line-height:1}
+.tl-play[aria-pressed="true"]{border-color:var(--violet);background:var(--violet-soft);color:var(--violet)}
+.tl-play:focus-visible{outline:2px solid var(--violet-2);outline-offset:2px}
+.tl-range{flex:1 1 auto;min-width:0;height:32px;margin:0;-webkit-appearance:none;appearance:none;
+  background:transparent;cursor:pointer;--p:0%}
+.tl-range:disabled{opacity:.45;cursor:default}
+.tl-range::-webkit-slider-runnable-track{height:7px;border-radius:5px;
+  background:linear-gradient(90deg,var(--violet) 0 var(--p),var(--line-3) var(--p) 100%)}
+.tl-range::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-6.5px;
+  border-radius:50%;background:#fff;border:2px solid var(--violet);
+  box-shadow:0 2px 6px -1px rgba(16,24,40,.35)}
+.tl-range::-moz-range-track{height:7px;border-radius:5px;background:var(--line-3)}
+.tl-range::-moz-range-progress{height:7px;border-radius:5px;background:var(--violet)}
+.tl-range::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;
+  border:2px solid var(--violet);box-shadow:0 2px 6px -1px rgba(16,24,40,.35)}
+.tl-range:focus-visible{outline:2px solid var(--violet-2);outline-offset:2px;border-radius:6px}
+.tl-scrub-hm{flex:0 0 auto;min-width:38px;text-align:right;font-size:11px;font-weight:900;
+  color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+/* ---------- 3. 🔥 테마 고점 체크 — 진단 카드 · 종목 팝업 ---------- */
+.pkw{margin:9px 0 0;padding:9px 11px;border:1px solid var(--amber);border-radius:13px;
+  background:var(--amber-soft);display:flex;flex-direction:column;gap:5px}
+.pkw[data-tone="rose"]{border-color:var(--rose);background:var(--rose-soft)}
+.pkw[data-tone="calm"]{border-color:var(--line-3);background:var(--bg-soft)}
+.pkw-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pkw-h b{font-size:11px;font-weight:900;letter-spacing:-.02em;color:var(--ink)}
+.pkw-st{font-size:9.5px;font-weight:900;letter-spacing:-.02em;padding:2px 7px;border-radius:999px;
+  color:#fff;background:var(--amber)}
+.pkw-st[data-tone="rose"]{background:var(--rose)}
+.pkw-st[data-tone="calm"]{background:var(--slate)}
+.pkw-sec{margin-left:auto;font-size:9px;font-weight:800;color:var(--mute);letter-spacing:-.02em}
+.pkw-why{display:flex;flex-wrap:wrap;gap:4px}
+.pkw-chip{font-size:9.5px;font-weight:750;padding:3px 7px;border-radius:8px;line-height:1.5;
+  background:var(--card);border:1px solid var(--line-3);color:var(--ink-2);word-break:keep-all}
+.pkw-chip b{font-weight:900;color:var(--ink)}
+.pkw-note{margin:0;font-size:9.5px;font-weight:700;line-height:1.5;color:var(--mute);word-break:keep-all}
+
 </style>
 </head>
 <body>
@@ -7067,6 +7142,14 @@ html[data-theme="dark"] .dx-callpos{color:#160f28;font-weight:900}
         <div class="tl-head">
           <h2 class="tl-title" id="tlxTitle">🕒 주도테마 타임라인</h2>
           <span class="tl-meta" id="tlxMeta"></span>
+        </div>
+        <!-- v1.52 — 시간 칩을 누르지 않고 손가락으로 좌우 드래그(슬라이더)만 해도 그 순간으로 바뀐다.
+             ▶ 재생을 누르면 첫 시점부터 0.9초 간격으로 넘어가고 마지막 시점에서 멈춘다. -->
+        <div class="tl-scrub">
+          <button type="button" class="tl-play" id="tlxPlay" aria-pressed="false" aria-label="타임라인 자동 재생"><i aria-hidden="true">▶</i><span>재생</span></button>
+          <input type="range" class="tl-range" id="tlxRange" min="0" max="0" step="1" value="0"
+                 aria-label="시간대 슬라이더" aria-valuetext="—">
+          <span class="tl-scrub-hm" id="tlxHm" aria-hidden="true">--:--</span>
         </div>
         <div class="tl-steps" id="tlxSteps" role="tablist" aria-label="시간대 선택"></div>
         <div class="tl-now" id="tlxNow"></div>
@@ -7574,7 +7657,7 @@ html[data-theme="dark"] .dx-callpos{color:#160f28;font-weight:900}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span><span id="verText">v1.51 · 2026.12.10</span><span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span><span id="verText">v1.52 · 2026.12.10</span><span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -12446,8 +12529,10 @@ const REPORT_DATA = [
 
   function taTextHTML(w, report, pack) {
     const body = w.hasManual ? taManualTextHTML(w, report, pack) : taAutoTextHTML(w, report, pack);
-    /* 🛡️ KRX 시장경보가 있는 종목은 팝업 맨 위에 먼저 — 매수 전에 보이는 자리 (v1.50) */
-    return krxBlockHTML(report, w.name, w.ticker, w.price) + body;
+    /* 🛡️ KRX 시장경보가 있는 종목은 팝업 맨 위에 먼저 — 매수 전에 보이는 자리 (v1.50)
+       v1.52 — 그 아래에 🔥 테마 고점 체크(켜진 신호가 없으면 블록을 그리지 않는다) */
+    return krxBlockHTML(report, w.name, w.ticker, w.price) +
+      peakBlockHTML(report, w.name, w.ticker, w.price) + body;
   }
 
   /* ---- 관찰 5선: 손으로 쓴 분석 (기존 화면 그대로) ---- */
@@ -12775,6 +12860,171 @@ const REPORT_DATA = [
   }
   /* 진단 탭(IIFE)도 같은 블록을 쓴다 — 화면마다 문구가 갈리지 않게 한 곳에 둔다 */
   window.__krxBlockHTML = krxBlockHTML;
+
+  /* ---------------- 🔥 테마 고점(피크아웃) 신호 체크 — v1.52 ----------------
+     · @s_siik04 고점 신호 중 **데이터로 검증할 수 있는 3가지**만 계산한다(추정·생성 금지):
+       ① 후발주 동반 과열 — 섹터 내 상승 종목 75%↑ + 중소형(시총 하위) 평균 등락률이
+          대형주(시총 상위 3) 평균보다 +0.5%p 이상 위 → 막판에 잔손이 따라붙는 자리
+       ② 다른 강세 테마 등장(자금 이동) — 내 섹터가 1위였다가 다른 섹터에 바통을 넘겼거나,
+          내 섹터 점유율이 당일 최고점 대비 -8%p 이상 빠졌을 때
+       ③ 2등주 추월 / 윗꼬리 둔화 — 섹터 거래대금 1위(대장주)보다 후발주 등락률이 +1.0%p 위이거나,
+          이 종목이 장중 고점 대비 -4% 이상 윗꼬리를 달았을 때
+     · 숫자는 allStocks(등락률·거래대금·시총·업종) · sectorTimeline(점유율) · charts.json 당일 봉(고가)
+       실측에서만 만든다. 표본이 모자라면(섹터 8종목 미만 · 시점 1개) 판정하지 않고 사유를 만들지 않는다.
+     · 1개 켜지면 `추격 주의`, 2개 이상이면 `고점 경계`. 0개면 팝업에서는 숨기고 진단 카드는
+       `특이 과열 없음` 한 줄만 적는다(체크를 했다는 것만 보이게). */
+  const PEAK_MARK = {
+    rise: 0.75,       /* 섹터 내 상승 종목 비율 75% 이상 */
+    minPeers: 8,      /* 섹터 표본 8종목 이상일 때만 */
+    bigN: 3,          /* 대형 = 시총 상위 3종목 */
+    gap: 0.5,         /* 후발 평균이 대형 평균보다 +0.5%p 이상 위 */
+    shareDrop: 8.0,   /* 섹터 점유율이 당일 최고점 대비 -8%p 이상 */
+    overtake: 1.0,    /* 후발주가 대장주보다 +1.0%p 이상 위 */
+    overtakeEok: 30,  /* 추월로 보는 최소 거래대금(억) — 잔손 거래 제외 */
+    overtakeChg: 3.0, /* 추월주 자체도 +3%↑ — 보합권에서 +0.2%p 앞선 것을 경고로 부르지 않는다 */
+    wick: 4.0         /* 장중 고점 대비 -4% 이상 윗꼬리 */
+  };
+
+  function peakNum(v) {
+    if (v == null || v === "") return null;
+    const n = Number(v);
+    return isNaN(n) ? null : n;
+  }
+
+  /* 리포트에서 이 종목 줄(allStocks) — 코드 먼저, 없으면 이름 */
+  function peakRowOf(report, name, code) {
+    const rows = (report && report.allStocks) || [];
+    const cd = String(code || ""), nm = String(name || "");
+    if (cd) { for (let i = 0; i < rows.length; i += 1) if (rows[i] && String(rows[i][0]) === cd) return rows[i]; }
+    if (nm) { for (let i = 0; i < rows.length; i += 1) if (rows[i] && String(rows[i][1]) === nm) return rows[i]; }
+    return null;
+  }
+
+  function peakInfoOf(report, name, code, price, day) {
+    const out = { sector: "", reasons: [], level: 0, label: "특이 과열 없음", tone: "calm" };
+    if (!report) return out;
+    const mine = peakRowOf(report, name, code);
+    const sector = mine ? String(mine[6] || "") : "";
+    out.sector = sector;
+    const rows = ((report.allStocks) || []).filter((r) => r && String(r[6] || "") === sector && peakNum(r[4]) != null);
+    const capOf = (r) => peakNum(r[7]) || 0;      /* 시총(억) */
+    const valOf = (r) => peakNum(r[5]) || 0;      /* 거래대금(억) */
+
+    if (sector && rows.length >= PEAK_MARK.minPeers) {
+      /* ① 후발주 동반 과열 */
+      const up = rows.filter((r) => peakNum(r[4]) > 0).length;
+      const ratio = up / rows.length;
+      const byCap = rows.slice().sort((a, b) => capOf(b) - capOf(a));
+      const big = byCap.slice(0, PEAK_MARK.bigN);
+      const lag = byCap.slice(PEAK_MARK.bigN);
+      const avg = (arr) => (arr.length ? arr.reduce((s, r) => s + (peakNum(r[4]) || 0), 0) / arr.length : null);
+      const bAvg = avg(big), lAvg = avg(lag);
+      if (ratio >= PEAK_MARK.rise && bAvg != null && lAvg != null && (lAvg - bAvg) >= PEAK_MARK.gap) {
+        out.reasons.push({
+          key: "lag",
+          txt: "<b>후발주 동반 과열</b> " + esc(sector) + " 상승 " + Math.round(ratio * 100) + "% · 후발 평균 " +
+            pct(lAvg) + " > 대형 " + pct(bAvg)
+        });
+      }
+
+      /* ③-1 2등주 추월 — 거래대금 1위(대장주)보다 후발주가 +1.0%p 이상 위 */
+      const byVal = rows.slice().sort((a, b) => valOf(b) - valOf(a));
+      const leader = byVal[0];
+      const lChg = leader ? peakNum(leader[4]) : null;
+      if (leader && lChg != null) {
+        let best = null;
+        rows.forEach((r) => {
+          if (String(r[0]) === String(leader[0])) return;
+          const c = peakNum(r[4]);
+          if (c == null || valOf(r) < PEAK_MARK.overtakeEok) return;
+          if (c < PEAK_MARK.overtakeChg) return;
+          if ((c - lChg) < PEAK_MARK.overtake) return;
+          if (!best || c > best.chg) best = { name: String(r[1]), chg: c };
+        });
+        if (best) {
+          out.reasons.push({
+            key: "overtake",
+            txt: "<b>2등주 추월</b> " + esc(best.name) + " " + pct(best.chg) + " > 대장 " +
+              esc(String(leader[1])) + " " + pct(lChg)
+          });
+        }
+      }
+    }
+
+    /* ② 다른 강세 테마 등장(자금 이동) — sectorTimeline 점유율 실측만 */
+    const items = (((report.sectorTimeline || {}).items) || []).filter(
+      (r) => r && r.hm && Array.isArray(r.top) && r.top.length);
+    if (sector && items.length >= 2) {
+      const shareOf = (r) => {
+        const h = r.top.find((t) => t && String(t.name) === sector);
+        const v = h ? peakNum(h.share) : null;
+        return v;
+      };
+      const peak = items.reduce((m, r) => { const v = shareOf(r); return v == null ? m : Math.max(m, v); }, 0);
+      const last = items[items.length - 1];
+      const nowShare = shareOf(last);
+      const leadNow = String((last.top[0] || {}).name || "");
+      const wasLead = items.some((r) => String((r.top[0] || {}).name) === sector);
+      const inLast = last.top.some((t) => t && String(t.name) === sector);
+      if (wasLead && leadNow && leadNow !== sector) {
+        out.reasons.push({ key: "lead", txt: "<b>1위 바통터치</b> " + esc(sector) + " → " + esc(leadNow) });
+      } else if (peak > 0 && nowShare != null && (peak - nowShare) >= PEAK_MARK.shareDrop) {
+        out.reasons.push({
+          key: "share",
+          txt: "<b>점유율 이탈</b> 최고 " + peak.toFixed(1) + "% → " + nowShare.toFixed(1) +
+            "% (-" + (peak - nowShare).toFixed(1) + "%p) · " + esc(last.hm) + " 기준"
+        });
+      } else if (peak > 0 && !inLast && items.some((r) => r.top.some((t) => t && String(t.name) === sector))) {
+        /* 상위 4위 밖으로 밀려 지금 점유율은 알 수 없다 — 모르는 숫자를 만들지 않고 '4위 밖'만 적는다 */
+        const fourth = peakNum((last.top[3] || last.top[last.top.length - 1] || {}).share);
+        out.reasons.push({
+          key: "share",
+          txt: "<b>점유율 이탈</b> 최고 " + peak.toFixed(1) + "% → " + esc(last.hm) + " 상위 4위 밖" +
+            (fourth != null ? " (4위 " + fourth.toFixed(1) + "%)" : "")
+        });
+      }
+    }
+
+    /* ③-2 윗꼬리 둔화 — 장중 고가 대비 현재가 -4%↑
+       · 고가 = charts.json 당일 봉(오늘 봉이 없으면 계산하지 않는다). 차트를 아직 안 받은 화면은
+         진단이 자기 일봉(shadowOf)의 고가를 넘겨 준다(opts.day) — 같은 값을 두 번 받지 않게. */
+    const px = mine ? peakNum(mine[3]) : peakNum(String(price == null ? "" : price).replace(/[^0-9.]/g, ""));
+    const codeQ = mine ? String(mine[0]) : String(code || "");
+    const bar = (codeQ && typeof domCandleOf === "function") ? domCandleOf(report, codeQ) : null;
+    const high = (bar && bar.h > 0) ? bar.h : (day && peakNum(day.high) > 0 ? peakNum(day.high) : null);
+    if (high && px && px > 0) {
+      const off = (high - px) / high * 100;
+      if (off >= PEAK_MARK.wick) {
+        out.reasons.push({
+          key: "wick",
+          txt: "<b>윗꼬리 둔화</b> 장중 고점 " + num(high) + "원 대비 -" + off.toFixed(1) + "%"
+        });
+      }
+    }
+
+    out.level = out.reasons.length;
+    out.label = out.level >= 2 ? "고점 경계" : out.level === 1 ? "추격 주의" : "특이 과열 없음";
+    out.tone = out.level >= 2 ? "rose" : out.level === 1 ? "amber" : "calm";
+    return out;
+  }
+
+  /* 고점 체크 블록 — 켜진 사유가 없으면 ""(팝업은 숨김). 진단 카드는 opts.quiet 로 '특이 과열 없음' 한 줄 */
+  function peakBlockHTML(report, name, code, price, opts) {
+    const p = peakInfoOf(report, name, code, price, opts && opts.day);
+    if (!p.level && !(opts && opts.quiet)) return "";
+    const chips = p.reasons.map((r) => '<span class="pkw-chip">' + r.txt + "</span>").join("");
+    return '<div class="pkw" data-tone="' + p.tone + '" role="note" aria-label="테마 고점 체크 ' + esc(p.label) + '">' +
+      '<div class="pkw-h"><b>🔥 테마 고점 체크</b>' +
+        '<span class="pkw-st" data-tone="' + p.tone + '">' + esc(p.label) + '</span>' +
+        (p.sector ? '<span class="pkw-sec">' + esc(p.sector) + " 업종</span>" : "") +
+      '</div>' +
+      (chips ? '<div class="pkw-why">' + chips + "</div>"
+        : '<p class="pkw-note">켜진 테마 신호 없음 — 후발주 쏠림·자금 이동·2등주 추월·윗꼬리가 모두 기준 아래입니다' +
+          (opts && opts.quiet ? " · 종목 자체의 과열도는 위 `수급·과열` 줄을 보세요" : "") + "</p>") +
+    "</div>";
+  }
+  window.__peakBlockHTML = peakBlockHTML;
+  window.__peakInfoOf = peakInfoOf;
 
   function taChecksHTML(w, report) {
     if (!report) return "";
@@ -15998,7 +16248,8 @@ const REPORT_DATA = [
      · 오늘 기록이 1줄도 없으면(휴장·장전·과거 날짜) 카드를 통째로 숨긴다.
      · 심플·상세가 같은 카드(#tlBox)를 쓰고, 보이는 뷰의 자리로 옮겨 그린다.
      ============================================================ */
-  const TLP = { idx: -1, report: null, dated: "" };
+  const TLP = { idx: -1, report: null, dated: "", timer: 0, playing: false };
+  const TL_PLAY_MS = 900;   /* 자동 재생 간격 — 0.8~1초(2026-12-10 v1.52) */
 
   function tlPlace() {
     const box = $("#tlBox");
@@ -16098,7 +16349,7 @@ const REPORT_DATA = [
     tlPlace();
     const rows = tlRowsOf(report);
     const date = String((report && report.date) || "");
-    if (!rows.length) { box.hidden = true; TLP.idx = -1; return; }
+    if (!rows.length) { box.hidden = true; TLP.idx = -1; tlStop(); return; }
     box.hidden = false;
 
     /* 날짜가 바뀌면 마지막 시점부터, 같은 날짜면 사용자가 고른 시점을 유지 */
@@ -16118,14 +16369,10 @@ const REPORT_DATA = [
           (i === TLP.idx ? "true" : "false") + '" title="' + esc(r.hm + " " + (lead.name || "") + " " + domShareText(lead.share)) + '">' +
           '<b>' + esc(r.hm) + '</b><span>' + esc(lead.name || "—") + " " + esc(String(lead.share == null ? "" : lead.share) + "%") + '</span></button>';
       }).join("");
-      /* 고른 시점 칩이 화면 밖에 있으면 가운데로 — 새로 열어도 마지막 순간이 보인다 */
-      const selChip = steps.querySelector('[aria-selected="true"]');
-      if (selChip && steps.scrollWidth > steps.clientWidth) {
-        steps.scrollLeft = Math.max(0, selChip.offsetLeft - (steps.clientWidth - selChip.offsetWidth) / 2);
-      }
     }
-    const now = $("#tlxNow");
-    if (now) now.innerHTML = tlNowHTML(rows, TLP.idx) + tlHeatHTML(rows);
+    /* v1.52 — 슬라이더·재생 버튼·지금 시각을 한 함수(tlSelect)로 맞춘다.
+       칩을 새로 그렸으니 지금 시점으로 한 번 세워 두면 셋이 어긋나지 않는다. */
+    tlSelect(TLP.idx);
     const mv = $("#tlxMove");
     if (mv) {
       const txt = tlMoveHTML(rows);
@@ -16134,24 +16381,110 @@ const REPORT_DATA = [
     }
     const foot = $("#tlxFoot");
     if (foot) foot.textContent = "장중 10분 간격 스냅샷 · 점유율 = 「+2%↑ 상승 종목」 거래대금 비중(실측) · " +
-      "시점을 누르면 그 순간의 1~4위 섹터와 직전 대비 증감을 봅니다";
+      "칩을 누르거나 위 슬라이더를 좌우로 밀면 그 순간의 1~4위 섹터와 직전 대비 증감을 봅니다";
     tlWire();
+  }
+
+  /* ── v1.52 — 한 시점 고르기: 시간 칩 · 드래그 슬라이더 · 자동 재생이 모두 이 함수만 쓴다 ──
+     · 칩 목록을 다시 그리지 않고 aria-selected 만 갈아 끼운다(재생 중 깜빡임·포커스 손실 없음)
+     · #tlxNow 만 새로 그린다 — 막대·열지도·바통터치 줄까지 이 시점 기준으로 바뀐다 */
+  function tlSelect(i, opts) {
+    const rows = tlRowsOf(TLP.report);
+    if (!rows.length) return;
+    const n = Math.max(0, Math.min(rows.length - 1, Number(i) || 0));
+    TLP.idx = n;
+    const steps = $("#tlxSteps");
+    if (steps) {
+      Array.prototype.forEach.call(steps.children, (c) => {
+        const on = Number(c.getAttribute("data-tlidx")) === n;
+        c.setAttribute("aria-selected", on ? "true" : "false");
+        if (on && (!opts || opts.follow !== false) && steps.scrollWidth > steps.clientWidth) {
+          /* 칩이 화면 밖으로 나갈 때만 가운데로 — 멀쩡이 보이는 칩을 반 토막 내지 않는다 */
+          const sl = steps.scrollLeft, sw = steps.clientWidth;
+          const l = c.offsetLeft, r = l + c.offsetWidth;
+          if (l < sl || r > sl + sw) steps.scrollLeft = Math.max(0, l - (sw - c.offsetWidth) / 2);
+        }
+      });
+    }
+    const range = $("#tlxRange");
+    if (range) {
+      range.max = String(Math.max(1, rows.length - 1));
+      if (Number(range.value) !== n) range.value = String(n);
+      range.disabled = rows.length < 2;
+      range.style.setProperty("--p", (rows.length < 2 ? 0 : Math.round(n / (rows.length - 1) * 100)) + "%");
+      const lead = rows[n].top[0] || {};
+      range.setAttribute("aria-valuetext", rows[n].hm + (lead.name ? " · " + lead.name + " " + domShareText(lead.share) : ""));
+    }
+    const hm = $("#tlxHm");
+    if (hm) hm.textContent = rows[n].hm;
+    const now = $("#tlxNow");
+    if (now) now.innerHTML = tlNowHTML(rows, n) + tlHeatHTML(rows);
+  }
+
+  /* 재생 버튼 모양 — 재생 중이면 ⏸ 정지 */
+  function tlPlayPaint() {
+    const btn = $("#tlxPlay");
+    if (!btn) return;
+    const on = !!TLP.playing;
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.setAttribute("aria-label", on ? "타임라인 자동 재생 정지" : "타임라인 자동 재생");
+    const ic = btn.querySelector("i"), tx = btn.querySelector("span");
+    if (ic) ic.textContent = on ? "⏸" : "▶";
+    if (tx) tx.textContent = on ? "정지" : "재생";
+  }
+
+  function tlStop() {
+    if (TLP.timer) { clearInterval(TLP.timer); TLP.timer = 0; }
+    TLP.playing = false;
+    tlPlayPaint();
+  }
+
+  /* ▶ 재생 — 지금 시점 다음부터 0.9초 간격으로 한 칸씩, 마지막 시점에서 스스로 멈춘다.
+     마지막 시점에서 다시 누르면 처음(첫 스냅샷)부터. 사용자가 칩·슬라이더를 건드리면 즉시 정지. */
+  function tlPlay() {
+    const rows = tlRowsOf(TLP.report);
+    if (rows.length < 2) return;
+    if (TLP.timer) { clearInterval(TLP.timer); TLP.timer = 0; }
+    TLP.playing = true;
+    tlPlayPaint();
+    tlSelect(TLP.idx >= rows.length - 1 ? 0 : TLP.idx + 1);
+    TLP.timer = setInterval(() => {
+      const n = tlRowsOf(TLP.report).length;
+      if (!TLP.playing || n < 2) { tlStop(); return; }
+      if (TLP.idx >= n - 1) { tlStop(); return; }
+      tlSelect(TLP.idx + 1);
+    }, TL_PLAY_MS);
   }
 
   function tlWire() {
     const steps = $("#tlxSteps");
-    if (!steps || steps.__tl) return;
-    steps.__tl = true;
-    steps.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-tlidx]");
-      if (!b) return;
-      const i = Number(b.getAttribute("data-tlidx"));
-      if (isNaN(i)) return;
-      TLP.idx = i;
-      Array.prototype.forEach.call(steps.children, (c) =>
-        c.setAttribute("aria-selected", String(Number(c.getAttribute("data-tlidx")) === i)));
-      renderTimeline(TLP.report);
-    });
+    if (steps && !steps.__tl) {
+      steps.__tl = true;
+      steps.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-tlidx]");
+        if (!b) return;
+        const i = Number(b.getAttribute("data-tlidx"));
+        if (isNaN(i)) return;
+        tlStop();                 /* 직접 고르면 자동 재생은 멈춘다 */
+        tlSelect(i);
+      });
+    }
+    const range = $("#tlxRange");
+    if (range && !range.__tl) {
+      range.__tl = true;
+      range.addEventListener("input", () => { tlStop(); tlSelect(Number(range.value), { follow: true }); });
+      range.addEventListener("pointerdown", () => tlStop());
+    }
+    const btn = $("#tlxPlay");
+    if (btn && !btn.__tl) {
+      btn.__tl = true;
+      btn.addEventListener("click", () => { if (TLP.playing) tlStop(); else tlPlay(); });
+    }
+    if (!tlWire.__vis) {
+      tlWire.__vis = true;
+      /* 다른 탭으로 가거나 화면을 덮으면 재생을 멈춘다(보이지 않는 동안 숫자만 도는 것을 막는다) */
+      document.addEventListener("visibilitychange", () => { if (document.hidden) tlStop(); });
+    }
   }
 
   /* ============================================================
@@ -26647,8 +26980,8 @@ const REPORT_DATA = [
      ====================================================================== */
   const NOTICE_CLOSED_KEY = "kr_notice_closed_v1";
   const NOTICE = { cur: null };
-  const DASH_VER = "v1.51";
-  /* 하단 버전 표기는 DASH_VER 하나만 따른다(v1.51) — 예전에 v1.49 로 남아 어긋났다 */
+  const DASH_VER = "v1.52";
+  /* 하단 버전 표기는 DASH_VER 하나만 따른다(v1.52) — 예전에 v1.49 로 남아 어긋났다 */
   try {
     const _vt = document.getElementById("verText");
     if (_vt) _vt.textContent = DASH_VER + " · 2026.12.10";
@@ -28241,7 +28574,9 @@ const REPORT_DATA = [
       '<p class="dx-rmeta">' + esc(meta) + esc(meta2) + " · " + esc(basisTxt) + "</p></div>" +
       '<div class="dx-rp"><b>' + num(s.price) + '</b><em class="' + chgCls + '">' + pct(s.chg) + "</em>" +
       (basShort ? '<i class="dx-bs">' + esc(basShort) + "</i>" : "") + "</div></div>" +
-      hero + (window.__krxBlockHTML ? window.__krxBlockHTML(D, s.name, s.code, s.price) : "") + avgRow + rows + linesHTML + more +
+      hero + (window.__krxBlockHTML ? window.__krxBlockHTML(D, s.name, s.code, s.price) : "") +
+      (window.__peakBlockHTML ? window.__peakBlockHTML(D, s.name, s.code, s.price, { quiet: true, day: sh }) : "") +
+      avgRow + rows + linesHTML + more +
       '<p class="dx-foot"><b>' + esc(basisTxt) + "</b> · 룰 기반 진단(투자 추천 아님)" +
       (BASIS && !s.dxBasis ? '<br><span class="dx-bsnt">오늘 시세가 아니라 ' + esc(basShort) + " 숫자입니다</span>" : "") +
       '<br><span class="dx-ai">✦ Gemini API 연동 시 종목 뉴스·공시까지 문장 진단으로 확장</span></p>' +
