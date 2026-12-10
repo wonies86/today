@@ -333,7 +333,7 @@ SCAN_FETCH = 130          # 스캔용 일봉 조회 개수(보관 120봉에 여�
 SCAN_KEYS = ("scanners", "conditionHits", "conditionScan", "chartReactions")
 # 조건식 필터 세대 — 조건식별 맞춤 필터 기준을 바꿀 때마다 올린다.
 #   마지막 스캔의 값과 다르면 다음 실행에서 스캔을 한 번 다시 만든다(scan_needs_rebuild).
-SCAN_FILTER_VER = "v1.53"      # 2026-12-10 — 세력꿈틀이·추세지속주 → 양매수 주도주·눌림 후 재돌파
+SCAN_FILTER_VER = "v1.54"      # 2026-12-11 — 7번째 `돈자리 종배`(감점제 등급) · 전 조건식 장세 가드
 
 # ── 종가베팅 핵심 지표 — 52주 신고가·앞전 매물대 소화·오후장 수급 ────────────────
 #   2026-11-24 사용자 확정: "종가매매 핵심 2가지(4번 오후장 돈 유입/분봉 우상향,
@@ -359,6 +359,23 @@ DUAL_CHG_RANGE = (1.5, 15.0)   # 당일 등락률 +1.5%~+15%(싱겁거나 과열
 DUAL_HIGH_GAP = -3.5           # 당일 고점 대비 -3.5% 이내(윗꼬리 제외)
 DUAL_MAX_AGE_DAYS = 6          # 수급 기준일이 6일 넘게 오래되면 판정하지 않는다(연휴 여유)
 
+# ── 돈자리 종배 (2026-12-11 v1.54) — 7번째 조건식 ─────────────────────────────
+#   @detailcpbetting '돈자리' 종가베팅 화면(12/7~10 후보)을 역추적해 옮긴 자리.
+#   "당일 주도섹터 · 강한 거래대금 · 고가 밀착 마감"을 기본으로 보고, 위험 요인마다
+#   8점에서 1점씩 깎는다(같은 요인은 최대 -3점). 5점↑ 🟢 최우선 / 4점 🟡 후보 / 3점↓ ⚪ 약함.
+DONJARI_ID = "donjari-closing-scan"   # 7번째 조건식 id
+DONJARI_MIN_VALUE = 1500       # 교집합 하한 — 하루 거래대금 1,500억 이상
+DONJARI_PREF_VALUE = 1900      # 우대 기준 — 1,900억 미만은 -1점
+DONJARI_SECTOR_TOP = 8         # 당일 주도섹터 상위 8개 테마 안(상위 5개 밖은 -1점)
+DONJARI_SECTOR_PREF = 5        # 점수 우대 — 이 밖이면 -1점
+DONJARI_TAIL_GAP = -4.0        # 고가 밀착 — 당일 고점 대비 -4% 이내(윗꼬리 4%↓)
+DONJARI_TAIL_STEP = (-8.0, -12.0)   # 윗꼬리 -8%↓ -2점 · -12%↓ -3점
+DONJARI_OVERHEAT = (25.0, 40.0, 60.0)   # 20일선 이격 과열 — +25% -1 · +40% -2 · +60% -3
+DONJARI_TOP = 12               # 화면 표시 상위 종목 수(점수 → 당일 상승 → 거래대금 순)
+DONJARI_GRADES = ((5, "🟢 최우선", "best"), (4, "🟡 후보", "mid"))
+DONJARI_GRADE_WEAK = ("⚪ 약함", "weak")
+DONJARI_WEAK_CHG = 2.0         # 당일 상승이 +2% 미만이면 -1점(약한 종가)
+
 # ── 눌림 후 재돌파 (2026-12-10 v1.53 — 추세지속주 자리) ───────────────────────
 #   "강한 거래대금으로 고점을 만든 뒤 1~3일 쉬고, 그 고점을 거래량과 함께 다시 넘는 자리".
 REBREAK_MIN_VALUE = 300        # 눌림 후 재돌파 교집합 최소 거래대금(억 원)
@@ -380,6 +397,17 @@ EDGE_OVERHEAT_CHG = 20.0      # 종가베팅 핵심 — +20% 이상 극단 과�
 #   "지수가 밀리거나 FOMC·CPI·동시만기 같은 큰 이벤트가 걸린 날엔 종배를 작게" —
 #   화면이 종가베팅 핵심 위에 경계 배지를 띄우는 기준이다(판정 조건이 아니라 안내).
 GUARD_INDEX_DROP = -1.0        # 코스피 또는 코스닥이 -1.0% 이하일 때
+# ── 조건식 전체 장세 가드 (2026-12-11 v1.54) ───────────────────────────────────
+#   "안 좋은 장엔 매매 줄이기"(사용자 12-11 06:29) — 3대 기준을 조건식 7종 전체에 적용.
+#   ① 추세 이탈: 코스피·코스닥 중 하나라도 5·20일선 역배열(5일선 < 20일선)
+#   ② 급락·수급 이탈: 당일 -1.5% 이하 또는 코스피+코스닥 외인·기관 동반 순매도 -3,000억 이상
+#   ③ 대형 매크로 이벤트: FOMC·CPI·동시만기 등 당일/전일(오늘·내일 일정 + 동시만기 자동 판정)
+#   1개 ⚠️ 주의(비중 절반) · 2개↑ 🛑 경계(컷 강화·관망) — 포착 판정은 건드리지 않는 안내다.
+PULSE_DROP = -1.5              # ② 당일 지수 급락 기준(%)
+PULSE_DUAL_SELL = -3000        # ② 외인+기관 동반 순매도 합(억 원, 코스피+코스닥)
+PULSE_EVENT_WORDS = ("FOMC", "CPI", "PCE", "동시만기", "선물·옵션 만기", "옵션만기",
+                     "금리 결정", "기준금리", "연준", "리밸런싱", "고용보고서", "GDP")
+PULSE_TEXT = {1: "⚠️ 주의 · 비중 절반 권장", 2: "🛑 경계 · 컷 강화·관망 권장"}
 GUARD_EVENT_STARS = 3          # 오늘·내일 일정의 중요도 ★★★ 이상
 GUARD_EVENT_WORDS = ("FOMC", "CPI", "PCE", "고용", "실업", "금리", "연준", "동시만기",
                      "만기", "선물·옵션", "리밸런싱", "청약", "선거", "관세", "GDP")
@@ -2271,6 +2299,146 @@ def dual_buy_preselect(rows, ctx=None):
             and high_gap is not None and high_gap >= DUAL_HIGH_GAP)
 
 
+def donjari_scan(rows, ctx=None):
+    """돈자리 종배 — 당일 주도섹터 · 강한 거래대금 · 고가 밀착 마감 (v1.54, 7번째 조건식).
+
+    포착(하드 조건) — 당일 거래대금 1,500억↑ · 당일 상승 마감 · 당일 주도섹터 상위 8개
+    그 위에서 8점 만점 감점제로 등급을 매긴다(수치가 아니라 위험 요인을 깎는 방식):
+      · 윗꼬리: 당일 고점 대비 -4% 초과 -1점 · -8% 초과 -2점 · -12% 초과 -3점
+      · 거래대금: 1,900억 미만 -1점
+      · 이평: 종가 5일선 아래 -1점 · 5·20일선 역배열 -1점 · 20일선 아래 -1점
+      · 과열: 20일선 이격 +25%↑ -1점 · +40%↑ -2점 · +60%↑ -3점
+      · 주도섹터 5위 밖 -1점 · 당일 상승 +2% 미만 -1점 · 애프터(NXT) 음수 -1점
+    등급: 5점↑ 🟢 최우선 · 4점 🟡 후보 · 3점↓ ⚪ 약함 — 감점 사유를 함께 남겨
+    '왜 이 점수인지' 화면에서 바로 보이게 한다(추정 없이 일봉·거래대금 실측만).
+    """
+    if not rows or len(rows) < 21:
+        return None
+    ctx = ctx or {}
+    closes = [r["c"] for r in rows]
+    ma5 = _mean(closes[-5:])
+    ma20 = _mean(closes[-20:])
+    chg = ctx.get("chg")
+    value = ctx.get("value_eok")
+    tail = day_high_gap(rows, ctx)
+    sector_ok, sector_rank, sector_judged = sector_gate(ctx, DONJARI_SECTOR_TOP)
+
+    above5 = bool(ma5 and closes[-1] >= ma5)
+    above20 = bool(ma20 and closes[-1] >= ma20)
+    aligned = bool(ma5 and ma20 and ma5 > ma20)
+    gap20 = (closes[-1] / ma20 - 1) * 100 if ma20 else None
+    # 애프터(NXT) 등락률 — 정규장 종가 대비. NXT 시세가 있는 실행에서만 실린다(없으면 None)
+    after_price = ctx.get("after_price")
+    after_chg = None
+    if after_price and closes[-1]:
+        try:
+            after_chg = (float(after_price) / float(closes[-1]) - 1) * 100
+        except (TypeError, ValueError, ZeroDivisionError):
+            after_chg = None
+
+    score = 8
+    pen = []                     # 감점 사유 — 화면에 그대로 보여 준다
+    if tail is not None:
+        if tail < DONJARI_TAIL_STEP[1]:
+            score -= 3; pen.append(f"윗꼬리 {tail:.1f}% (-3)")
+        elif tail < DONJARI_TAIL_STEP[0]:
+            score -= 2; pen.append(f"윗꼬리 {tail:.1f}% (-2)")
+        elif tail < DONJARI_TAIL_GAP:
+            score -= 1; pen.append(f"윗꼬리 {tail:.1f}% (-1)")
+    if value is not None and value < DONJARI_PREF_VALUE:
+        score -= 1; pen.append(f"대금 {value:,.0f}억 (-1)")
+    if not above5:
+        score -= 1; pen.append("5일선 아래 (-1)")
+    if not aligned:
+        score -= 1; pen.append("5·20 역배열 (-1)")
+    if not above20:
+        score -= 1; pen.append("20일선 아래 (-1)")
+    if gap20 is not None and gap20 >= DONJARI_OVERHEAT[2]:
+        score -= 3; pen.append(f"20일선 +{gap20:.0f}% 과열 (-3)")
+    elif gap20 is not None and gap20 >= DONJARI_OVERHEAT[1]:
+        score -= 2; pen.append(f"20일선 +{gap20:.0f}% 과열 (-2)")
+    elif gap20 is not None and gap20 >= DONJARI_OVERHEAT[0]:
+        score -= 1; pen.append(f"20일선 +{gap20:.0f}% 과열 (-1)")
+    if sector_judged and sector_rank and sector_rank > DONJARI_SECTOR_PREF:
+        score -= 1; pen.append(f"주도섹터 {sector_rank}위 (-1)")
+    if chg is not None:
+        try:
+            if float(chg) < DONJARI_WEAK_CHG:
+                score -= 1; pen.append(f"당일 상승 {float(chg):+.1f}% 약함 (-1)")
+        except (TypeError, ValueError):
+            pass
+    if after_chg is not None and after_chg < 0:
+        score -= 1; pen.append(f"애프터 {after_chg:+.1f}% (-1)")
+    score = max(0, score)
+
+    grade_text, grade_cls = DONJARI_GRADE_WEAK
+    for cut, label, cls in DONJARI_GRADES:
+        if score >= cut:
+            grade_text, grade_cls = label, cls
+            break
+
+    # 오픈/고가/저가/종가 모양 — 감점 사유 옆에 붙는 보조 수치
+    last = rows[-1]
+    body = None
+    if last.get("o") and last.get("c"):
+        body = (last["c"] / last["o"] - 1) * 100
+    cond = {
+        "A": bool(sector_ok),
+        "B": value is not None and value >= DONJARI_MIN_VALUE,
+        "C": tail is not None and tail >= DONJARI_TAIL_GAP,
+        "D": bool(above5 and aligned),
+        "E": chg is not None and float(chg) > 0,
+    }
+    # 포착은 A·B·E 로만 정한다 — C(고가 밀착)·D(정배열)는 점수로 깎는 위험 요인이다
+    passed = bool(cond["A"] and cond["B"] and cond["E"])
+    bits = []
+    if sector_judged and sector_rank:
+        bits.append(f"주도섹터 {sector_rank}위")
+    if value is not None:
+        bits.append(f"대금 {value:,.0f}억")
+    if tail is not None:
+        bits.append(f"고점 {tail:+.1f}%")
+    if chg is not None:
+        bits.append(f"당일 {float(chg):+.2f}%")
+    if pen:
+        penal_text = "감점 " + " · ".join(pen)
+    else:
+        penal_text = "감점 없음"
+    return {
+        "gap": round(gap20, 2) if gap20 is not None else None,
+        "conditions": cond,
+        "pass": passed,
+        "djScore": int(score),
+        "djGrade": grade_text,
+        "djGradeClass": grade_cls,
+        "djPenalty": pen,
+        "djTail": round(tail, 2) if tail is not None else None,
+        "maAlign": aligned,
+        "ma5dist": round((closes[-1] / ma5 - 1) * 100, 2) if ma5 else None,
+        "ma20dist": round(gap20, 2) if gap20 is not None else None,
+        "bodyPct": round(body, 2) if body is not None else None,
+        "afterChg": round(after_chg, 2) if after_chg is not None else None,
+        "sector": str(ctx.get("theme") or "") or None,
+        "sectorRank": sector_rank,
+        "djPenaltyText": penal_text,
+        "line2": " · ".join(bits),
+        "reason": " · ".join(bits) + " · " + penal_text,
+    }
+
+
+def donjari_preselect(rows, ctx=None):
+    """돈자리 종배 — 가격·섹터·거래대금 조건만 먼저 보는 후보 선별(수급을 쓰지 않는다)."""
+    if not rows or len(rows) < 21:
+        return False
+    ctx = ctx or {}
+    chg = ctx.get("chg")
+    value = ctx.get("value_eok")
+    sector_ok, _rank, _judged = sector_gate(ctx, DONJARI_SECTOR_TOP)
+    return (bool(sector_ok)
+            and value is not None and float(value) >= DONJARI_MIN_VALUE
+            and chg is not None and float(chg) > 0)
+
+
 def rebreak_scan(rows, ctx=None):
     """눌림 후 재돌파 — 강한 고점 뒤 1~3일 쉬고 그 고점을 거래량과 함께 다시 넘는 종목 (v1.53).
 
@@ -2701,45 +2869,135 @@ def event_items(entry, keys=("todayEvents", "tomorrowEvents")):
     return out
 
 
-def market_guard(index_chg, events):
-    """종가베팅 시장 경계 — 지수 약세이거나 큰 이벤트가 걸린 날인가(안내 배지용).
+def _index_reverse(index_series):
+    """지수 5·20일선 역배열 — [(이름, 5이평, 20이평)] (자료가 20거래일보다 짧으면 건너뜀)."""
+    out = []
+    for key, name in (("KOSPI", "코스피"), ("KOSDAQ", "코스닥")):
+        ser = (index_series or {}).get(key) or {}
+        closes = [float(c) for c in (ser.get("c") or []) if c]
+        if len(closes) < 20:
+            continue
+        ma5, ma20 = _mean(closes[-5:]), _mean(closes[-20:])
+        if ma5 and ma20 and ma5 < ma20:
+            out.append((name, round(ma5, 2), round(ma20, 2)))
+    return out
 
-    · 지수: 코스피 또는 코스닥이 -1.0% 이하
-    · 이벤트: 오늘·내일 일정 중 중요도 ★★★ 이상(또는 제목에 FOMC·CPI·동시만기 같은 말)
-    · 둘 중 하나라도 걸리면 active — 화면은 종가베팅 핵심 위에
-      `⚠️ 시장 경계 · 현금 비중/소액만 (NXT 미반등 시 당일 컷)` 을 띄운다
-    · 판정(포착)에는 쓰지 않는다 — 경계는 안내다
+
+def _flow_dual_sell(flows):
+    """코스피+코스닥 외인·기관 동반 순매도 — (동반여부, 외인합, 기관합) 억 원."""
+    frgn, orgn, seen = 0.0, 0.0, False
+    for blk in flows or []:
+        if not isinstance(blk, dict):
+            continue
+        for row in blk.get("rows") or []:
+            try:
+                eok = float((row or {}).get("eok"))
+            except (TypeError, ValueError):
+                continue
+            name = str((row or {}).get("name") or "")
+            if "외국" in name:
+                frgn += eok; seen = True
+            elif "기관" in name:
+                orgn += eok; seen = True
+    if seen and frgn < 0 and orgn < 0 and (frgn + orgn) <= PULSE_DUAL_SELL:
+        return True, frgn, orgn
+    return False, frgn, orgn
+
+
+def _second_thursday(date_str):
+    """선물·옵션 동시만기일(매월 두 번째 목요일) 여부 — date_str 'YYYY-MM-DD'."""
+    try:
+        d = datetime.strptime(str(date_str)[:10], "%Y-%m-%d")
+    except (TypeError, ValueError):
+        return False
+    if d.weekday() != 3:                 # 목요일
+        return False
+    return 8 <= d.day <= 14              # 두 번째 목요일(8~14일)
+
+
+def _major_events(events, date_str=""):
+    """대형 매크로 이벤트 — 오늘·내일 일정 중 FOMC·CPI·동시만기 같은 말이 있는 항목 + 동시만기 자동 판정.
+
+    · '★3 실적발표'처럼 무거워 보이지만 종배 방향을 정하지는 않는 일정은 잡지 않는다
+    · 동시만기일은 달력으로 계산해 일정 자료에 없어도 잡힌다(당일·전일 모두)
     """
-    reasons = []
+    hot = []
+    if _second_thursday(date_str):
+        hot.append("선물·옵션 동시만기일")
+    for ev in events or []:
+        title = str((ev or {}).get("title") or "")
+        if not title:
+            continue
+        if any(w in title for w in PULSE_EVENT_WORDS):
+            if hot and "동시만기" in title and any("동시만기" in h for h in hot):
+                continue                    # 달력으로 잡힌 동시만기와 같은 일정 — 두 번 쓰지 않는다
+            if title not in hot:
+                hot.append(title)
+    return hot
+
+
+def market_pulse(index_chg, events, *, flows=None, index_series=None, date_str=""):
+    """조건식 전체 장세 가드 — 안 좋은 장 3대 기준으로 오늘 매매를 줄일까 (v1.54).
+
+    ① 추세 이탈: 코스피·코스닥 중 하나라도 5·20일선 역배열(5일선 < 20일선)
+    ② 급락·수급 이탈: 코스피·코스닥 중 하나라도 당일 -1.5% 이하,
+                       또는 코스피+코스닥 외인·기관 동반 순매도 합 -3,000억 이하
+    ③ 대형 매크로 이벤트: FOMC·CPI·동시만기 등 당일/전일(일정 + 동시만기 달력)
+    0개 정상 · 1개 ⚠️ 주의(비중 절반) · 2개↑ 🛑 경계(컷 강화·관망)
+    포착 판정은 건드리지 않는다 — 화면이 조건식 위에 띄우는 안내다.
+    """
+    chips = []
+    # ① 추세
+    rev = _index_reverse(index_series)
+    if rev:
+        chips.append({"k": "추세",
+                      "text": " · ".join(f"{n} 5·20 역배열" for n, _a, _b in rev),
+                      "detail": " · ".join(f"{n} 5일 {a:,.2f} < 20일 {b:,.2f}" for n, a, b in rev)})
+    # ② 급락·수급
     weak = []
     for name, key in (("코스피", "KOSPI"), ("코스닥", "KOSDAQ")):
-        v = (index_chg or {}).get(key)
-        if v is None:
-            continue
         try:
-            if float(v) <= GUARD_INDEX_DROP:
-                weak.append(f"{name} {float(v):+.1f}%")
+            v = float((index_chg or {}).get(key))
         except (TypeError, ValueError):
             continue
-    if weak:
-        reasons.append("지수 약세 " + " · ".join(weak))
-    hot = []
-    for ev in events or []:
-        title = ev.get("title") or ""
-        stars = int(ev.get("stars") or 0)
-        if stars >= GUARD_EVENT_STARS or "★" in title \
-                or any(word in title for word in GUARD_EVENT_WORDS):
-            if title and title not in hot:
-                hot.append(title)
+        if v <= PULSE_DROP:
+            weak.append(f"{name} {v:+.1f}%")
+    dual, frgn, orgn = _flow_dual_sell(flows)
+    if weak or dual:
+        parts = weak[:]
+        detail = []
+        if dual:
+            parts.append(f"외인·기관 동반 -{abs(frgn + orgn):,.0f}억")
+            detail.append(f"코스피+코스닥 외국인 {frgn:+,.0f}억 · 기관 {orgn:+,.0f}억")
+        chips.append({"k": "급락·수급", "text": " · ".join(parts), "detail": " · ".join(detail)})
+    # ③ 대형 이벤트
+    hot = _major_events(events, date_str)
     if hot:
-        reasons.append("큰 일정 " + " · ".join(hot[:3]) + (" 외" if len(hot) > 3 else ""))
-    return {"active": bool(reasons),
-            "reasons": reasons,
+        chips.append({"k": "이벤트",
+                      "text": " · ".join(hot[:2]) + (" 외" if len(hot) > 2 else ""),
+                      "detail": " · ".join(hot)})
+    level = min(len(chips), 2)
+    text = PULSE_TEXT.get(level, "")
+    exit_guide = ("NXT 기준: 시가/중심가 이탈 시 즉시 컷 · 신규 진입은 관망" if level >= 2
+                  else "NXT 기준: 시가/중심가 이탈 시 당일 컷")
+    return {"level": level, "active": level >= 1,
+            "label": "정상" if level == 0 else text.split(" · ")[0],
+            "reasons": [c["text"] for c in chips],
+            "chips": chips,
             "index": {k: (index_chg or {}).get(k) for k in ("KOSPI", "KOSDAQ")},
             "events": hot[:6],
-            "rule": f"지수 -{abs(GUARD_INDEX_DROP):.1f}% 이하 또는 ★{GUARD_EVENT_STARS} 이상 일정",
-            "text": "⚠️ 시장 경계 · 현금 비중/소액만 (NXT 미반등 시 당일 컷)",
-            "exitGuide": "NXT 기준: 시가/중심가 이탈 시 당일 컷"}
+            "rule": f"5·20 역배열 / 당일 -{abs(PULSE_DROP):.1f}%↓ 또는 외인·기관 -{abs(PULSE_DUAL_SELL):,}억↑ / "
+                    "FOMC·CPI·동시만기 같은 대형 일정",
+            "text": text, "exitGuide": exit_guide}
+
+
+def market_guard(index_chg, events, **kw):
+    """종가베팅 시장 경계 — v1.54부터 조건식 전체 장세 가드(market_pulse)와 같은 판정을 쓴다.
+
+    · 예전 호출부·테스트 호환을 위해 이름과 `active`·`text`·`exitGuide` 키는 그대로 둔다
+    · 1단계(주의)도 `active` 로 본다 — 화면은 단계별 문구를 쓴다
+    """
+    return market_pulse(index_chg, events, **kw)
 
 
 # ---------------------------------------------------------------- 주도돌파 100점
@@ -3626,6 +3884,63 @@ def build_scanner_defs(floor=None):
             "evaluate": leader_scan,
             "pick": lambda scan: bool(scan["pass"]),
         },
+        {
+            "id": "donjari-closing-scan",
+            "name": "돈자리 종배",
+            "summary": "당일 주도섹터 상위 "
+                       f"{DONJARI_SECTOR_TOP}개 테마 안 · 거래대금 {DONJARI_MIN_VALUE:,}억↑"
+                       f"({DONJARI_PREF_VALUE:,}억↑ 우대) · 당일 상승 마감 — 당일 고점 대비 "
+                       f"{DONJARI_TAIL_GAP:.0f}% 이내(윗꼬리 감점) · 5·20일선 정배열 기준으로 "
+                       "8점 만점 감점제 → 🟢 최우선(5점↑) / 🟡 후보(4점) / ⚪ 약함(3점↓)",
+            "formula": "A and B and E",
+            "minValue": DONJARI_MIN_VALUE,
+            "ctx": True,
+            "noPm": True,            # 오후장 분봉은 판정에 쓰지 않는다(확정 종가·거래대금 기준)
+            "sortBy": "donjari",     # 점수(등급) → 거래대금 순
+            "limit": DONJARI_TOP,
+            "exitGuide": "NXT 기준: 시가/중심가 이탈 시 당일 컷",
+            "priorityRule": "8점 만점 감점제 — 기본 8점에서 위험 요인(윗꼬리·거래대금·이평·과열)만큼 깎고, "
+                            "5점↑ 🟢 최우선 · 4점 🟡 후보 · 3점↓ ⚪ 약함",
+            "rules": [
+                {"key": "A", "label": f"주도섹터 상위 {DONJARI_SECTOR_TOP}개",
+                 "detail": f"그 종목 테마가 당일 주도섹터 순위 {DONJARI_SECTOR_TOP}위 이내 "
+                           "(점유율 순위 + 회전율 상위 섹터. 그날 집계가 없으면 거르지 않음)"},
+                {"key": "B", "label": f"거래대금 {DONJARI_MIN_VALUE:,}억↑",
+                 "detail": f"당일 거래대금 {DONJARI_MIN_VALUE:,}억 이상(강한 돈이 오간 자리). "
+                           f"{DONJARI_PREF_VALUE:,}억 미만이면 8점에서 -1점"},
+                {"key": "C", "label": f"고가 밀착(윗꼬리 {abs(DONJARI_TAIL_GAP):.0f}%↓)",
+                 "detail": f"당일 고점 대비 {DONJARI_TAIL_GAP:.0f}% 이내 종가 — 윗꼬리가 길수록 "
+                           "감점(-1 ~ -3). 포착 자체는 막지 않고 점수로만 깎는다"},
+                {"key": "D", "label": "5·20일선 정배열",
+                 "detail": "종가 5일선 위 + 5일선 > 20일선 — 5일선 아래·역배열·20일선 아래는 각각 감점"},
+                {"key": "E", "label": "당일 상승 마감", "detail": "당일 등락률 > 0%"},
+            ],
+            "intersection": f"당일 거래대금 {DONJARI_MIN_VALUE:,}억+ · 주도섹터 상위 {DONJARI_SECTOR_TOP}개 · "
+                            f"상승 마감 · 감점제 8점 만점(점수 → 거래대금 순 상위 {DONJARI_TOP}종목)",
+            "rawSource": "시루 자체 조건식 (@detailcpbetting '돈자리' 12/7~10 후보 역추적)",
+            "rawTarget": f"당일 거래대금 {DONJARI_MIN_VALUE:,}억 이상 · 주도섹터 상위 {DONJARI_SECTOR_TOP}개 종목",
+            "rawRules": [
+                {"key": "A", "text": f"[당일] 소속 테마가 주도섹터 순위 {DONJARI_SECTOR_TOP}위 이내 "
+                                     "(점유율 상위 + 회전율 상위 섹터)"},
+                {"key": "B", "text": f"[당일] 누적 거래대금 ≥ {DONJARI_MIN_VALUE:,}억"},
+                {"key": "C", "text": f"[감점] 종가 < 당일 고점 × {1 + DONJARI_TAIL_GAP / 100:.2f} "
+                                     "→ -1 ~ -3점 (윗꼬리 길이)"},
+                {"key": "D", "text": "[감점] 종가 < 5이평 -1 · 5이평 < 20이평 -1 · 종가 < 20이평 -1"},
+                {"key": "E", "text": "[감점] 20이평 대비 이격 +40%↑ -1 · +60%↑ -2 (과열)"},
+                {"key": "점수", "text": "기본 8점에서 위험 요인만큼 차감 → 5점↑ 🟢 최우선 · 4점 🟡 후보 · "
+                                       "3점↓ ⚪ 약함 (감점 사유를 함께 저장)"},
+            ],
+            "rawFormula": "A and B and E",
+            "rawIntersection": f"당일 거래대금 {DONJARI_MIN_VALUE:,}억+ 교집합 · 주도섹터 상위 "
+                                f"{DONJARI_SECTOR_TOP}개 · 상승 마감 · 감점제 등급",
+            "rawNote": "12/7~10 @detailcpbetting '돈자리' 종가베팅 후보를 일봉으로 역추적해 옮겼습니다 — "
+                       "최우선(5점) 종목은 거래대금 1,900억↑ · 고가 밀착 마감이 많았고, 약함은 5일선 "
+                       "아래에서 나왔습니다. 그래서 점수는 맞고 틀림이 아니라 위험 요인을 깎는 "
+                       "감점제이고, 포착 자체는 A·B·E(주도섹터·거래대금·상승 마감)로 정합니다. "
+                       "후보 옆 `애프터`는 정규장 종가 대비 NXT 등락률입니다(NXT 시세가 있을 때만).",
+            "evaluate": donjari_scan,
+            "pick": lambda scan: bool(scan["pass"]),
+        },
 ]
 
 SCANNER_DEFS = build_scanner_defs()
@@ -3825,6 +4140,7 @@ def scan_row_ctx(code, rows, info, base, *, value_eok=None, pm=None, deep_map=No
         "leader": (base.get("leader_map") or {}).get(code),
         "naverRank": (base.get("naver_rank") or {}).get(code),
         "sector_history": base.get("sector_history") or set(),
+        "after_price": (base.get("after_price") or {}).get(code),
     }
 
 
@@ -3928,7 +4244,9 @@ def build_scanner_scan(definition, series, info, extra_codes, now, *, deep_serie
                     "maAlign", "maOverheat", "highGap", "sectorHistory",
                     "sector", "sectorRank", "naverSearchRank", "reason",
                     "dualStreak", "investorAsOf",
-                    "edgePriority", "holdCenter", "holdOpen", "center", "openPrice"):
+                    "edgePriority", "holdCenter", "holdOpen", "center", "openPrice",
+                    "djScore", "djGrade", "djGradeClass", "djPenalty", "djPenaltyText", "djTail",
+                    "bodyPct", "afterChg"):
             if scan.get(key) is not None:
                 item[key] = scan[key]
         if is_extra and not passed:
@@ -3938,6 +4256,11 @@ def build_scanner_scan(definition, series, info, extra_codes, now, *, deep_serie
     if definition.get("sortBy") == "score":
         # 점수 조건식은 점수 내림차순 — 같으면 거래대금 큰 쪽 먼저
         hits.sort(key=lambda h: (-(h.get("score") or 0), -(h.get("value_eok") or 0)))
+    elif definition.get("sortBy") == "donjari":
+        # 돈자리 — 등급 점수(8점 만점) 내림차순, 같으면 당일 상승 → 거래대금 순
+        #   (초대형주가 대금만으로 후보를 밀어내지 않게 상승폭을 먼저 본다)
+        hits.sort(key=lambda h: (-(h.get("djScore") or 0), -(h.get("chg") or 0),
+                                 -(h.get("value_eok") or 0)))
     elif definition.get("sortBy") == "edge":
         # 종가베팅 — 장 막판 중심가·시가를 유지한 종목(edgePriority 2)을 먼저, 같으면 거래대금 순
         hits.sort(key=lambda h: (-(h.get("edgePriority") or 0), -(h.get("value_eok") or 0)))
@@ -4037,7 +4360,8 @@ def sector_rank_all(all_stocks, dominance=None):
 
 def build_condition_scan(series, all_stocks, extra_codes, now, *, deep_series=None,
                          index_chg=None, investor=None, dominance=None, captured_at=None,
-                         sector_history=None, events=None):
+                         sector_history=None, events=None, index_series=None, flows=None,
+                         date_str="", close_basis=False):
     """등록된 조건식 전부(SCANNER_DEFS)를 계산해 스캔 결과를 만든다.
 
     반환값은 메모리에서만 쓰는 모양이다 — 저장은 apply_scan 이 암호화해
@@ -4050,13 +4374,40 @@ def build_condition_scan(series, all_stocks, extra_codes, now, *, deep_series=No
                    (없는 종목은 이번 실행 시각으로 새로 적는다)
     · sector_history: 최근 5거래일 주도섹터 테마 이름 집합(급등후 눌림목 F 조건) — 없으면 거르지 않는다
     · events     : 오늘·내일 일정 항목(event_items) — 종가베팅 `시장 경계` 배지의 입력
+    · index_series: 지수 일봉(차트의 index) — 장세 가드의 5·20 역배열 판정(없으면 이 판정을 건너뛴다)
+    · flows      : 그날 수급(코스피·코스닥 외인/기관) — 가드의 '동반 순매도' 판정
+    · close_basis: True 면 allStocks 의 현재가·등락률을 **일봉 정규장 종가**로 바꿔 계산한다
+                   (애프터 마감 뒤 재스캔할 때 NXT 값이 섞이지 않게 — 12/10 확정 재스캔)
+    · date_str   : 판정 기준일(장세 가드의 동시만기 판정)
     """
     if not series:
         return None
+    ymd = str(date_str or "").replace("-", "")
     info = {}
+    after_prices = {}
     for row in all_stocks or []:
-        if row and row[0]:
-            info[str(row[0])] = row
+        if not (row and row[0]):
+            continue
+        code = str(row[0])
+        after_prices[code] = row[3] if len(row) > 3 else None
+        info[code] = row
+    if close_basis:
+        patched = {}
+        for code, row in info.items():
+            bars = series.get(code) or []
+            r = list(row)
+            if len(bars) >= 2 and (not ymd or str(bars[-1].get("d")) == ymd):
+                last, prev = bars[-1], bars[-2]
+                if last.get("c"):
+                    r[3] = last["c"]
+                    if prev.get("c"):
+                        r[4] = round((last["c"] / prev["c"] - 1) * 100, 2)
+                if last.get("v"):                    # 거래대금도 정규장 봉 기준(종가×거래량)
+                    r[5] = round(last["c"] * last["v"] / 1e8, 1)
+            patched[code] = r
+        info = patched
+        after_prices = {c: v for c, v in after_prices.items()
+                        if v and (info.get(c) or [None] * 4)[3] and abs(v - info[c][3]) > 1e-9}
     deep_map = {}
     for code, rows in (deep_series or {}).items():
         row = info.get(code) or []
@@ -4085,7 +4436,8 @@ def build_condition_scan(series, all_stocks, extra_codes, now, *, deep_series=No
                 "sector_history": set(sector_history or ()),
                 "dominance_top": len((dominance or {}).get("sectors") or []),
                 "leader_map": leader_rank_map(dominance),
-                "naver_rank": {}} 
+                "naver_rank": {},
+                "after_price": after_prices} 
     if any(defn.get("naverSearch") for defn in SCANNER_DEFS):
         ctx_base["naver_rank"] = fetch_naver_search_top()
         if ctx_base["naver_rank"]:
@@ -4172,16 +4524,15 @@ def build_condition_scan(series, all_stocks, extra_codes, now, *, deep_series=No
             for defn, res in zip(SCANNER_DEFS, scanners):
                 if defn.get("pm"):
                     res["pmDropped"] = len(lost)
-    # ── 종가베팅 `시장 경계` 배지 (v1.53) — 지수 약세·큰 일정이 있는 날 안내를 싣는다 ──
-    #   판정(포착)은 건드리지 않는다. 화면은 이 값을 종가베팅 핵심 위에 띄운다.
-    guard = market_guard(index_chg or {}, events or [])
+    # ── 장세 가드 (v1.54) — 3대 기준으로 오늘 매매를 줄일지. 조건식 7종에 같은 값을 싣는다 ──
+    guard = market_pulse(index_chg or {}, events or [], flows=flows,
+                         index_series=index_series, date_str=date_str)
     for res in scanners:
-        if res.get("id") == "closing-edge":
-            res["marketGuard"] = guard
-            if not res.get("exitGuide"):
-                res["exitGuide"] = guard["exitGuide"]
+        res["marketGuard"] = guard
+        if res.get("id") == "closing-edge" and not res.get("exitGuide"):
+            res["exitGuide"] = guard["exitGuide"]
     if guard["active"]:
-        log("    종가베팅 시장 경계 — " + " · ".join(guard["reasons"]))
+        log("    장세 가드 — " + " · ".join(guard["reasons"]) + f" ({guard['text']})")
     primary = scanners[0] if scanners else None
     if not primary:
         return None
@@ -6303,20 +6654,25 @@ def charts_only(argv):
 
 
 def scan_only(argv):
-    """--scan-only [--date YYYY-MM-DD] — 조건식×수급 스캔과 차트 반응만 다시 만든다.
+    """--scan-only [--date YYYY-MM-DD] [--close-basis] — 조건식×수급 스캔과 차트 반응만 다시 만든다.
 
     · data.json 의 다른 필드(서사·마감 시각·closingPattern 등)는 절대 건드리지 않는다
       — 쓰기 전에 스캔 필드만 빼고 비교해 다르면 중단한다
     · 대상 항목은 --date(없으면 가장 최근 날짜)이고, 거래대금은 그 항목의 allStocks
+    · --close-basis: 현재가·등락률을 일봉 정규장 종가로 바꿔 계산 — 애프터 마감 뒤
+      재스캔에서 NXT 값이 섞이지 않게 한다(12/10 확정 종가 재스캔)
     """
     now = datetime.now(KST)
     set_value_floor(now)                  # --scan-only 도 실행 시각의 하한을 쓴다
     target = ""
+    close_basis = False
     for i, arg in enumerate(argv):
         if arg.startswith("--date="):
             target = arg.split("=", 1)[1].strip()
         elif arg == "--date" and i + 1 < len(argv):
             target = argv[i + 1].strip()
+        elif arg == "--close-basis":
+            close_basis = True
     data, full_ok = load_market_data()
     if not full_ok:
         log("  · 유료 필드를 Supabase에서 되받지 못했습니다 — 이번 작업은 건너뜁니다.")
@@ -6358,6 +6714,10 @@ def scan_only(argv):
                                  dominance=entry.get("sectorDominance"),
                                  captured_at=carried_capture_times(entry),
                                  sector_history=recent_sector_history([entry] + data, entry.get("date")),
+                                 index_series=((load_charts_cache().get(str(entry.get("date"))) or {}).get("index")),
+                                 flows=entry.get("flows"),
+                                 date_str=str(entry.get("date") or ""),
+                                 close_basis=close_basis,
                                  events=event_items(entry))
     if not result or not result["meta"].get("asOf"):
         log("  · 일봉을 받지 못해 스캔을 만들지 않았습니다 — data.json 그대로 둡니다.")
@@ -6547,7 +6907,263 @@ def set_value_floor(now) -> int:
     return VALUE_FLOOR
 
 
+def _scan_without_scan(entry):
+    clone = json.loads(json.dumps(entry, ensure_ascii=False))
+    for key in SCAN_KEYS + (SCAN_ENC_KEY,):
+        clone.pop(key, None)
+    return json.dumps(clone, ensure_ascii=False, sort_keys=True)
+
+
+def donjari_backfill_result(entry, series, index_series, now, extra_codes=None, src=None):
+    """과거 날짜 한 건의 `돈자리 종배` 결과 — 그날 봉에서 끝나는 일봉으로 다시 센다.
+
+    · 가격·등락률·거래대금은 일봉(정규장) 기준 — 그날 allStocks 가 애프터 시세로 남아 있어도
+      성적표가 쓰는 '그날 종가'와 스캔 판정이 어긋나지 않게 한다
+    · 섹터 순위·점유율은 그날 sectorDominance·allStocks 로 다시 계산
+    · src: 그날 업종·거래대금·섹터 자료 — 공개 data.json 이 오래된 날의 allStocks 를 지워 두어
+      Supabase payload·백업 사본에서 가져온 값을 넣는다(없는 값을 지어내지 않는다)
+    """
+    defn = next((d for d in SCANNER_DEFS if d.get("id") == DONJARI_ID), None)
+    if not defn:
+        return None
+    src = src or entry
+    date = str(entry.get("date") or "")
+    ymd = date.replace("-", "")
+    all_stocks = src.get("allStocks") or []
+    if not all_stocks:
+        return None
+    sliced, info = {}, {}
+    for row in all_stocks:
+        if not (row and row[0]):
+            continue
+        code = str(row[0])
+        bars = [b for b in (series.get(code) or []) if str(b.get("d")) <= ymd]
+        if len(bars) < 21:
+            continue
+        sliced[code] = bars[-SCAN_FETCH:]
+        r = list(row)
+        last, prev = bars[-1], bars[-2]
+        if last.get("c"):
+            r[3] = last["c"]
+            if prev.get("c"):
+                r[4] = round((last["c"] / prev["c"] - 1) * 100, 2)
+            if last.get("v"):
+                r[5] = round(last["c"] * last["v"] / 1e8, 1)
+        info[code] = r
+    if not sliced:
+        return None
+    dom = src.get("sectorDominance") or {}
+    after = {str(r[0]): r[3] for r in all_stocks if r and len(r) > 3}
+    after = {c: p for c, p in after.items() if p and c in info and abs(p - info[c][3]) > 1e-9}
+    base = {"sector_rank": sector_rank_all(all_stocks, dom),
+            "sector_share": {},
+            "index_chg": index_change_map(src),
+            "investor": (src.get("investorStreak") or {}).get("stocks") or {},
+            "sector_history": set(), "dominance_top": len(dom.get("sectors") or []),
+            "leader_map": leader_rank_map(dom), "naver_rank": {}, "after_price": after}
+    for sec in dom.get("sectors") or []:
+        nm = str((sec or {}).get("name") or "")
+        if nm and nm != "개별이슈" and sec.get("share") is not None:
+            base["sector_share"][nm] = sec["share"]
+    res = build_scanner_scan(defn, sliced, info, set(extra_codes or ()), now,
+                             ctx_base=base, captured_at=None)
+    if not res:
+        return None
+    res["backfilled"] = True
+    res["marketGuard"] = market_pulse(index_change_map(src), event_items(src),
+                                      flows=src.get("flows"), index_series=index_series,
+                                      date_str=date)
+    return res
+
+
+def _backup_market_sources(since, until):
+    """오래된 날짜의 `allStocks`·섹터 자료를 백업 사본에서 모은다 — {date: {필드...}}.
+
+    · 공개 data.json 은 오래된 날의 allStocks 를 용량 때문에 지운다 → 과거 스캔 재계산에
+      필요한 그날 업종·거래대금·섹터·지수·일정만 백업에서 가져온다(없는 값은 빈 값)
+    · 값은 그날 저장본 그대로다 — 없으면 그 날짜를 건너뛰고 지어내지 않는다
+    """
+    paths = [Path("/workspace/_prev_data.json"), Path("/workspace/tmp_data_new.json"),
+             Path("/workspace/_cron_data.json"),
+             Path("/workspace/backups/data.json.before-news-filter-1719.json")]
+    bundles = []
+    for p in paths:
+        if not p.exists():
+            continue
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:                       # noqa: BLE001
+            continue
+        if isinstance(d, list):
+            bundles.append(d)
+    zip_path = Path("/workspace/backups/pages-backup-latest.zip")
+    if zip_path.exists():
+        try:
+            import zipfile
+            with zipfile.ZipFile(zip_path) as z:
+                names = [n for n in z.namelist() if n.endswith("data.json")]
+                if names:
+                    d = json.loads(z.read(names[0]))
+                    if isinstance(d, list):
+                        bundles.append(d)
+        except Exception:                       # noqa: BLE001
+            pass
+    out = {}
+    keys = ("allStocks", "sectorDominance", "indices", "flows", "todayEvents", "tomorrowEvents")
+    for bundle in bundles:
+        for e in bundle:
+            if not isinstance(e, dict):
+                continue
+            date = str(e.get("date") or "")
+            if not (since <= date <= until) or date in out or not e.get("allStocks"):
+                continue
+            out[date] = {k: e.get(k) for k in keys}
+    return out
+
+
+def _supabase_market_sources(since, until):
+    """Supabase market_days payload 에서 오래된 날의 allStocks·섹터 자료를 받아 온다(실패는 빈 값)."""
+    url, key = supabase_config()
+    if not key:
+        return {}
+    cols = "date,a:payload->allStocks,d:payload->sectorDominance,i:payload->indices," \
+           "f:payload->flows,t:payload->todayEvents,m:payload->tomorrowEvents"
+    query = ("/rest/v1/market_days?select=" + urllib.parse.quote(cols, safe=",->:()") +
+             f"&date=gte.{since}&date=lte.{until}")
+    try:
+        rows = json.loads(_supabase_call(url + query, key) or "[]")
+    except Exception:                           # noqa: BLE001
+        return {}
+    out = {}
+    for r in rows if isinstance(rows, list) else []:
+        if not isinstance(r, dict) or not r.get("date") or not r.get("a"):
+            continue
+        out[str(r["date"])] = {"allStocks": r.get("a"), "sectorDominance": r.get("d"),
+                               "indices": r.get("i"), "flows": r.get("f"),
+                               "todayEvents": r.get("t"), "tomorrowEvents": r.get("m")}
+    return out
+
+
+def backfill_donjari(argv):
+    """과거 날짜(기본 2026-11-18~2026-12-09) 스캔에 7번째 `돈자리 종배`만 더 채운다.
+
+    · 기존 6종 결과·chartReactions·차트 반응은 그대로 둔다(암호문을 풀어 항목만 추가)
+    · 이미 돈자리 항목이 있으면 건드리지 않는다(여러 번 돌려도 안전)
+    · 스캔 암호문 말고 다른 필드가 한 글자라도 바뀌면 쓰기를 중단한다
+    """
+    now = datetime.now(KST)
+    password = scanner_key()
+    if not password:
+        log("  · 잠금 키가 없어 과거 날짜를 채우지 않습니다.")
+        return 1
+    since, until = "2026-11-18", "2026-12-09"
+    for i, arg in enumerate(argv):
+        if arg.startswith("--since="):
+            since = arg.split("=", 1)[1]
+        elif arg.startswith("--until="):
+            until = arg.split("=", 1)[1]
+    data, full_ok = load_market_data()
+    if not full_ok:
+        log("  · 유료 필드를 Supabase에서 되받지 못했습니다 — 이번 작업은 건너뜁니다.")
+        return 1
+    if not isinstance(data, list) or not data:
+        log("  · data.json 이 없거나 형식이 아닙니다.")
+        return 1
+    targets = []
+    for entry in data:
+        if not isinstance(entry, dict):
+            continue
+        date = str(entry.get("date") or "")
+        if not (since <= date <= until):
+            continue
+        blob = entry.get(SCAN_ENC_KEY)
+        if not (isinstance(blob, dict) and blob.get("ct")):
+            continue
+        try:
+            payload = decrypt_scan_payload(blob, password)
+        except Exception as exc:            # noqa: BLE001
+            warn(f"{date} 스캔을 풀지 못해 건너뜁니다({type(exc).__name__})")
+            continue
+        scanners = payload.get("scanners")
+        if not isinstance(scanners, list) or not scanners:
+            continue
+        if any(s.get("id") == DONJARI_ID for s in scanners):
+            log(f"  · {date}: 이미 돈자리 항목이 있습니다 — 건너뜁니다")
+            continue
+        targets.append((entry, payload))
+    if not targets:
+        log("  · 채울 과거 날짜가 없습니다.")
+        return 0
+    # 오래된 날짜의 allStocks·섹터 자료 — 공개 파일엔 없어 백업·Supabase 에서 모은다
+    sources = _backup_market_sources(since, until)
+    sources.update({d: v for d, v in _supabase_market_sources(since, until).items()
+                    if d not in sources})
+    targets = [(e, p, sources.get(str(e.get("date") or "")) or e) for e, p in targets]
+    missing = [str(e.get("date")) for e, _p, src in targets
+               if not (src is not e or e.get("allStocks"))]
+    if missing:
+        log("  · 그날 업종·거래대금 자료가 없어 채우지 못하는 날짜: " + ", ".join(missing))
+    targets = [(e, p, src) for e, p, src in targets if src is not e or e.get("allStocks")]
+    if not targets:
+        log("  · 채울 과거 날짜가 없습니다.")
+        return 0
+    codes = set()
+    for _e, _payload, src in targets:
+        for row in src.get("allStocks") or []:
+            if row and row[0]:
+                codes.add(str(row[0]))
+    log(f"[backfill_donjari] {len(targets)}일 · 일봉 {len(codes)}종목 조회 중…")
+    series = {}
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        futures = {code: pool.submit(fetch_chart, code, 200) for code in sorted(codes)}
+        for code, future in futures.items():
+            try:
+                bars = future.result() or []
+            except Exception:               # noqa: BLE001
+                bars = []
+            if len(bars) >= 21:
+                series[code] = bars
+    log(f"  · 일봉 확보 {len(series)}/{len(codes)}종목")
+    charts_base = load_charts_cache()
+    before = {id(e): _scan_without_scan(e) for e, _p, _s in targets}
+    filled = []
+    for entry, payload, src in targets:
+        date = str(entry.get("date") or "")
+        extra = set()
+        for w in entry.get("watchlist") or []:
+            if w.get("ticker"):
+                extra.add(str(w["ticker"]))
+        for w in (src.get("watchlist") or []) if src is not entry else []:
+            if w.get("ticker"):
+                extra.add(str(w["ticker"]))
+        res = donjari_backfill_result(entry, series,
+                                     (charts_base.get(date) or {}).get("index"), now, extra,
+                                     src=src)
+        if not res:
+            log(f"  · {date}: 일봉이 모자라 채우지 못했습니다")
+            continue
+        payload.setdefault("scanners", []).append(res)
+        entry[SCAN_ENC_KEY] = encrypt_scan_payload(payload, password)
+        filled.append((date, res))
+        log(f"  · {date}: 돈자리 {len(res['hits'])}종목 " +
+            "/".join(f"{h.get('djGrade')} {h.get('djScore')}점" for h in res["hits"][:3]))
+    if not filled:
+        log("  · 채운 날짜가 없습니다.")
+        return 0
+    for entry, _p, _s in targets:
+        if _scan_without_scan(entry) != before[id(entry)]:
+            log(f"  · {entry.get('date')} 스캔 외 필드가 바뀌었습니다 — 쓰기를 중단합니다.")
+            return 1
+    scrub_scan_plaintext(data)
+    data_changed, charts_changed, text = save_data_files(data, charts_base)
+    log(f"  · 돈자리 과거 {len(filled)}일 채움 · data.json "
+        f"{'변경' if data_changed else '변경 없음'} ({len(text.encode()) / 1024:.1f}KB)")
+    return 0
+
+
 def main(argv):
+    if "--backfill-donjari" in argv:
+        return backfill_donjari(argv)
     if "--backfill-leader" in argv:
         return backfill_leader(argv)
     if "--charts-only" in argv:
@@ -6841,6 +7457,9 @@ def main(argv):
                                     dominance=entry.get("sectorDominance"),
                                     captured_at=carried_capture_times(old_entry),
                                     sector_history=recent_sector_history([entry] + old_data, date_str),
+                                    index_series=(charts or {}).get("index"),
+                                    flows=entry.get("flows") or (old_entry or {}).get("flows"),
+                                    date_str=date_str,
                                     events=event_items(entry if entry.get("todayEvents") or entry.get("tomorrowEvents")
                                                        else old_entry))
         if scan and apply_scan(entry, scan):

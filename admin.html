@@ -1038,7 +1038,7 @@
       </section>
 
       <!-- ============================ 🎛️ 조건식 노출 관리 ============================
-           유료 화면(포착 종목 · 📊 성적표 · 📋 검증 픽)에 보일 조건식 6종을 스위치로 정한다.
+           유료 화면(포착 종목 · 📊 성적표 · 📋 검증 픽)에 보일 조건식 7종을 스위치로 정한다.
            · 저장 = Supabase app_settings.hidden_scanners 한 줄 (admin_set_app_setting RPC)
            · 성적표는 이 브라우저에서 계산 — data.json 스캔 기록을 `조건식 비밀번호`로 풀고
              charts.json 일봉으로 D+1 종가 채점(포착일 종가 → 다음 거래일 종가)
@@ -1585,7 +1585,7 @@
             <li class="cp-histitem">
               <div class="cp-histv"><b>v1.15</b><i>2026.12.02</i></div>
               <ul>
-                <li>admin <b>🎛️ 조건식 노출 관리</b> — 6종을 스위치로 <b>숨김/노출</b>, 숨겨도 스캔·채점은 그대로 돌고 <b>유료 화면에서만</b> 가린다(저장 <code>app_settings.hidden_scanners</code>)</li>
+                <li>admin <b>🎛️ 조건식 노출 관리</b> — 7종을 스위치로 <b>숨김/노출</b>, 숨겨도 스캔·채점은 그대로 돌고 <b>유료 화면에서만</b> 가린다(저장 <code>app_settings.hidden_scanners</code>)</li>
                 <li><b>📊 3개월(90일) 성적표</b> 집계 — 스캔 기록을 조건식 비밀번호로 풀어 D+1 종가 채점, 표본이 모자라면 <b>집계 중(N일)</b></li>
                 <li>승률 <b>55% 미만이면 ⚠️ 55% 미만 · 숨김 권장</b>, 55% 이상이면 ✅ 배지 — 배지·스위치는 관리자 화면에만 보인다</li>
               </ul>
@@ -3655,7 +3655,8 @@
     { id: "closing-edge", name: "종가베팅 핵심" },
     { id: "breakout-100", name: "주도돌파 100점" },
     { id: "pullback", name: "급등후 눌림목" },
-    { id: "sector-leader", name: "👑 주도섹터 대장주" }
+    { id: "sector-leader", name: "👑 주도섹터 대장주" },
+    { id: "donjari-closing-scan", name: "🟢 돈자리 종배" }
   ];
 
   function govPost(url, body) {

@@ -203,7 +203,14 @@
          (1) 조건식 탭 비밀번호 입력창 제거 — 탭이 열리면(로고 5연타·쿠폰 권한) 암호문을 바로 풀어 그린다.
              잠금 카드는 푸는 동안·`다시 잠그기` 뒤에만 보인다. 숨은 탭·쿠폰 6종 권한 구조는 그대로다.
          (2) 성적표·검증 픽 집계에 안전 가드 — 내린 조건식 이름(`세력꿈틀이`·`추세지속주`)이 남아 있어도
-             카드·픽·전체 승률에 올리지 않는다. 과거 17거래일 기록은 새 2종으로 다시 채웠다(11/18~12/09). */
+             카드·픽·전체 승률에 올리지 않는다. 과거 17거래일 기록은 새 2종으로 다시 채웠다(11/18~12/09).
+       · 2026-12-11 v1.54 — 7번째 `돈자리 종배` + 조건식 전체 장세 가드
+         (1) `🟢 돈자리 종배` — 당일 주도섹터 상위 8개 · 거래대금 1,500억↑(1,900억↑ 우대) · 상승 마감을
+             포착으로 삼고, 8점 만점 감점제(윗꼬리·대금·5·20 이평·과열·주도섹터 순위·약한 상승·애프터 음수)로
+             🟢 최우선(5점↑)/🟡 후보(4점)/⚪ 약함(3점↓) 등급 + 감점 사유 + 애프터(NXT) 등락률을 표시한다.
+         (2) `⚠️ 장세 가드` — ① 5·20 역배열 ② 당일 −1.5%↓ 또는 외인·기관 동반 −3,000억 ③ FOMC·CPI·
+             동시만기 같은 대형 일정을 7종 전체에 적용. 1개 ⚠️ 주의(비중 절반) · 2개↑ 🛑 경계(컷 강화·관망).
+         (3) 12/10 확정 종가·확정 수급으로 7종 재스캔(양매수 주도주 0 → 4종목) + 과거 10거래일에 돈자리 채움. */
     var allowSc = false, allowTh = false, allowDg = true, appP = null;
     var admOn = false;
     try { admOn = sessionStorage.getItem("kr_admin_mode_v1") === "1"; } catch (eA) { admOn = false; }
@@ -3720,6 +3727,16 @@
 #viewScanner .sc-guard[hidden]{display:none}
 #viewScanner .sc-guard b{display:block;font-weight:900;color:#9a3412}
 #viewScanner .sc-guard i{font-style:normal;font-weight:750;color:#b45309}
+/* 장세 가드 단계 — 1단계 주의(노랑) · 2단계 경계(빨강) (v1.54) */
+#viewScanner .sc-guard.lv2{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+#viewScanner .sc-guard.lv2 b{color:#991b1b}
+#viewScanner .sc-guard .gchips{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+#viewScanner .sc-guard .gchip{
+  display:inline-flex;align-items:baseline;gap:4px;padding:2px 6px;border-radius:7px;
+  background:#fff;border:1px solid #fed7aa;font-size:9px;font-weight:800;color:#9a3412;
+}
+#viewScanner .sc-guard.lv2 .gchip{background:#fff;border:1px solid #fecaca;color:#991b1b}
+#viewScanner .sc-guard .gchip u{text-decoration:none;font-weight:900;opacity:.75}
 /* 종가베팅 행 — NXT 기준 청산 가이드 한 줄 (v1.53) */
 #viewScanner .sc-xg{
   display:flex;flex-wrap:wrap;gap:2px 6px;margin:3px 2px 0;
@@ -3729,6 +3746,28 @@
 #viewScanner .sc-xg i{font-style:normal;font-weight:700;color:#b45309}
 #viewScanner .sc-xg.ok b{color:#166534}
 #viewScanner .sc-xg.ok i{color:#15803d}
+/* 🟢🟡⚪ 돈자리 종배 — 등급·점수 배지 · 애프터(NXT) 등락률 · 감점 사유 (v1.54) */
+#viewScanner .sc-djline{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:5px;min-width:0}
+#viewScanner .sc-dj{
+  display:inline-flex;align-items:baseline;gap:2px;border-radius:8px;padding:2px 7px 3px;
+  font-size:10.5px;font-weight:900;letter-spacing:-.03em;line-height:1.1;
+  border:1px solid transparent;font-variant-numeric:tabular-nums;
+}
+#viewScanner .sc-dj b{font-size:13px;font-weight:900;margin-left:2px}
+#viewScanner .sc-dj i{font-style:normal;font-size:8.5px;font-weight:750;opacity:.7}
+#viewScanner .sc-dj.best{color:#166534;background:#f0fdf4;border-color:#bbf7d0}
+#viewScanner .sc-dj.mid{color:#a16207;background:#fffbeb;border-color:#fde68a}
+#viewScanner .sc-dj.weak{color:#475569;background:#f4f6fa;border-color:#e2e8f2}
+#viewScanner .sc-aft{
+  display:inline-flex;align-items:baseline;gap:2px;padding:2px 6px;border-radius:7px;
+  font-size:9.5px;font-weight:850;border:1px solid #e2e8f2;background:#f8fafc;color:#475569;
+  font-variant-numeric:tabular-nums;
+}
+#viewScanner .sc-aft.up{color:#b91c1c;background:#fff1f2;border-color:#fecdd3}
+#viewScanner .sc-aft.down{color:#1d4ed8;background:#eff6ff;border-color:#bfdbfe}
+#viewScanner .sc-aft u{text-decoration:none;font-weight:750;opacity:.72}
+#viewScanner .sc-djpen{margin:3px 2px 0;font-size:9.5px;font-weight:750;line-height:1.5;color:#b45309;letter-spacing:-.02em}
+#viewScanner .sc-djpen.ok{color:#15803d}
 /* 첫 화면은 결과 중심 — 기준·수식 박스 없이 한 줄 메타만 남긴다 */
 #viewScanner .sc-meta{
   margin:5px 2px 0;font-size:9.5px;line-height:1.5;color:var(--mute);
@@ -4953,6 +4992,18 @@ html[data-theme="dark"] #viewScanner .sc-pbg em{color:#8b5cf6}
 html[data-theme="dark"] #viewScanner .sc-guard{background:#2a1a08;border-color:#7c4a12;color:#fdba74}
 html[data-theme="dark"] #viewScanner .sc-guard b{color:#fdba74}
 html[data-theme="dark"] #viewScanner .sc-guard i{color:#fbbf24}
+html[data-theme="dark"] #viewScanner .sc-guard.lv2{background:#2a0d0d;border-color:#7f1d1d;color:#fca5a5}
+html[data-theme="dark"] #viewScanner .sc-guard.lv2 b{color:#fca5a5}
+html[data-theme="dark"] #viewScanner .sc-guard .gchip{background:#1a1206;border-color:#7c4a12;color:#fdba74}
+html[data-theme="dark"] #viewScanner .sc-guard.lv2 .gchip{background:#1a0a0a;border-color:#7f1d1d;color:#fca5a5}
+html[data-theme="dark"] #viewScanner .sc-dj.best{color:#86efac;background:#0b2113;border-color:#166534}
+html[data-theme="dark"] #viewScanner .sc-dj.mid{color:#fcd34d;background:#241a05;border-color:#78350f}
+html[data-theme="dark"] #viewScanner .sc-dj.weak{color:#c3cbdb;background:#1a1f2b;border-color:#2c3446}
+html[data-theme="dark"] #viewScanner .sc-aft{color:#c3cbdb;background:#1a1f2b;border-color:#2c3446}
+html[data-theme="dark"] #viewScanner .sc-aft.up{color:#fca5a5;background:#2a0d0d;border-color:#7f1d1d}
+html[data-theme="dark"] #viewScanner .sc-aft.down{color:#93c5fd;background:#0b1a30;border-color:#1e3a8a}
+html[data-theme="dark"] #viewScanner .sc-djpen{color:#fbbf24}
+html[data-theme="dark"] #viewScanner .sc-djpen.ok{color:#86efac}
 html[data-theme="dark"] #viewScanner .sc-xg{color:#fdba74}
 html[data-theme="dark"] #viewScanner .sc-xg i{color:#fbbf24}
 html[data-theme="dark"] #viewScanner .sc-xg.ok b,
@@ -7387,7 +7438,7 @@ html[data-theme="dark"] .dx-callpos{color:#160f28;font-weight:900}
         <!-- 💡 급등후 눌림목 타점 체크 — 이 조건식에서만 보이는 3단계 가이드 (v1.26) -->
         <p class="sc-pbg" id="scPbGuide" hidden><b>💡 눌림목 타점 체크</b>① 급등일 대비 거래량 급감 <em>→</em> ② 고점 -4~-8% · 5·10·20일선 지지 <em>→</em> ③ 120봉 80~90%면 매물 부담↓ 최적</p>
         <p class="sc-meta" id="scMeta"></p>
-        <!-- ⚠️ 종가베팅 시장 경계 — 지수 약세나 FOMC·CPI·동시만기 같은 큰 일정이 걸린 날만 뜼다 (v1.53) -->
+        <!-- ⚠️ 장세 가드 — 조건식 7종 공통, 안 좋은 장 3대 기준에 걸린 날만 뜬다 (v1.54) -->
         <p class="sc-guard" id="scGuard" hidden></p>
 
         <div class="sc-sec">
@@ -7698,7 +7749,7 @@ html[data-theme="dark"] .dx-callpos{color:#160f28;font-weight:900}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span><span id="verText">v1.53 · 2026.12.10</span><span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span><span id="verText">v1.54 · 2026.12.11</span><span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -21503,6 +21554,40 @@ const REPORT_DATA = [
     return out;
   }
 
+  /* 🟢🟡⚪ 돈자리 종배 — 등급 점수 배지 + 애프터(NXT) 등락률 + 감점 사유 (v1.54)
+     · 점수·등급·감점은 스캔이 계산해 실어 보낸 값만 쓴다(화면에서 다시 계산하지 않는다)
+     · 애프터는 정규장 종가 대비 NXT 등락률 — NXT 시세가 있는 스캔에서만 실린다 */
+  function donjariLine2(h) {
+    if (!h) return "";
+    const bits = [];
+    if (h.sectorRank) bits.push("주도섹터 " + h.sectorRank + "위");
+    if (h.valueText) bits.push("대금 " + h.valueText);
+    if (h.djTail != null) {
+      const v = Number(h.djTail);
+      bits.push("고점 " + (v > 0 ? "+" : "") + v.toFixed(1) + "%");
+    }
+    return bits.join(" · ");
+  }
+
+  function donjariBadgesHTML(h) {
+    if (!h || h.djScore == null) return "";
+    const cls = h.djGradeClass === "best" ? "best" : (h.djGradeClass === "mid" ? "mid" : "weak");
+    let out = '<div class="sc-djline">' +
+      '<span class="sc-dj ' + cls + '" title="8점 만점 감점제 — 5점↑ 최우선 · 4점 후보 · 3점↓ 약함">' +
+      esc(h.djGrade || "") + "<b>" + h.djScore + '</b><i>/8</i></span>';
+    if (h.afterChg != null) {
+      const v = Number(h.afterChg);
+      const dirCls = v > 0 ? " up" : (v < 0 ? " down" : "");
+      out += '<span class="sc-aft' + dirCls + '" title="정규장 종가 대비 NXT 애프터 등락률">' +
+        "<u>애프터</u>" + (v > 0 ? "+" : "") + v.toFixed(2) + "%</span>";
+    }
+    out += "</div>";
+    const pen = Array.isArray(h.djPenalty) ? h.djPenalty : [];
+    out += '<div class="sc-djpen' + (pen.length ? "" : " ok") + '">' +
+      esc(pen.length ? "감점 · " + pen.join(" · ") : "감점 없음") + "</div>";
+    return out;
+  }
+
   /* 종가베팅 — NXT 기준 청산 가이드 한 줄 (v1.53)
      · 중심가·시가 유지 여부는 조건식이 실측해 실어 보낸 값만 쓴다(화면 계산 없음) */
   function edgeCutHTML(h) {
@@ -21524,10 +21609,12 @@ const REPORT_DATA = [
     /* 조건식마다 보여줄 요약이 다르다 — data.json 이 준 line2(양매수·재돌파 등)를 우선 쓰고,
        없으면 20일선 이격으로 채운다. 종가베팅은 줄이 길어 과거 반응을 줄인다 */
     const edge = scannerId === "closing-edge" || !!h.pending;
+    const dj = scannerId === "donjari-closing-scan" || !!(cur && cur.id === "donjari-closing-scan");
     const score = isScoreScanner(cur, h);
-    const line2 = score ? scoreRelText(h)
+    const line2 = dj ? donjariLine2(h)
+      : (score ? scoreRelText(h)
       : (h.line2 || ((edge ? "" : "20·60 이격 " + gap) +
-        (bt.n ? " · 과거 " + bt.m + "/" + bt.n + "회 5일 내 상승" : " · 과거 신호 없음")));
+        (bt.n ? " · 과거 " + bt.m + "/" + bt.n + "회 5일 내 상승" : " · 과거 신호 없음"))));
     const mk = h.market === "KOSDAQ" ? "KQ" : (h.market === "KOSPI" ? "KP" : "");
     const pb = pullbackDaysHTML(h, scannerId, cur);
     const nv = naverRankHTML(h, scannerId, cur);
@@ -21544,6 +21631,7 @@ const REPORT_DATA = [
         '<span class="sc-val">' + esc(h.valueText || "—") + "</span>" +
       "</div>" +
       (score ? scoreLineHTML(h) : "") +
+      (dj ? donjariBadgesHTML(h) : "") +
       (line2 ? '<div class="sc-l2">' + esc(line2) + "</div>" : "") +
       (edge && scannerId === "closing-edge" ? edgeCutHTML(h) : "") +
       pullbackMaHTML(h, scannerId, cur) +
@@ -21587,7 +21675,8 @@ const REPORT_DATA = [
     { id: "closing-edge", name: "종가베팅 핵심", min: "당일 거래대금 300억↑ · 주도섹터 3위 · +3~15% · 고점 −3%", body: "52주 신고가 −10% 이내 · 60일 최대 거래량 매물대 소화 · 13:00 이후 오후장 수급(13:00 전엔 대기) · 당일 주도섹터 상위 3개 테마 안(E) · 등락률 +3~+15%(F, +20%↑ 극단 과열 제외) · 당일 고점 대비 −3% 이내(G) — 장 막판 중심가·시가 유지 종목 우선 표시 · NXT 기준 시가/중심가 이탈 시 당일 컷" },
     { id: "breakout-100", name: "주도돌파 100점", min: "당일 거래대금 300억↑", body: "정배열(종가>20>60) · 지수 초과 상승 → 100점 채점(주도 40 · 정배열 25 · 과거 승률 25 · 수급 10), 51점 초과만 · 점수 상위 7종목까지 표시" },
     { id: "pullback", name: "급등후 눌림목", min: "당일 거래대금 150억↑ · 5일 주도섹터 이력", body: "오늘을 뺀 2~7거래일 전 +10%↑ 양봉 · 당일 거래량 감소 · 10일 고점 대비 −4~−10% · 20일선 지지(97%) · 5>10>20 정배열 · 최근 5거래일 주도섹터 이력(F)" },
-    { id: "sector-leader", name: "주도섹터 대장주", icon: "👑", min: "당일 거래대금 300억↑ · 고점 −4% 이내", body: "주도 섹터(점유율 상위)·시총 대비 회전율 상위 2종목↑ 섹터 안 거래대금 1~3위 · 당일 +3%↑ · 당일 고점 대비 −4% 이내 · 네이버 실시간 검색 상위 표시" }
+    { id: "sector-leader", name: "주도섹터 대장주", icon: "👑", min: "당일 거래대금 300억↑ · 고점 −4% 이내", body: "주도 섹터(점유율 상위)·시총 대비 회전율 상위 2종목↑ 섹터 안 거래대금 1~3위 · 당일 +3%↑ · 당일 고점 대비 −4% 이내 · 네이버 실시간 검색 상위 표시" },
+    { id: "donjari-closing-scan", name: "돈자리 종배", icon: "🟢", min: "당일 거래대금 1,500억↑ · 주도섹터 8위 · 상승 마감", body: "주도섹터 상위 8개 테마 안(A) · 거래대금 1,500억↑(1,900억↑ 우대)(B) · 당일 상승 마감(E) → 8점 만점 감점제(윗꼬리·대금·5·20 정배열·과열·주도섹터 순위·약한 상승·애프터 음수) → 🟢 최우선(5점↑) / 🟡 후보(4점) / ⚪ 약함(3점↓) · 애프터(NXT) 등락률 표시" }
   ];
   const SB_ORDER = SB_DEFS.map((d) => d.name);
   /* 숨긴 조건식의 이름 — 성적표는 조건식을 id 가 아니라 이름으로 세므로 둘을 이어 둔다
@@ -22914,14 +23003,23 @@ const REPORT_DATA = [
       $("#scNote").textContent = "";
       return;
     }
-    /* ⚠️ 시장 경계 — 종가베팅 핵심에서만, 걸린 날에만 (v1.53) */
+    /* ⚠️ 장세 가드 — 조건식 7종 공통, 걸린 날에만 (v1.54)
+       · 스캔이 계산해 실어 보낸 marketGuard 를 그대로 쓴다(단계·사유 칩)
+       · 예전 스캔(가드 값 없음)은 배너를 그리지 않는다 — 지어내지 않는다 */
     const gEl = $("#scGuard");
     if (gEl) {
-      const guard = cur.id === "closing-edge" ? edgeGuardInfo(report, cur) : null;
-      gEl.hidden = !(guard && guard.active);
-      gEl.innerHTML = (guard && guard.active)
-        ? "<b>" + esc(guard.text) + "</b>" +
-          (guard.reasons.length ? "<i>" + esc(guard.reasons.join(" · ")) + "</i>" : "")
+      const g = cur && cur.marketGuard;
+      const lv = g && g.level ? Number(g.level) : (g && g.active ? 1 : 0);
+      gEl.hidden = !(g && lv > 0);
+      gEl.className = "sc-guard lv" + (lv >= 2 ? 2 : 1);
+      gEl.innerHTML = (g && lv > 0)
+        ? "<b>" + esc(g.text || (lv >= 2 ? "🛑 경계 · 컷 강화·관망 권장" : "⚠️ 주의 · 비중 절반 권장")) + "</b>" +
+          ((g.chips || []).length
+            ? '<div class="gchips">' + g.chips.map((c) =>
+                '<span class="gchip" title="' + esc(c.detail || "") + '"><u>' +
+                esc(c.k || "") + "</u>" + esc(c.text || "") + "</span>").join("") + "</div>"
+            : (g.reasons && g.reasons.length
+              ? "<i>" + esc(g.reasons.join(" · ")) + "</i>" : ""))
         : "";
     }
     const hits = cur.hits || [];
@@ -22966,6 +23064,11 @@ const REPORT_DATA = [
       (cur.id === "sector-leader"
         ? " 섹터 종목·순서는 그날 점유율·회전율 카드 그대로이고, `검색 N위`는 네이버 증권 " +
           "실시간 검색 상위 30 안에서의 순위입니다(조건 판정에는 쓰지 않습니다)."
+        : "") +
+      (cur.id === "donjari-closing-scan"
+        ? " 🟢 최우선 5점↑ · 🟡 후보 4점 · ⚪ 약함 3점↓ — 8점에서 위험 요인(윗꼬리·거래대금·" +
+          "5·20 이평·과열·주도섹터 순위)만큼 깎습니다. `애프터`는 정규장 종가 대비 NXT 등락률이고, " +
+          "NXT 시세가 있는 스캔에서만 표시합니다."
         : "");
   }
 
@@ -27175,11 +27278,11 @@ const REPORT_DATA = [
      ====================================================================== */
   const NOTICE_CLOSED_KEY = "kr_notice_closed_v1";
   const NOTICE = { cur: null };
-  const DASH_VER = "v1.53.1";
+  const DASH_VER = "v1.54";
   /* 하단 버전 표기는 DASH_VER 하나만 따른다(v1.52) — 예전에 v1.49 로 남아 어긋났다 */
   try {
     const _vt = document.getElementById("verText");
-    if (_vt) _vt.textContent = DASH_VER + " · 2026.12.10";
+    if (_vt) _vt.textContent = DASH_VER + " · 2026.12.11";
   } catch (eV) { /* 무시 */ }
 
   function noticeFingerprint(n) {
