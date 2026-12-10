@@ -158,6 +158,17 @@
              심플·상세 같은 카드, 기록이 없으면 카드째 숨김.
          (5) 관리자 쿠폰 추이 정합성 — 웹에서 넣은 쿠폰도 그 **쿠폰 코드를 기기 구분으로** 기록해
              `📊 추이`·`📊 쿠폰 추이`가 앱·웹 같은 기준으로 세고, 쿠폰 인증 직후 기기 ID 캐시를 비운다.
+       · 2026-12-10 v1.51 — 상용화 UI 리디자인(조건·기능은 그대로, 겉모습만).
+         (1) 타이포 위계 — 보기 탭·날짜 칩·본문 고딕을 한 단계씩 올려 10px 이하 작은 글자를 줄이고,
+             지수 숫자(26/34px)·종목명·등락률에 굵기와 크기 차이를 줘 1초 스캔에서 값이 먼저 보이게.
+         (2) 여백·모서리·그림자 토큰 정리 — 카드 14px·조작 10px·칩 8px, 라이트/다크 명도 대비 상향
+             (라이트 보조 회색 #66718b, 다크 #95a1b6). 카드 머리 gradient 는 채도를 낮춰 흰 글자 대비 확보.
+         (3) 모바일 — 보기 탭 32px·검색 38px·진단 입력 40px 로 터치 목표 확대, 7탭(관리자)까지 한 줄 유지,
+             진단 스트립은 값이 잘리지 않게 칸 너비 자동 + 가로 스크롤, 섹션 점프 시 제목이 가려지지 않게
+             scroll-margin 확대.
+         (4) 데스크톱 — 세션 스위처와 복기 달력이 화면 끝까지 늘어나지 않게 폭 제한, 내 종목은 상단 바와
+             같은 폭으로, 달력 칸 글자를 키워 넓은 화면에서도 읽히게.
+         (5) 하단 버전 표기가 v1.49 로 남아 있던 것을 DASH_VER 과 자동 동기화.
          (2026-11-28 숨은 탭 · 2026-11-29 쿠폰별 권한 · 2026-12-05 진단 신설·스레드 관리자 전용 · 진단 전체 공개 · 진단 노출 스위치) */
     var allowSc = false, allowTh = false, allowDg = true, appP = null;
     var admOn = false;
@@ -6311,6 +6322,305 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   .hf-fl{display:inline-flex;gap:2px;margin-left:2px}
   .hf-fl .wf{margin-left:0;font-size:7px;padding:0 3px;letter-spacing:-.03em;font-style:normal}
   #viewSimple .hb-wrap{display:flex;align-items:center;min-width:0;max-width:100%;justify-self:start;overflow:hidden}
+  /* ============================================================
+     ✨ v1.51 (2026-12-10) 상용화 UI 리디자인 — 화면 규칙은 아래 한 덩어리로 모았다
+     · 조건·기능·데이터는 그대로, 색·크기·간격·모서리만 다듬는다
+     ============================================================ */
+/* ============================================================
+   🎨 v1.51 (2026-12-10) 상용화 UI 리디자인 — 시각 위계 · 타이포 · 여백 · 터치
+   · 조건·기능·데이터는 손대지 않는다. 겉모습(색·크기·간격·모서리)만 다듬는다.
+   · 이 블록은 스타일시트 맨 끝에서 앞선 규칙을 덮어쓴다 — 되돌리려면 이 블록만 지우면 된다.
+   ============================================================ */
+
+/* ---------- 1. 토큰 — 명도 대비 · 모서리 · 그림자 ---------- */
+:root{
+  --bg:#f1f3f9;
+  --bg-soft:#f7f8fc;
+  --card:#ffffff;
+  --line:#e1e6f0;
+  --line-2:#ecf0f7;
+  --line-3:#d9e0ec;
+  --ink:#0d1424;
+  --ink-2:#3e4a63;
+  --mute:#66718b;              /* 라이트에서 본문 회색 대비 4.6:1 */
+  --radius:14px;
+  --radius-sm:10px;
+  --radius-xs:8px;
+  --shadow:0 1px 2px rgba(16,24,40,.04), 0 8px 20px -16px rgba(16,24,40,.35);
+  --shadow-2:0 2px 6px rgba(16,24,40,.06), 0 18px 40px -30px rgba(16,24,40,.45);
+}
+html[data-theme="dark"]{
+  --bg:#090d15;
+  --bg-soft:#111725;
+  --card:#151b27;
+  --line:#232b39;
+  --line-2:#1a2130;
+  --line-3:#2b3546;
+  --ink:#eef2f9;
+  --ink-2:#b9c4d6;
+  --mute:#95a1b6;
+  --shadow:0 1px 1px rgba(0,0,0,.5), 0 10px 24px -20px rgba(0,0,0,.9);
+  --shadow-2:0 2px 6px rgba(0,0,0,.55), 0 22px 46px -32px rgba(0,0,0,.95);
+}
+/* 심플 뷰가 자기 토큰을 다시 선언하므로 같은 값을 한 번 더 맞춘다 */
+#viewSimple{
+  --bg:#f1f3f9;
+  --card:#ffffff;
+  --line:#e1e6f0;
+  --line-2:#ecf0f7;
+  --ink:#0d1424;
+  --ink-2:#3e4a63;
+  --mute:#66718b;
+  --r:14px;
+  --shadow:0 1px 2px rgba(16,24,40,.04), 0 8px 20px -16px rgba(16,24,40,.35);
+}
+html[data-theme="dark"] #viewSimple{
+  --bg:#090d15;
+  --card:#151b27;
+  --line:#232b39;
+  --line-2:#1a2130;
+  --ink:#eef2f9;
+  --ink-2:#b9c4d6;
+  --mute:#95a1b6;
+  --accent:#c4b5fd;
+  --shadow:0 1px 1px rgba(0,0,0,.5), 0 10px 24px -20px rgba(0,0,0,.9);
+}
+
+/* 숫자는 언제나 같은 폭 — 값이 흔들리지 않게 */
+.mk-val,.mk-chg,.mk-flow,.wr-price,.wr-chg,.us-ta,.us-r i,.dom-num,.rec-cd{
+  font-variant-numeric:tabular-nums
+}
+
+/* ---------- 2. 상단 바 · 탭 ---------- */
+.topbar{
+  border-bottom:1px solid var(--line);
+  box-shadow:0 1px 0 rgba(255,255,255,.02), 0 6px 16px -18px rgba(16,24,40,.6);
+}
+.topbar-in{gap:8px;padding:10px 0 9px}
+.brand-name{font-size:13.5px;letter-spacing:-.03em}
+.brand-mark{width:30px;height:30px;border-radius:10px}
+
+/* 보기 탭 — 알약에서 '세그먼트'로: 선택된 칸만 또렷하게, 나머지는 조용히 */
+.mode-toggle{
+  background:var(--bg-soft);
+  border:1px solid var(--line);
+  border-radius:12px;
+  box-shadow:none;
+  padding:3px;
+  gap:2px;
+}
+.mode-toggle button{
+  font-size:11.5px;
+  font-weight:800;
+  padding:6px 10px;
+  min-height:30px;
+  border-radius:9px;
+  color:var(--ink-2);
+}
+.mode-toggle button[aria-selected="true"]{
+  background:var(--card);
+  color:var(--ink);
+  box-shadow:0 1px 2px rgba(16,24,40,.10), inset 0 0 0 1px var(--line-3);
+}
+html[data-theme="dark"] .mode-toggle{background:#101623;border-color:#222a38}
+html[data-theme="dark"] .mode-toggle button[aria-selected="true"]{
+  background:#1d2634;color:#fff;box-shadow:inset 0 0 0 1px #2f3a4c, 0 1px 2px rgba(0,0,0,.5)
+}
+
+/* 날짜 칩 · 새로고침 — 같은 높이(30px)로 맞춰 한 줄이 정돈되게 */
+.datechip,.refresh-btn{min-height:30px}
+.datechip{font-size:11.5px;padding:5px 10px;gap:5px;background:var(--card)}
+.datechip .cal{flex:0 0 auto;display:block;width:12px;height:12px;font-size:0;opacity:.9;color:var(--ink-2)}
+.datearrow{width:20px;height:30px;font-size:16px}
+.refresh-btn{font-size:11.5px;padding:5px 10px}
+.theme-btn{min-height:30px}
+
+/* 공통 종목 검색 — 입력 높이 38px(손가락 목표) */
+.ts-form{height:38px;border-radius:12px;padding:0 12px;gap:8px}
+.ts-input{font-size:13px}
+.topsearch{padding:0 0 10px}
+
+@media (max-width:640px){
+  .topbar-in{gap:6px;padding:8px 0 7px}
+  .mode-toggle{flex:0 0 100%;order:9;padding:3px;border-radius:12px}
+  .mode-toggle button{flex:1 1 0;min-width:0;min-height:32px;padding:6px 2px;font-size:11.5px;letter-spacing:-.03em}
+  .datechip{font-size:11.5px;min-height:30px}
+  .refresh-btn{min-height:30px}
+  .ts-form{height:38px}
+  .ts-input{font-size:13px}
+}
+
+/* ---------- 3. 섹션 헤더 · 카드 ---------- */
+.sechead{margin:0 2px 10px;gap:8px}
+.sechead h2{font-size:17.5px;font-weight:850;letter-spacing:-.03em}
+/* 섹션 제목 왼쪽에 짧은 액센트 막대 — 1초에 구역이 바뀌는 걸 알게 */
+.sechead h2::before{
+  content:"";display:inline-block;width:3px;height:14px;margin-right:8px;vertical-align:-1px;
+  border-radius:2px;background:linear-gradient(180deg,var(--violet),var(--violet-2))
+}
+.sechead p{font-size:11.5px;font-weight:600;color:var(--mute)}
+:is(#viewSimple,#viewDetail) .sechead h2{font-size:17.5px}
+:is(#viewSimple,#viewDetail) .sechead p{font-size:11.5px}
+.sec{margin-top:24px;scroll-margin-top:150px}
+@media (min-width:900px){.sec{scroll-margin-top:120px}}
+.card,:is(#viewSimple,#viewDetail) .card{border-radius:var(--radius);box-shadow:var(--shadow)}
+
+/* 카드 머리/꼬리 구분선 톤 통일 */
+.us-head,.ov-head,.hot-head,.t3-nav{border-color:var(--line-2)}
+
+/* ---------- 4. 지수 카드 — 숫자를 주인공으로 ---------- */
+:is(#viewSimple,#viewDetail) .mk{padding:12px 14px 11px}
+:is(#viewSimple,#viewDetail) .mk-name{font-size:12px;font-weight:700;color:var(--ink-2)}
+:is(#viewSimple,#viewDetail) .mk-chg{font-size:12.5px;font-weight:800}
+:is(#viewSimple,#viewDetail) .mk-val{font-size:26px;font-weight:780;letter-spacing:-.035em;line-height:1.15}
+:is(#viewSimple,#viewDetail) .mk-flow{font-size:10.5px;color:var(--ink-2)}
+:is(#viewSimple,#viewDetail) .idx-tabs button{font-size:11.5px;min-height:30px;padding:5px 9px 8px}
+:is(#viewSimple,#viewDetail) .sess-meta{font-size:10.5px}
+:is(#viewSimple,#viewDetail) .seg{border-radius:12px}
+:is(#viewSimple,#viewDetail) .seg button{font-size:13px;min-height:36px}
+
+@media (min-width:900px){
+  :is(#viewSimple,#viewDetail) .mk-val{font-size:34px}
+  :is(#viewSimple,#viewDetail) .mk-name{font-size:12.5px}
+}
+
+/* ---------- 5. 복기 캘린더 — 폭이 넓어도 글자가 읽히게 ---------- */
+.rec-tab{min-height:34px;font-size:11.5px;border-radius:10px}
+/* 폰에서는 지금 폭 그대로, 데스크톱에서는 달력이 화면 끝까지 늘어나지 않게 820px */
+@media (min-width:1000px){
+  .rec-tabs{max-width:820px}
+  #recCal{max-width:820px}
+}
+.rec-nav{width:28px;height:28px;border-radius:8px}
+.rec-title{font-size:12.5px}
+.rec-unit button{font-size:10px;padding:5px 9px}
+.rec-cell{min-height:46px;border-radius:8px}
+.rec-cd{font-size:9.5px}
+.rec-cs{font-size:9px}
+.rec-cl,.rec-cd1{font-size:8px}
+.rec-note{font-size:9.5px}
+
+@media (min-width:900px){
+  .rec-dow span{font-size:10.5px}
+  .rec-grid,.rec-dow{gap:6px}
+  .rec-cell{min-height:58px;padding:6px 3px;border-radius:10px}
+  .rec-cd{font-size:11.5px}
+  .rec-cs{font-size:11px;line-height:1.3}
+  .rec-cl,.rec-cd1{font-size:9.5px}
+  .rec-day{padding:12px 14px;border-radius:12px}
+  .rec-day-h b{font-size:12.5px}
+  .rec-lead,.rec-d1i,.rec-mut{font-size:11px}
+}
+
+/* ---------- 6. 주도 섹터 점유율 ---------- */
+.dom-bar{height:28px;border-radius:8px}
+.dom-legend{font-size:10.5px;gap:4px 12px}
+.dom-leg-i em{font-size:9.5px}
+.dom-cards{gap:8px}
+
+/* ---------- 7. 섹터 카드 머리 — 색은 남기고 채도만 낮춘다 ---------- */
+.scard{border-radius:var(--radius)}
+.scard-head{padding:10px 12px 9px}
+.scard-head .cname{font-size:13.5px}
+.scard.a-violet .scard-head{background:linear-gradient(135deg,#5b21b6,#7c3aed)}
+.scard.a-rose .scard-head{background:linear-gradient(135deg,#881337,#e11d48)}
+.scard.a-teal .scard-head{background:linear-gradient(135deg,#0b5f58,#0d9488)}
+.scard.a-amber .scard-head{background:linear-gradient(135deg,#92400e,#d97706)}
+.scard.a-indigo .scard-head{background:linear-gradient(135deg,#312e81,#4f46e5)}
+.scard.a-slate .scard-head{background:linear-gradient(135deg,#293548,#4a5568)}
+.scard.a-red .scard-head{background:linear-gradient(135deg,#7f1d1d,#dc2626)}
+.scard.a-orange .scard-head{background:linear-gradient(135deg,#7c2d12,#ea580c)}
+.scard.a-emerald .scard-head{background:linear-gradient(135deg,#065f46,#059669)}
+.scard.a-blue .scard-head{background:linear-gradient(135deg,#1e3a8a,#2563eb)}
+.scard.a-cyan .scard-head{background:linear-gradient(135deg,#155e75,#0891b2)}
+.scard.a-purple .scard-head{background:linear-gradient(135deg,#4c1d95,#9333ea)}
+.scard.a-pink .scard-head{background:linear-gradient(135deg,#831843,#db2777)}
+.scard.a-crimson .scard-head{background:linear-gradient(135deg,#6a1111,#c81e1e)}
+
+/* ---------- 8. 리포트 — 미장 테마판 · 구간 리포트 ---------- */
+.us-title,.ov-title{font-size:13px}
+.us-asof,.ov-asof{font-size:10px}
+/* 시황·재료 본문 — 작은 회색 글에서 '읽히는 본문'으로 */
+.us-note{font-size:11.5px;line-height:1.7;color:var(--ink-2);font-weight:600;margin:8px 12px 0 15px}
+.ov-mt{font-size:12px}
+.ov-sum{font-size:11px;line-height:1.68}
+.ov-usnote,.ov-why,.ov-also{font-size:9.5px;line-height:1.55}
+.ov-src{font-size:9px}
+.ov-nm{font-size:11px}
+.ov-chg{font-size:10.5px}
+.ov-when,.ov-lab{font-size:9.5px}
+.us-ix{padding:6px 7px;border-radius:10px}
+.us-ix .k{font-size:9px}
+.us-ix .v{font-size:12.5px}
+.us-ix .d{font-size:10.5px}
+.us-lead{font-size:10px;padding:4px 8px}
+.us-tn{font-size:10px;letter-spacing:-.04em}
+.us-r{font-size:10.5px;padding:1.5px 0}
+.us-r b>em{font-size:8px}
+.us-tsub{font-size:8.5px}
+.us-tc{font-size:8px;padding:0 3px}
+.us-ta{font-size:10.5px}
+.us-th{gap:2px}
+.us-rk{font-size:7.5px}
+.us-grid{gap:7px}
+.us-tile{border-radius:11px}
+.us-note{font-size:10px;line-height:1.5}
+.rp-h1{font-size:21px;letter-spacing:-.04em}
+.rp-sub{font-size:11.5px;line-height:1.5;color:var(--mute)}
+@media (min-width:900px){
+  .rp-h1{font-size:26px}
+  .us-tn{font-size:11.5px}
+  .us-r{font-size:11.5px}
+  .us-tsub{font-size:9px}
+  .us-tc{font-size:9px}
+  .us-ta{font-size:11.5px}
+  .us-ix .v{font-size:14px}
+}
+
+/* ---------- 9. 진단 — 스트립·입력·칩 ---------- */
+.dx-head{gap:10px}
+.dx-title{font-size:16px}
+.dx-sub{font-size:10.5px}
+.dx-striphead{font-size:10.5px}
+.dx-strip{gap:6px}
+/* 값이 잘리지 않게 칸 너비를 글자에 맞춘다 — 넘치면 스트립이 옆으로 미끄러진다(원래 있던 스크롤) */
+.dx-ch{width:auto;min-width:82px;padding:6px 8px;border-radius:9px}
+.dx-ch .k{font-size:9px;letter-spacing:-.04em}
+.dx-ch .v{font-size:11px}
+.dx-ch .d{font-size:9.5px}
+.dx-ch .n{font-size:8px}
+.dx-inbox{gap:8px}
+.dx-field,.dx-go{height:40px}
+.dx-input{font-size:13px}
+.dx-go{font-size:12.5px;padding:0 14px;border-radius:11px}
+.dx-field{border-radius:11px}
+.dx-posb{min-height:32px;font-size:11.5px}
+.dx-scope{font-size:10.5px}
+/* 스트립이 좁은 폰에서 잘리지 않고 옆으로 미끄러지게(원래 규칙 유지 + 스냅) */
+.dx-strip{scroll-snap-type:x proximity;padding-bottom:8px}
+.dx-ch{scroll-snap-align:start}
+
+/* ---------- 10. 내 종목 — 상단 바와 같은 폭으로 ---------- */
+#viewPortfolio{max-width:760px;padding:14px 0 4px}
+@media (min-width:900px){#viewPortfolio{max-width:none}}
+/* 세션 스위처 — 데스크톱에서 화면 끝까지 늘어나지 않게 */
+@media (min-width:900px){
+  :is(#viewSimple,#viewDetail) .seg{display:inline-grid;grid-template-columns:repeat(3,minmax(146px,1fr))}
+}
+.pf-btn,.pf-tool{min-height:32px}
+.verbar{font-size:10.5px;color:var(--mute)}
+
+/* ---------- 11. 안내·모달·푸터 ---------- */
+.foot-links{font-size:11px}
+/* 어두운 테마에서 밝은 보라 배경 + 흰 글자는 안 읽힌다 — pf-primary 와 같은 규칙(진한 글자)으로 */
+html[data-theme="dark"] .calpop-day.sel,
+html[data-theme="dark"] #viewScanner .sc-lockgo,
+html[data-theme="dark"] .dx-callpos{color:#160f28;font-weight:900}
+#viewScanner .sc-lockgo,#viewScanner .sc-lockinput{height:40px;font-size:13px}
+#viewScanner .sc-locktitle{font-size:16px}
+#viewScanner .sc-lockdesc{font-size:11.5px}
+.pf-shotdlg{border-radius:16px}
+
 </style>
 </head>
 <body>
@@ -6336,7 +6646,10 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
         <button type="button" class="datearrow" id="datePrev" aria-label="이전 기록 날짜" title="이전 기록 날짜">‹</button>
         <button type="button" class="datechip" id="dateChip" aria-haspopup="dialog" aria-expanded="false"
                 aria-controls="calPop" title="날짜 선택 (달력)">
-          <span class="cal" aria-hidden="true">📅</span><span id="dateChipLabel">—</span><span class="caret" aria-hidden="true">▾</span>
+          <svg class="cal" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3.2" y="5" width="17.6" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.2 10h17.6"/>
+          </svg><span id="dateChipLabel">—</span><span class="caret" aria-hidden="true">▾</span>
         </button>
         <button type="button" class="datearrow" id="dateNext" aria-label="다음 기록 날짜" title="다음 기록 날짜">›</button>
       </div>
@@ -7261,7 +7574,7 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span>v1.49 · 2026.12.10<span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span><span id="verText">v1.51 · 2026.12.10</span><span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -26334,7 +26647,12 @@ const REPORT_DATA = [
      ====================================================================== */
   const NOTICE_CLOSED_KEY = "kr_notice_closed_v1";
   const NOTICE = { cur: null };
-  const DASH_VER = "v1.50";
+  const DASH_VER = "v1.51";
+  /* 하단 버전 표기는 DASH_VER 하나만 따른다(v1.51) — 예전에 v1.49 로 남아 어긋났다 */
+  try {
+    const _vt = document.getElementById("verText");
+    if (_vt) _vt.textContent = DASH_VER + " · 2026.12.10";
+  } catch (eV) { /* 무시 */ }
 
   function noticeFingerprint(n) {
     const t = String((n && n.text) || "");
