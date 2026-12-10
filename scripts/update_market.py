@@ -36,6 +36,15 @@
   (charts.stocks 는 [시,고,저,종] 4개 그대로 — 거래량은 charts.vols 에 종목코드별
    천주 단위 정수 배열로만 담는다. 조건식 스캔용 series 는 지금처럼 메모리에서만 쓴다)
 
+· v1.50 데이터 4종(2026-12-10):
+  (1) `krxAlerts` — 종목별 KRX 시장경보 단계·지정일·지정 전일 종가·거래정지 기준가(원).
+      리포트가 `krxAlerts.items[]`({code,name,stage,since,baseClose})를 직접 넣어 확인값을 남길 수 있고,
+      넣지 않으면 featuredStocks·watchlist·investorNews 문구의 단계 낱말로 자동 감지한다(이어 받기).
+  (2) `sectorTimeline` — 장중(09:00~15:35) 10분 간격 주도 섹터 점유율 스냅샷(화면 시간 칩).
+  (3) `watchlist[].flow`·`flowBadges` — 키움 세부 수급(투신·연기금·기관·외인) 순매수 배지.
+  (4) `hotFlow` — [0198] 실시간 인기 1~20위 ∩ 키움 세부 수급(교차 배지).
+  키움 표(kiwoom_flow·kiwoom_hot_rank)를 못 읽으면 (3)(4)는 키를 넣지 않는다 — 화면이 배지를 숨긴다.
+
 사용법
   python3 scripts/update_market.py            # 자동 (주말·휴장일·거래시간 판단)
   python3 scripts/update_market.py --force    # 수동 강제 갱신 (workflow_dispatch)
@@ -5006,6 +5015,335 @@ def watch_alerts(watchlist, prev_watchlist=None):
     return lines
 
 
+# ---------------------------------------------------------------- 🛡️ KRX 시장경보 (v1.50)
+# · 초보자용 표기: 단계(투자주의 → 경고예고 → 투자경고 → 투자위험 · 단기과열)와
+#   "다음 단계는 무엇인지"를 화면이 쉬운 말로 풀어 쓴다(문장은 index.html).
+# · **투자경고**는 지정 전일 종가 대비 2일간 +40%면 1일 매매거래정지라, 그 기준가를
+#   원 단위로 계산해 함께 싣는다(금액이 메인 · 남은 %는 화면이 현재가로 계산).
+# · 지정 전일 종가는 **확정 종가**만 쓴다 — 전일 항목의 allStocks(마감 시세)나 관찰 5선
+#   시세에서 그 종목의 종가를 찾고, 없으면 금액을 만들지 않는다(추정 금지).
+# · 수집원 두 갈래: ① 리포트가 넣어 둔 krxAlerts(사람 확인값 — 이어 받는다)
+#                  ② data.json 문구(featuredStocks·watchlist·investorNews)의 단계 낱말
+KRX_STAGES = ("투자주의", "경고예고", "투자경고", "투자위험", "단기과열")
+# 같은 종목에 두 낱말이 겹치면 더 센 단계를 쓴다(투자위험 > 투자경고 > 경고예고 > 단기과열 > 투자주의)
+KRX_STAGE_RANK = {"투자위험": 5, "투자경고": 4, "경고예고": 3, "단기과열": 2, "투자주의": 1}
+KRX_WARN_RATIO = 1.40       # 투자경고 → 지정 전일 종가 대비 2일간 +40% = 1일 매매거래정지
+KRX_TIMELINE_DAYS = 10      # 이어 받을 때 오래된 단계는 버린다(10일 지나면 해제된 것으로 본다)
+
+
+def krx_stage_of(*texts):
+    """문구들에서 KRX 시장경보 단계 낱말을 고른다 — 없으면 None.
+
+    · '투자경고'가 '투자주의'보다 세다. '경고예고'는 투자경고 **전** 단계다.
+    · 낱말이 붙어 있는 '투자주의환기'(DART 공시)는 시장경보 단계가 아니므로 뺀다.
+    """
+    best = None
+    for t in texts:
+        s = str(t or "")
+        if not s:
+            continue
+        s = s.replace("투자주의환기", " ")
+        for stage in KRX_STAGES:
+            if stage in s and (best is None or KRX_STAGE_RANK[stage] > KRX_STAGE_RANK[best]):
+                best = stage
+    return best
+
+
+def price_tick(price) -> int:
+    """KRX 호가단위 — 기준가를 원 단위로 딱 떨어뜨릴 때 쓴다."""
+    p = abs(float(price or 0))
+    if p < 2000:
+        return 1
+    if p < 5000:
+        return 5
+    if p < 20000:
+        return 10
+    if p < 50000:
+        return 50
+    if p < 200000:
+        return 100
+    if p < 500000:
+        return 500
+    return 1000
+
+
+def krx_stop_price(base_close):
+    """지정 전일 종가 → 투자경고 거래정지 기준가(원). 호가단위로 반올림."""
+    if not base_close or base_close <= 0:
+        return None
+    raw = float(base_close) * KRX_WARN_RATIO
+    tick = price_tick(raw)
+    return int(round(raw / tick) * tick)
+
+
+def _prev_close_map(prev_entry):
+    """전일 확정 종가 색인 — {코드: 종가, 이름: 종가}. allStocks 마감 시세 + 관찰 5선만."""
+    out = {}
+    if not isinstance(prev_entry, dict):
+        return out
+    for r in prev_entry.get("allStocks") or []:
+        if isinstance(r, list) and len(r) >= 4 and r[0] and r[3]:
+            try:
+                out[str(r[0])] = int(float(r[3]))
+                if r[1]:
+                    out.setdefault(str(r[1]), int(float(r[3])))
+            except (TypeError, ValueError):
+                continue
+    for w in prev_entry.get("watchlist") or []:
+        if not isinstance(w, dict):
+            continue
+        px = to_int(w.get("krxClose")) or to_int(w.get("price"))
+        if px:
+            if w.get("ticker"):
+                out.setdefault(str(w["ticker"]), px)
+            if w.get("name"):
+                out.setdefault(str(w["name"]), px)
+    return out
+
+
+def build_krx_alerts(entry, old_entry, prev_entry, now):
+    """data.json `krxAlerts` — 종목별 단계 · 지정일 · 지정 전일 종가 · 거래정지 기준가(원).
+
+    · 이어 받기: 오늘 항목(old_entry)에 이미 있던 값 → 어제 항목(prev_entry)의 값 순서.
+      지정일 기준 종가는 하루만 있으면 되므로, 5분 크론이 몇 번 돌아도 값이 흔들리지 않는다.
+    · 새로 붙이기: featuredStocks·watchlist·investorNews 문구에 단계 낱말이 있는 종목.
+      지정 전일 종가는 전일 allStocks 종가에서만 가져온다 — 없으면 baseClose·stopPrice 를 비운다.
+    """
+    prev_close = _prev_close_map(prev_entry)
+    items = {}
+
+    def key_of(code, name):
+        return str(code or name or "").strip()
+
+    def carry(src):
+        blk = (src or {}).get("krxAlerts")
+        for it in (blk or {}).get("items") or []:
+            if not isinstance(it, dict) or not (it.get("name") or it.get("code")):
+                continue
+            k = key_of(it.get("code"), it.get("name"))
+            if k and k not in items:
+                items[k] = dict(it)
+                items[k].pop("remainPct", None)      # 남은 %는 화면이 현재가로 계산한다
+
+    carry(old_entry)
+    carry(prev_entry)
+
+    def touch(code, name, stage, source):
+        if not name:
+            return
+        k = key_of(code, name)
+        cur = items.get(k) or {}
+        if KRX_STAGE_RANK.get(stage, 0) >= KRX_STAGE_RANK.get(cur.get("stage"), 0):
+            if not cur.get("stage"):
+                cur["since"] = now.strftime("%Y-%m-%d")      # 오늘 처음 본 단계 — 지정일로 적는다
+            cur["stage"] = stage
+        cur.setdefault("name", name)
+        if code and not cur.get("code"):
+            cur["code"] = str(code)
+        cur.setdefault("source", source)
+        if cur.get("baseClose") is None:
+            base = prev_close.get(str(code)) if code else None
+            base = base or prev_close.get(str(name))
+            if base:
+                cur["baseClose"] = int(base)
+                cur["baseDate"] = str((prev_entry or {}).get("date") or "")
+        items[k] = cur
+
+    for f in entry.get("featuredStocks") or []:
+        if isinstance(f, dict):
+            st = krx_stage_of(f.get("badge"), f.get("reason"), f.get("theme"))
+            if st:
+                touch(f.get("code"), f.get("name"), st, "특징주")
+    for w in entry.get("watchlist") or []:
+        if isinstance(w, dict):
+            tech = (w.get("technical") or {}).get("checkpoint")
+            st = krx_stage_of(w.get("badge"), w.get("why"), tech)
+            if st:
+                touch(w.get("ticker"), w.get("name"), st, "관찰 5선")
+    news = (entry.get("investorNews") or {}).get("stocks") or {}
+    for code, v in news.items():
+        if not isinstance(v, dict):
+            continue
+        st = krx_stage_of(" ".join(v.get("keywords") or []))
+        if st:
+            touch(code, v.get("name"), st, "종목 뉴스")
+
+    out_items = []
+    for it in items.values():
+        if not it.get("stage"):
+            continue
+        base = it.get("baseClose")
+        if it["stage"] == "투자경고" and base:
+            it["stopPrice"] = krx_stop_price(base)
+            it["stopPct"] = 40.0
+        out_items.append(it)
+    if not out_items:
+        return None
+    out_items.sort(key=lambda x: (-KRX_STAGE_RANK.get(x.get("stage"), 0), str(x.get("name") or "")))
+    #   · asOf 는 **날짜만** — 분 단위를 넣으면 시세가 그대로인 5분에도 data.json 이 바뀌어
+    #     야간·장전에 쓸데없는 커밋이 쌓인다(변경 없음 판정이 흔들린다).
+    return {"asOf": now.strftime("%Y-%m-%d"), "items": out_items}
+
+
+# ---------------------------------------------------------------- 🕒 주도테마 타임라인 (v1.50)
+# · 5분 크론이 장중(09:00~15:35)에 주도 섹터 점유율을 **10분 간격**으로 한 줄씩 남긴다.
+#   화면(심플·상세)은 그 줄들을 시간 칩으로 되감아 오전→오후 자금 이동을 한눈에 보여 준다.
+# · 섹터 묶음·점유율은 sectorDominance 실측값 그대로 — 새로 계산하는 숫자는 없다.
+TL_STEP_MIN = 10         # 스냅샷 간격(분)
+TL_MAX_STEPS = 42        # 09:00~15:30 을 10분 간격으로 ≈ 39줄
+TL_TOP = 4               # 한 시점에 남길 섹터 수(1~4위)
+TL_FROM_MIN = 9 * 60     # 장 시작 09:00 — 그 전에는 오늘 타임라인을 만들지 않는다
+TL_TO_MIN = 15 * 60 + 35  # 종가 단일가 종료 15:35 — 그 뒤에는 더 쌓지 않는다
+
+
+def sector_timeline_step(entry, now):
+    """지금 이 순간의 한 줄 — 주도 섹터 1~4위 점유율."""
+    dom = entry.get("sectorDominance") or {}
+    sectors = [s for s in (dom.get("sectors") or []) if isinstance(s, dict) and s.get("name")]
+    if not sectors:
+        return None
+    top = [{"name": s.get("name"), "share": s.get("share"), "chg": s.get("chg")}
+           for s in sectors[:TL_TOP]]
+    return {"hm": now.strftime("%H:%M"), "asOf": str(dom.get("asOf") or ""),
+            "top": top, "lead": top[0]["name"], "leadShare": top[0]["share"]}
+
+
+def accumulate_sector_timeline(entry, old_entry, now):
+    """오늘 타임라인에 이번 실행의 한 줄을 더한다(장중 밖·변화 없음이면 그대로).
+
+    · 장 시작 전(09:00 미만)·마감 뒤(15:35 초과)에는 줄을 더하지 않는다 — 남은 줄만 이어 쓴다
+    · 직전 줄과 1위 섹터·점유율이 같고 10분이 안 됐으면 건너뛴다(같은 그림을 쌓지 않는다)
+    """
+    old_blk = (old_entry or {}).get("sectorTimeline")
+    rows = list((old_blk or {}).get("items") or []) if isinstance(old_blk, dict) else []
+    rows = [r for r in rows if isinstance(r, dict) and r.get("hm")]
+
+    mins = now.hour * 60 + now.minute
+    if not (TL_FROM_MIN <= mins <= TL_TO_MIN):
+        return (old_blk if rows else None)
+
+    step = sector_timeline_step(entry, now)
+    if not step:
+        return (old_blk if rows else None)
+    last = rows[-1] if rows else None
+    if last:
+        try:
+            last_min = int(str(last.get("hm"))[:2]) * 60 + int(str(last.get("hm"))[3:5])
+        except (TypeError, ValueError):
+            last_min = None
+        same = (last.get("lead") == step["lead"] and last.get("leadShare") == step["leadShare"])
+        if last_min is not None and (mins - last_min) < TL_STEP_MIN and same:
+            return {"date": (old_blk or {}).get("date"), "items": rows}
+        if last_min is not None and (mins - last_min) <= 0:
+            return {"date": (old_blk or {}).get("date"), "items": rows}
+    rows.append(step)
+    rows = rows[-TL_MAX_STEPS:]
+    return {"date": now.strftime("%Y-%m-%d"), "items": rows}
+
+
+# ---------------------------------------------------------------- 📊 키움 세부 수급 (관찰 5선 · [0198])
+# · kiwoom_flow · kiwoom_hot_rank 는 고정 IP 서버(scripts/kiwoom_sync.py)가 5분마다 쌓는 표다.
+#   여기서는 **마지막 한 벌**만 service_role 키로 읽어, 화면 배지에 필요한 숫자만 data.json 에 싣는다.
+# · 금액 단위는 키움 원본 그대로 백만원 — 화면이 억원(÷100)으로 바꿔 적는다.
+FLOW_ATTRS = ("frgn", "orgn", "invtrt", "penfnd", "samo", "fnnc")
+
+
+def _sb_rows(query):
+    """PostgREST GET — 실패·키 없음은 빈 목록(이번 실행은 배지 없이 계속)."""
+    url, key = supabase_config()
+    if not key:
+        return []
+    try:
+        raw = _supabase_call(url + "/rest/v1/" + query, key)
+        rows = json.loads(raw or "[]")
+        return rows if isinstance(rows, list) else []
+    except Exception as exc:                      # noqa: BLE001 — 배지는 없어도 시세 갱신은 계속
+        log(f"  · 키움 수급 읽기 실패({type(exc).__name__}) — 이번 실행은 배지 없이 갑니다")
+        return []
+
+
+def fetch_kiwoom_flow():
+    """kiwoom_flow 마지막 스냅샷 → {코드: {name, dt, frgn, orgn, invtrt, penfnd, samo, fnnc}}."""
+    rows = _sb_rows("kiwoom_flow?select=trade_date,payload&order=as_of.desc&limit=1")
+    if not rows:
+        return {}
+    payload = (rows[0] or {}).get("payload") or {}
+    out = {}
+    for s in payload.get("stocks") or []:
+        if not isinstance(s, dict) or not s.get("code"):
+            continue
+        today = s.get("today") or {}
+        row = {k: today.get(k) for k in FLOW_ATTRS}
+        if all(v is None for v in row.values()):
+            continue
+        row["name"] = s.get("name")
+        row["dt"] = today.get("dt") or ""
+        out[str(s["code"])] = row
+    return out
+
+
+def flow_badges(flow) -> list:
+    """수급 배지 낱말 — 투신·연기금·기관·외인 순매수만(음수는 배지 없음)."""
+    if not isinstance(flow, dict):
+        return []
+    out = []
+    if (flow.get("invtrt") or 0) > 0:
+        out.append("투신+")
+    if (flow.get("penfnd") or 0) > 0:
+        out.append("연기금+")
+    if (flow.get("orgn") or 0) > 0:
+        out.append("기관+")
+    if (flow.get("frgn") or 0) > 0:
+        out.append("외인+")
+    return out
+
+
+def attach_watch_flow(watchlist, flows):
+    """관찰 5선 카드에 키움 세부 수급 배지용 숫자를 붙인다(없는 종목은 그대로)."""
+    if not flows:
+        return 0
+    n = 0
+    for w in watchlist or []:
+        if not isinstance(w, dict):
+            continue
+        code = str(w.get("ticker") or "")
+        f = flows.get(code)
+        if not f:
+            continue
+        w["flow"] = {k: f.get(k) for k in FLOW_ATTRS}
+        w["flowDt"] = f.get("dt") or ""
+        badges = flow_badges(f)
+        if badges:
+            w["flowBadges"] = badges
+            n += 1
+    return n
+
+
+def build_hot_flow(flows):
+    """[0198] 실시간 인기 1~20위 ∩ 키움 세부 수급 — 교차 배지용 {코드: 수급}.
+
+    · 조회 순위는 kiwoom_hot_rank 마지막 한 벌(공개 카드와 같은 값).
+    · 순위에 오른 종목 중 키움 수급이 수집된 것만 싣는다(수집 대상은 5분 크론이 정한다).
+    """
+    rows = _sb_rows("kiwoom_hot_rank?select=trade_date,tm,payload&order=as_of.desc&limit=1")
+    if not rows or not flows:
+        return None
+    row = rows[0] or {}
+    payload = row.get("payload") or {}
+    items = {}
+    for it in (payload.get("items") or [])[:20]:
+        code = str((it or {}).get("code") or "")
+        f = flows.get(code)
+        if not code or not f:
+            continue
+        items[code] = {k: f.get(k) for k in FLOW_ATTRS}
+    if not items:
+        return None
+    return {"dt": str(row.get("trade_date") or payload.get("dt") or ""),
+            "tm": str(row.get("tm") or payload.get("tm") or ""),
+            "items": items}
+
+
 # ---------------------------------------------------------------- 수급 순환
 ROT_WINDOW = 40          # 순환 후보 판정에 쓰는 거래대금 상위 범위
 ROT_MAX_STOCKS = 3       # 섹터 카드에 보여줄 종목 수
@@ -6010,6 +6348,13 @@ def main(argv):
     prev_entry = next((d for d in old_data if str(d.get("date")) < date_str), None)
 
     # 4) 관찰 5선 대상: 기존 항목의 티커 유지, 없으면 거래대금 상위
+    #    · v1.50 — 키움 세부 수급(투신·연기금 실수급 순매수)이 확인된 후보에 가산점을 준다.
+    #      자동으로 5선을 새로 짜는 날(관찰 5선이 비었거나 장 시작 직후) 순서가
+    #      '거래대금만 큰 개인 추격주'가 아니라 '돈이 실제로 들어온 종목' 쪽으로 기운다.
+    flow_started = time.time()
+    kflow = fetch_kiwoom_flow()
+    if kflow:
+        log(f"  · 키움 세부 수급 {len(kflow)}종목 읽기 ({time.time() - flow_started:.1f}초)")
     targets = []
     if old_entry and old_entry.get("watchlist"):
         for w in old_entry["watchlist"]:
@@ -6017,9 +6362,13 @@ def main(argv):
                 targets.append((w["ticker"], w.get("name"), w.get("rank")))
     if len(targets) < 5:
         known = {t[0] for t in targets}
-        for s in value_sorted:
-            if s.get("itemCode") in known:
-                continue
+        cand = [s for s in value_sorted if s.get("itemCode") not in known]
+        if kflow:
+            def _flow_bonus(s):
+                f = kflow.get(str(s.get("itemCode"))) or {}
+                return 1.15 if ((f.get("invtrt") or 0) > 0 or (f.get("penfnd") or 0) > 0) else 1.0
+            cand = sorted(cand, key=lambda s: -(to_int(s.get("accumulatedTradingValueRaw")) or 0) * _flow_bonus(s))
+        for s in cand:
             targets.append((s["itemCode"], s.get("stockName"), len(targets) + 1))
             if len(targets) >= 5:
                 break
@@ -6134,6 +6483,31 @@ def main(argv):
     entry.pop("_industry_metric", None)
     entry.pop("_value_ranks", None)
     entry["updatedAt"] = now.isoformat(timespec="seconds")
+
+    # 6-0) v1.50 — 관찰 5선 키움 세부 수급 배지 · KRX 시장경보 · 주도테마 타임라인 · [0198] 교차 배지
+    #      · 모두 '이어 받기 → 새 값 덧붙이기' 구조라 5분 크론이 여러 번 돌아도 값이 흔들리지 않는다
+    #      · 수급·경보 원본이 없으면(NEXT) 키 자체를 넣지 않는다 — 화면이 카드째 숨긴다
+    n_flow = attach_watch_flow(entry.get("watchlist"), kflow)
+    krx_alerts = build_krx_alerts(entry, old_entry, prev_entry, now)
+    if krx_alerts:
+        entry["krxAlerts"] = krx_alerts
+    else:
+        entry.pop("krxAlerts", None)
+    timeline = accumulate_sector_timeline(entry, old_entry, now)
+    if timeline and timeline.get("items"):
+        entry["sectorTimeline"] = timeline
+    else:
+        entry.pop("sectorTimeline", None)
+    hot_flow = build_hot_flow(kflow)
+    if hot_flow:
+        entry["hotFlow"] = hot_flow
+    else:
+        entry.pop("hotFlow", None)
+    if n_flow or krx_alerts or timeline or hot_flow:
+        log(f"    v1.50 배지 — 관찰 5선 수급 {n_flow}종목 · KRX 경보 "
+            f"{len((krx_alerts or {}).get('items') or [])}종목 · 타임라인 "
+            f"{len((timeline or {}).get('items') or [])}줄 · [0198] 수급 "
+            f"{len((hot_flow or {}).get('items') or {})}종목")
 
     # 관찰 5선 수급 급변 감지 — data.json 은 그대로 두고 경고 로그만 남긴다.
     # (접은 30분 피클 점검 대신 5분 크론이 장중 관찰 5선 이탈을 알려 주는 자리)

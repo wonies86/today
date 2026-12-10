@@ -3460,8 +3460,8 @@
   /* =======================================================================
      📊 쿠폰별 사용 추이 — Supabase admin_coupon_usage(p_admin_pw_hash, p_code, p_days)
      · 발급 목록 카드의 📊 추이(또는 카드 본문)을 누르면 그 쿠폰만의 접속 기록을 팝업으로 본다
-     · 앱 방문은 기기 구분이 쿠폰 코드라서 이 쿠폰으로 셀 수 있다
-       (웹 방문은 익명 UUID 라 쿠폰별로 나뉘지 않는다 — 팝업 아래에 적어 둔다)
+     · v1.50 — index.html 이 **웹에서 넣은 쿠폰도 그 쿠폰 코드를 기기 구분으로** 남긴다
+       (예전에는 웹이 익명 UUID 라 이 팝업이 앱 방문만 셈했다) → 전체 추이와 같은 기준
      ======================================================================= */
   var CUD = { code: null, busy: false, seq: 0 };
 
@@ -3520,7 +3520,7 @@
       cpCouponStat("마지막 접속", last || "기록 없음", last ? "KST" : "아직 없음") +
       '</div>';
     if (!visits) {
-      html += '<p class="cp-usage-msg cp-usage-foot">이 쿠폰으로는 아직 접속 기록이 없습니다 — 앱에서 이 쿠폰을 등록하고 접속하면 여기에 쌓입니다.</p>';
+      html += '<p class="cp-usage-msg cp-usage-foot">이 쿠폰으로는 아직 접속 기록이 없습니다 — 앱이나 웹에서 이 쿠폰을 등록하고 접속하면 여기에 쌓입니다.</p>';
     } else {
       var list = cpUsageDays(14);
       html += '<p class="cp-usub"><b>일별 접속</b> 최근 14일</p>' + cpCouponChart(res.daily) +
@@ -3529,7 +3529,7 @@
       html += '<p class="cp-usub"><b>많이 본 화면</b> 이 쿠폰 기준</p>' +
         cpUsageTabs(res.tabs, "이 쿠폰으로 열어 본 화면 기록이 없습니다.");
     }
-    html += '<p class="cp-udlgfine">앱에서 이 쿠폰으로 접속한 기록만 셉니다 — 웹 방문은 기기 구분이 없어 쿠폰별로 나뉘지 않습니다 · KST 기준</p>';
+    html += '<p class="cp-udlgfine">이 쿠폰 코드로 접속한 기록을 셈합니다 — 앱과 웹에서 같은 코드를 넣으면 함께 잡힙니다 · KST 기준</p>';
     box.innerHTML = html;
   }
 

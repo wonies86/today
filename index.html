@@ -145,6 +145,19 @@
          (3) 내 종목 캡처 등록 — 영문+한글 이름 오인식(`ㄴ씨엔에스`)을 전 종목 마스터(2,777) 한글 꼬리로
              교정, 2장 줄 맞춤 실패 시 행 순서(1행↔1행) 폴백(`순서 맞춤` 태그), 키움 토스트·계산기 문구 제외.
          (4) 12/10 `todayEvents` 에서 공모청약 2건 제거(7→5건) — 앞으로 일정에 공모청약은 넣지 않는다.
+       · 2026-12-10 v1.50 — KRX 초보자 경보 · 키움 수급 배지 · 주도테마 타임라인 · 쿠폰 추이 정합성.
+         (1) `🛡️ KRX 시장경보` — 진단 카드·종목 팝업에 단계(투자주의·경고예고·투자경고·투자위험·단기과열)와
+             '다음 단계는 무엇인지'를 쉬운 말로 적고, **투자경고**는 지정 전일 종가 × 1.40 =
+             `1일 거래정지 기준가`를 **금액(원) 크게 + 현주가 대비 남은 % 보조**로 보여 준다
+             (`28,750원 도달 시 1일 거래정지 (+48.7% 남음)`). 기준가 기록이 없으면 금액을 만들지 않는다.
+         (2) 관찰 5선 카드에 키움 세부 수급 배지(`투신+`·`연기금+`·`기관+`·`외인+`) — 5분 크론이 자동 5선을
+             새로 짜는 날 투신·연기금 순매수 후보에 가산점(×1.15)을 줘 순서도 돈이 들어온 쪽으로 기운다.
+         (3) `🏆 실시간 인기 종목`([0198]) 1~20위 중 키움 수급이 확인된 종목에 같은 교차 배지를 붙인다.
+         (4) `🕒 주도테마 타임라인` — 5분 크론이 장중 10분 간격으로 주도 섹터 점유율을 남긴 `sectorTimeline` 을
+             시간 칩으로 되감고, 그 순간 1~4위 점유율 막대·직전 대비 증감(%p)·시간별 열지도·1위 바통터치를 그린다.
+             심플·상세 같은 카드, 기록이 없으면 카드째 숨김.
+         (5) 관리자 쿠폰 추이 정합성 — 웹에서 넣은 쿠폰도 그 **쿠폰 코드를 기기 구분으로** 기록해
+             `📊 추이`·`📊 쿠폰 추이`가 앱·웹 같은 기준으로 세고, 쿠폰 인증 직후 기기 ID 캐시를 비운다.
          (2026-11-28 숨은 탭 · 2026-11-29 쿠폰별 권한 · 2026-12-05 진단 신설·스레드 관리자 전용 · 진단 전체 공개 · 진단 노출 스위치) */
     var allowSc = false, allowTh = false, allowDg = true, appP = null;
     var admOn = false;
@@ -6219,6 +6232,85 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   .fb-msg{margin:8px 0 0;font-size:10px;font-weight:750;line-height:1.5;color:var(--green);text-align:center}
   .fb-msg[hidden]{display:none}
   .fb-msg.err{color:var(--rose)}
+
+  /* ==========================================================================
+     v1.50 — 🛡️ KRX 시장경보(초보자용) · 🕒 주도테마 타임라인 · 수급 배지
+     · 경보: 단계 칩 + 다음 단계 설명 + 거래정지 기준 금액(원)을 크게
+     · 타임라인: 시간 칩(가로 스크롤) + 그 순간 점유율 막대 + 시간별 열지도(자금 이동)
+     · 배지: 관찰 5선·[0198] 카드의 투신+·연기금+·기관+·외인+
+     ========================================================================== */
+  .krxw{margin:9px 0 0;padding:10px 11px;border:1px solid var(--amber);border-radius:13px;
+    background:var(--amber-soft);display:flex;flex-direction:column;gap:6px}
+  .krxw[data-tone="down"]{border-color:var(--rose);background:var(--rose-soft)}
+  .krxw[data-tone="slate"]{border-color:var(--line-3);background:var(--slate-soft)}
+  .krxw-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .krxw-h b{font-size:11px;font-weight:900;letter-spacing:-.02em;color:var(--ink)}
+  .krxw-st{font-size:9.5px;font-weight:900;letter-spacing:-.02em;padding:2px 7px;border-radius:999px;
+    color:#fff;background:var(--amber)}
+  .krxw-st[data-tone="down"]{background:var(--rose)}
+  .krxw-st[data-tone="slate"]{background:var(--slate)}
+  .krxw-src{margin-left:auto;font-size:8.5px;font-weight:750;color:var(--mute)}
+  .krxw-next{margin:0;font-size:10.5px;font-weight:700;line-height:1.6;color:var(--ink-2);word-break:keep-all}
+  .krxw-next b{font-weight:900;color:var(--ink)}
+  .krxw-ladder{display:flex;gap:3px;align-items:center}
+  .krxw-ladder i{flex:1 1 0;height:4px;border-radius:2px;background:var(--line-3)}
+  .krxw-ladder i.on{background:var(--amber)}
+  .krxw-ladder i.on[data-tone="down"]{background:var(--rose)}
+  .krxw-price{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-top:1px}
+  .krxw-price .k{font-size:9px;font-weight:850;color:var(--ink-2)}
+  .krxw-price .v{font-size:19px;font-weight:900;letter-spacing:-.03em;color:var(--rose);
+    font-variant-numeric:tabular-nums}
+  .krxw-price .v em{font-style:normal;font-size:10px;font-weight:850;margin-left:2px;color:var(--ink-2)}
+  .krxw-price .r{font-size:10px;font-weight:900;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .krxw-note{margin:0;font-size:9px;font-weight:650;line-height:1.5;color:var(--mute);word-break:keep-all}
+
+  .tl{margin:10px 0 4px;padding:11px 12px 12px}
+  .tl-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px}
+  .tl-title{margin:0;font-size:12.5px;font-weight:850;letter-spacing:-.02em;color:var(--ink)}
+  .tl-meta{margin-left:auto;font-size:9px;font-weight:750;color:var(--mute);font-variant-numeric:tabular-nums}
+  .tl-steps{display:flex;gap:5px;overflow-x:auto;padding-bottom:3px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .tl-steps::-webkit-scrollbar{display:none}
+  .tl-step{appearance:none;flex:0 0 auto;padding:4px 7px;border:1px solid var(--line-3);border-radius:999px;
+    background:var(--card);color:var(--ink-2);font-family:inherit;font-size:10px;font-weight:850;
+    letter-spacing:-.01em;line-height:1.25;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
+  .tl-step b{display:block;font-size:10px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+  .tl-step span{display:block;font-size:8px;font-weight:750;color:var(--mute)}
+  .tl-step[aria-selected="true"]{border-color:var(--violet);background:var(--violet-soft);
+    box-shadow:0 0 0 2px rgba(167,139,250,.14)}
+  .tl-step[aria-selected="true"] b{color:var(--violet)}
+  .tl-now{margin-top:8px}
+  .tl-lead{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:0 0 6px;font-size:10.5px;
+    font-weight:750;color:var(--ink-2);line-height:1.5}
+  .tl-lead b{font-size:13px;font-weight:900;color:var(--ink);letter-spacing:-.02em}
+  .tl-lead em{font-style:normal;font-size:11px;font-weight:900;color:var(--violet);font-variant-numeric:tabular-nums}
+  .tl-bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--line-2)}
+  .tl-bar i{display:block;height:100%}
+  .tl-rows{display:flex;flex-direction:column;gap:3px;margin-top:6px}
+  .tl-row{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:750;color:var(--ink-2)}
+  .tl-row .dot{flex:0 0 7px;height:7px;border-radius:3px}
+  .tl-row .n{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tl-row .s{font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+  .tl-row .d{width:56px;text-align:right;font-weight:850;font-variant-numeric:tabular-nums}
+  .tl-move{margin:7px 0 0;font-size:9.5px;font-weight:700;line-height:1.6;color:var(--ink-2);word-break:keep-all}
+  .tl-move b{font-weight:900;color:var(--ink)}
+  .tl-heat{margin-top:8px;display:flex;flex-direction:column;gap:3px}
+  .tl-heat-h{display:flex;justify-content:space-between;font-size:8px;font-weight:750;color:var(--mute);
+    font-variant-numeric:tabular-nums}
+  .tl-heat-row{display:flex;align-items:center;gap:5px}
+  .tl-heat-row .n{flex:0 0 52px;font-size:8.5px;font-weight:850;color:var(--ink-2);overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap}
+  .tl-heat-row .cells{flex:1 1 auto;display:flex;gap:1px;align-items:flex-end;height:14px}
+  .tl-heat-row .cells i{flex:1 1 0;min-width:1px;border-radius:1px;background:var(--line-2)}
+  .tl-foot{margin:7px 0 0;font-size:8.5px;font-weight:650;line-height:1.5;color:var(--mute);word-break:keep-all}
+
+  .wf{display:inline-flex;align-items:center;gap:2px;margin-left:3px;padding:1px 5px;border-radius:999px;
+    font-size:8px;font-weight:900;letter-spacing:-.01em;line-height:1.5;white-space:nowrap;
+    color:var(--teal);background:var(--teal-soft);border:1px solid rgba(15,118,110,.22)}
+  .wf[data-k="기관+"]{color:var(--violet);background:var(--violet-soft);border-color:rgba(109,40,217,.22)}
+  .wf[data-k="외인+"]{color:var(--down);background:var(--down-soft);border-color:rgba(37,99,235,.22)}
+  .hf-fl{display:inline-flex;gap:2px;margin-left:2px}
+  .hf-fl .wf{margin-left:0;font-size:7px;padding:0 3px;letter-spacing:-.03em;font-style:normal}
+  #viewSimple .hb-wrap{display:flex;align-items:center;min-width:0;max-width:100%;justify-self:start;overflow:hidden}
 </style>
 </head>
 <body>
@@ -6655,6 +6747,19 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
         <p class="dom-foot" id="pmFoot"></p>
       </section>
       </div>
+
+      <!-- 🕒 주도테마 타임라인 (v1.50) — data.json `sectorTimeline`(5분 크론이 10분 간격으로 남긴 줄)
+           · 시간 칩을 누르면 그 순간의 1~4위 섹터 점유율과 직전 시점 대비 증감을 보여 준다 -->
+      <section class="tl card" id="tlBox" aria-labelledby="tlxTitle" hidden>
+        <div class="tl-head">
+          <h2 class="tl-title" id="tlxTitle">🕒 주도테마 타임라인</h2>
+          <span class="tl-meta" id="tlxMeta"></span>
+        </div>
+        <div class="tl-steps" id="tlxSteps" role="tablist" aria-label="시간대 선택"></div>
+        <div class="tl-now" id="tlxNow"></div>
+        <p class="tl-move" id="tlxMove" hidden></p>
+        <p class="tl-foot" id="tlxFoot"></p>
+      </section>
 
       <!-- ======================= 📊 주도테마·주도주 (심플 전용) =======================
            2026-12-09 — `테마바통` 수급 이동 1줄(#domShift, 심플에서는 CSS로 숨김)을 대신하는 압축 카드.
@@ -11119,6 +11224,7 @@ const REPORT_DATA = [
         '<span class="rk">' + (i + 1) + "</span>" +
         '<span class="wr-main">' +
           '<span class="wr-top"><span class="wr-name">' + esc(w.name) + "</span>" +
+            flowTagHTML(w) +
             (inline ? stb : "") +
             (pat ? patBadge(pat, "wr-pat") : "") +
             '<span class="wr-price">' + esc(q.price) + "</span>" +
@@ -11139,6 +11245,26 @@ const REPORT_DATA = [
       /* 🛡️ 1줄 안전장치 — ⚠️ 추격주의 · 지지/이탈(-3%) (2026-12-03) */
       irBarHTML(report, w, { cls: "wr-risk" }) +
     "</li>";
+  }
+
+  /* 🧩 관찰 5선 수급 배지 — [0198] 교차 배지와 같은 .wf 칩 (v1.50)
+     · data.json watchlist[].flowBadges/flow (update_market.py 가 키움 세부 수급으로 붙인다)
+     · 금액은 백만원 ÷ 100 = 억원 — 툴팁에 실수급 금액을 그대로 적는다 */
+  function flowTagHTML(w) {
+    const badges = (w && w.flowBadges) || [];
+    if (!badges.length) return "";
+    const f = (w && w.flow) || {};
+    const key = { "투신+": "invtrt", "연기금+": "penfnd", "기관+": "orgn", "외인+": "frgn" };
+    const bits = badges.map((b) => {
+      const v = Number(f[key[b]]);
+      if (!isFinite(v) || v <= 0) return b;
+      const eok = v / 100;
+      return b.replace("+", "") + " +" + (eok >= 10 ? Math.round(eok) : eok.toFixed(1)) + "억";
+    });
+    const title = "키움 세부 수급 순매수 · " + bits.join(" · ") +
+      (w.flowDt ? " (" + String(w.flowDt).replace(/^2026/, "").replace(/(\d{2})(\d{2})/, "$1/$2") + " 기준)" : "");
+    return '<span class="hf-fl wr-flow" title="' + esc(title) + '" aria-label="' + esc(title) + '">' +
+      badges.slice(0, 2).map((b) => '<i class="wf" data-k="' + esc(b) + '">' + esc(b) + "</i>").join("") + "</span>";
   }
 
   function paintWatchList(sel, report) {
@@ -12006,7 +12132,9 @@ const REPORT_DATA = [
   }
 
   function taTextHTML(w, report, pack) {
-    return w.hasManual ? taManualTextHTML(w, report, pack) : taAutoTextHTML(w, report, pack);
+    const body = w.hasManual ? taManualTextHTML(w, report, pack) : taAutoTextHTML(w, report, pack);
+    /* 🛡️ KRX 시장경보가 있는 종목은 팝업 맨 위에 먼저 — 매수 전에 보이는 자리 (v1.50) */
+    return krxBlockHTML(report, w.name, w.ticker, w.price) + body;
   }
 
   /* ---- 관찰 5선: 손으로 쓴 분석 (기존 화면 그대로) ---- */
@@ -12245,6 +12373,95 @@ const REPORT_DATA = [
       fetchFlowDetail(code).then((d) => { if (d) paintFlowDetail(code, d); });
     });
   }
+
+  /* ---------------- 🛡️ KRX 시장경보 — 초보자용 단계·거래정지 기준 금액(원) (v1.50) --------------
+     · data.json `krxAlerts`(update_market.py 가 만들고 리포트가 확인값을 더한다)만 읽는다.
+       없는 종목은 블록을 그리지 않는다 — 경고가 없는 게 아니라 '기록이 없다'일 뿐이므로 추정해 붙이지 않는다.
+     · 투자경고 = 지정 전일 종가 대비 **2일간 +40%**면 1일 매매거래정지다. 기준가는 원 단위(금액)를
+       크게, 현주가 대비 남은 %를 보조로 적는다 — 초보자가 % 계산 없이 바로 판단하게.
+     · 기준 종가가 기록에 없으면 금액을 만들지 않고 "계산하지 못했습니다"라고 적는다. */
+  const KRX_LADDER = ["투자주의", "경고예고", "투자경고", "투자위험"];
+  const KRX_SAY = {
+    "투자주의": { tone: "slate", next: "급등·이상 징후를 시장이 지켜보는 첫 단계입니다. 아직 거래 제한은 없지만, 여기서 더 오르면 다음 단계로 올라갑니다." },
+    "경고예고": { tone: "amber", next: "투자경고 바로 앞 단계입니다. 지정되면 <b>2일간 +40%</b> 오를 때 1일 거래정지 기준이 걸립니다." },
+    "투자경고": { tone: "amber", next: "지정 전일 종가보다 <b>2일간 40%</b> 오르면 <b>1일 매매거래정지</b>입니다. 아래 기준가를 넘기면 그날은 사고팔 수 없습니다." },
+    "투자위험": { tone: "down", next: "투자경고를 넘긴 마지막 단계입니다 — 1일 거래정지·신용 거래 제한이 붙을 수 있어 신규 매수는 피하는 자리입니다." },
+    "단기과열": { tone: "amber", next: "단기 급등으로 <b>3일 연속 단일가매매</b> 같은 제한이 붙는 단계입니다. 체결이 띄엄띄엄해져 변동성이 커집니다." }
+  };
+
+  /* 리포트 → 이 종목의 경보 기록. 코드·이름 어느 쪽으로도 찾고, 없으면 null */
+  function krxInfoOf(report, name, code) {
+    const items = ((report && report.krxAlerts) || {}).items || [];
+    const nm = String(name || "");
+    const cd = String(code || "");
+    let hit = null;
+    items.forEach((it) => {
+      if (hit || !it) return;
+      if ((cd && String(it.code || "") === cd) || (nm && String(it.name || "") === nm)) hit = it;
+    });
+    if (!hit) return null;
+    const stage = String(hit.stage || "");
+    const say = KRX_SAY[stage] || KRX_SAY["투자주의"];
+    const base = Number(hit.baseClose) || null;
+    const stop = Number(hit.stopPrice) || null;
+    const px = Number(String(hit.price != null ? hit.price : "").replace(/[^0-9.]/g, "")) || null;
+    return { stage: stage, say: say, base: base, stop: stop, baseDate: hit.baseDate || "",
+      since: hit.since || "", source: hit.source || "", price: px };
+  }
+
+  /* 단계 → 사다리 깊이(0~4). 단기과열은 사다리 밖(별도 제한)이라 0 */
+  function krxDepth(stage) {
+    const i = KRX_LADDER.indexOf(String(stage || ""));
+    return i < 0 ? 0 : i + 1;
+  }
+
+  function krxWon(v) { return Number(v).toLocaleString("ko-KR"); }
+
+  /* 경보 블록 — 값이 없으면 ""(카드 자체를 그리지 않는다) */
+  function krxBlockHTML(report, name, code, price) {
+    const j = krxInfoOf(report, name, code);
+    if (!j || !j.stage) return "";
+    const tone = j.say.tone;
+    const px = Number(String(price == null ? "" : price).replace(/[^0-9.]/g, "")) || null;
+    const depth = krxDepth(j.stage);
+    const ladder = depth ? '<div class="krxw-ladder" aria-hidden="true">' +
+      KRX_LADDER.map((s, i) => '<i class="' + (i < depth ? " on" : "") + '" data-tone="' + tone +
+        '" title="' + esc(s) + '"></i>').join("") + '</div>' : "";
+    /* 투자경고인데 기준 종가가 없으면 '아래 기준가를 넘기면' 문장을 쓰지 않는다(없는 금액을 가리키면 안 된다) */
+    let nextTxt = j.say.next;
+    if (j.stage === "투자경고" && !j.stop) {
+      nextTxt = "지정 전일 종가보다 <b>2일간 40%</b> 오르면 <b>1일 매매거래정지</b>입니다. " +
+        "지금은 지정 전일 종가 기록이 없어 넘으면 정지되는 금액을 계산하지 못했습니다.";
+    }
+
+    /* 거래정지 기준가 — 금액 메인 · 남은 % 보조 (투자경고만 계산된다) */
+    let priceRow = "";
+    let note = "";
+    if (j.stage === "투자경고" && j.stop) {
+      const remain = (px && px > 0) ? (j.stop / px - 1) * 100 : null;
+      priceRow = '<div class="krxw-price"><span class="k">1일 거래정지 기준가</span>' +
+        '<span class="v">' + krxWon(j.stop) + '원<em>도달 시</em></span>' +
+        (remain == null ? "" : '<span class="r">' + (remain > 0 ? "+" : "") + remain.toFixed(1) + "% 남음</span>") +
+        "</div>";
+      note = j.base
+        ? "지정 전일 종가(" + String(j.baseDate || "").replace(/-/g, ".").slice(5) + ") " + krxWon(j.base) +
+          "원 × 1.40 = " + krxWon(j.stop) + "원 · 2일간 +40% 기준"
+        : "지정 전일 종가 기록이 없어 기준가를 계산하지 못했습니다.";
+      if (px && px >= j.stop) note = "현재가가 이미 기준가 위입니다 — 오늘 1일 거래정지 대상으로 보입니다.";
+    }
+
+    return '<div class="krxw" data-tone="' + tone + '" role="note" aria-label="KRX 시장경보 ' + esc(j.stage) + '">' +
+      '<div class="krxw-h"><b>🛡️ KRX 시장경보</b>' +
+        '<span class="krxw-st" data-tone="' + tone + '">' + esc(j.stage) + '</span>' +
+        (j.since ? '<span class="krxw-src">' + esc(String(j.since).replace(/-/g, ".")) + " 지정" + (j.source ? " · " + esc(j.source) : "") + '</span>' : "") +
+      '</div>' +
+      '<div class="krxw-ladder" aria-hidden="true">' + ladder + '</div>' +
+      '<p class="krxw-next">' + nextTxt + '</p>' + priceRow +
+      (note ? '<p class="krxw-note">' + note + '</p>' : "") +
+    '</div>';
+  }
+  /* 진단 탭(IIFE)도 같은 블록을 쓴다 — 화면마다 문구가 갈리지 않게 한 곳에 둔다 */
+  window.__krxBlockHTML = krxBlockHTML;
 
   function taChecksHTML(w, report) {
     if (!report) return "";
@@ -14156,6 +14373,7 @@ const REPORT_DATA = [
     if (/^TRIAL-/i.test(storeGet(WEB_CODE_KEY))) storeSet(WEB_TRIAL_KEY, "1");
     storeSet(WEB_CODE_KEY, "");
     storeSet(WEB_EXP_KEY, "");
+    usageDeviceReset();           /* 쿠폰을 잃었 — 다음 방문은 익명 기기로 남긴다(v1.50) */
     document.documentElement.setAttribute("data-trial-lock", "on");
     if (TRIAL_GATE_MODES.indexOf(dashMode) >= 0) setMode("report");
     paintCoupon();
@@ -15456,6 +15674,171 @@ const REPORT_DATA = [
       }
     }
     domLiveTick(report);
+  }
+
+  /* ============================================================
+     🕒 주도테마 타임라인 — data.json `sectorTimeline` (v1.50)
+     ------------------------------------------------------------
+     · scripts/update_market.py 5분 크론이 장중(09:00~15:35)에 주도 섹터 점유율을
+       10분 간격으로 한 줄씩 남긴다 — 그 줄들을 시간 칩으로 되감아 본다.
+     · 숫자는 전부 실측(sectorDominance 그대로) — 새로 계산하거나 추정하지 않는다.
+     · 오늘 기록이 1줄도 없으면(휴장·장전·과거 날짜) 카드를 통째로 숨긴다.
+     · 심플·상세가 같은 카드(#tlBox)를 쓰고, 보이는 뷰의 자리로 옮겨 그린다.
+     ============================================================ */
+  const TLP = { idx: -1, report: null, dated: "" };
+
+  function tlPlace() {
+    const box = $("#tlBox");
+    if (!box) return;
+    const simple = $("#viewSimple");
+    const wantSimple = !!(simple && !simple.hidden);
+    /* 점유율 블록(#domBox) 바로 **뒤**에 — domPlace 가 #domBox 를 host 끝으로 옮기므로 그 형제 자리에 둔다 */
+    const anchor = wantSimple ? $("#domHostSimple") : $("#domHostDetail");
+    if (!anchor || !anchor.parentNode) return;
+    if (box.parentNode !== anchor.parentNode || box.previousElementSibling !== anchor) {
+      anchor.parentNode.insertBefore(box, anchor.nextSibling);
+    }
+  }
+
+  function tlRowsOf(report) {
+    const items = ((report && report.sectorTimeline) || {}).items || [];
+    const rows = items.filter((r) => r && r.hm && Array.isArray(r.top) && r.top.length)
+      .map((r) => ({ hm: String(r.hm), asOf: String(r.asOf || ""), top: r.top }));
+    rows.sort((a, b) => (a.hm < b.hm ? -1 : a.hm > b.hm ? 1 : 0));
+    return rows;
+  }
+
+  /* 한 시점의 섹터 줄 — 직전 시점 대비 증감(%p)을 함께 */
+  function tlNowHTML(rows, i) {
+    const cur = rows[i];
+    const prev = i > 0 ? rows[i - 1] : null;
+    const total = cur.top.reduce((a, b) => a + (Number(b.share) || 0), 0) || 1;
+    const lead = cur.top[0];
+    const bar = cur.top.map((s, k) =>
+      '<i style="width:' + ((Number(s.share) || 0) / total * 100).toFixed(1) + '%;background:' +
+      DOM_TONES[Math.min(k, DOM_TONES.length - 1)] + '"></i>').join("");
+    const rowsHTML = cur.top.map((s, k) => {
+      const before = prev ? (prev.top.find((x) => x.name === s.name) || {}).share : null;
+      const dl = (before == null || isNaN(Number(before))) ? null : (Number(s.share) - Number(before));
+      const dTxt = dl == null ? "" : (dl > 0 ? "+" : "") + dl.toFixed(1) + "%p";
+      return '<div class="tl-row"><span class="dot" style="background:' +
+        DOM_TONES[Math.min(k, DOM_TONES.length - 1)] + '"></span>' +
+        '<span class="n">' + esc(s.name) + '</span>' +
+        '<span class="s">' + domShareText(s.share) + '</span>' +
+        '<span class="d ' + (dl == null ? "" : dl > 0 ? "up" : dl < 0 ? "down" : "") + '">' + esc(dTxt) + "</span></div>";
+    }).join("");
+    return '<p class="tl-lead"><b>' + esc(lead.name) + '</b><em>' + domShareText(lead.share) + '</em>' +
+        '<span>' + esc(cur.hm) + (cur.asOf && cur.asOf !== cur.hm ? " (" + esc(cur.asOf) + " 기준)" : "") +
+        " · 「+2%↑」 종목 거래대금 1위" +
+        (prev ? " · " + esc(prev.hm) + " 대비" : "") + '</span></p>' +
+      '<div class="tl-bar" role="img" aria-label="' + esc(cur.top.map((s) => s.name + " " + domShareText(s.share)).join(", ")) + '">' + bar + '</div>' +
+      '<div class="tl-rows">' + rowsHTML + '</div>';
+  }
+
+  /* 시간별 점유율 미니 열지도 — 상위 3섹터 × 전체 스냅샷(1초에 자금 이동이 보이게) */
+  function tlHeatHTML(rows) {
+    if (rows.length < 2) return "";
+    const last = rows[rows.length - 1];
+    /* 줄 = 이 시간 동안 1위를 했던 섹터 먼저 + 마지막 시점 상위 섹터 — 바통터치가 사라지지 않게(최대 4줄) */
+    const names = [];
+    rows.forEach((r) => {
+      const lead = (r.top[0] || {}).name;
+      if (lead && names.indexOf(lead) < 0) names.push(lead);
+    });
+    last.top.forEach((s) => { if (s && s.name && names.indexOf(s.name) < 0) names.push(s.name); });
+    names.length = Math.min(names.length, 4);
+    const maxShare = Math.max(1, ...rows.map((r) => Number((r.top[0] || {}).share) || 0));
+    const head = '<div class="tl-heat-h"><span>' + esc(rows[0].hm) + '</span><span>' + esc(last.hm) + '</span></div>';
+    const body = names.map((n) => {
+      const cells = rows.map((r) => {
+        const hit = r.top.find((s) => s.name === n);
+        const sh = hit ? Number(hit.share) || 0 : 0;
+        const h = sh ? Math.max(2, Math.round(sh / maxShare * 13)) : 1;
+        const op = sh ? (0.25 + Math.min(0.75, sh / 60 * 0.75)).toFixed(2) : 0;
+        const tone = DOM_TONES[Math.min(names.indexOf(n), DOM_TONES.length - 1)];
+        return '<i style="height:' + h + 'px;background:' + tone + ';opacity:' + op +
+          '" title="' + esc(r.hm + " " + n + " " + domShareText(sh)) + '"></i>';
+      }).join("");
+      return '<div class="tl-heat-row"><span class="n">' + esc(n) + '</span><span class="cells">' + cells + "</span></div>";
+    }).join("");
+    return '<div class="tl-heat" role="img" aria-label="시간별 상위 섹터 점유율">' + head + body + '</div>';
+  }
+
+  /* 1위가 바뀐 자리만 이어 붙인 한 줄 — '오전 로봇 → 오후 반도체' */
+  function tlMoveHTML(rows) {
+    if (rows.length < 2) return "";
+    const seq = [];
+    rows.forEach((r) => {
+      const lead = (r.top[0] || {}).name;
+      if (!lead) return;
+      if (!seq.length || seq[seq.length - 1].name !== lead) seq.push({ name: lead, hm: r.hm, share: (r.top[0] || {}).share });
+    });
+    if (seq.length < 2) {
+      return '<b>' + esc(seq[0] ? seq[0].name : "") + '</b>가 ' + esc(rows[0].hm) + '~' + esc(rows[rows.length - 1].hm) + ' 계속 1위 — 바통터치 없음';
+    }
+    return seq.map((s) => '<b>' + esc(s.name) + '</b> ' + esc(s.hm)).join(' <span aria-hidden="true">→</span> ');
+  }
+
+  function renderTimeline(report) {
+    const box = $("#tlBox");
+    if (!box) return;
+    tlPlace();
+    const rows = tlRowsOf(report);
+    const date = String((report && report.date) || "");
+    if (!rows.length) { box.hidden = true; TLP.idx = -1; return; }
+    box.hidden = false;
+
+    /* 날짜가 바뀌면 마지막 시점부터, 같은 날짜면 사용자가 고른 시점을 유지 */
+    if (TLP.dated !== date) { TLP.dated = date; TLP.idx = -1; }
+    if (TLP.idx < 0 || TLP.idx >= rows.length) TLP.idx = rows.length - 1;
+    TLP.report = report;
+
+    const meta = $("#tlxMeta");
+    if (meta) meta.textContent = rows.length > 1
+      ? rows.length + "개 시점 · " + rows[0].hm + "~" + rows[rows.length - 1].hm
+      : rows[0].hm + " 스냅샷 · 쌓이는 중";
+    const steps = $("#tlxSteps");
+    if (steps) {
+      steps.innerHTML = rows.map((r, i) => {
+        const lead = r.top[0] || {};
+        return '<button type="button" class="tl-step" role="tab" data-tlidx="' + i + '" aria-selected="' +
+          (i === TLP.idx ? "true" : "false") + '" title="' + esc(r.hm + " " + (lead.name || "") + " " + domShareText(lead.share)) + '">' +
+          '<b>' + esc(r.hm) + '</b><span>' + esc(lead.name || "—") + " " + esc(String(lead.share == null ? "" : lead.share) + "%") + '</span></button>';
+      }).join("");
+      /* 고른 시점 칩이 화면 밖에 있으면 가운데로 — 새로 열어도 마지막 순간이 보인다 */
+      const selChip = steps.querySelector('[aria-selected="true"]');
+      if (selChip && steps.scrollWidth > steps.clientWidth) {
+        steps.scrollLeft = Math.max(0, selChip.offsetLeft - (steps.clientWidth - selChip.offsetWidth) / 2);
+      }
+    }
+    const now = $("#tlxNow");
+    if (now) now.innerHTML = tlNowHTML(rows, TLP.idx) + tlHeatHTML(rows);
+    const mv = $("#tlxMove");
+    if (mv) {
+      const txt = tlMoveHTML(rows);
+      mv.hidden = !txt;
+      mv.innerHTML = txt;
+    }
+    const foot = $("#tlxFoot");
+    if (foot) foot.textContent = "장중 10분 간격 스냅샷 · 점유율 = 「+2%↑ 상승 종목」 거래대금 비중(실측) · " +
+      "시점을 누르면 그 순간의 1~4위 섹터와 직전 대비 증감을 봅니다";
+    tlWire();
+  }
+
+  function tlWire() {
+    const steps = $("#tlxSteps");
+    if (!steps || steps.__tl) return;
+    steps.__tl = true;
+    steps.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-tlidx]");
+      if (!b) return;
+      const i = Number(b.getAttribute("data-tlidx"));
+      if (isNaN(i)) return;
+      TLP.idx = i;
+      Array.prototype.forEach.call(steps.children, (c) =>
+        c.setAttribute("aria-selected", String(Number(c.getAttribute("data-tlidx")) === i)));
+      renderTimeline(TLP.report);
+    });
   }
 
   /* ============================================================
@@ -17350,7 +17733,7 @@ const REPORT_DATA = [
     return Math.round(n).toLocaleString("ko-KR") + "억";
   }
 
-  function hotRowHTML(it, i, g, valMode, idx) {
+  function hotRowHTML(it, i, g, valMode, idx, flow) {
     const meta = HOT_KEY[g] || HOT_KEY.etc;
     const chg = it.chgPct == null || it.chgPct === "" || isNaN(Number(it.chgPct)) ? null : Number(it.chgPct);
     const move = Math.abs(Number(it.rankChg) || 0);
@@ -17377,9 +17760,35 @@ const REPORT_DATA = [
       'title="' + esc(title) + '" aria-label="' + esc(title) + ' — 종목 정보 보기">' +
       '<span class="hr-rank"><b class="' + (Number(it.rank) <= 3 ? "top" : "") + '">' +
         esc(String(it.rank || (i + 1))) + '</b><i class="' + dcls + '">' + delta + '</i></span>' +
-      '<span class="hb ' + meta.cls + '">' + esc(it.name) + '</span>' +
+      '<span class="hb-wrap"><span class="hb ' + meta.cls + '">' + esc(it.name) + "</span>" +
+        hotFlowHTML(flow) + "</span>" +
       '<span class="hr-val ' + vcls + '">' + esc(val) + '</span>' +
     '</button></li>';
+  }
+
+  /* [0198] 교차 수급 배지 — 키움 세부 수급 실수급 순매수만(투신·연기금·기관·외인) (v1.50) */
+  const HOT_FLOW_LABEL = { invtrt: "투신+", penfnd: "연기금+", orgn: "기관+", frgn: "외인+" };
+
+  function hotFlowTitle(flow) {
+    const bits = [];
+    Object.keys(HOT_FLOW_LABEL).forEach((k) => {
+      const v = flow && flow[k];
+      if (v == null || isNaN(Number(v))) return;
+      const eok = Number(v) / 100;                 /* 키움 금액 = 백만원 → 억원 */
+      if (Number(v) <= 0) return;
+      bits.push(HOT_FLOW_LABEL[k].replace("+", "") + " +" + (Math.abs(eok) >= 10 ? Math.round(eok) : eok.toFixed(1)) + "억");
+    });
+    return bits.length ? "키움 세부 수급 · " + bits.join(" · ") : "";
+  }
+
+  function hotFlowHTML(flow) {
+    if (!flow) return "";
+    const on = Object.keys(HOT_FLOW_LABEL).filter((k) => (Number(flow[k]) || 0) > 0);
+    if (!on.length) return "";
+    const title = hotFlowTitle(flow);
+    /* 2열 좁은 칸 — 배지는 **하나만**(가장 센 것) 붙이고 나머지는 툴팁에 적는다(종목명이 잘리지 않게) */
+    return '<span class="hf-fl" title="' + esc(title) + '">' +
+      '<i class="wf" data-k="' + HOT_FLOW_LABEL[on[0]] + '">' + HOT_FLOW_LABEL[on[0]] + "</i></span>";
   }
 
   function renderSimpleHot() {
@@ -17432,8 +17841,9 @@ const REPORT_DATA = [
 
     const colA = $("#sHotListA");
     const colB = $("#sHotListB");
-    if (colA) colA.innerHTML = items.slice(0, 10).map((it, i) => hotRowHTML(it, i, groups[i], mode, idx)).join("");
-    if (colB) colB.innerHTML = items.slice(10, 20).map((it, i) => hotRowHTML(it, i + 10, groups[i + 10], mode, idx)).join("");
+    const hflow = (rep && rep.hotFlow && rep.hotFlow.items) || {};
+    if (colA) colA.innerHTML = items.slice(0, 10).map((it, i) => hotRowHTML(it, i, groups[i], mode, idx, hflow[String(it.code || "")])).join("");
+    if (colB) colB.innerHTML = items.slice(10, 20).map((it, i) => hotRowHTML(it, i + 10, groups[i + 10], mode, idx, hflow[String(it.code || "")])).join("");
   }
 
   /* RPC 응답 → HOT.data. 비었거나 실패면 false(카드를 그대로 숨긴다) */
@@ -17875,7 +18285,12 @@ const REPORT_DATA = [
   }
 
   function usageDevice() {
-    if (USAGE_DEV) return USAGE_DEV;
+    /* v1.50 — 웹에서 쿠폰을 넣은 방문도 **그 쿠폰 코드**로 남긴다.
+       · 앱(APK)은 TodayApp.getAccessState().code, 웹은 저장된 이용권(today_web_code)이다.
+       · 예전에는 웹이 익명 UUID 라서 admin.html `📊 쿠폰 추이`(admin_coupon_usage)에
+         0으로 뚫렸다 — 같은 쿠폰을 앱에서 넣든 웹에서 넣든 한 기준으로 셈한다.
+       · 코드가 바뀌면(쿠폰 입력·만료·다시 잠금) 캐시를 비우고 방문 표시도 되돌려,
+          다음 방문이 새 쿠폰으로 한 번 더 남게 한다. */
     var code = "";
     try {
       if (window.TodayApp && typeof TodayApp.getAccessState === "function") {
@@ -17884,7 +18299,15 @@ const REPORT_DATA = [
         if (o && typeof o.code === "string") code = o.code.trim();
       }
     } catch (e) { code = ""; }
-    USAGE_DEV = (code ? code.slice(0, 32) : usageAnonId());
+    if (!code) {
+      try {
+        var w = (typeof webAccess === "function") ? webAccess() : null;   /* 웹 저장 이용권(쿠폰·무료체험) */
+        if (w && w.authed && w.code) code = String(w.code).trim();
+      } catch (e2) { code = ""; }
+    }
+    var next = code ? code.slice(0, 32) : usageAnonId();
+    if (USAGE_DEV && USAGE_DEV !== next) USAGE_VISIT = false;   /* 쿠폰이 바뀌었 — 새 기준으로 방문을 남긴다 */
+    USAGE_DEV = next;
     return USAGE_DEV;
   }
 
@@ -17912,6 +18335,12 @@ const REPORT_DATA = [
     if (USAGE_VISIT) return;
     USAGE_VISIT = true;
     logUsage("visit", "");
+  }
+
+  /* 쿠폰이 생기거나 바뀌었을 때(입력·무료체험·만료) — 기기 구분 캐시를 버리고 다음 방문을 새 기준으로 */
+  function usageDeviceReset() {
+    USAGE_DEV = "";
+    USAGE_VISIT = false;
   }
 
   function applyMode(mode) {
@@ -19530,9 +19959,13 @@ const REPORT_DATA = [
      --------------------------------------------------------------------------------- */
   async function webAfterAuth() {
     trialBusy(false);
+    /* v1.50 — 방금 넣은 쿠폰 코드가 사용 기록의 기기 구분이 된다.
+       (예전에는 익명 UUID 가 남아 admin.html `📊 쿠폰 추이`에 이 방문이 0으로 잡혔다) */
+    usageDeviceReset();
     try { await liveRefresh({ quiet: true }); } catch (e) { /* data.json 폴백 몫 */ }
     applyPerms(webAccess());
     trialUnlocked();
+    logUsageVisit();              /* 쿠폰 코드로 방문 1회 — 추이 탭과 같은 기준 */
   }
 
   async function webStartTrial() {
@@ -19624,6 +20057,7 @@ const REPORT_DATA = [
       storeSet(WEB_CODE_KEY, null);
       storeSet(WEB_EXP_KEY, null);
       storeSet(WEB_PERMS_KEY, null);
+      usageDeviceReset();           /* 만료·중지로 쿠폰이 사라졌 — 다음 방문은 익명 기기(v1.50) */
       applyPerms(null);
       document.documentElement.setAttribute("data-trial-lock", "on");
       if (TRIAL_GATE_MODES.indexOf(dashMode) >= 0) setMode("report");
@@ -21854,6 +22288,7 @@ const REPORT_DATA = [
     renderContext(report);          /* 시장 맥락 + 수급 막대 */
     renderDominance(report);
     renderPreMarket(report);
+    renderTimeline(report);        /* 🕒 주도테마 타임라인 (v1.50) */
     renderSessionBody(report);      /* 주도 섹터 */
     renderWatchlist(report);        /* 관찰 5선 */
     renderArticles(report);         /* 관련 기사 */
@@ -25899,7 +26334,7 @@ const REPORT_DATA = [
      ====================================================================== */
   const NOTICE_CLOSED_KEY = "kr_notice_closed_v1";
   const NOTICE = { cur: null };
-  const DASH_VER = "v1.49";
+  const DASH_VER = "v1.50";
 
   function noticeFingerprint(n) {
     const t = String((n && n.text) || "");
@@ -27488,7 +27923,7 @@ const REPORT_DATA = [
       '<p class="dx-rmeta">' + esc(meta) + esc(meta2) + " · " + esc(basisTxt) + "</p></div>" +
       '<div class="dx-rp"><b>' + num(s.price) + '</b><em class="' + chgCls + '">' + pct(s.chg) + "</em>" +
       (basShort ? '<i class="dx-bs">' + esc(basShort) + "</i>" : "") + "</div></div>" +
-      hero + avgRow + rows + linesHTML + more +
+      hero + (window.__krxBlockHTML ? window.__krxBlockHTML(D, s.name, s.code, s.price) : "") + avgRow + rows + linesHTML + more +
       '<p class="dx-foot"><b>' + esc(basisTxt) + "</b> · 룰 기반 진단(투자 추천 아님)" +
       (BASIS && !s.dxBasis ? '<br><span class="dx-bsnt">오늘 시세가 아니라 ' + esc(basShort) + " 숫자입니다</span>" : "") +
       '<br><span class="dx-ai">✦ Gemini API 연동 시 종목 뉴스·공시까지 문장 진단으로 확장</span></p>' +
