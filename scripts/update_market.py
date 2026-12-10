@@ -5230,10 +5230,9 @@ def accumulate_sector_timeline(entry, old_entry, now):
             last_min = int(str(last.get("hm"))[:2]) * 60 + int(str(last.get("hm"))[3:5])
         except (TypeError, ValueError):
             last_min = None
-        same = (last.get("lead") == step["lead"] and last.get("leadShare") == step["leadShare"])
-        if last_min is not None and (mins - last_min) < TL_STEP_MIN and same:
-            return {"date": (old_blk or {}).get("date"), "items": rows}
-        if last_min is not None and (mins - last_min) <= 0:
+        #   · 5분 크론이므로 **10분이 안 됐으면 무조건 건너뛴다** — 변화만 보고 쌓으면
+        #     09:00~15:30 이 78줄이 되어 상한(42)에 걸려 오전 장이 잘려 나간다.
+        if last_min is not None and (mins - last_min) < TL_STEP_MIN:
             return {"date": (old_blk or {}).get("date"), "items": rows}
     rows.append(step)
     rows = rows[-TL_MAX_STEPS:]
