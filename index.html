@@ -233,6 +233,12 @@
              안드로이드 뒤로가기로 키보드만 닫히고 포커스가 남은 경우엔 포커스 기준이 계속 잡아 준다.
          (4) 키보드가 올라온 250ms 뒤 입력칸이 가려져 있으면 그 칸만 화면 가운데로 스크롤한다
              (상단 고정 검색창처럼 이미 보이는 칸은 건드리지 않는다).
+         (5) `조건식` 화면 정렬 — 조건식 버튼을 2열 균등 그리드로 맞춰 좌우 끝선을 정렬하고(이름은 왼쪽·`N종`은 오른쪽,
+             홀수로 남는 마지막 버튼은 두 칸을 다 채운다), 포착 종목 카드를 22px 라운드·같은 테두리 톤으로,
+             빈 상태는 점선 카드로, `⚠️ 주의` 배너는 여백·글자를 키워 정돈했다. 헤더의 `🔒 다시 잠그기`는 걷어냈다.
+         (6) 조건식 7종 **화면 표시 이름**을 초보도 바로 알아듣는 말로 — `큰손 동반 매수` · `쉬었다 재상승` ·
+             `신고가 종가픽` · `종합 점수 100` · `급등 후 숨고르기` · `오늘 핫한 1등주` · `돈 몰린 종가픽`.
+             id·data.json 키·숨김/메모 키는 그대로 두고 화면에 그릴 때만 바꾸므로 지난 성적표·검증 픽도 새 이름으로 이어진다.
        · 2026-12-11 v1.58 — 개발 결정함 16건 일괄 (블랙박스 · 찜 · 월간결산 · 물타기 · 차트)
          (1) 조건식 화면 블랙박스 — 종목 줄에서 세부 점수(`7/10점`)·충족 수치·사유 태그·게이지·미니바를
              전부 빼고 `등급 배지 + 종목명 · 현재가 · 등락률 · 섹터`만 남긴다(로직 역추적 차단).
@@ -3766,18 +3772,23 @@
 }
 #viewScanner .sc-raw:hover{background:#f8f5ff}
 #viewScanner .sc-raw:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
+/* v1.60 — 조건식 선택 버튼을 2열 균등 그리드로. 글자 길이에 따라 너비가 들쭉날쭉하거나
+   마지막 하나가 혼자 남던 것을 없애고, 버튼 안은 이름(왼쪽) · N종(오른쪽)을 양 끝에 붙인다. */
 #viewScanner .sc-pick{
-  display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 0;padding:0 1px;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 0;padding:0;
 }
 #viewScanner .sc-pick[hidden]{display:none}
 #viewScanner .sc-chip{
-  flex:0 1 auto;min-width:0;max-width:100%;appearance:none;
-  display:inline-flex;align-items:center;gap:5px;
+  min-width:0;max-width:100%;appearance:none;
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
   border:1px solid var(--line);background:#fff;color:var(--ink-2);
-  border-radius:11px;padding:7px 10px;font-family:inherit;font-size:11.5px;font-weight:800;
+  border-radius:14px;padding:9px 11px;font-family:inherit;font-size:11.5px;font-weight:800;
   letter-spacing:-.02em;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;
+  text-align:left;
 }
-#viewScanner .sc-chip .nm{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* 조건식이 홀수라 마지막 버튼만 남으면 두 칸을 다 쓴다 — 좌우 끝선이 맞는다 */
+#viewScanner .sc-chip:last-child:nth-child(odd){grid-column:1 / -1}
+#viewScanner .sc-chip .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #viewScanner .sc-chip b{
   flex:0 0 auto;font-weight:850;font-size:9.5px;line-height:1.5;color:#5b21b6;
   background:var(--violet-soft);border:1px solid #FECDD3;border-radius:999px;padding:0 5px;
@@ -3807,9 +3818,9 @@
 #viewScanner .sc-pbg em{font-style:normal;font-weight:900;color:#a78bfa;margin:0 1px}
 /* ⚠️ 종가베팅 시장 경계 — 지수 약세·큰 일정이 걸린 날만 (v1.53) */
 #viewScanner .sc-guard{
-  margin:6px 2px 0;padding:7px 9px;border-radius:9px;
+  margin:12px 0 0;padding:11px 13px;border-radius:14px;
   background:#fff7ed;border:1px solid #fed7aa;
-  font-size:9.5px;font-weight:800;line-height:1.55;letter-spacing:-.02em;
+  font-size:10.5px;font-weight:800;line-height:1.6;letter-spacing:-.02em;
   color:#9a3412;word-break:keep-all;
 }
 #viewScanner .sc-guard[hidden]{display:none}
@@ -3818,7 +3829,7 @@
 /* 장세 가드 단계 — 1단계 주의(노랑) · 2단계 경계(빨강) (v1.54) */
 #viewScanner .sc-guard.lv2{background:#fef2f2;border-color:#fecaca;color:#991b1b}
 #viewScanner .sc-guard.lv2 b{color:#991b1b}
-#viewScanner .sc-guard .gchips{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+#viewScanner .sc-guard .gchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 #viewScanner .sc-guard .gchip{
   display:inline-flex;align-items:baseline;gap:4px;padding:2px 6px;border-radius:7px;
   background:#fff;border:1px solid #fed7aa;font-size:9px;font-weight:800;color:#9a3412;
@@ -3858,11 +3869,11 @@
 #viewScanner .sc-djpen.ok{color:#15803d}
 /* 첫 화면은 결과 중심 — 기준·수식 박스 없이 한 줄 메타만 남긴다 */
 #viewScanner .sc-meta{
-  margin:5px 2px 0;font-size:9.5px;line-height:1.5;color:var(--mute);
+  margin:6px 0 0;font-size:10px;line-height:1.55;color:var(--mute);
   font-variant-numeric:tabular-nums;
 }
-#viewScanner .sc-note{margin:10px 2px 0;font-size:9.5px;line-height:1.5;color:var(--mute)}
-#viewScanner .sc-sec{display:flex;align-items:baseline;gap:6px;margin:12px 3px 7px}
+#viewScanner .sc-note{margin:10px 1px 0;font-size:9.5px;line-height:1.55;color:var(--mute)}
+#viewScanner .sc-sec{display:flex;align-items:baseline;gap:6px;margin:16px 2px 8px}
 #viewScanner .sc-sec h2{margin:0;font-size:12.5px;font-weight:850;letter-spacing:-.02em;color:var(--ink)}
 #viewScanner .sc-sec .n{
   font-size:10.5px;font-weight:800;color:#5b21b6;
@@ -3870,11 +3881,11 @@
 }
 #viewScanner .sc-sec .r{margin-left:auto;font-size:9.5px;font-weight:700;color:var(--mute)}
 #viewScanner .sc-list{
-  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--card);border:1px solid var(--line-2);border-radius:22px;
   box-shadow:var(--shadow);overflow:hidden;
 }
 #viewScanner .sc-row{
-  display:block;width:100%;text-align:left;padding:9px 11px;border:0;background:transparent;
+  display:block;width:100%;text-align:left;padding:11px 13px;border:0;background:transparent;
   font-family:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;
 }
 #viewScanner .sc-row + .sc-row{border-top:1px solid var(--line-2)}
@@ -4006,7 +4017,10 @@
 #viewScanner .sc-eb.sh{color:#0e7490;background:#ecfeff;border-color:#bfeef6}
 #viewScanner .sc-eb.pm{color:#4c1d95;background:#f5f0ff;border-color:#ddd0ff}
 #viewScanner .sc-eb.wait{color:#64748b;background:#f4f6fa;border-color:#e2e8f2}
-#viewScanner .sc-empty{margin:10px 2px;font-size:11px;line-height:1.55;color:var(--mute)}
+#viewScanner .sc-empty{
+  margin:0;padding:20px 16px;border:1px dashed var(--line-3);border-radius:22px;
+  background:var(--bg-soft);font-size:11.5px;line-height:1.6;color:var(--mute);text-align:center;
+}
 
 /* ============================================================
    📊 실전 성적표 (테스트) — 정규장 종가(15:35) → 다음 거래일 종가 실측
@@ -7903,10 +7917,9 @@ html[data-theme="dark"] .sc-memo{background:#2B1620;border-color:#4C2233;color:#
     <div class="sc-body" id="scBody" hidden>
       <div class="sc-head">
         <span class="sc-eyebrow">조건식</span>
-        <h1 class="sc-h1" id="scTitle">양매수 주도주</h1>
+        <h1 class="sc-h1" id="scTitle">큰손 동반 매수</h1>
         <span class="scx-test" id="scTest" hidden>테스트</span>
         <button type="button" class="sc-raw" id="scRawBtn" aria-haspopup="dialog">원본 조건식</button>
-        <button type="button" class="sc-lockbtn" id="scLockBtn" title="조건식을 다시 잠급니다">🔒 다시 잠그기</button>
       </div>
       <!-- 세 화면 — ① 오늘 포착 종목 ② 📊 성적표(요약·조건식 카드) ③ 📋 검증 픽(날짜 범위·조건식별 개별 픽)
            · ②③은 같은 채점 기준(localStorage SCORE_RULE_KEY)과 같은 내 조건(CUSTOM_KEY)을 공유한다 -->
@@ -8288,7 +8301,7 @@ html[data-theme="dark"] .sc-memo{background:#2B1620;border-color:#4C2233;color:#
           <input class="pf-inp" id="pfJeSellDate" type="date"></label>
       </div>
       <label class="pf-field"><span>메모 <em>선택 · 카드에 그대로 보입니다</em></span>
-        <input class="pf-inp" id="pfJeReason" type="text" maxlength="90" placeholder="예: 양매수 주도주 · 외인·기관 동반"></label>
+        <input class="pf-inp" id="pfJeReason" type="text" maxlength="90" placeholder="예: 큰손 동반 매수 · 외인·기관 동반"></label>
       <p class="pf-preview" id="pfJePreview"></p>
       <p class="pf-err" id="pfJeErr" role="alert" hidden></p>
       <div class="pf-actions">
@@ -8444,7 +8457,7 @@ html[data-theme="dark"] .sc-memo{background:#2B1620;border-color:#4C2233;color:#
   <div class="raw-head">
     <div class="raw-head-main">
       <span class="raw-eyebrow" id="scRawSource">키움증권 영웅문 조건검색식</span>
-      <h3 class="raw-title" id="scRawTitle">양매수 주도주</h3>
+      <h3 class="raw-title" id="scRawTitle">큰손 동반 매수</h3>
     </div>
     <button type="button" class="ta-x" id="scRawClose" aria-label="원본 조건식 닫기">✕</button>
   </div>
@@ -12958,7 +12971,7 @@ const REPORT_DATA = [
     if (!h) return "";
     if (isScoreScanner(cur, h) && h.score != null) {
       const sc = Math.max(0, Math.min(100, Number(h.score) || 0));
-      return '<div class="sg sg-score ' + scoreTierClass(sc) + '" title="주도돌파 100점 만점 중 ' +
+      return '<div class="sg sg-score ' + scoreTierClass(sc) + '" title="종합 점수 100 만점 중 ' +
         Math.round(sc) + '점' + (h.scoreDetail ? " — " + esc(h.scoreDetail) : "") + '">' +
         '<span class="sg-k">점수</span>' +
         '<span class="sg-t"><i class="sg-f" style="width:' + sc.toFixed(1) + '%"></i></span>' +
@@ -20539,7 +20552,7 @@ const REPORT_DATA = [
         }
       }
       if (found) {
-        return Object.assign({}, found, { scannerId: sc.id || "", scannerName: sc.name || "" });
+        return Object.assign({}, found, { scannerId: sc.id || "", scannerName: scanNameOf(sc.name) || "" });
       }
     }
     return null;
@@ -20584,7 +20597,7 @@ const REPORT_DATA = [
         '<span class="k">오후장 수급 흐름</span><span class="v">' + esc(txt) + "</span></div>");
     }
     return '<div class="ta-sec ta-edge-sec">' +
-        '<div class="ta-sec-head"><span class="ta-bar"></span><h4>🎯 종가베팅 핵심</h4>' +
+        '<div class="ta-sec-head"><span class="ta-bar"></span><h4>🎯 신고가 종가픽</h4>' +
           '<span class="ta-tag">52주 · 매물대 · 오후장 실측</span></div>' +
         '<div class="ta-blocks">' + rows.join("") + "</div>" +
         '<p class="ta-note">52주는 당일 봉을 뺸 250거래일 최고가, 매물대는 최근 60거래일 최대 거래량일 기준입니다. ' +
@@ -20608,7 +20621,7 @@ const REPORT_DATA = [
         (item.winN != null ? " (" + item.winN + "회 표본)" : "") + "</span></div>"
     ];
     return '<div class="ta-sec ta-scan-sec ta-score-sec">' +
-      '<div class="ta-sec-head"><span class="ta-bar"></span><h4>🎯 주도돌파 100점</h4>' +
+      '<div class="ta-sec-head"><span class="ta-bar"></span><h4>🎯 종합 점수 100</h4>' +
         '<span class="ta-tag">' + esc(item.scoreDetail || "") + '</span></div>' +
       '<div class="ta-score-top"><span class="num">' + Math.round(item.score) +
         '<i>점</i><b>/100</b></span><span class="cap">주도·정배열 상승 추세와 지수 대비 강세를 <br>' +
@@ -20644,12 +20657,12 @@ const REPORT_DATA = [
     if (!item) return "";
     const meta = (report && report.conditionScan) || {};
     const list = scannerList(report);
-    const name = item.scannerName || (list[0] && list[0].name) || meta.name || "양매수 주도주";
-    const edge = item.scannerId === "closing-edge" || name === "종가베팅 핵심";
+    const name = scanNameOf(item.scannerName || (list[0] && list[0].name) || meta.name || "양매수 주도주");
+    const edge = item.scannerId === "closing-edge" || name === "신고가 종가픽" || name === "종가베팅 핵심";
     /* 급등후 눌림목은 gap 이 '고점 대비 눌림 폭'이라 20·60 이격으로 쓰면 안 된다 — line2 를 그대로 */
-    const pbk = item.scannerId === "pullback" || name === "급등후 눌림목";
+    const pbk = item.scannerId === "pullback" || name === "급등 후 숨고르기" || name === "급등후 눌림목";
     /* 주도섹터 대장주도 gap 이 없다(섹터·순위·대금이 이유) — line2 를 그대로 보여준다 */
-    const ldk = item.scannerId === "sector-leader" || name === "주도섹터 대장주";
+    const ldk = item.scannerId === "sector-leader" || name === "오늘 핫한 1등주" || name === "주도섹터 대장주";
     const scored = item.score != null;
     const bt = item.backtest || {};
     const gap = item.gap == null ? "—" : Number(item.gap).toFixed(2) + "%";
@@ -20697,7 +20710,7 @@ const REPORT_DATA = [
     /* 상단 제목은 등록된 첫 조건식 이름 — 조건식을 늘리면 그대로 따라간다 */
     const first = scannerList(report)[0] || null;
     const title = $("#scanTitle");
-    if (title) title.textContent = "🔍 조건식 포착 · " + ((first && first.name) || meta.name || "양매수 주도주");
+    if (title) title.textContent = "🔍 조건식 포착 · " + scanNameOf((first && first.name) || meta.name || "양매수 주도주");
     $("#scanCount").textContent = hits.length + "종목";
     $("#scanList").innerHTML = hits.map((h, i) =>
       '<div class="scan-row" data-stock="' + esc(h.name) + '" role="button" tabindex="0" ' +
@@ -21817,16 +21830,8 @@ const REPORT_DATA = [
         if (input) input.select();
       });
     });
-    const btn = $("#scLockBtn");
-    if (btn) btn.addEventListener("click", () => {
-      /* 다시 잠그기 = 2중 잠금 전부 되돌리기 — 복호화 결과·비밀번호(scanForget) + 탭 공개(scanRelock)
-         · 브라우저: 조건식·스레드 탭까지 감춘다  · 앱: 쿠폰 권한이 남아 있으니 탭은 두고 내용만 잠근다 */
-      scanForget();
-      SCAN_LOCK.manualLocked = true;   /* 앱 자동 통과도 이 세션에서는 다시 열지 않는다 */
-      SCANNER.id = null;
-      scanLockMsg("");
-      scanRelock();                 /* 심플로 전환(+ 브라우저에서만 탭 감춤) */
-    });
+    /* v1.60 — 조건식 헤더의 `🔒 다시 잠그기` 버튼은 걷어냈다(비밀번호 게이트가 없어진 뒤로 할 일이 없고
+       헤더만 복잡하게 만들었다). 숨은 탭을 다시 닫는 길은 스레드 관점 탭의 같은 버튼이 그대로 맡는다. */
     /* 스레드 관점 탭의 같은 버튼 — 조건식 잠금과 함께 두 숨은 탭을 닫는다(브라우저) */
     const thBtn = $("#thLockBtn");
     if (thBtn) thBtn.addEventListener("click", () => {
@@ -21975,13 +21980,34 @@ const REPORT_DATA = [
      암호문에 옛 이름으로 남은 스캔("돈자리 종배")도 새 이름("파워 종가베팅")으로 이어 센다.
      (id 는 `donjari-closing-scan` 그대로 — 데이터·호환은 건드리지 않는다 · 2026-12-11 v1.55) */
   const SCAN_NAME_ALIAS = { "돈자리 종배": "파워 종가베팅" };
+  /* 2026-12-11 v1.60 — 화면 표시 이름을 초보도 바로 알아듣는 말로 바꿨다(사용자 확정).
+     [내부 id, data.json·암호문에 적힌 이름, 화면에 보여 줄 이름]
+     · 데이터·암호문·성적표 기록·관리자 숨김/메모 키는 **원래 이름/id 그대로** 둔다 —
+       화면에 그릴 때만 아래 표로 바꾸므로 지난 기록도 새 이름으로 이어서 세어진다.
+     · 이름을 또 바꿀 때는 이 표만 고치면 칩·헤더·원본 팝업·성적표·검증 픽이 함께 따라온다. */
+  const SCAN_RENAME = [
+    ["dual-buy-lead", "양매수 주도주", "큰손 동반 매수"],
+    ["pullback-rebreak", "눌림 후 재돌파", "쉬었다 재상승"],
+    ["closing-edge", "종가베팅 핵심", "신고가 종가픽"],
+    ["breakout-100", "주도돌파 100점", "종합 점수 100"],
+    ["pullback", "급등후 눌림목", "급등 후 숨고르기"],
+    ["sector-leader", "주도섹터 대장주", "오늘 핫한 1등주"],
+    ["donjari-closing-scan", "파워 종가베팅", "돈 몰린 종가픽"]
+  ];
+  const SCAN_LABEL_ID = {}, SCAN_LABEL_BY_NAME = {};
+  SCAN_RENAME.forEach((r) => { SCAN_LABEL_ID[r[0]] = r[2]; SCAN_LABEL_BY_NAME[r[1]] = r[2]; });
   function scanNameOf(name) {
     const s = String(name || "");
-    return SCAN_NAME_ALIAS[s] || s;
+    const a = SCAN_NAME_ALIAS[s] || s;          /* 옛 이름 → 지금 데이터 이름 */
+    return SCAN_LABEL_BY_NAME[a] || a;          /* 데이터 이름 → 화면 표시 이름 */
   }
-  /* 스캔 목록의 표시 이름을 별칭으로 정리한다 — 과거 날짜를 열어도 새 이름으로 보인다 */
+  function scanLabelOf(s) {
+    const id = s && s.id ? String(s.id) : "";
+    return (id && SCAN_LABEL_ID[id]) || scanNameOf(s && s.name);
+  }
+  /* 스캔 목록의 표시 이름을 정리한다 — 과거 날짜를 열어도 새 이름으로 보인다 */
   function scannerNameFix(list) {
-    (list || []).forEach((s) => { if (s && s.name) s.name = scanNameOf(s.name); });
+    (list || []).forEach((s) => { if (s) { const lb = scanLabelOf(s); if (lb) s.name = lb; } });
     return list;
   }
 
@@ -21993,7 +22019,7 @@ const REPORT_DATA = [
       const hits = report.conditionHits || [];
       return [{
         id: m.id || "dual-buy-lead",
-        name: m.name || "양매수 주도주",
+        name: scanNameOf(m.name || "양매수 주도주"),
         summary: "",
         formula: m.rule || "",
         minValue: m.minValue || 100,
@@ -22514,13 +22540,13 @@ const REPORT_DATA = [
   /* 기본 조건식 정의 — 이 목록 하나가 카드 순서(SB_ORDER)와 `ℹ️ 조건식 · 채점 기준표`의
      ① 표를 함께 만든다. 조건식을 더하거나 빼면 두 곳이 같이 따라간다(따로 적지 않는다). */
   const SB_DEFS = [
-    { id: "dual-buy-lead", name: "양매수 주도주", min: "당일 거래대금 300억↑ · 주도섹터 3위 · +1.5~15% · 고점 −3.5%", body: "외국인·기관 같은 날 동반 순매수(A) · 당일 주도섹터 상위 3개 테마(B) · 등락률 +1.5~+15%(C) · 당일 고점 대비 −3.5% 이내(D, 윗꼬리 제외)" },
-    { id: "pullback-rebreak", name: "눌림 후 재돌파", min: "당일 거래대금 300억↑ · 고점일 거래대금 300억↑", body: "강한 거래대금 고점 뒤 1~3일 눌림(A·B: 고점 대비 −12~−2%) → 당일 고점 종가·5일선 재돌파(C) · 거래량 5일 평균 1.2배(D) · 등락률 +3~+15%(E) · 고점 −3% 이내(F) · 5·20 이격 20% 미만(G, 과열 제외)" },
-    { id: "closing-edge", name: "종가베팅 핵심", min: "당일 거래대금 300억↑ · 주도섹터 3위 · +3~15% · 고점 −3%", body: "52주 신고가 −10% 이내 · 60일 최대 거래량 매물대 소화 · 13:00 이후 오후장 수급(13:00 전엔 대기) · 당일 주도섹터 상위 3개 테마 안(E) · 등락률 +3~+15%(F, +20%↑ 극단 과열 제외) · 당일 고점 대비 −3% 이내(G) — 장 막판 중심가·시가 유지 종목 우선 표시 · NXT 기준 시가/중심가 이탈 시 당일 컷" },
-    { id: "breakout-100", name: "주도돌파 100점", min: "당일 거래대금 300억↑", body: "정배열(종가>20>60) · 지수 초과 상승 → 100점 채점(주도 40 · 정배열 25 · 과거 승률 25 · 수급 10), 51점 초과만 · 점수 상위 7종목까지 표시" },
-    { id: "pullback", name: "급등후 눌림목", min: "당일 거래대금 150억↑ · 5일 주도섹터 이력", body: "오늘을 뺀 2~7거래일 전 +10%↑ 양봉 · 당일 거래량 감소 · 10일 고점 대비 −4~−10% · 20일선 지지(97%) · 5>10>20 정배열 · 최근 5거래일 주도섹터 이력(F)" },
-    { id: "sector-leader", name: "주도섹터 대장주", icon: "👑", min: "당일 거래대금 300억↑ · 고점 −4% 이내", body: "주도 섹터(점유율 상위)·시총 대비 회전율 상위 2종목↑ 섹터 안 거래대금 1~3위 · 당일 +3%↑ · 당일 고점 대비 −4% 이내 · 네이버 실시간 검색 상위 표시" },
-    { id: "donjari-closing-scan", name: "파워 종가베팅", icon: "🟢", min: "당일 거래대금 1,200억↑ · 주도섹터 8위 · 상승 마감", body: "주도섹터 상위 8개 테마 안(A) · 거래대금 1,200억↑(1,600억↑ 우대)(B) · 당일 상승 마감(E) → 10점 만점 감점제(윗꼬리·대금·상승 강도·거래량·5·20 이평·과열·주도섹터 순위) → 🟢 최우선(7점↑) / 🟡 후보(5~6점) / ⚪ 약함(4점↓) · 애프터(NXT) 등락률 표시" }
+    { id: "dual-buy-lead", name: SCAN_LABEL_ID["dual-buy-lead"], min: "당일 거래대금 300억↑ · 주도섹터 3위 · +1.5~15% · 고점 −3.5%", body: "외국인·기관 같은 날 동반 순매수(A) · 당일 주도섹터 상위 3개 테마(B) · 등락률 +1.5~+15%(C) · 당일 고점 대비 −3.5% 이내(D, 윗꼬리 제외)" },
+    { id: "pullback-rebreak", name: SCAN_LABEL_ID["pullback-rebreak"], min: "당일 거래대금 300억↑ · 고점일 거래대금 300억↑", body: "강한 거래대금 고점 뒤 1~3일 눌림(A·B: 고점 대비 −12~−2%) → 당일 고점 종가·5일선 재돌파(C) · 거래량 5일 평균 1.2배(D) · 등락률 +3~+15%(E) · 고점 −3% 이내(F) · 5·20 이격 20% 미만(G, 과열 제외)" },
+    { id: "closing-edge", name: SCAN_LABEL_ID["closing-edge"], min: "당일 거래대금 300억↑ · 주도섹터 3위 · +3~15% · 고점 −3%", body: "52주 신고가 −10% 이내 · 60일 최대 거래량 매물대 소화 · 13:00 이후 오후장 수급(13:00 전엔 대기) · 당일 주도섹터 상위 3개 테마 안(E) · 등락률 +3~+15%(F, +20%↑ 극단 과열 제외) · 당일 고점 대비 −3% 이내(G) — 장 막판 중심가·시가 유지 종목 우선 표시 · NXT 기준 시가/중심가 이탈 시 당일 컷" },
+    { id: "breakout-100", name: SCAN_LABEL_ID["breakout-100"], min: "당일 거래대금 300억↑", body: "정배열(종가>20>60) · 지수 초과 상승 → 100점 채점(주도 40 · 정배열 25 · 과거 승률 25 · 수급 10), 51점 초과만 · 점수 상위 7종목까지 표시" },
+    { id: "pullback", name: SCAN_LABEL_ID["pullback"], min: "당일 거래대금 150억↑ · 5일 주도섹터 이력", body: "오늘을 뺀 2~7거래일 전 +10%↑ 양봉 · 당일 거래량 감소 · 10일 고점 대비 −4~−10% · 20일선 지지(97%) · 5>10>20 정배열 · 최근 5거래일 주도섹터 이력(F)" },
+    { id: "sector-leader", name: SCAN_LABEL_ID["sector-leader"], icon: "👑", min: "당일 거래대금 300억↑ · 고점 −4% 이내", body: "주도 섹터(점유율 상위)·시총 대비 회전율 상위 2종목↑ 섹터 안 거래대금 1~3위 · 당일 +3%↑ · 당일 고점 대비 −4% 이내 · 네이버 실시간 검색 상위 표시" },
+    { id: "donjari-closing-scan", name: SCAN_LABEL_ID["donjari-closing-scan"], icon: "🟢", min: "당일 거래대금 1,200억↑ · 주도섹터 8위 · 상승 마감", body: "주도섹터 상위 8개 테마 안(A) · 거래대금 1,200억↑(1,600억↑ 우대)(B) · 당일 상승 마감(E) → 10점 만점 감점제(윗꼬리·대금·상승 강도·거래량·5·20 이평·과열·주도섹터 순위) → 🟢 최우선(7점↑) / 🟡 후보(5~6점) / ⚪ 약함(4점↓) · 애프터(NXT) 등락률 표시" }
   ];
   const SB_ORDER = SB_DEFS.map((d) => d.name);
   /* 🔒 조건식의 상세 필터·수식 기준(body·min·summary)은 유저 화면에서 숨긴다 —
@@ -23300,14 +23326,21 @@ const REPORT_DATA = [
       '</div></div>';
   }
 
-  /* 조건식 배지의 짧은 이름 — 합친 줄에서 `추세 · 종배 · 5선`처럼 한눈에 읽히게 (v1.24) */
+  /* 조건식 배지의 짧은 이름 — 합친 줄에서 `큰손 · 재상승 · 종가픽`처럼 한눈에 읽히게 (v1.24 · v1.60 새 이름)
+     · 키는 data.json·기록에 적힌 원래 이름도 함께 받는다(표시 이름은 scanNameOf 로 한 번 더 잡힌다) */
   const SCX_SHORT = {
-    "양매수 주도주": "양매수", "눌림 후 재돌파": "재돌파", "종가베팅 핵심": "종배",
-    "주도돌파 100점": "돌파", "급등후 눌림목": "눌림", "주도섹터 대장주": "대장", "관찰 5선": "5선"
+    "큰손 동반 매수": "큰손", "양매수 주도주": "큰손",
+    "쉬었다 재상승": "재상승", "눌림 후 재돌파": "재상승",
+    "신고가 종가픽": "종가픽", "종가베팅 핵심": "종가픽",
+    "종합 점수 100": "점수", "주도돌파 100점": "점수",
+    "급등 후 숨고르기": "숨고르기", "급등후 눌림목": "숨고르기",
+    "오늘 핫한 1등주": "1등주", "주도섹터 대장주": "1등주",
+    "돈 몰린 종가픽": "돈종가", "파워 종가베팅": "돈종가", "돈자리 종배": "돈종가",
+    "관찰 5선": "5선"
   };
   function scxShortName(n) {
-    const s = String(n || "");
-    return SCX_SHORT[s] || (s.length > 4 ? s.slice(0, 4) : s);
+    const s = String(scanNameOf(n) || "");
+    return SCX_SHORT[s] || (s.length > 5 ? s.slice(0, 5) : s);
   }
 
   /* 같은 날짜·같은 종목 중복 픽 1줄 합치기 (v1.24)
@@ -23772,11 +23805,9 @@ const REPORT_DATA = [
     /* 잠금 — 복호화 전에는 잠금 카드만, 내용·원본 조건식 버튼은 숨긴다 */
     const lock = $("#scLock");
     const body = $("#scBody");
-    const lockBtn = $("#scLockBtn");
     const rawBtn = $("#scRawBtn");
     if (lock) lock.hidden = SCAN_LOCK.open;
     if (body) body.hidden = !SCAN_LOCK.open;
-    if (lockBtn) lockBtn.hidden = !SCAN_LOCK.open;
     if (rawBtn) rawBtn.hidden = true;
     const modeBar = $("#scMode");
     if (modeBar) modeBar.hidden = !SCAN_LOCK.open;
@@ -27510,16 +27541,16 @@ const REPORT_DATA = [
       pfPosNorm({ id: pfId(), name: "삼성전자", code: "005930", market: "KOSPI",
         buyPrice: sam ? r100(sam * 0.935) : 168000, qty: 20,
         target: sam ? r100(sam * 1.09) : 195000, stop: sam ? r100(sam * 0.88) : 158000,
-        reason: "주도돌파 82점 · 외인 3일 연속 순매수", buyDate: yest }),
+        reason: "종합 점수 82점 · 외인 3일 연속 순매수", buyDate: yest }),
       pfPosNorm({ id: pfId(), name: "한미반도체", code: "042700", market: "KOSPI",
         buyPrice: han ? r100(han * 1.062) : 171000, qty: 5,
         target: han ? r100(han * 1.24) : 200000, stop: han ? r100(han * 0.93) : 150000,
-        reason: "눌림 후 재돌파 · 5일선 재돌파", buyDate: today })
+        reason: "쉬었다 재상승 · 5일선 재돌파", buyDate: today })
     ];
     const calc = pfTradeCalc({ buyPrice: 160800, sellPrice: 165600, qty: 20, market: "KOSDAQ", auto: PF.cfg.auto });
     PF.jr = [pfTradeNorm({ id: pfId(), name: "안랩", code: "053800", market: "KOSDAQ",
       buyPrice: 160800, sellPrice: 165600, qty: 20, buyDate: yest, sellDate: today,
-      reason: "양매수 주도주 · 외인·기관 동반", feeTax: calc.feeTax, net: calc.net, netPct: calc.netPct })];
+      reason: "큰손 동반 매수 · 외인·기관 동반", feeTax: calc.feeTax, net: calc.net, netPct: calc.netPct })];
     pfSaveAll();
     PF.open = null;
     PF.jrMonth = ""; PF.jrFrom = ""; PF.jrTo = "";

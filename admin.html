@@ -4338,14 +4338,16 @@
     saving: false,     /* 스위치 저장 중(연속 클릭 방지) */
     stats: null        /* {byId, days, hits, verified} — 집계 결과 */
   };
+  /* v1.60 — 화면에 보이는 조건식 이름은 index.html 과 같은 새 이름을 쓴다.
+     id 는 그대로 — 숨김·메모 키(app_settings.scan_hidden · scan_notes)도 id 로 저장된다. */
   var GOV_DEFS = [
-    { id: "dual-buy-lead", name: "양매수 주도주" },
-    { id: "pullback-rebreak", name: "눌림 후 재돌파" },
-    { id: "closing-edge", name: "종가베팅 핵심" },
-    { id: "breakout-100", name: "주도돌파 100점" },
-    { id: "pullback", name: "급등후 눌림목" },
-    { id: "sector-leader", name: "👑 주도섹터 대장주" },
-    { id: "donjari-closing-scan", name: "🟢 파워 종가베팅" }
+    { id: "dual-buy-lead", name: "큰손 동반 매수" },
+    { id: "pullback-rebreak", name: "쉬었다 재상승" },
+    { id: "closing-edge", name: "신고가 종가픽" },
+    { id: "breakout-100", name: "종합 점수 100" },
+    { id: "pullback", name: "급등 후 숨고르기" },
+    { id: "sector-leader", name: "👑 오늘 핫한 1등주" },
+    { id: "donjari-closing-scan", name: "🟢 돈 몰린 종가픽" }
   ];
 
   function govPost(url, body) {
