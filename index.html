@@ -29973,6 +29973,75 @@ const REPORT_DATA = [
   /* ---------------- 2. 전체 무료 모드 ---------------- */
   /* 쿠폰·체험 게이트를 통째로 연다 — 잠금 표시(data-trial-lock)를 지우고 6종 권한을 모두 켠다.
      화면이 다시 잠그는 코드(쿠폰 만료 등)가 있어도 무료 모드 동안은 주기적으로 다시 연다. */
+  /* 전체 무료 — 잠금 표시를 지우고 6종 권한을 모두 켠다.
+     · 페이지의 잠금 판정은 `TodayApp.getAccessState()`(앱) 또는 저장된 이용권(웹)을 본다.
+       그래서 무료 모드에서는 그 자리에 '인증됨·전 탭 허용' 상태를 세워, 상세·내 종목을 눌러도
+       쿠폰 팝업이 뜨지 않고 그대로 열리게 한다(실제 이용권·쿠폰 데이터는 건드리지 않는다).
+     · 진짜 앱(APK)의 다리(bridge)는 덮어쓰지 않고 getAccessState 결과만 합쳐 준다. */
+  function freeAccessJson() {
+    return JSON.stringify({
+      isApp: true, authed: true, isTrial: false, isFree: true,
+      code: "", expires_at: "", left: "",
+      allow_overnight: true, allow_watchlist: true, allow_detail: true,
+      allow_portfolio: true, allow_scanner: true, allow_threads: false
+    });
+  }
+
+  function freeBridge() {
+    var real = window.TodayApp;
+    var realIsApp = false;
+    try {
+      if (real && typeof real.getAccessState === "function") {
+        var raw = real.getAccessState();
+        var o = typeof raw === "string" ? JSON.parse(raw) : raw;
+        realIsApp = !!(o && o.isApp);
+      }
+    } catch (e) { realIsApp = false; }
+    if (realIsApp) {
+      /* APK — 앱이 주는 상태에 '인증됨·전 탭 허용'만 씌운다(쿠폰·기기 ID 등 나머지는 그대로) */
+      try {
+        if (!real.__freeWrapped) {
+          var orig = real.getAccessState;
+          var origPerms = real.getPerms;
+          real.getAccessState = function () {
+            try {
+              var r = orig.call(real);
+              var a = typeof r === "string" ? JSON.parse(r) : r;
+              return JSON.stringify(Object.assign({}, a, {
+                authed: true, isTrial: false, isFree: true,
+                allow_overnight: true, allow_watchlist: true, allow_detail: true,
+                allow_portfolio: true, allow_scanner: true
+              }));
+            } catch (e2) { return orig.call(real); }
+          };
+          if (typeof origPerms === "function") {
+            real.getPerms = function () {
+              try { return JSON.stringify(Object.assign({}, JSON.parse(origPerms.call(real)), { isApp: true, scanner: true })); }
+              catch (e3) { return origPerms.call(real); }
+            };
+          }
+          real.__freeWrapped = true;
+        }
+      } catch (e4) { /* 다리를 못 덮으면 잠금 표시만 지운다 */ }
+      return;
+    }
+    if (real && real.__freeStub) return;
+    try {
+      window.TodayApp = {
+        __freeStub: true,
+        getAccessState: freeAccessJson,
+        getPerms: function () { return JSON.stringify({ isApp: true, scanner: true, threads: false }); },
+        startFreeTrial: function () { /* 무료 모드 — 체험 시작이 필요 없다 */ },
+        verifyCoupon: function () { /* 무료 모드 — 쿠폰 입력이 필요 없다 */ },
+        getCouponInfo: function () { return ""; },
+        copyCoupon: function () { },
+        getScanKey: function () { return ""; },
+        getDeviceId: function () { return ""; },
+        getVersion: function () { return ""; }
+      };
+    } catch (e5) { /* 무시 */ }
+  }
+
   function freeModeOn() {
     var h = document.documentElement;
     h.setAttribute("data-free-mode", "on");
@@ -29982,6 +30051,7 @@ const REPORT_DATA = [
     h.setAttribute("data-allow-scanner", "on");
     h.setAttribute("data-scan", "on");
     h.removeAttribute("data-trial-lock");
+    freeBridge();
   }
   function freeWatch() {
     if (!OPS.free) return;
