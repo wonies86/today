@@ -204,6 +204,15 @@
              잠금 카드는 푸는 동안·`다시 잠그기` 뒤에만 보인다. 숨은 탭·쿠폰 6종 권한 구조는 그대로다.
          (2) 성적표·검증 픽 집계에 안전 가드 — 내린 조건식 이름(`세력꿈틀이`·`추세지속주`)이 남아 있어도
              카드·픽·전체 승률에 올리지 않는다. 과거 17거래일 기록은 새 2종으로 다시 채웠다(11/18~12/09).
+       · 2026-12-11 v1.57 — 진단 `내 종목` 칩 · 내 종목 `🎯 진단` · 주도테마 기준 문구 자동
+         (1) 진단 탭 검색창 위에 `📒 내 종목` 칩 — 내 종목 탭에서 보유(수량>0) 중인 종목만 종목명 + 내 매입가로
+             서고, 누르면 검색창과 `내 매입가` 칸이 채워지며 바로 진단이 실행된다. 보유 종목이 없으면 영역을 숨긴다.
+         (2) 내 종목 카드마다 `🎯 진단` 버튼 — 종목명·평단가를 들고 진단 탭으로 넘어가 한 번에 진단한다.
+         (3) 주도테마·주도주 카드의 `정규장 마감 · 거래대금(돈) 기준` 이 장중·NXT 에도 고정으로 붙던 것을
+             시각에 맞게 바꾼다 — 장전 `전일 종가` / 장중 `장중 실시간` / 15:30 뒤 `정규장 마감` /
+             18~20시 `NXT 시간대` / 20시 뒤 `NXT 마감`. 60초 갱신마다 다시 칠한다.
+         (4) `📮 개선·버그 제보` — 회신처 칸 이름을 `답변 받을 이메일 또는 연락처(선택)` 로 고쳤다.
+             받은 제보는 관리자 `📬 공지·제보` 탭에서 `📢 공지로 답하기` · `✉️ 메일 답장` · `📋 회신처 복사` 로 바로 답한다.
        · 2026-12-11 v1.55 — 7번째 조건식 `파워 종가베팅`(옛 `돈자리 종배`) · 10점 만점 · 상세 설명 숨김
          (1) 이름 `돈자리 종배` → `파워 종가베팅` (id `donjari-closing-scan` 은 그대로 — 성적표에 옛 이름으로
              남은 기록은 별칭으로 이어 센다).
@@ -5259,6 +5268,9 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
     border:1px solid var(--line);border-radius:8px;padding:4px 8px;cursor:pointer;white-space:nowrap}
   .pf-act:hover{color:var(--violet);border-color:var(--violet-soft);background:var(--violet-soft)}
   .pf-act.danger:hover{color:var(--rose);border-color:var(--rose-soft);background:var(--rose-soft)}
+  /* v1.57 — 🎯 진단 (진단 탭으로 종목명·평단가를 들고 이동) */
+  .pf-act.diag{color:var(--violet);border-color:var(--violet-soft);background:var(--violet-soft);font-weight:850}
+  .pf-act.diag:hover{color:#fff;background:var(--violet);border-color:var(--violet)}
 
   .pf-inline{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line-2)}
   .pf-inline-head{font-size:10px;font-weight:850;color:var(--ink-2);margin-bottom:6px}
@@ -5955,6 +5967,18 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
 
   /* ---- 입력 ---- */
   .dx-form{padding:8px 12px 9px 15px;border-top:1px solid var(--line-2)}
+  /* v1.57 — 진단 탭 검색창 위 `내 종목` 칩 (내 종목 탭에서 보유 중인 종목만) */
+  .dx-mine{display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap;padding:0 0 8px}
+  .dx-mine[hidden]{display:none !important}
+  .dx-mine-k{flex:0 0 auto;font-size:8.5px;font-weight:900;color:var(--ink-2);letter-spacing:-.03em;padding-top:5px}
+  .dx-mine-chips{flex:1 1 auto;display:flex;gap:4px;flex-wrap:wrap;min-width:0}
+  .dx-chip{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:baseline;gap:4px;
+    padding:4px 8px;border:1px solid var(--line-3);border-radius:999px;background:var(--bg-soft);
+    font-family:inherit;font-size:10.5px;font-weight:850;color:var(--ink);letter-spacing:-.03em;
+    cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,border-color .12s ease}
+  .dx-chip em{font-style:normal;font-size:8.5px;font-weight:800;color:var(--mute);font-variant-numeric:tabular-nums}
+  .dx-chip:hover{border-color:var(--violet)}
+  .dx-chip:active{transform:scale(.97)}
   .dx-inbox{position:relative;display:flex;align-items:center;gap:6px}
   .dx-field{flex:1 1 auto;display:flex;align-items:center;gap:6px;min-width:0;
     padding:0 9px;height:34px;border-radius:10px;border:1px solid var(--line-3);background:var(--bg-soft)}
@@ -7223,6 +7247,12 @@ html[data-theme="dark"] .sc-memo{background:#2B1620;border-color:#4C2233;color:#
         <div class="dx-strip" id="dxStrip" role="list" aria-label="미장 핵심 지표"></div>
 
         <form class="dx-form" id="dxForm" autocomplete="off">
+          <!-- v1.57 — 내 종목 칩: 보유(수량>0) 종목만. 종목명+내 매입가를 함께 보여 주고
+               탭하면 검색창·내 매입가가 채워지며 바로 진단한다. 없으면 통째로 숨김 -->
+          <div class="dx-mine" id="dxMine" hidden>
+            <span class="dx-mine-k">📒 내 종목</span>
+            <div class="dx-mine-chips" id="dxMineChips" role="group" aria-label="내 보유 종목"></div>
+          </div>
           <div class="dx-inbox" id="dxInbox">
             <label class="dx-field">
               <span class="ic" aria-hidden="true">🔍</span>
@@ -8030,10 +8060,10 @@ html[data-theme="dark"] .sc-memo{background:#2B1620;border-color:#4C2233;color:#
         <label class="fb-lab" for="fbText">내용 <b id="fbCount">0/1000</b></label>
         <textarea class="fb-tx" id="fbText" maxlength="1000" rows="5"
           placeholder="불편했던 점 · 이렇게 되면 좋겠다 · 어느 화면에서 무엇이 어떻게 됐는지"></textarea>
-        <label class="fb-lab" for="fbContact">연락처 <span>(선택 · 답을 받을 이메일·번호)</span></label>
+        <label class="fb-lab" for="fbContact">답변 받을 이메일 또는 연락처 <span>(선택)</span></label>
         <input class="fb-inp" id="fbContact" type="text" maxlength="80" autocomplete="off"
-               placeholder="비워 두면 답을 드리지 못합니다">
-        <p class="fb-note">접수 내용 · 화면 이름 · 기기 구분(앱/웹)이 함께 저장됩니다 · 연락처는 답변용으로만 씁니다</p>
+               placeholder="예: wonies@example.com · 010-0000-0000">
+        <p class="fb-note">접수 내용 · 화면 이름 · 기기 구분(앱/웹)이 함께 저장되고, 연락처는 운영자 답변에만 씁니다 — 비워 두면 답을 드리지 못합니다</p>
         <button type="submit" class="fb-go" id="fbGo">보내기</button>
         <p class="fb-msg" id="fbMsg" role="alert" hidden></p>
       </form>
@@ -8053,7 +8083,7 @@ html[data-theme="dark"] .sc-memo{background:#2B1620;border-color:#4C2233;color:#
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span><span id="verText">v1.56 · 2026.12.11</span><span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span><span id="verText">v1.57 · 2026.12.11</span><span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -17165,6 +17195,9 @@ const REPORT_DATA = [
 
   /* 마지막 갱신 시각·경과 시간·자동 갱신 상태 (60초 주기로도 호출) */
   function domLiveTick(report) {
+    /* 주도테마 카드의 기준 문구 — 15:30·18:00·20:00 을 넘기면 시각에 맞게 고친다(v1.57) */
+    const tlCard = $("#themeLeadCard");
+    if (tlCard && !tlCard.hidden) paintThemeBasis(wrapSourceOf(report || findReport(activeDate)), null);
     const live = $("#domLive");
     const age = $("#domAge");
     const r = report || findReport(activeDate);
@@ -19007,6 +19040,35 @@ const REPORT_DATA = [
     return final.slice(0, 2);
   }
 
+  /* v1.57 — 주도테마 카드의 시세 기준 문구.
+     · 장중(09:00~15:30)에는 '실시간', 마감 뒤에는 '정규장 마감', 18:00~20:00 은 'NXT' 로 바꾼다.
+     · 지난 날짜를 보고 있으면 그날은 이미 끝난 장이므로 항상 '정규장 마감' 이다. */
+  function themeBasisOf(report) {
+    const d = String((report && report.date) || "");
+    if (!d || d !== todayKey()) return "정규장 마감";
+    const n = new Date();
+    const wd = n.getDay();
+    if (wd === 0 || wd === 6) return "정규장 마감";
+    const m = n.getHours() * 60 + n.getMinutes();
+    if (m < 9 * 60) return "장전 · 전일 종가";
+    if (m < 15 * 60 + 30) return "장중 실시간";
+    if (m < 18 * 60) return "정규장 마감";
+    if (m < 20 * 60) return "NXT 시간대";
+    return "NXT 마감";
+  }
+  /* #tlSub · #tlFoot 만 다시 칠한다 — 60초 tick 에서도 부른다(카드 전체를 다시 그리지 않는다) */
+  function paintThemeBasis(src, list) {
+    const sub = $("#tlSub");
+    if (sub) sub.textContent = (mdDowLabel(src) ? mdDowLabel(src) + " " : "") +
+      themeBasisOf(src) + " · 거래대금(돈) 기준";
+    const foot = $("#tlFoot");
+    if (foot) {
+      const basis = themeBasisOf(src);
+      const px = /실시간|장전|NXT 시간대/.test(basis) ? "장중 시세 기준(종가 확정 전)" : "시세는 KRX 정규장 종가 기준";
+      foot.textContent = "주도주는 등락률이 아니라 거래대금(돈) 기준 · " + px + " · 매수 추천 아님";
+    }
+  }
+
   function renderThemeLeaders(report) {
     const box = $("#themeLeadCard");
     if (!box) return;
@@ -19014,8 +19076,7 @@ const REPORT_DATA = [
     const list = themeLeadersOf(src);
     if (!list.length) { box.hidden = true; return; }
     box.hidden = false;
-    const sub = $("#tlSub");
-    if (sub) sub.textContent = (mdDowLabel(src) ? mdDowLabel(src) + " " : "") + "정규장 마감 · 거래대금(돈) 기준";
+    paintThemeBasis(src, list);
     const body = $("#tlBody");
     if (body) {
       body.innerHTML = list.map((t, i) => {
@@ -19045,8 +19106,6 @@ const REPORT_DATA = [
         "</div>";
       }).join("");
     }
-    const foot = $("#tlFoot");
-    if (foot) foot.textContent = "주도주는 등락률이 아니라 거래대금(돈) 기준 · 시세는 KRX 정규장 종가 기준 · 매수 추천 아님";
   }
 
   /* ---------------- 🔁 외국인·기관 연속 순매수 TOP 5 (상세) ---------------- */
@@ -23706,7 +23765,11 @@ const REPORT_DATA = [
     PF.jr = trades.filter(pfValidPos).map(pfTradeNorm);
     PF.loaded = true;
   }
-  function pfSavePos() { pfWriteJSON(PF.K_POS, { v: 1, positions: PF.pos }); }
+  function pfSavePos() {
+    pfWriteJSON(PF.K_POS, { v: 1, positions: PF.pos });
+    /* 진단 탭의 📒 내 종목 칩이 바로 따라오게 알린다(v1.57) */
+    try { window.dispatchEvent(new Event("today:pf-change")); } catch (e) { /* 무시 */ }
+  }
   function pfSaveJr() { pfWriteJSON(PF.K_JR, { v: 1, trades: PF.jr }); }
   function pfSaveCfg() { pfWriteJSON(PF.K_CFG, PF.cfg); }
   function pfSaveAll() {
@@ -23903,6 +23966,7 @@ const REPORT_DATA = [
         '<div class="pf-row-foot">' +
           '<span class="pf-reason">' + (p.reason ? esc(p.reason) : "매수 근거 없음") + "</span>" +
           '<div class="pf-row-btns">' +
+            '<button type="button" class="pf-act diag" data-act="diag" data-id="' + esc(p.id) + '" title="진단 탭에서 이 종목을 바로 진단">🎯 진단</button>' +
             '<button type="button" class="pf-act" data-act="add" data-id="' + esc(p.id) + '">추매</button>' +
             '<button type="button" class="pf-act" data-act="sell" data-id="' + esc(p.id) + '">매도</button>' +
             '<button type="button" class="pf-act" data-act="edit" data-id="' + esc(p.id) + '">수정</button>' +
@@ -24600,6 +24664,16 @@ const REPORT_DATA = [
         return;
       }
       if (a === "cancel") { PF.open = null; renderPortfolio(true); return; }
+      if (a === "diag") {
+        /* 🎯 진단 — 종목명·내 매입가를 들고 진단 탭으로 넘어간다(v1.57) */
+        const p = pfFindPos(id);
+        if (!p) return;
+        if (typeof window.__todayDiagOpen === "function") {
+          setMode("diagnosis");
+          window.__todayDiagOpen(p.name, p.buyPrice);
+        }
+        return;
+      }
       if (a === "addGo") { pfAddGo(row); return; }
       if (a === "sellGo") { pfSellGo(row); return; }
       if (a === "editGo") { pfEditGo(row); return; }
@@ -27628,7 +27702,7 @@ const REPORT_DATA = [
      ====================================================================== */
   const NOTICE_CLOSED_KEY = "kr_notice_closed_v1";
   const NOTICE = { cur: null };
-  const DASH_VER = "v1.56";
+  const DASH_VER = "v1.57";
   /* 하단 버전 표기는 DASH_VER 하나만 따른다(v1.52) — 예전에 v1.49 로 남아 어긋났다 */
   try {
     const _vt = document.getElementById("verText");
@@ -28990,6 +29064,63 @@ const REPORT_DATA = [
     if (v > 0) m[k] = Math.round(v); else delete m[k];
     try { localStorage.setItem(AVG_KEY, JSON.stringify(m)); } catch (e) {}
   }
+
+  /* ---------- 📒 내 종목 → 진단 원클릭 (v1.57) ----------
+     · 자료는 `내 종목` 탭과 같은 localStorage 한 곳(siru_today_portfolio_v1)을 읽는다 —
+       보유 수량 > 0 인 종목만 칩으로 올린다(매도 완료는 일지 쪽이라 여기 안 나온다).
+     · 칩 = 종목명 + 내 매입가(평단가). 누르면 검색창·내 매입가가 채워지고 바로 진단한다.
+     · 보유 종목이 없으면 영역을 통째로 숨긴다(빈 칸이 남지 않게). */
+  var PF_POS_KEY = "siru_today_portfolio_v1";
+  var PEND_AVG = null;
+  function minePositions() {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(PF_POS_KEY) || "null"); } catch (e) { raw = null; }
+    var arr = (raw && Object.prototype.toString.call(raw.positions) === "[object Array]") ? raw.positions : [];
+    return arr.map(function (p) {
+      return { name: String((p && p.name) || "").trim(),
+               code: String((p && p.code) || "").trim(),
+               buy: Number(p && p.buyPrice) || 0,
+               qty: Number(p && p.qty) || 0 };
+    }).filter(function (p) { return p.name && p.qty > 0; });
+  }
+  function paintMine() {
+    var box = $("dxMine"), chips = $("dxMineChips");
+    if (!box || !chips) return;
+    var list = minePositions();
+    if (!list.length) { box.hidden = true; chips.innerHTML = ""; return; }
+    chips.innerHTML = list.map(function (p) {
+      return '<button type="button" class="dx-chip" data-dxmine="' + esc(p.name) + '"' +
+        ' data-avg="' + (p.buy > 0 ? p.buy : 0) + '" aria-label="' + esc(p.name) + ' 진단">' +
+        esc(p.name) + (p.buy > 0 ? '<em>' + num(p.buy) + "원</em>" : "") + "</button>";
+    }).join("");
+    box.hidden = false;
+  }
+  /* 칩·내 종목 카드의 🎯 진단이 같이 쓰는 입구 — 종목명과 평단가를 받아 진단까지 한 번에 */
+  function diagOpen(name, avg) {
+    var n = String(name || "").trim();
+    if (!n) return;
+    var input = $("dxInput");
+    if (input) input.value = n;
+    var a = Number(avg) || 0;
+    var s = null;
+    try { s = find(n); } catch (e) { s = null; }
+    if (s) { if (a > 0) avgSet(s.code, a); PEND_AVG = null; }
+    else PEND_AVG = a > 0 ? { name: n, avg: a } : null;   /* 마스터·실시간 조회로 찾을 때는 render 에서 저장 */
+    run(n);
+  }
+  window.__todayDiagOpen = diagOpen;
+  function wireMine() {
+    var chips = $("dxMineChips");
+    if (chips && !chips.getAttribute("data-wired")) {
+      chips.setAttribute("data-wired", "1");
+      chips.addEventListener("click", function (e) {
+        var b = e.target && e.target.closest ? e.target.closest("[data-dxmine]") : null;
+        if (!b) return;
+        diagOpen(b.getAttribute("data-dxmine"), b.getAttribute("data-avg"));
+      });
+    }
+    paintMine();
+  }
   function lvOf(ln, lab) {
     var out = null;
     ((ln && ln.all) || []).forEach(function (x) { if (out == null && x.lab === lab) out = x.v; });
@@ -29125,6 +29256,11 @@ const REPORT_DATA = [
 
   function render(stock) {
     var s = stock, us = usRef(s), krT = SECTOR[s.sector] ? SECTOR[s.sector].avg : null;
+    /* 내 종목 칩에서 넘어온 `내 매입가` — 종목을 찾은 뒤 코드 기준으로 저장한다(v1.57) */
+    if (PEND_AVG && (PEND_AVG.name === s.name || PEND_AVG.name === s.code)) {
+      if (PEND_AVG.avg > 0) avgSet(s.code, PEND_AVG.avg);
+      PEND_AVG = null;
+    }
     var hz = heatOf(s), sh = shadowOf(s), lv = levelsOf(s), sess = sessionOf();
     var ln = linesOf(s, lv), gd = guideOf(s, us, hz, sh, ln);
     var chgCls = cls(s.chg);
@@ -29748,6 +29884,7 @@ const REPORT_DATA = [
   /* 메인 화면이 그릴 때마다(날짜·시세 갱신 포함) 현재 리포트로 다시 그린다 */
   window.__todayDiagRender = function (report) {
     if (!report || !card) return;
+    wireMine();                    /* 내 종목 칩 — 보유 기록이 바뀌었을 수 있다(v1.57) */
     var changed = D !== report;   /* 같은 날짜라도 60초 갱신이면 새 객체 — 시세를 다시 읽는다 */
     D = report;
     if (changed) {
@@ -29760,6 +29897,13 @@ const REPORT_DATA = [
     maybeLive();     /* 진단 탭이 보일 때만 — 60초 캐시, 실패 뒤 30분 쉼 */
   };
   window.__todayDiagPaint = repaint;
+
+  /* 내 종목 탭에서 기록을 바꾸면(같은 탭이면 이벤트, 다른 탭이면 storage) 칩을 다시 그린다 */
+  window.addEventListener("today:pf-change", paintMine);
+  window.addEventListener("storage", function (e) {
+    if (!e || e.key === PF_POS_KEY || e.key === null) paintMine();
+  });
+  wireMine();
 
   /* 메인 스크립트가 이미 그렸다면 한 번 더 그려 둔다(순서가 엇갈려도 화면이 비지 않게) */
   if (typeof REPORT_DATA !== "undefined" && REPORT_DATA && REPORT_DATA.length) {

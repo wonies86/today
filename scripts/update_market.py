@@ -4886,6 +4886,17 @@ def _supabase_call(url, key, method="GET", payload=None, prefer=None):
         return res.read().decode("utf-8", "replace")
 
 
+def _iso_ts(value):
+    """ISO 시각 문자열 → 비교용 타임스탬프(초). 못 읽으면 None."""
+    try:
+        at = datetime.fromisoformat(str(value))
+    except (TypeError, ValueError):
+        return None
+    if at.tzinfo is None:
+        at = at.replace(tzinfo=KST)
+    return at.timestamp()
+
+
 def supabase_sync(data) -> None:
     """data.json 최근 10일을 market_days 로 upsert — 실패해도 본 작업은 계속한다."""
     url, key = supabase_config()
@@ -4909,6 +4920,15 @@ def supabase_sync(data) -> None:
         except Exception:                          # noqa: BLE001 — 못 읽으면 전부 올린다
             known = {}
         todo = [r for r in rows if known.get(str(r["date"])) != str(r.get("updatedAt") or "")]
+        #   · 서버 사본이 더 새로우면 올리지 않는다(v1.57) — 리포트가 Supabase 에 먼저 들어가고
+        #     공개 data.json 푸시가 늦은 사이에 5분 크론이 돌면, 장전 서사가 섞인 옛 payload 로
+        #     최신 리포트 사본을 돌려놓을 수 있었다(ustamp 오래된 쪽이 이기는 사고).
+        stale = [r for r in todo
+                 if (_iso_ts(known.get(str(r["date"]))) or 0) > (_iso_ts(r.get("updatedAt")) or 0)]
+        if stale:
+            todo = [r for r in todo if r not in stale]
+            log("    Supabase: 서버가 더 새로워 " + str(len(stale)) + "일 건너뜀 (" +
+                ", ".join(str(r["date"]) for r in stale) + ")")
         if not todo:
             log(f"    Supabase: 최근 {len(rows)}일 이미 최신 — 업로드 생략")
             return
@@ -4938,8 +4958,18 @@ PUBLIC_OV_ITEM_KEYS = ("kicker", "title", "when", "summary", "us", "usNote", "ca
 # · articles·watchlistAsOf 도 공개본에 없다(PUBLIC_DROP_KEYS·스크립트가 만들지 않는 서사) —
 #   여기 없으면 시세 갱신이 merge_entry 로 되돌릴 원본을 못 찾아 기사 링크와 관찰 5선 교체
 #   시각을 지운다(2026-12-08: 15:44 리포트 직후 15:45 크론이 articles 14건을 0으로 되돌림).
+# · 2026-12-11 v1.57 — `stages` 가 목록에 없어 매 5분 갱신마다 서버 사본에서 사라지고 있었다
+#   (12/11 19:00 payload 37키 중 stages 만 공개본에 없고 PAID_FIELDS 에도 없었다).
+#   공개본이 버리는 키(PUBLIC_DROP_KEYS)와 리포트만 만드는 서사 키를 모두 넣고,
+#   아래 assert 로 '버리는데 안 되받는 키'가 생기면 즉시 드러나게 한다.
 PAID_FIELDS = ("watchlist", "context", "sessions", "sectorDominance", "preMarket",
-               "overnightThemes", "threads", "articles", "watchlistAsOf")
+               "overnightThemes", "threads", "articles", "watchlistAsOf",
+               "stages", "marketEvents", "issue", "featuredStocks", "featuredAsOf",
+               "liquidityNote", "todayEvents", "tomorrowEvents", "usMarket")
+assert set(PUBLIC_DROP_KEYS) <= set(PAID_FIELDS), (
+    "공개본에서 빠지는 키는 반드시 PAID_FIELDS 에 있어야 한다 "
+    "— 없으면 5분 크론이 Supabase 사본에서 그 서사를 지운다"
+)
 
 
 def _public_sector(item):
@@ -6411,20 +6441,21 @@ def merge_entry(new, old):
     out = {k: v for k, v in new.items() if not k.startswith("_")}
     if not old:
         return out
-    #   · liquidityNote·featuredStocks(v1.20 심플 탭 유동성 체온·오늘의 특징주)는 스크립트가
-    #     만들지 않는 서사다 — 5분 자동 갱신이 new 만으로 항목을 다시 짜면 사라지므로 여기서
-    #     old 값을 그대로 되돌려 놓는다(2026-12-03, 푸시 직후 심플 탭에서 두 섹션이 사라지던 문제).
-    #   · featuredAsOf(특징주 기준시각)·watchlistAsOf(관찰 5선 마지막 교체 시각)도 같은 서사다 —
-    #     스크립트가 만들지 않으므로 보존하지 않으면 5분 크론이 매번 지운다(2026-12-03).
-    #   · tomorrowEvents(심플·상세 공통 `내일 장 일정·재료 체크포인트`)도 리포트 업데이트가 채우는 서사다
-    #     — 심플(무료)에서도 보이므로 공개본에 그대로 두되, 크론이 지우지 않게 여기서 보존한다(2026-12-09).
-    #   · todayEvents(장전·장중 `오늘 장 일정 · 주요 이벤트`)·marketEvents(두 자리 공통 키)도 같은 서사다
-    #     — 5분 시세 갱신이 지우면 장중에 일정 카드가 사라진다(2026-12-10).
-    for key in ("label", "shortLabel", "context", "articles",
-                "disclaimer", "rangeLabels", "axis", "stages", "issue", "threads",
-                "preMarket", "usMarket", "overnightThemes",
-                "liquidityNote", "featuredStocks", "featuredAsOf", "watchlistAsOf",
-                "tomorrowEvents", "todayEvents", "marketEvents"):
+    #   · 2026-12-11 v1.57 — allow-list 를 뒤집어 **기본 보존**으로 바꿨다. 예전에는 여기 적힌
+    #     키만 되살려서, 새 서사 필드(stages 등)가 생길 때마다 5분 크론이 조용히 지웠다.
+    #     이제 new 가 만들지 않은 키는 old 에서 그대로 살린다(화면을 다시 짜는 키만 아래 NEVER).
+    NEVER_RESTORE = {"charts", PUBLIC_MARK, "updatedAt", "date", "defaultSession"}
+    for key, value in old.items():
+        if key in NEVER_RESTORE or key in out or str(key).startswith("_"):
+            continue
+        out[key] = value
+    #   · new 도 만드는 키지만 서사는 사람이 쓴 것이 정답인 것 — 예전 목록 그대로 old 를 쓴다
+    #     (label·shortLabel 은 리포트 제목, context·stages·threads 는 세션 서사, 일정·특징주·유동성은
+    #      [리포트 업데이트]가 채우는 글이다. 5분 크론은 숫자만 바꾸고 글은 건드리지 않는다.)
+    for key in ("label", "shortLabel", "context", "articles", "disclaimer", "rangeLabels",
+                "axis", "stages", "issue", "threads", "preMarket", "usMarket",
+                "overnightThemes", "liquidityNote", "featuredStocks", "featuredAsOf",
+                "watchlistAsOf", "tomorrowEvents", "todayEvents", "marketEvents"):
         if key in old:
             out[key] = old[key]
 

@@ -384,6 +384,9 @@
   #cpApp .cp-badge.on{color:var(--green);background:var(--green-soft)}
   #cpApp .cp-badge.off{color:var(--rose);background:var(--rose-soft)}
   #cpApp .cp-badge.exp{color:var(--mute);background:var(--bg-soft);border:1px solid var(--line-2)}
+  /* v1.57 — ⚠️ 만료임박 D-N · 💤 미사용 0회 */
+  #cpApp .cp-badge.soon{margin-left:4px;color:var(--amber);background:var(--amber-soft);border:1px solid rgba(251,191,36,.36)}
+  #cpApp .cp-badge.zero{margin-left:4px;color:var(--violet);background:var(--violet-soft);border:1px solid rgba(167,139,250,.34)}
   #cpApp .cp-label{margin:7px 0 0;font-size:11.5px;font-weight:750;line-height:1.45;color:var(--ink-2);
     word-break:keep-all;overflow-wrap:anywhere}
   #cpApp .cp-label.empty{color:var(--mute);font-weight:650}
@@ -417,6 +420,10 @@
   #cpApp .cp-act.danger{color:var(--rose);border-color:var(--rose-soft);background:var(--rose-soft)}
   #cpApp .cp-act-edit{color:var(--violet);background:var(--violet-soft)}
   #cpApp .cp-act-edit:hover{border-color:var(--violet);color:var(--violet)}
+  /* v1.57 — 1탭 +30일 연장 */
+  #cpApp .cp-act.add30{color:var(--teal);background:var(--teal-soft);border-color:rgba(45,212,191,.34);font-weight:850}
+  #cpApp .cp-act.add30:hover{border-color:var(--teal);color:var(--teal)}
+  #cpApp .cp-fchip .n{font-style:normal;font-weight:900;font-variant-numeric:tabular-nums;opacity:.9}
   #cpApp .cp-empty{padding:16px 12px;text-align:center;font-size:11px;font-weight:650;line-height:1.65;color:var(--mute);
     background:var(--bg-soft);border:1px dashed var(--line);border-radius:12px}
   #cpApp .cp-empty[hidden]{display:none !important}
@@ -636,6 +643,11 @@
     border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent}
   #cpApp .cp-fb-btn.done{color:var(--green);border-color:var(--green)}
   #cpApp .cp-fb-btn.del{color:var(--rose)}
+  /* v1.57 — 📢 공지로 답하기 · ✉️ 메일 답장(a 태그) */
+  #cpApp .cp-fb-btn.reply{color:var(--ink);background:var(--violet-soft);border-color:rgba(167,139,250,.42)}
+  #cpApp .cp-fb-btn.mail{color:var(--teal);border-color:rgba(45,212,191,.42);text-decoration:none;
+    display:inline-flex;align-items:center}
+  #cpApp .cp-fb-act{flex-wrap:wrap;justify-content:flex-end}
   #cpApp .cp-fb-tx{min-height:64px;height:auto;padding:7px 9px;line-height:1.55;resize:vertical}
   #cpApp .cp-fb-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   #cpApp .cp-fb-save{width:100%;margin-top:9px;height:36px}
@@ -673,9 +685,32 @@
      ============================================================ */
   .cp-top{display:block}
   .cp-toprow{display:flex;align-items:center;gap:8px}
-  .cp-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:8px 0 0;padding:3px;
+  .cp-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin:8px 0 0;padding:3px;
     background:var(--bg-soft);border:1px solid var(--line-2);border-radius:12px}
   #cpMgmt [data-cp-pane].cp-off{display:none !important}
+  /* ---------- 🚦 시스템 상태 신호등 (v1.57) — 3칸 한 줄 ---------- */
+  .cp-lights{display:flex;align-items:stretch;gap:4px;margin:0 0 9px}
+  .cp-light{appearance:none;-webkit-appearance:none;flex:1 1 0;min-width:0;display:flex;flex-direction:column;
+    align-items:flex-start;gap:1px;padding:6px 8px 6px 20px;position:relative;text-align:left;
+    border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--card);cursor:pointer;font-family:inherit}
+  .cp-light .dot{position:absolute;left:8px;top:9px;width:7px;height:7px;border-radius:50%;
+    background:var(--mute);box-shadow:0 0 0 2px rgba(255,255,255,.04)}
+  .cp-light .k{font-size:8.5px;font-weight:900;color:var(--mute);letter-spacing:-.03em;line-height:1.2}
+  .cp-light .v{font-size:10px;font-weight:850;color:var(--ink-2);letter-spacing:-.03em;line-height:1.3;
+    max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cp-light[data-st="ok"]{border-color:rgba(74,222,128,.34);background:linear-gradient(180deg,var(--green-soft),var(--card) 78%)}
+  .cp-light[data-st="ok"] .dot{background:var(--green);box-shadow:0 0 0 3px rgba(74,222,128,.16)}
+  .cp-light[data-st="ok"] .v{color:var(--green)}
+  .cp-light[data-st="warn"]{border-color:rgba(251,191,36,.36);background:linear-gradient(180deg,var(--amber-soft),var(--card) 78%)}
+  .cp-light[data-st="warn"] .dot{background:var(--amber);box-shadow:0 0 0 3px rgba(251,191,36,.16)}
+  .cp-light[data-st="warn"] .v{color:var(--amber)}
+  .cp-light[data-st="err"]{border-color:rgba(251,113,133,.36);background:linear-gradient(180deg,var(--rose-soft),var(--card) 78%)}
+  .cp-light[data-st="err"] .dot{background:var(--rose);box-shadow:0 0 0 3px rgba(251,113,133,.16)}
+  .cp-light[data-st="err"] .v{color:var(--rose)}
+  .cp-light:active{transform:scale(.99)}
+  .cp-light-rf{appearance:none;flex:0 0 30px;border:1px solid var(--line);border-radius:var(--radius-sm);
+    background:var(--bg-soft);color:var(--mute);font-size:13px;cursor:pointer;font-family:inherit}
+  .cp-light-rf:hover{color:var(--violet);border-color:var(--violet-soft);background:var(--violet-soft)}
   .cp-tabs[hidden]{display:none !important}
   .cp-tab{appearance:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
     min-width:0;height:41px;padding:2px 1px;border:1px solid transparent;border-radius:9px;background:transparent;
@@ -990,8 +1025,12 @@
         <span class="ic" aria-hidden="true">🧵</span><span class="lb">스레드</span>
       </button>
       <button type="button" class="cp-tab" role="tab" data-cp-tab="ops" aria-selected="false"
-              aria-controls="cpApp" title="운영 컨트롤 · 노출 관리 · 제보·공지 · 무료 범위">
+              aria-controls="cpApp" title="운영 컨트롤 · 무료·체험·점검·노출 관리">
         <span class="ic" aria-hidden="true">🎛️</span><span class="lb">운영·노출</span>
+      </button>
+      <button type="button" class="cp-tab" role="tab" data-cp-tab="notice" aria-selected="false"
+              aria-controls="cpApp" title="제보함 · 공지 배너 · 띠배너 · 공지 팝업">
+        <span class="ic" aria-hidden="true">📬</span><span class="lb">공지·제보</span>
       </button>
       <button type="button" class="cp-tab" role="tab" data-cp-tab="coupon" aria-selected="false"
               aria-controls="cpApp" title="쿠폰 발급 · 발급 목록">
@@ -1030,6 +1069,34 @@
         <span class="cp-eyebrow" id="cpEye">관리자</span>
         <h1 class="cp-h1" id="cpH1">무료 / 유료 범위</h1>
       </div>
+
+      <!-- ============================ 🚦 시스템 상태 신호등 (v1.57) ============================
+           · 5분 크론 = 공개 data.json 오늘 항목의 마지막 갱신 시각(장중 15분 이내면 정상)
+           · 키움 VM  = kiwoom_flow 마지막 수집 시각(admin_kiwoom_flow RPC · 관리자 전용)
+           · 리포트   = 오늘 날짜 항목과 세션(정규장·애프터) 서사가 있는지
+           · 초록 정상 / 주황 지연·주의 / 회색 미확인 — 탭과 무관하게 맨 위 한 줄에 늘 보인다
+           ============================================================================ -->
+      <section class="cp-lights" id="cpLights" aria-label="시스템 상태 신호등">
+        <button type="button" class="cp-light" id="cpLightCron" data-st="gray" data-lt="cron"
+                title="5분 시세 갱신(공개 리포트) — 누르면 다시 확인">
+          <i class="dot" aria-hidden="true"></i>
+          <span class="k">5분 크론</span>
+          <span class="v" id="cpLightCronV">확인 중…</span>
+        </button>
+        <button type="button" class="cp-light" id="cpLightKiwoom" data-st="gray" data-lt="kiwoom"
+                title="키움 세부 수급 수집(kiwoom_flow) — 누르면 다시 확인">
+          <i class="dot" aria-hidden="true"></i>
+          <span class="k">키움 VM</span>
+          <span class="v" id="cpLightKiwoomV">확인 중…</span>
+        </button>
+        <button type="button" class="cp-light" id="cpLightReport" data-st="gray" data-lt="report"
+                title="오늘 리포트 세션 서사 — 누르면 다시 확인">
+          <i class="dot" aria-hidden="true"></i>
+          <span class="k">리포트</span>
+          <span class="v" id="cpLightReportV">확인 중…</span>
+        </button>
+        <button type="button" class="cp-light-rf" id="cpLightsGo" aria-label="시스템 상태 다시 확인" title="다시 확인">↻</button>
+      </section>
       <p class="cp-note" id="cpNote" data-cp-pane="coupon">첫 사용부터 기간이 흐르고, 기기 수를 넘으면 새 기기에서 막힙니다</p>
 
       <!-- ============================ 📌 무료 공개 vs 유료 잠금 범위 ============================
@@ -1097,65 +1164,6 @@
             </span>
           </div>
           <p class="cp-gov-msg" id="cpOpsBasicMsg" role="status"></p>
-        </div>
-
-        <!-- 📣 상단 띠배너 -->
-        <div class="cp-ops-block">
-          <div class="cp-ops-row">
-            <span class="cp-ops-nm">📣 상단 한 줄 띠배너</span>
-            <label class="cp-perm cp-gov-sw" id="cpBanLbl" title="띠배너 표시">
-              <input type="checkbox" id="cpBanSw" aria-label="띠배너 표시">
-              <span class="cp-perm-box" aria-hidden="true"></span>
-              <span class="cp-perm-txt" id="cpBanTxt">꺼짐</span>
-            </label>
-          </div>
-          <label class="cp-field"><span>문구 <em>한 줄 · 60자 이내 권장</em></span>
-            <input class="cp-inp" id="cpBanText" type="text" maxlength="120" placeholder="예: 12/12(토) 09:05 리포트부터 새 조건식이 열립니다"></label>
-          <div class="cp-fb-row2">
-            <label class="cp-field"><span>색</span>
-              <select class="cp-inp" id="cpBanTone" aria-label="띠배너 색">
-                <option value="navy">네이비 (기본)</option>
-                <option value="rose">로즈 (강조)</option>
-                <option value="amber">주황 (주의)</option>
-              </select></label>
-            <label class="cp-field"><span>끝나는 날 <em>선택</em></span>
-              <input class="cp-inp" id="cpBanUntil" type="date" aria-label="띠배너 끝나는 날"></label>
-          </div>
-          <button type="button" class="cp-gov-btn cp-fb-save" id="cpBanSave">📣 띠배너 저장</button>
-          <p class="cp-gov-msg" id="cpBanMsg" role="status"></p>
-        </div>
-
-        <!-- 📝 공지 / 패치노트 팝업 -->
-        <div class="cp-ops-block">
-          <div class="cp-ops-row">
-            <span class="cp-ops-nm">📝 공지 · 패치노트 팝업</span>
-            <label class="cp-perm cp-gov-sw" id="cpPopLbl" title="팝업 표시">
-              <input type="checkbox" id="cpPopSw" aria-label="팝업 표시">
-              <span class="cp-perm-box" aria-hidden="true"></span>
-              <span class="cp-perm-txt" id="cpPopTxt">꺼짐</span>
-            </label>
-          </div>
-          <div class="cp-fb-row2">
-            <label class="cp-field"><span>제목</span>
-              <input class="cp-inp" id="cpPopTitle" type="text" maxlength="60" placeholder="예: v1.0.9 업데이트 안내"></label>
-            <label class="cp-field"><span>버전 <em>선택</em></span>
-              <input class="cp-inp" id="cpPopVer" type="text" maxlength="12" placeholder="1.0.9"></label>
-          </div>
-          <label class="cp-field"><span>본문</span>
-            <textarea class="cp-inp cp-fb-tx" id="cpPopBody" rows="3" maxlength="600"
-              placeholder="예: 하단 5탭으로 정리했고, 조건식 상세 수식은 관리자만 봅니다."></textarea></label>
-          <div class="cp-fb-row2">
-            <label class="cp-field"><span>표시 방식</span>
-              <select class="cp-inp" id="cpPopMode" aria-label="팝업 표시 방식">
-                <option value="day">오늘 하루 보지 않기 (기본)</option>
-                <option value="once">한 번만 보기</option>
-                <option value="always">항상 보기</option>
-              </select></label>
-            <label class="cp-field"><span>팝업 ID <em>바꾸면 다시 뜹니다</em></span>
-              <input class="cp-inp" id="cpPopId" type="text" maxlength="40" placeholder="예: 2026-12-11-v156"></label>
-          </div>
-          <button type="button" class="cp-gov-btn cp-fb-save" id="cpPopSave">📝 팝업 저장</button>
-          <p class="cp-gov-msg" id="cpPopMsg" role="status"></p>
         </div>
 
         <!-- 🛠️ 점검 모드 · ⬆️ 최소 앱 버전 -->
@@ -1280,6 +1288,75 @@
            · 상태 변경(대기/완료)·삭제 = admin_feedback RPC (관리자 암호 검증)
            · 공지: app_settings.notice → index.html 모든 탭 위 한 줄 배너
            · SQL 은 supabase/feedback_notice.sql 을 1회 실행해야 열린다 -->
+      <!-- ============================ 📣 띠배너 · 📝 공지 팝업 (v1.57 · 운영·노출에서 분리) ============================
+           · v1.56 까지 `🎛️ 운영·노출` 카드 안에 있던 두 블록을 `📬 공지·제보` 로 옮겼다.
+           · 저장 위치는 그대로 app_settings(banner · notice_popup) — 화면 자리만 바뀐다
+           ============================================================================ -->
+      <section class="cp-card cp-gov" id="cpNoticeOps" data-cp-pane="feedback" aria-labelledby="cpNoOpsTitle">
+        <h2 class="cp-card-h" id="cpNoOpsTitle">📣 띠배너 · 📝 공지 팝업 <em>사용자 화면 위에 뜨는 안내</em></h2>
+        <p class="cp-gov-lead">제보에 답할 때도 이 두 칸을 씁니다 — <b>📢 공지로 답하기</b>를 누르면 아래 입력칸으로 바로 이동합니다.</p>
+
+        <!-- 📣 상단 띠배너 -->
+        <div class="cp-ops-block">
+          <div class="cp-ops-row">
+            <span class="cp-ops-nm">📣 상단 한 줄 띠배너</span>
+            <label class="cp-perm cp-gov-sw" id="cpBanLbl" title="띠배너 표시">
+              <input type="checkbox" id="cpBanSw" aria-label="띠배너 표시">
+              <span class="cp-perm-box" aria-hidden="true"></span>
+              <span class="cp-perm-txt" id="cpBanTxt">꺼짐</span>
+            </label>
+          </div>
+          <label class="cp-field"><span>문구 <em>한 줄 · 60자 이내 권장</em></span>
+            <input class="cp-inp" id="cpBanText" type="text" maxlength="120" placeholder="예: 12/12(토) 09:05 리포트부터 새 조건식이 열립니다"></label>
+          <div class="cp-fb-row2">
+            <label class="cp-field"><span>색</span>
+              <select class="cp-inp" id="cpBanTone" aria-label="띠배너 색">
+                <option value="navy">네이비 (기본)</option>
+                <option value="rose">로즈 (강조)</option>
+                <option value="amber">주황 (주의)</option>
+              </select></label>
+            <label class="cp-field"><span>끝나는 날 <em>선택</em></span>
+              <input class="cp-inp" id="cpBanUntil" type="date" aria-label="띠배너 끝나는 날"></label>
+          </div>
+          <button type="button" class="cp-gov-btn cp-fb-save" id="cpBanSave">📣 띠배너 저장</button>
+          <p class="cp-gov-msg" id="cpBanMsg" role="status"></p>
+        </div>
+
+        <!-- 📝 공지 / 패치노트 팝업 -->
+        <div class="cp-ops-block">
+          <div class="cp-ops-row">
+            <span class="cp-ops-nm">📝 공지 · 패치노트 팝업</span>
+            <label class="cp-perm cp-gov-sw" id="cpPopLbl" title="팝업 표시">
+              <input type="checkbox" id="cpPopSw" aria-label="팝업 표시">
+              <span class="cp-perm-box" aria-hidden="true"></span>
+              <span class="cp-perm-txt" id="cpPopTxt">꺼짐</span>
+            </label>
+          </div>
+          <div class="cp-fb-row2">
+            <label class="cp-field"><span>제목</span>
+              <input class="cp-inp" id="cpPopTitle" type="text" maxlength="60" placeholder="예: v1.0.9 업데이트 안내"></label>
+            <label class="cp-field"><span>버전 <em>선택</em></span>
+              <input class="cp-inp" id="cpPopVer" type="text" maxlength="12" placeholder="1.0.9"></label>
+          </div>
+          <label class="cp-field"><span>본문</span>
+            <textarea class="cp-inp cp-fb-tx" id="cpPopBody" rows="3" maxlength="600"
+              placeholder="예: 하단 5탭으로 정리했고, 조건식 상세 수식은 관리자만 봅니다."></textarea></label>
+          <div class="cp-fb-row2">
+            <label class="cp-field"><span>표시 방식</span>
+              <select class="cp-inp" id="cpPopMode" aria-label="팝업 표시 방식">
+                <option value="day">오늘 하루 보지 않기 (기본)</option>
+                <option value="once">한 번만 보기</option>
+                <option value="always">항상 보기</option>
+              </select></label>
+            <label class="cp-field"><span>팝업 ID <em>바꾸면 다시 뜹니다</em></span>
+              <input class="cp-inp" id="cpPopId" type="text" maxlength="40" placeholder="예: 2026-12-11-v156"></label>
+          </div>
+          <button type="button" class="cp-gov-btn cp-fb-save" id="cpPopSave">📝 팝업 저장</button>
+          <p class="cp-gov-msg" id="cpPopMsg" role="status"></p>
+        </div>
+
+      </section>
+
       <section class="cp-card cp-gov" id="cpFb" data-cp-pane="feedback" aria-labelledby="cpFbTitle">
         <h2 class="cp-card-h" id="cpFbTitle">📬 제보함 <em>개선 요청 · 버그 · 기타</em></h2>
         <p class="cp-gov-lead">사용자가 <b>📮 개선·버그 제보</b>로 남긴 글입니다 — 확인했으면 <b>완료</b>로 바꿔 두세요.</p>
@@ -1504,6 +1581,8 @@
         </div>
         <div class="cp-filters" role="group" aria-label="쿠폰 상태 필터">
           <button type="button" class="cp-fchip" data-cp-filter="all" aria-pressed="true">전체</button>
+          <button type="button" class="cp-fchip" data-cp-filter="soon" aria-pressed="false">⏰ 만료임박 <b class="n" data-cp-n="soon">0</b></button>
+          <button type="button" class="cp-fchip" data-cp-filter="unused" aria-pressed="false">💤 미사용 <b class="n" data-cp-n="unused">0</b></button>
           <button type="button" class="cp-fchip" data-cp-filter="active" aria-pressed="false">활성</button>
           <button type="button" class="cp-fchip" data-cp-filter="stop" aria-pressed="false">만료·중지</button>
           <button type="button" class="cp-fchip" data-cp-filter="perm" aria-pressed="false">조건식·스레드</button>
@@ -1522,13 +1601,22 @@
         <summary>
           <span class="cp-histico" aria-hidden="true">📦</span>
           <span>버전 업데이트 히스토리</span>
-          <span class="cp-histnow">v1.47 · APK v1.0.8</span>
+          <span class="cp-histnow">v1.57 · APK v1.0.10</span>
           <span class="cp-histchev" aria-hidden="true"></span>
         </summary>
         <div class="cp-histbody">
           <h3 class="cp-histsub">웹 대시보드 <span>wonies86.github.io/today</span></h3>
           <ol class="cp-histlist">
             <li class="cp-histitem cur">
+              <div class="cp-histv"><b>v1.57</b><i>2026.12.11</i></div>
+              <ul>
+                <li><b>🚦 시스템 상태 신호등</b> — 로그인하면 맨 위에 <b>5분 크론 · 키움 VM · 리포트</b> 3칸. 초록 정상 / 주황 지연·주의 / 빨강 실패 / 회색 미확인 — 장중에 5분 갱신이 15분 넘게 없거나 키움이 75분 넘게 안 돌면 바로 보인다</li>
+                <li><b>📬 공지·제보 탭 분리</b> — `🎛️ 운영·노출`에 묶여 있던 <b>제보함 · 공지 배너 · 띠배너 · 공지 팝업</b>을 6번째 탭으로 뺐다. 운영·노출에는 무료·체험·점검·노출관리·조건식 메모·구독현황만 남는다</li>
+                <li><b>⏰ 만료임박 · 💤 미사용 필터</b> — 쿠폰 목록 위 칩에 건수를 붙이고(3일 이내 · 0회), 카드에 <b>D-N · 0회</b> 배지와 <b>[+30일]</b> 1탭 연장 버튼을 달았다(한 번 더 확인 후 연장)</li>
+                <li><b>📮 제보에 바로 답하기</b> — 제보 카드에 <b>📢 공지로 답하기</b>(제보 요지를 공지 문구로 옮겨 입력칸으로 이동) · <b>✉️ 메일 답장</b>(회신처 이메일이 있으면 mailto) · <b>📋 회신처 복사</b></li>
+              </ul>
+            </li>
+            <li class="cp-histitem">
               <div class="cp-histv"><b>v1.47</b><i>2026.12.09</i></div>
               <ul>
                 <li><b>🇺🇸 미장 테마판 티커 한글명</b> — `리포트` 탭 <b>전일 미장 강세 섹터</b> 카드와 `📸 캡쳐` 테마판의 종목 줄이 영문 티커만이라 무슨 회사인지 안 읽히던 것을 <b>한글명 + 작은 티커</b>로 바꿨다 — <code>세일포인트 SAIL</code> · <code>포티넷 FTNT</code> · <code>데이터독 DDOG</code></li>
@@ -2249,19 +2337,21 @@
        자기 hidden 상태를 따로 가진 안내를 탭 전환이 건드리지 않게
      · 탭을 처음 열 때 그 탭의 데이터만 불러온다(첫 진입 가볍게)
      ======================================================================= */
-  var TAB_ORDER = ["threads", "ops", "coupon", "usage", "kiwoom"];
+  var TAB_ORDER = ["threads", "ops", "notice", "coupon", "usage", "kiwoom"];
   var TAB_INFO = {
     threads: { eyebrow: "스레드",   h: "5분할 게시 글" },
     ops:     { eyebrow: "운영·노출", h: "운영 컨트롤 · 노출 관리" },
+    notice:  { eyebrow: "공지·제보", h: "제보함 · 공지 · 띠배너 · 팝업" },
     coupon:  { eyebrow: "쿠폰 관리", h: "발급 · 관리" },
     usage:   { eyebrow: "사용 추이", h: "웹·앱 전체 방문" },
     kiwoom:  { eyebrow: "세부 수급", h: "키움 REST · 관리자 전용" }
   };
-  /* v1.56 — 7탭을 5탭으로 합쳤다. 운영·노출 한 탭이 예전 `범위`·`노출관리`·`제보` 세 탭의
-     카드를 모두 담는다(카드는 그대로 — pane 이름만 하나로 묶는다). */
+  /* v1.57 — 운영·노출에 묶여 있던 제보·공지를 `📬 공지·제보` 로 뺐다(6탭).
+     운영·노출 = 무료·체험·점검·노출관리·조건식메모·구독현황 / 공지·제보 = 제보함·공지 배너·띠배너·공지 팝업 */
   var PANE_OF = {
     threads: ["threads"],
-    ops: ["scope", "gov", "feedback"],
+    ops: ["scope", "gov"],
+    notice: ["feedback"],
     coupon: ["coupon"],
     usage: ["usage"],
     kiwoom: ["kiwoom"]
@@ -2292,12 +2382,126 @@
     if (key === "ops") {
       if (!GOV.loaded && !GOV.busy) govLoad();
       if (!DIAG.loaded && !DIAG.busy) diagLoad();
+      if (typeof opsLoad === "function") opsLoad();
+    }
+    if (key === "notice") {
       if (!FBADM.tried && !FBADM.busy) fbAdmLoad();
       if (!FBADM.noticeLoaded) noticeLoad();
-      if (typeof opsLoad === "function") opsLoad();
+      if (typeof opsLoad === "function") opsLoad();   /* 띠배너·팝업 값은 app_settings 에서 같이 읽는다 */
     }
     if (key === "threads" && !THD.tried && !THD.busy) thLoad();
     if (key === "kiwoom" && !KW.tried && !KW.busy) kwLoad();
+  }
+
+  /* =======================================================================
+     🚦 시스템 상태 신호등 (v1.57)
+     -----------------------------------------------------------------------
+     · 5분 크론 = 공개 data.json 오늘 항목의 마지막 갱신 시각 (장중 15분 이내면 정상)
+     · 키움 VM  = admin_kiwoom_flow 가 돌려주는 kiwoom_flow 마지막 수집 시각·상태
+     · 리포트   = 오늘 항목에 세션 서사(strip·카드)가 실려 있는지
+     · 초록 정상 / 주황 지연·주의 / 빨강 실패 / 회색 미확인 — 탭과 무관하게 늘 보인다
+     ======================================================================= */
+  var LIGHTS = { data: null, at: 0, busy: false };
+
+  function kstDate() {
+    var n = new Date();
+    return new Date(n.getTime() + (n.getTimezoneOffset() + 540) * 60000);
+  }
+  function lightSet(id, vId, st, text) {
+    var b = $(id), v = $(vId);
+    if (b) b.setAttribute("data-st", st);
+    if (v) { v.textContent = text; v.title = text; }
+  }
+  /* 장중(평일 08:00~21:00) — 5분 크론이 실제로 도는 시간 */
+  function inCronWindow(d) {
+    var w = d.getDay();
+    if (w === 0 || w === 6) return false;
+    var m = d.getHours() * 60 + d.getMinutes();
+    return m >= 480 && m < 1260;
+  }
+  function lightCronPaint(entry) {
+    if (!entry || !entry.updatedAt) { lightSet("#cpLightCron", "#cpLightCronV", "gray", "오늘 기록 없음"); return; }
+    var t = Date.parse(String(entry.updatedAt));
+    var d = kstDate();
+    var hh = (d.getHours() < 10 ? "0" : "") + d.getHours();
+    var mm = (d.getMinutes() < 10 ? "0" : "") + d.getMinutes();
+    if (!isFinite(t)) { lightSet("#cpLightCron", "#cpLightCronV", "gray", "시각 없음"); return; }
+    var mins = Math.max(0, Math.round((Date.now() - t) / 60000));
+    var at = new Date(t);
+    var hhmm = (at.getHours() < 10 ? "0" : "") + at.getHours() + ":" + (at.getMinutes() < 10 ? "0" : "") + at.getMinutes();
+    if (inCronWindow(d)) {
+      if (mins <= 15) lightSet("#cpLightCron", "#cpLightCronV", "ok", mins <= 1 ? "방금 갱신" : mins + "분 전");
+      else if (mins <= 35) lightSet("#cpLightCron", "#cpLightCronV", "warn", "지연 " + mins + "분");
+      else lightSet("#cpLightCron", "#cpLightCronV", "err", "멈춤 " + mins + "분");
+      return;
+    }
+    /* 장외 — 마지막 갱신이 오늘이면 정상(자동 갱신이 쉬는 시간) */
+    var sameDay = entry.date === (d.getFullYear() + "-" + (d.getMonth() < 9 ? "0" : "") + (d.getMonth() + 1) + "-" +
+      (d.getDate() < 10 ? "0" : "") + d.getDate());
+    if (sameDay) lightSet("#cpLightCron", "#cpLightCronV", "ok", "장외 · " + hhmm);
+    else lightSet("#cpLightCron", "#cpLightCronV", "gray", "장외 · " + hhmm);
+  }
+  function lightReportPaint(entry) {
+    if (!entry) { lightSet("#cpLightReport", "#cpLightReportV", "gray", "오늘 기록 없음"); return; }
+    var sess = (entry.sessions || []).filter(function (s) {
+      return s && (String(s.strip || "").trim() || (s.cards || []).length);
+    });
+    var keys = sess.map(function (s) { return String(s.key || ""); });
+    if (!sess.length) { lightSet("#cpLightReport", "#cpLightReportV", "warn", "세션 서사 없음"); return; }
+    var has = [];
+    if (keys.indexOf("krx") >= 0) has.push("정규장");
+    if (keys.indexOf("aft") >= 0) has.push("애프터");
+    if (keys.indexOf("pre") >= 0) has.unshift("장전");
+    lightSet("#cpLightReport", "#cpLightReportV", "ok", has.join("·") || (sess.length + "개 구간"));
+  }
+  function lightKiwoomPaint(res) {
+    if (!res) { lightSet("#cpLightKiwoom", "#cpLightKiwoomV", "gray", "확인 불가"); return; }
+    if (res.ok === false) { lightSet("#cpLightKiwoom", "#cpLightKiwoomV", "gray", "잠금/오류"); return; }
+    if (res.empty) { lightSet("#cpLightKiwoom", "#cpLightKiwoomV", "gray", "수집 기록 없음"); return; }
+    var t = Date.parse(String(res.asOf || ""));
+    var txt = "—";
+    if (isFinite(t)) {
+      var at = new Date(t);
+      txt = (at.getHours() < 10 ? "0" : "") + at.getHours() + ":" +
+            (at.getMinutes() < 10 ? "0" : "") + at.getMinutes();
+    }
+    var st = String(res.status || "ok");
+    if (st === "error") { lightSet("#cpLightKiwoom", "#cpLightKiwoomV", "err", "수집 실패 " + txt); return; }
+    if (st === "partial") { lightSet("#cpLightKiwoom", "#cpLightKiwoomV", "warn", "일부 실패 " + txt); return; }
+    var mins = isFinite(t) ? Math.max(0, Math.round((Date.now() - t) / 60000)) : null;
+    if (mins != null && inCronWindow(kstDate()) && mins > 75) {
+      lightSet("#cpLightKiwoom", "#cpLightKiwoomV", "warn", "오래됨 " + Math.round(mins / 60) + "시간 전");
+      return;
+    }
+    lightSet("#cpLightKiwoom", "#cpLightKiwoomV", "ok", "수집 " + txt);
+  }
+  function lightsLoad(force) {
+    if (!CP.secret || LIGHTS.busy) return;
+    LIGHTS.busy = true;
+    var pData;
+    if (!force && LIGHTS.data && (Date.now() - LIGHTS.at) < 60000) {
+      pData = Promise.resolve(LIGHTS.data);
+    } else {
+      pData = fetch("./data.json?_v=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { LIGHTS.data = Array.isArray(j) ? j : []; LIGHTS.at = Date.now(); return LIGHTS.data; })
+        .catch(function () { return null; });
+    }
+    pData.then(function (data) {
+      LIGHTS.busy = false;
+      var entry = (data || []).filter(function (e) { return e && e.date; })
+        .sort(function (a, b) { return a.date < b.date ? 1 : -1; })[0] || null;
+      lightCronPaint(entry);
+      lightReportPaint(entry);
+      if (data === null) {
+        lightSet("#cpLightCron", "#cpLightCronV", "gray", "불러오기 실패");
+        lightSet("#cpLightReport", "#cpLightReportV", "gray", "불러오기 실패");
+      }
+      return kwLoad().then(function () { lightKiwoomPaint(KW.res); });
+    }).catch(function () {
+      LIGHTS.busy = false;
+      lightKiwoomPaint(null);
+    });
   }
 
   function cpView() {
@@ -2309,6 +2513,9 @@
     if (lock) lock.hidden = !open;
     if (tabs) tabs.hidden = !open;
     if (open) cpTabSet(TAB.key);
+    /* 신호등 — 로그인 직후 한 번, 화면이 먼저 그려진 뒤에 확인한다(v1.57)
+       60초 안에 다시 부르면 캐시를 쓴다(cpView 는 탭 이동마다 불린다) */
+    if (open) setTimeout(function () { lightsLoad(false); }, 120);
   }
 
   function cpGateErr(text) {
@@ -2491,6 +2698,32 @@
       '<i>' + name + '</i> <b>' + (on ? 'ON' : 'OFF') + '</b></button>';
   }
 
+  /* v1.57 — 만료임박(D-3 이내) · 미사용(첫 사용 전)
+     · 만료일은 expires_at, 없으면 첫 사용(activated_at) + 기간으로 본다(cpTimes 와 같은 규칙) */
+  function cpExpireMs(it) {
+    var days = Math.max(1, parseInt(it && it.duration_days, 10) || 7);
+    if (it && days >= CP_FOREVER_DAYS) return null;
+    if (it && it.expires_at) {
+      var t = Date.parse(it.expires_at);
+      return isNaN(t) ? null : t;
+    }
+    var base = it && it.activated_at ? Date.parse(it.activated_at) : NaN;
+    return isNaN(base) ? null : base + days * 86400000;
+  }
+  /* 만료까지 남은 일수(내림) — 지난 쿠폰은 음수 */
+  function cpDaysLeft(it) {
+    var t = cpExpireMs(it);
+    if (t == null) return null;
+    return Math.floor((t - Date.now()) / 86400000);
+  }
+  function cpIsSoon(it) {
+    var d = cpDaysLeft(it);
+    return d != null && d >= 0 && d <= 2;      /* 오늘·내일·모레 = 3일 이내 */
+  }
+  function cpIsUnused(it) {
+    return !it || (!it.expires_at && !it.activated_at);
+  }
+
   /* 검색어·상태 필터 — 카드 하나가 지금 조건에 맞는지 */
   function cpMatch(it) {
     var q = String(CP.q || "").trim().toLowerCase();
@@ -2502,6 +2735,8 @@
     var f = CP.f || "all";
     if (f === "all") return true;
     if (f === "perm") return !!(it && (it.allow_scanner || it.allow_threads));
+    if (f === "soon") return cpIsSoon(it);
+    if (f === "unused") return cpIsUnused(it);
     var k = cpStatusOf(it).k;
     if (f === "active") return k === "on";
     if (f === "stop") return k === "exp" || k === "off";
@@ -2526,7 +2761,7 @@
   }
 
   function cpSetFilter(f) {
-    var ok = { all: 1, active: 1, stop: 1, perm: 1 };
+    var ok = { all: 1, active: 1, stop: 1, perm: 1, soon: 1, unused: 1 };
     CP.f = ok[f] ? f : "all";
     cpRenderList();
   }
@@ -2550,6 +2785,12 @@
     cpSyncTools();
     if (!CP.items) return;          /* 아직 목록을 못 받았다 — "불러오는 중…"을 덮지 않는다 */
     var all = CP.items;
+    /* ⏰ 만료임박 · 💤 미사용 칩의 건수(v1.57) */
+    Array.prototype.forEach.call(document.querySelectorAll("#cpApp [data-cp-n]"), function (b) {
+      var k = b.getAttribute("data-cp-n");
+      var n = all.filter(function (x) { return k === "soon" ? cpIsSoon(x) : cpIsUnused(x); }).length;
+      b.textContent = String(n);
+    });
     var items = all.filter(cpMatch);
     var cnt = $("#cpCount");
     if (cnt) cnt.textContent = cpFiltered()
@@ -2568,11 +2809,17 @@
       var label = String(it.label || "").trim();
       var act = it.is_active === false ? "재개" : "정지";
       var devWarn = st.k === "on" && dev.used >= dev.max ? ' class="warn"' : "";
+      /* v1.57 — 만료임박 D-N · 미사용 0회 배지 */
+      var dl = cpDaysLeft(it);
+      var badgeExtra = "";
+      if (cpIsSoon(it)) badgeExtra += '<span class="cp-badge soon">' + (dl === 0 ? "D-day" : "D-" + dl) + '</span>';
+      if (cpIsUnused(it)) badgeExtra += '<span class="cp-badge zero">0회</span>';
       return '<article class="cp-item" data-cp-item="' + esc(code) + '" title="카드를 누르면 이 쿠폰의 사용 추이">' +
         '<div class="cp-itop">' +
           '<button type="button" class="cp-code" data-cp-copy="' + esc(code) + '" title="눌러서 코드 복사">' +
             esc(code) + '<em>복사</em></button>' +
           '<span class="cp-badge ' + st.k + '">' + st.t + '</span>' +
+          badgeExtra +
           '<button type="button" class="cp-trend" data-cp-trend="' + esc(code) + '"' +
             ' title="이 쿠폰의 사용 추이" aria-label="' + esc(code) + ' 사용 추이">📊<span>추이</span></button>' +
         '</div>' +
@@ -2594,6 +2841,8 @@
           }).join("") +
         '</div>' +
         '<div class="cp-acts">' +
+          '<button type="button" class="cp-act add30" data-cp-act="extend30" data-cp-code="' + esc(code) + '"' +
+            ' title="기간을 30일 연장 — 확인 창에서 한 번 더 묻습니다">+30일</button>' +
           '<button type="button" class="cp-act" data-cp-act="toggle" data-cp-code="' + esc(code) + '">' + act + '</button>' +
           '<button type="button" class="cp-act cp-act-edit" data-cp-act="edit" data-cp-code="' + esc(code) + '">✏️ 수정·연장</button>' +
           '<button type="button" class="cp-act" data-cp-act="reset" data-cp-code="' + esc(code) + '">기기초기화</button>' +
@@ -2645,6 +2894,7 @@
   function cpAct(kind, code) {
     if (!code) return;
     if (kind === "edit") { cpEditOpen(code); return; }   /* ✏️ 수정·연장 팝업 */
+    if (kind === "extend30") { cpExtend30(code); return; }
     if (kind === "delete" && !window.confirm("'" + code + "' 쿠폰을 삭제할까요? 되돌릴 수 없습니다.")) return;
     if (CP.busy) return;
     CP.busy = true;
@@ -2676,6 +2926,48 @@
         : kind === "extend" ? code + " 기간 +7일"
         : kind === "reset" ? code + " 기기 목록을 비웠습니다"
         : code + " 상태를 바꿨습니다");
+      cpLoad(true);
+    }).catch(function () {
+      CP.busy = false;
+      cpToast("서버에 연결하지 못했습니다");
+    });
+  }
+
+  /* =======================================================================
+     ⏱️ 1탭 +30일 연장 (v1.57) — 카드의 `+30일` 버튼
+     · 기존 `update` RPC 를 그대로 쓴다(이름·기기 수는 지금 값을 그대로 넘겨 보존)
+     · 서버도 max(현재 만료일, 지금) + add_days 로 계산한다 — 수정·연장 팝업과 같은 규칙
+     · 한 번 더 묻고(확인) 바로 목록을 새로 받는다
+     ======================================================================= */
+  var CP_EXT_DAYS = 30;
+  function cpExtend30(code) {
+    if (!CP.secret || !code || CP.busy) return;
+    var it = (CP.items || []).filter(function (x) { return String(x.code || "") === code; })[0];
+    if (!it) return;
+    var dl = cpDaysLeft(it);
+    var nowTxt = it.expires_at ? cpFmtDate(it.expires_at) : (it.activated_at ? "첫 사용부터 흐름" : "미사용");
+    if (!window.confirm("'" + code + "' 쿠폰 기간을 +" + CP_EXT_DAYS + "일 연장할까요?\n지금 만료: " + nowTxt +
+        (dl != null ? " (D-" + dl + ")" : "") + "\n연장하면 지금부터 " + CP_EXT_DAYS + "일 뒤까지로 늘어납니다.")) return;
+    CP.busy = true;
+    cpCall("update", {
+      code: code,
+      label: String(it.label || ""),
+      max_devices: Math.max(1, parseInt(it.max_devices, 10) || 1),
+      add_days: CP_EXT_DAYS
+    }).then(function (res) {
+      CP.busy = false;
+      if (!res || !res.ok) {
+        if (cpAuthFail(res)) return;
+        cpToast((res && res.message) || "연장하지 못했습니다");
+        return;
+      }
+      /* 응답을 기다리지 않고 카드부터 민다 — 곧 cpLoad(true) 로 서버 값과 다시 맞춘다 */
+      var base = it.expires_at ? Date.parse(it.expires_at) : NaN;
+      var from = (isFinite(base) && base > Date.now()) ? base : Date.now();
+      it.expires_at = new Date(from + CP_EXT_DAYS * 86400000).toISOString();
+      if (it.duration_days) it.duration_days = (parseInt(it.duration_days, 10) || 0) + CP_EXT_DAYS;
+      cpRenderList();
+      cpToast(code + " 기간 +" + CP_EXT_DAYS + "일");
       cpLoad(true);
     }).catch(function () {
       CP.busy = false;
@@ -4898,6 +5190,12 @@
       if (it.page) tags.push(String(it.page));
       if (it.version) tags.push(String(it.version));
       if (it.contact) tags.push("✉ " + it.contact);
+      /* v1.57 — 회신처(이메일)가 본문·연락처에 있으면 바로 답장할 수 있게 */
+      var mail = (String(it.contact || "") + " " + String(it.message || "")).match(
+        /[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/);
+      mail = mail ? mail[0] : "";
+      var ctc = String(it.contact || "").trim();
+      var subj = "[오늘의 국장] 제보 답변" + (it.page ? " · " + String(it.page) : "");
       return '<div class="cp-fb-item' + (isDone ? " done" : "") + '" data-fbid="' + esc(it.id) + '">' +
         '<div class="cp-fb-h">' +
           '<span class="cp-fb-kind ' + esc(kind) + '">' + esc(FB_KIND[kind] || "💬 기타") + '</span>' +
@@ -4907,6 +5205,12 @@
         '<div class="cp-fb-meta">' +
           tags.map(function (t) { return '<span class="cp-fb-tag">' + esc(t) + '</span>'; }).join("") +
           '<span class="cp-fb-act">' +
+            '<button type="button" class="cp-fb-btn reply" data-fbact="notice"' +
+              ' title="같은 탭의 공지 입력칸으로 이동해 답변 공지를 씁니다">📢 공지로 답하기</button>' +
+            (mail ? '<a class="cp-fb-btn mail" href="mailto:' + esc(mail) + '?subject=' +
+              esc(encodeURIComponent(subj)) + '" title="' + esc(mail) + ' 로 답장">✉️ 메일 답장</a>' : "") +
+            (ctc ? '<button type="button" class="cp-fb-btn" data-fbact="copy" data-fbcopy="' +
+              esc(ctc) + '" title="회신처를 복사">📋 회신처 복사</button>' : "") +
             '<button type="button" class="cp-fb-btn' + (isDone ? "" : " done") + '" data-fbact="status" data-fbto="' +
               (isDone ? "wait" : "done") + '">' + (isDone ? "↩ 대기" : "✓ 완료") + '</button>' +
             '<button type="button" class="cp-fb-btn del" data-fbact="delete">🗑</button>' +
@@ -4916,8 +5220,25 @@
     }).join("");
   }
 
-  function fbAdmStatus(id, status) {
-    if (FBADM.busy) return;
+  /* 📢 공지로 답하기 (v1.57) — 제보 요지를 공지 문구로 옮겨 두고 입력칸으로 이동
+     · 이미 써 놓은 공지가 있으면 덮지 않는다(운영자가 쓰던 글 보호)
+     · 저장은 여전히 `📢 공지 저장` 버튼을 눌러야 한다 */
+  function fbAnswerNotice(id) {
+    var it = (FBADM.items || []).filter(function (x) { return String(x.id) === String(id); })[0] || null;
+    var tx = $("#cpNoText");
+    if (!tx) return;
+    if (!String(tx.value || "").trim() && it) {
+      var body = String(it.message || "").replace(/\s+/g, " ").trim();
+      var q = body.length > 70 ? body.slice(0, 70) + "…" : body;
+      tx.value = q ? "📬 제보 답변 — " + q : "";
+      if (typeof noPreview === "function") noPreview();
+    }
+    try { tx.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { /* 무시 */ }
+    try { tx.focus(); tx.setSelectionRange(tx.value.length, tx.value.length); } catch (e) { /* 무시 */ }
+    fbAdmMsg("공지 문구를 확인하고 `📢 공지 저장`을 누르면 사용자 화면 위에 답변 공지가 뜹니다");
+  }
+
+  function fbAdmStatus(id, status) {    if (FBADM.busy) return;
     FBADM.busy = true;
     fbAdmCall("status", { id: Number(id), status: status }).then(function (j) {
       FBADM.busy = false;
@@ -5049,6 +5370,11 @@
         var kind = act.getAttribute("data-fbact");
         if (kind === "status") fbAdmStatus(id, act.getAttribute("data-fbto") || "done");
         else if (kind === "delete") fbAdmDelete(id);
+        else if (kind === "notice") fbAnswerNotice(id);
+        else if (kind === "copy") {
+          var txt = act.getAttribute("data-fbcopy") || "";
+          copyPlainText(txt).then(function (ok) { cpToast(ok ? "회신처 복사 — " + txt : "복사하지 못했습니다"); });
+        }
       });
     }
     var sw = $("#cpNoSw");
@@ -5068,6 +5394,12 @@
     wireTheme();
     govWire();
     fbWire();
+    /* 🚦 신호등 — ↻ 또는 칸을 누르면 즉시 다시 확인(v1.57) */
+    var lgo = $("#cpLightsGo");
+    if (lgo) lgo.addEventListener("click", function () { lightsLoad(true); if (CP.secret) kwLoad(true); });
+    Array.prototype.forEach.call(document.querySelectorAll("#cpLights .cp-light"), function (b) {
+      b.addEventListener("click", function () { lightsLoad(true); if (CP.secret) kwLoad(true); });
+    });
 
     var gateForm = $("#cpGateForm");
     if (gateForm) gateForm.addEventListener("submit", function (e) {
