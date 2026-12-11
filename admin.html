@@ -673,7 +673,7 @@
      ============================================================ */
   .cp-top{display:block}
   .cp-toprow{display:flex;align-items:center;gap:8px}
-  .cp-tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:8px 0 0;padding:3px;
+  .cp-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:8px 0 0;padding:3px;
     background:var(--bg-soft);border:1px solid var(--line-2);border-radius:12px}
   #cpMgmt [data-cp-pane].cp-off{display:none !important}
   .cp-tabs[hidden]{display:none !important}
@@ -877,6 +877,85 @@
   #cpApp .cp-kw-divider{display:flex;align-items:baseline;gap:5px;margin:14px 0 0;padding-top:11px;
     border-top:1px dashed var(--line-3);font-size:9.5px;font-weight:850;color:var(--ink-2)}
   #cpApp .cp-kw-divider em{font-style:normal;font-size:8px;font-weight:750;color:var(--mute)}
+  /* ============================================================
+     🎨 v1.56 (2026-12-11) 관리자 — 카뱅식 로즈레드 · 큰 터치 스위치
+     · 라이트 기본: 쿨그레이 #F3F4F6 · 흰 카드 · 로즈레드 #E11D48
+     · 다크: 네이비 #0F172A · 카드 #1B2436 · 로즈 #FB7185
+     · 7탭 → 5탭(스레드·운영·노출 | 쿠폰 | 추이 | 수급) · 운영 컨트롤 카드
+     ============================================================ */
+  :root{
+    --violet:#F43F5E;
+    --violet-2:#FB7185;
+    --violet-soft:#2B1620;
+    --rose:#FB7185;
+    --rose-soft:#2B1620;
+    --radius:22px;
+    --radius-sm:14px;
+    --radius-xs:10px;
+    --bg:#0F172A;
+    --bg-soft:#151F33;
+    --card:#1B2436;
+    --line:#2A3549;
+    --line-2:#222C3F;
+    --line-3:#334054;
+  }
+  html[data-theme="light"]{
+    --bg:#F3F4F6;
+    --bg-soft:#F8FAFC;
+    --card:#FFFFFF;
+    --line:#E5E7EB;
+    --line-2:#EEF1F5;
+    --line-3:#E2E6EC;
+    --ink:#191F28;
+    --ink-2:#4E5968;
+    --mute:#8B95A1;
+    --violet:#E11D48;
+    --violet-2:#FB7185;
+    --violet-soft:#FFF1F2;
+    --rose:#E11D48;
+    --rose-soft:#FFF1F2;
+    --shadow:0 1px 2px rgba(25,31,40,.04), 0 10px 26px -20px rgba(25,31,40,.30);
+    --shadow-2:0 2px 6px rgba(25,31,40,.05), 0 18px 40px -30px rgba(25,31,40,.40);
+  }
+  #cpApp .cp-card{border-radius:22px;border:1px solid var(--line);box-shadow:var(--shadow)}
+  html[data-theme="light"] #cpApp .cp-card{background:var(--card)}
+  #cpApp .cp-card-h{font-size:14px;font-weight:900;letter-spacing:-.03em}
+  /* 5탭 — 손가락으로 누르기 쉽게 */
+  .cp-tabs{border-radius:16px;padding:4px;gap:3px}
+  .cp-tab{height:46px;border-radius:12px}
+  .cp-tab .ic{font-size:16px}
+  .cp-tab .lb{font-size:10px}
+  .cp-tab[aria-selected="true"] .lb{color:var(--violet)}
+  /* 큰 스위치 */
+  #cpApp .cp-perm-box{width:40px;height:24px}
+  #cpApp .cp-perm-box::after{width:18px;height:18px;top:3px;left:3px}
+  #cpApp .cp-perm input:checked + .cp-perm-box::after{transform:translateX(16px)}
+  #cpApp .cp-perm-txt{font-size:10px;font-weight:850}
+
+  /* ---------- 🎛️ 운영 토탈 컨트롤 ---------- */
+  #cpApp .cp-ops-block{margin:10px 0 0;padding:11px 11px 12px;border:1px solid var(--line);
+    border-radius:16px;background:var(--card)}
+  #cpApp .cp-ops-row{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    margin:0 0 8px;flex-wrap:wrap}
+  #cpApp .cp-ops-nm{min-width:0;font-size:11px;font-weight:850;letter-spacing:-.02em;color:var(--ink)}
+  #cpApp .cp-ops-nm em{display:block;font-style:normal;margin-top:1px;font-size:8.5px;font-weight:650;color:var(--mute)}
+  #cpApp .cp-ops-inline{display:flex;align-items:center;gap:6px}
+  #cpApp .cp-ops-num{width:74px;height:36px;text-align:center;font-size:14px;font-weight:900}
+  #cpApp .cp-ops-warn{margin:0 0 9px;padding:9px 10px;border-radius:12px;font-size:10px;font-weight:750;
+    line-height:1.5;color:#9F1239;background:var(--rose-soft);border:1px solid var(--rose)}
+  #cpApp .cp-ops-warn b{font-weight:900}
+  #cpApp .cp-ops-dau{margin:6px 0 0;font-size:11px;font-weight:800;line-height:1.6;color:var(--ink-2);
+    font-variant-numeric:tabular-nums}
+  #cpApp .cp-ops-dau b{color:var(--ink);font-size:14px}
+  #cpApp .cp-gov-autokey{flex:1 1 auto;min-width:0;font-size:9px;font-weight:700;line-height:1.4;color:var(--mute)}
+  #cpApp .cp-gov-btn.sm{height:30px;padding:0 10px;font-size:9.5px}
+  #cpApp .cp-gov-memo{display:flex;gap:5px;margin-top:6px}
+  #cpApp .cp-gov-memo input{flex:1 1 auto;min-width:0;height:32px;font-size:11px}
+  /* 구독·결제 현황 */
+  #cpApp .cp-subs-list{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+  #cpApp .cp-subs-empty{padding:16px 10px;text-align:center;font-size:10px;font-weight:700;line-height:1.6;
+    color:var(--mute);background:var(--bg-soft);border:1px dashed var(--line);border-radius:14px}
+
 </style>
 </head>
 <body>
@@ -906,21 +985,13 @@
          순서 고정: 1 📌 범위 · 2 🧵 스레드 · 3 🎛️ 노출관리 · 4 📬 제보 · 5 🎟️ 쿠폰 · 6 📊 추이 · 7 📊 세부수급
          암호를 통과한 뒤에만 보인다 (잠그면 탭바도 함께 숨김) -->
     <nav class="cp-tabs" id="cpTabs" role="tablist" aria-label="관리자 화면 선택" hidden>
-      <button type="button" class="cp-tab" role="tab" data-cp-tab="scope" aria-selected="true"
-              aria-controls="cpApp" title="무료 공개 vs 유료 잠금 범위 · 버전 히스토리">
-        <span class="ic" aria-hidden="true">📌</span><span class="lb">범위</span>
-      </button>
-      <button type="button" class="cp-tab" role="tab" data-cp-tab="threads" aria-selected="false"
+      <button type="button" class="cp-tab" role="tab" data-cp-tab="threads" aria-selected="true"
               aria-controls="cpApp" title="스레드 관점 5분할 게시 글 · 훅 복사">
         <span class="ic" aria-hidden="true">🧵</span><span class="lb">스레드</span>
       </button>
-      <button type="button" class="cp-tab" role="tab" data-cp-tab="gov" aria-selected="false"
-              aria-controls="cpApp" title="진단 탭 · 조건식 6종 노출 관리">
-        <span class="ic" aria-hidden="true">🎛️</span><span class="lb">노출관리</span>
-      </button>
-      <button type="button" class="cp-tab" role="tab" data-cp-tab="feedback" aria-selected="false"
-              aria-controls="cpApp" title="사용자 제보함 · 공지 배너">
-        <span class="ic" aria-hidden="true">📬</span><span class="lb">제보</span>
+      <button type="button" class="cp-tab" role="tab" data-cp-tab="ops" aria-selected="false"
+              aria-controls="cpApp" title="운영 컨트롤 · 노출 관리 · 제보·공지 · 무료 범위">
+        <span class="ic" aria-hidden="true">🎛️</span><span class="lb">운영·노출</span>
       </button>
       <button type="button" class="cp-tab" role="tab" data-cp-tab="coupon" aria-selected="false"
               aria-controls="cpApp" title="쿠폰 발급 · 발급 목록">
@@ -928,11 +999,11 @@
       </button>
       <button type="button" class="cp-tab" role="tab" data-cp-tab="usage" aria-selected="false"
               aria-controls="cpApp" title="웹·앱 전체 사용 추이 (7·14·30일)">
-        <span class="ic" aria-hidden="true">📈</span><span class="lb">추이</span>
+        <span class="ic" aria-hidden="true">📊</span><span class="lb">추이</span>
       </button>
       <button type="button" class="cp-tab" role="tab" data-cp-tab="kiwoom" aria-selected="false"
               aria-controls="cpApp" title="키움 REST 세부 수급 — 관리자 전용 · 유저 화면 미노출">
-        <span class="ic" aria-hidden="true">📊</span><span class="lb">세부수급</span>
+        <span class="ic" aria-hidden="true">📊</span><span class="lb">수급</span>
       </button>
     </nav>
   </header>
@@ -977,19 +1048,164 @@
             </ul>
           </div>
           <div class="cp-scope-col paid">
-            <h3>🔒 유료 권한 6종 <span>쿠폰별</span></h3>
+            <h3>🔒 유료 권한 5종 <span>쿠폰별 · 스레드는 관리자 전용</span></h3>
             <ul>
               <li><b>🧭 간밤 관련주</b><span>간밤 테마 재료 → 국내 관련주 종목 <code>allow_overnight</code></span></li>
               <li><b>📌 관찰5선·시나리오</b><span>심플 — 관찰 5선 · 수급 순환 시나리오 / 상세·프리장 섹터별 종목 카드 <code>allow_watchlist</code></span></li>
               <li><b>📊 상세</b><span>상세 탭 전체 — 세션별 팩트 · 거래대금 300억↑ 전 종목(최대 50) · 회전율 TOP · 외인·기관 연속 · 업종 전체 · 전문가 분석 차트 <code>allow_detail</code></span></li>
               <li><b>📒 내 종목</b><span>매매일지 · 수익 인증 캡처 <code>allow_portfolio</code></span></li>
               <li><b>🔍 조건식</b><span>조건식 탭(숨은 탭) <code>allow_scanner</code></span></li>
-              <li><b>🧵 스레드</b><span>스레드 관점 탭(숨은 탭) <code>allow_threads</code></span></li>
             </ul>
           </div>
         </div>
         <p class="cp-scope-foot">발급 기본값은 <b>간밤 관련주 · 관찰5선 · 상세 · 내 종목</b> 4종 ON, <b>조건식 · 스레드</b> 2종 OFF 입니다.<br>
           발급한 뒤에도 아래 목록 카드의 권한 버튼으로 언제든 켜고 끌 수 있습니다.</p>
+      </section>
+
+      <!-- ============================ 🎛️ 운영 토탈 컨트롤 (v1.56) ============================
+           admin.html 에서 코드 수정 없이 유저 화면을 바꾼다 — 저장은 app_settings 한 줄씩.
+             free_mode_all     🆓 전체 무료 (켜면 쿠폰·체험 게이트 없이 전 탭 열람)
+             trial_days        🎁 무료체험 일수 (기본 3 · 서버 start_free_trial 이 이 값을 쓴다)
+             banner            📣 상단 한 줄 띠배너 {on,text,tone,until}
+             notice_popup      📝 공지/패치노트 팝업 {on,id,version,title,body,mode}
+             maintenance       🛠️ 점검 모드 {on,msg,until}
+             min_app_version   ⬆️ 최소 앱 버전 (v1.0.9 이상이 아니면 앱에서 업데이트 안내)
+             scan_notes        조건식별 유저 안내 메모 {id: 문구}
+           · index.html 은 get_app_settings 응답으로 이 값을 읽는다 → supabase/ops_control.sql 1회 실행 필요
+           ============================================================================ -->
+      <section class="cp-card cp-gov cp-ops" id="cpOps" data-cp-pane="gov" aria-labelledby="cpOpsTitle">
+        <h2 class="cp-card-h" id="cpOpsTitle">🎛️ 운영 토탈 컨트롤 <em>코드 수정 없이 유저 화면 바꾸기</em></h2>
+        <p class="cp-gov-lead">저장하면 유저 화면이 <b>새로고침될 때</b> 바로 반영됩니다 · 저장 위치 <code>app_settings</code></p>
+        <p class="cp-ops-warn" id="cpOpsWarn" hidden></p>
+
+        <!-- 🆓 전체 무료 + 무료체험 일수 -->
+        <div class="cp-ops-block">
+          <div class="cp-ops-row">
+            <span class="cp-ops-nm">🆓 전체 무료 공개 <em>켜면 쿠폰·체험 없이 전 탭 열람</em></span>
+            <label class="cp-perm cp-gov-sw" id="cpFreeLbl" title="전체 무료 공개">
+              <input type="checkbox" id="cpFreeSw" aria-label="전체 무료 공개">
+              <span class="cp-perm-box" aria-hidden="true"></span>
+              <span class="cp-perm-txt" id="cpFreeTxt">꺼짐</span>
+            </label>
+          </div>
+          <div class="cp-ops-row">
+            <span class="cp-ops-nm">🎁 무료체험 일수 <em>이벤트성 변경 · 기본 3일</em></span>
+            <span class="cp-ops-inline">
+              <input class="cp-inp cp-ops-num" id="cpTrialDays" type="number" min="1" max="90" step="1"
+                     inputmode="numeric" aria-label="무료체험 일수">
+              <button type="button" class="cp-gov-btn" id="cpOpsSaveBasic">저장</button>
+            </span>
+          </div>
+          <p class="cp-gov-msg" id="cpOpsBasicMsg" role="status"></p>
+        </div>
+
+        <!-- 📣 상단 띠배너 -->
+        <div class="cp-ops-block">
+          <div class="cp-ops-row">
+            <span class="cp-ops-nm">📣 상단 한 줄 띠배너</span>
+            <label class="cp-perm cp-gov-sw" id="cpBanLbl" title="띠배너 표시">
+              <input type="checkbox" id="cpBanSw" aria-label="띠배너 표시">
+              <span class="cp-perm-box" aria-hidden="true"></span>
+              <span class="cp-perm-txt" id="cpBanTxt">꺼짐</span>
+            </label>
+          </div>
+          <label class="cp-field"><span>문구 <em>한 줄 · 60자 이내 권장</em></span>
+            <input class="cp-inp" id="cpBanText" type="text" maxlength="120" placeholder="예: 12/12(토) 09:05 리포트부터 새 조건식이 열립니다"></label>
+          <div class="cp-fb-row2">
+            <label class="cp-field"><span>색</span>
+              <select class="cp-inp" id="cpBanTone" aria-label="띠배너 색">
+                <option value="navy">네이비 (기본)</option>
+                <option value="rose">로즈 (강조)</option>
+                <option value="amber">주황 (주의)</option>
+              </select></label>
+            <label class="cp-field"><span>끝나는 날 <em>선택</em></span>
+              <input class="cp-inp" id="cpBanUntil" type="date" aria-label="띠배너 끝나는 날"></label>
+          </div>
+          <button type="button" class="cp-gov-btn cp-fb-save" id="cpBanSave">📣 띠배너 저장</button>
+          <p class="cp-gov-msg" id="cpBanMsg" role="status"></p>
+        </div>
+
+        <!-- 📝 공지 / 패치노트 팝업 -->
+        <div class="cp-ops-block">
+          <div class="cp-ops-row">
+            <span class="cp-ops-nm">📝 공지 · 패치노트 팝업</span>
+            <label class="cp-perm cp-gov-sw" id="cpPopLbl" title="팝업 표시">
+              <input type="checkbox" id="cpPopSw" aria-label="팝업 표시">
+              <span class="cp-perm-box" aria-hidden="true"></span>
+              <span class="cp-perm-txt" id="cpPopTxt">꺼짐</span>
+            </label>
+          </div>
+          <div class="cp-fb-row2">
+            <label class="cp-field"><span>제목</span>
+              <input class="cp-inp" id="cpPopTitle" type="text" maxlength="60" placeholder="예: v1.0.9 업데이트 안내"></label>
+            <label class="cp-field"><span>버전 <em>선택</em></span>
+              <input class="cp-inp" id="cpPopVer" type="text" maxlength="12" placeholder="1.0.9"></label>
+          </div>
+          <label class="cp-field"><span>본문</span>
+            <textarea class="cp-inp cp-fb-tx" id="cpPopBody" rows="3" maxlength="600"
+              placeholder="예: 하단 5탭으로 정리했고, 조건식 상세 수식은 관리자만 봅니다."></textarea></label>
+          <div class="cp-fb-row2">
+            <label class="cp-field"><span>표시 방식</span>
+              <select class="cp-inp" id="cpPopMode" aria-label="팝업 표시 방식">
+                <option value="day">오늘 하루 보지 않기 (기본)</option>
+                <option value="once">한 번만 보기</option>
+                <option value="always">항상 보기</option>
+              </select></label>
+            <label class="cp-field"><span>팝업 ID <em>바꾸면 다시 뜹니다</em></span>
+              <input class="cp-inp" id="cpPopId" type="text" maxlength="40" placeholder="예: 2026-12-11-v156"></label>
+          </div>
+          <button type="button" class="cp-gov-btn cp-fb-save" id="cpPopSave">📝 팝업 저장</button>
+          <p class="cp-gov-msg" id="cpPopMsg" role="status"></p>
+        </div>
+
+        <!-- 🛠️ 점검 모드 · ⬆️ 최소 앱 버전 -->
+        <div class="cp-ops-block">
+          <div class="cp-ops-row">
+            <span class="cp-ops-nm">🛠️ 점검 모드 <em>켜면 유저 화면을 점검 안내로 덮습니다</em></span>
+            <label class="cp-perm cp-gov-sw" id="cpMtnLbl" title="점검 모드">
+              <input type="checkbox" id="cpMtnSw" aria-label="점검 모드">
+              <span class="cp-perm-box" aria-hidden="true"></span>
+              <span class="cp-perm-txt" id="cpMtnTxt">꺼짐</span>
+            </label>
+          </div>
+          <label class="cp-field"><span>점검 안내 문구</span>
+            <input class="cp-inp" id="cpMtnMsg" type="text" maxlength="200"
+                   placeholder="예: 데이터 점검 중입니다. 18:30 에 다시 열립니다."></label>
+          <label class="cp-field"><span>끝나는 시각 <em>선택</em></span>
+            <input class="cp-inp" id="cpMtnUntil" type="datetime-local" aria-label="점검 끝나는 시각"></label>
+          <div class="cp-ops-row">
+            <span class="cp-ops-nm">⬆️ 최소 앱 버전 <em>앱에서 강제 업데이트 안내</em></span>
+            <span class="cp-ops-inline">
+              <input class="cp-inp cp-ops-num" id="cpMinVer" type="text" maxlength="10" placeholder="1.0.9" aria-label="최소 앱 버전">
+            </span>
+          </div>
+          <button type="button" class="cp-gov-btn cp-fb-save" id="cpMtnSave">🛠️ 점검·버전 저장</button>
+          <p class="cp-gov-msg" id="cpMtnMsgOut" role="status"></p>
+        </div>
+
+        <!-- 📊 오늘 접속 요약 -->
+        <div class="cp-ops-block">
+          <div class="cp-ops-row">
+            <span class="cp-ops-nm">📊 오늘 접속자 (DAU)</span>
+            <button type="button" class="cp-gov-btn sm" id="cpDauGo">↻ 새로고침</button>
+          </div>
+          <p class="cp-ops-dau" id="cpDauBox">— 아직 불러오지 않았습니다</p>
+          <p class="cp-gov-foot">자세한 그래프·인기 화면은 <b>📊 추이</b> 탭에서 봅니다 · 저장 <code>log_usage_event</code></p>
+        </div>
+      </section>
+
+      <!-- ============================ 🧾 구독·결제 현황 (뼈대 · v1.56) ============================
+           subscriptions · payment_logs 표를 만들고 admin_subscriptions RPC 로 읽는다.
+           표가 비어 있으면 빈 상태 안내만 보인다(SQL 미실행이어도 화면은 깨지지 않는다).
+           ============================================================================ -->
+      <section class="cp-card cp-gov" id="cpSubs" data-cp-pane="gov" aria-labelledby="cpSubsTitle">
+        <h2 class="cp-card-h" id="cpSubsTitle">🧾 구독 · 결제 현황 <em>뼈대 — 판매를 열면 여기에 쌓입니다</em></h2>
+        <p class="cp-gov-lead">지금은 무료 기간이라 표가 비어 있는 것이 정상입니다 · 저장 <code>subscriptions</code> · <code>payment_logs</code></p>
+        <div class="cp-gov-stat" id="cpSubsStat">불러오는 중…</div>
+        <div class="cp-subs-list" id="cpSubsList"></div>
+        <button type="button" class="cp-gov-btn sm" id="cpSubsGo">↻ 새로고침</button>
+        <p class="cp-gov-msg" id="cpSubsMsg" role="status"></p>
+        <p class="cp-gov-foot">표를 만들려면 <code>supabase/ops_control.sql</code> 을 1회 실행합니다 · 유료화(2027) 때 그대로 씁니다</p>
       </section>
 
       <!-- ============================ 🧵 스레드 (index.html 관리자 전용 탭 통합 · v1.36) ============================
@@ -1049,11 +1265,10 @@
         <div class="cp-gov-stat" id="cpGovStat">설정 불러오는 중…</div>
         <div class="cp-gov-list" id="cpGovList" aria-live="polite"></div>
         <div class="cp-gov-key" id="cpGovKey">
-          <p class="cp-gov-keyh">📊 3개월 성적표 <em>스캔 기록이 암호문이라 집계에만 비밀번호를 씁니다</em></p>
+          <p class="cp-gov-keyh">📊 3개월 성적표 <em>비밀번호 없이 자동 집계 (v1.56)</em></p>
           <div class="cp-gov-keyrow">
-            <input class="cp-inp cp-gov-pw" id="cpGovPw" type="password" inputmode="numeric"
-                   placeholder="조건식 비밀번호" aria-label="조건식 잠금 비밀번호" autocomplete="off">
             <button type="button" class="cp-gov-btn" id="cpGovCalc">📊 집계</button>
+            <span class="cp-gov-autokey">🔓 조건식 비밀번호 게이트를 없앴습니다 — 열면 바로 집계됩니다</span>
           </div>
           <p class="cp-gov-msg" id="cpGovMsg" role="status"></p>
         </div>
@@ -2034,45 +2249,52 @@
        자기 hidden 상태를 따로 가진 안내를 탭 전환이 건드리지 않게
      · 탭을 처음 열 때 그 탭의 데이터만 불러온다(첫 진입 가볍게)
      ======================================================================= */
-  var TAB_ORDER = ["scope", "threads", "gov", "feedback", "coupon", "usage", "kiwoom"];
+  var TAB_ORDER = ["threads", "ops", "coupon", "usage", "kiwoom"];
   var TAB_INFO = {
-    scope:   { eyebrow: "관리자",   h: "무료 / 유료 범위" },
     threads: { eyebrow: "스레드",   h: "5분할 게시 글" },
-    gov:     { eyebrow: "노출관리", h: "진단 탭 · 조건식 노출" },
-    feedback:{ eyebrow: "제보",     h: "제보함 · 공지 배너" },
+    ops:     { eyebrow: "운영·노출", h: "운영 컨트롤 · 노출 관리" },
     coupon:  { eyebrow: "쿠폰 관리", h: "발급 · 관리" },
     usage:   { eyebrow: "사용 추이", h: "웹·앱 전체 방문" },
     kiwoom:  { eyebrow: "세부 수급", h: "키움 REST · 관리자 전용" }
   };
+  /* v1.56 — 7탭을 5탭으로 합쳤다. 운영·노출 한 탭이 예전 `범위`·`노출관리`·`제보` 세 탭의
+     카드를 모두 담는다(카드는 그대로 — pane 이름만 하나로 묶는다). */
+  var PANE_OF = {
+    threads: ["threads"],
+    ops: ["scope", "gov", "feedback"],
+    coupon: ["coupon"],
+    usage: ["usage"],
+    kiwoom: ["kiwoom"]
+  };
   var TAB_KEY = "today_admin_tab";
-  var TAB = { key: "scope" };
+  var TAB = { key: "threads" };
 
   function cpTabSet(key) {
-    if (TAB_ORDER.indexOf(key) < 0) key = "scope";
+    if (TAB_ORDER.indexOf(key) < 0) key = "ops";
     TAB.key = key;
     Array.prototype.forEach.call(document.querySelectorAll("#cpTabs .cp-tab"), function (b) {
       var on = b.getAttribute("data-cp-tab") === key;
       b.setAttribute("aria-selected", String(on));
       b.setAttribute("tabindex", on ? "0" : "-1");
     });
+    var panes = PANE_OF[key] || [key];
     Array.prototype.forEach.call(document.querySelectorAll("#cpMgmt [data-cp-pane]"), function (el) {
-      var on = el.getAttribute("data-cp-pane") === key;
+      var on = panes.indexOf(el.getAttribute("data-cp-pane")) >= 0;
       if (on) el.classList.remove("cp-off"); else el.classList.add("cp-off");
     });
-    var info = TAB_INFO[key] || TAB_INFO.scope;
+    var info = TAB_INFO[key] || TAB_INFO.ops;
     var eye = $("#cpEye"), h1 = $("#cpH1");
     if (eye) eye.textContent = info.eyebrow;
     if (h1) h1.textContent = info.h;
     try { sessionStorage.setItem(TAB_KEY, key); } catch (e) { /* 무시 */ }
     if (!CP.secret) return;
     if (key === "usage" && !CPU.tried && !CPU.busy) cpUsageLoad(CPU.days);
-    if (key === "gov") {
+    if (key === "ops") {
       if (!GOV.loaded && !GOV.busy) govLoad();
       if (!DIAG.loaded && !DIAG.busy) diagLoad();
-    }
-    if (key === "feedback") {
       if (!FBADM.tried && !FBADM.busy) fbAdmLoad();
       if (!FBADM.noticeLoaded) noticeLoad();
+      if (typeof opsLoad === "function") opsLoad();
     }
     if (key === "threads" && !THD.tried && !THD.busy) thLoad();
     if (key === "kiwoom" && !KW.tried && !KW.busy) kwLoad();
@@ -2259,8 +2481,7 @@
     { k: "watchlist", name: "📌 관찰5선" },
     { k: "detail", name: "📊 상세" },
     { k: "portfolio", name: "📒 내 종목" },
-    { k: "scanner", name: "🔍 조건식" },
-    { k: "threads", name: "🧵 스레드" }
+    { k: "scanner", name: "🔍 조건식" }
   ];
 
   function cpPermBtn(code, kind, name, on) {
@@ -3745,6 +3966,13 @@
           '</label>' +
         '</div>' +
         '<div class="cp-gov-l2">' + govBadge(s, days) + '<span>' + govStatText(s) + '</span></div>' +
+        '<div class="cp-gov-memo">' +
+          '<input class="cp-inp" data-gov-memo="' + esc(d.id) + '" maxlength="200"' +
+            ' placeholder="유저 화면 안내 한 줄 (비우면 숨김)"' +
+            ' aria-label="' + esc(d.name) + ' 유저 안내 메모"' +
+            ' value="' + esc((OPS.notes || {})[d.id] || "") + '">' +
+          '<button type="button" class="cp-gov-btn sm" data-gov-memo-save="' + esc(d.id) + '">저장</button>' +
+        '</div>' +
       '</div>';
     }).join("");
     var st = $("#cpGovStat");
@@ -4009,11 +4237,13 @@
     return { byId: byId, days: Object.keys(scanDays).length, hits: hits, verified: verified };
   }
 
+  /* v1.56 — 조건식 비밀번호 게이트 제거. index.html 이 쓰는 것과 같은 열쇠로 바로 푼다
+     (숨은 탭·쿠폰 권한이 여전히 '잠금'을 맡고, 암호문은 data.json 평문 노출을 막는 용도로 남는다). */
+  var GOV_AUTO_KEY = "0328";
+
   function govRun() {
     if (GOV.busy) return;
-    var inp = $("#cpGovPw");
-    var pw = ((inp && inp.value) || "").trim();
-    if (!pw) { govMsg("조건식 비밀번호를 넣어 주세요.", true); if (inp) inp.focus(); return; }
+    var pw = GOV_AUTO_KEY;
     GOV.busy = true;
     var btn = $("#cpGovCalc");
     if (btn) btn.disabled = true;
@@ -4051,16 +4281,8 @@
     if (btn) btn.addEventListener("click", govRun);
     var diagSw = $("#cpDiagSw");
     if (diagSw) diagSw.addEventListener("change", function () { diagSave(diagSw.checked); });
-    var pw = $("#cpGovPw");
-    if (pw) {
-      pw.addEventListener("keydown", function (e) {
-        if (e.key === "Enter") { e.preventDefault(); govRun(); }
-      });
-      /* 같은 탭에서 이미 넣은 비밀번호는 되살려 둔다(다시 치지 않게) — 집계는 로그인 뒤 자동 1회 */
-      var saved = "";
-      try { saved = sessionStorage.getItem(GOV.PWKEY) || ""; } catch (e) { saved = ""; }
-      if (saved) { pw.value = saved; GOV.autoRun = true; }
-    }
+    /* v1.56 — 비밀번호 입력이 없으므로 운영·노출 탭을 열면 조용히 한 번 집계해 둔다 */
+    GOV.autoRun = true;
   }
 
   /* =======================================================================
@@ -5055,6 +5277,279 @@
     if (CP.secret) cpLoad();
   }
 
+  /* =======================================================================
+     🎛️ 운영 토탈 컨트롤 · 🧾 구독 결제 현황 (v1.56)
+     · 저장 = admin_set_app_setting(p_secret, key, value) 한 줄씩
+         free_mode_all · trial_days · banner · notice_popup · maintenance ·
+         min_app_version · scan_notes
+     · index.html 은 get_app_settings 응답으로 읽는다 — supabase/ops_control.sql 1회 실행 필요.
+       응답에 새 키가 없으면(구버전 함수) 카드 위에 그 사실을 알려 준다.
+     · 스레드는 관리자 전용이라 쿠폰 권한 목록에서 뺐다(공개/관리자 분리).
+     ======================================================================= */
+  var OPS = { loaded: false, busy: false, cfg: {}, notes: {} };
+
+  function opsMsg(id, text, err) {
+    var el = $(id);
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = "cp-gov-msg" + (err ? " err" : "");
+  }
+
+  function opsSwLbl(box, txt, on, onTxt, offTxt) {
+    var t = $(txt);
+    if (t) t.textContent = on ? (onTxt || "켜짐") : (offTxt || "꺼짐");
+    var l = $(box);
+    if (l) l.title = on ? "켜짐 — 눌러서 끄기" : "꺼짐 — 눌러서 켜기";
+  }
+
+  function opsSave(key, value) {
+    if (!CP.secret) return Promise.resolve(null);
+    return govPost(GOV.SET, { p_secret: CP.secret || "", p_key: key, p_value: value })
+      .catch(function () { return null; });
+  }
+
+  function opsLoad(force) {
+    if (!CP.secret) return Promise.resolve(false);
+    if (OPS.loaded && !force) return Promise.resolve(true);
+    return govPost(GOV.GET, {}).then(function (j) {
+      if (!j || j.ok === false) return false;
+      OPS.loaded = true;
+      OPS.cfg = j;
+      var hasNew = Object.prototype.hasOwnProperty.call(j, "free_mode_all") ||
+                   Object.prototype.hasOwnProperty.call(j, "trial_days") ||
+                   Object.prototype.hasOwnProperty.call(j, "banner");
+      var warn = $("#cpOpsWarn");
+      if (warn) {
+        warn.hidden = hasNew;
+        if (!hasNew) {
+          warn.innerHTML = "⚠️ 서버가 새 설정 키를 아직 돌려주지 않습니다 — " +
+            "<b>supabase/ops_control.sql</b> 을 SQL Editor 에서 1회 실행하면 " +
+            "아래 스위치가 유저 화면에 반영됩니다.<br>지금 저장해도 값은 남고, SQL 실행 뒤부터 읽힙니다.";
+        }
+      }
+      opsRender(j);
+      return true;
+    }).catch(function () {
+      var st = $("#cpOpsWarn");
+      if (st) { st.hidden = false; st.textContent = "설정을 불러오지 못했습니다 — 잠시 뒤 다시 시도해 주세요."; }
+      return false;
+    });
+  }
+
+  function opsRender(j) {
+    var free = j.free_mode_all === true || j.free_mode_all === "true";
+    var freeSw = $("#cpFreeSw");
+    if (freeSw) freeSw.checked = free;
+    opsSwLbl("cpFreeLbl", "cpFreeTxt", free, "전체 무료", "꺼짐");
+
+    var d = Number(j.trial_days);
+    var td = $("#cpTrialDays");
+    if (td) td.value = String(isFinite(d) && d > 0 ? Math.round(d) : 3);
+
+    var b = (j.banner && typeof j.banner === "object") ? j.banner : {};
+    var bon = b.on === true || b.on === "true";
+    var bs = $("#cpBanSw");
+    if (bs) bs.checked = bon;
+    opsSwLbl("cpBanLbl", "cpBanTxt", bon, "표시 중", "꺼짐");
+    if ($("#cpBanText")) $("#cpBanText").value = b.text || "";
+    if ($("#cpBanTone")) $("#cpBanTone").value = b.tone || "navy";
+    if ($("#cpBanUntil")) $("#cpBanUntil").value = String(b.until || "").slice(0, 10);
+
+    var p = (j.notice_popup && typeof j.notice_popup === "object") ? j.notice_popup : {};
+    var pon = p.on === true || p.on === "true";
+    var ps = $("#cpPopSw");
+    if (ps) ps.checked = pon;
+    opsSwLbl("cpPopLbl", "cpPopTxt", pon, "표시 중", "꺼짐");
+    if ($("#cpPopTitle")) $("#cpPopTitle").value = p.title || "";
+    if ($("#cpPopVer")) $("#cpPopVer").value = p.version || "";
+    if ($("#cpPopBody")) $("#cpPopBody").value = p.body || "";
+    if ($("#cpPopMode")) $("#cpPopMode").value = p.mode || "day";
+    if ($("#cpPopId")) $("#cpPopId").value = p.id || "";
+
+    var m = (j.maintenance && typeof j.maintenance === "object") ? j.maintenance : {};
+    var mon = m.on === true || m.on === "true";
+    var ms = $("#cpMtnSw");
+    if (ms) ms.checked = mon;
+    opsSwLbl("cpMtnLbl", "cpMtnTxt", mon, "점검 중", "꺼짐");
+    if ($("#cpMtnMsg")) $("#cpMtnMsg").value = m.msg || "";
+    if ($("#cpMtnUntil")) $("#cpMtnUntil").value = String(m.until || "").slice(0, 16);
+    if ($("#cpMinVer")) $("#cpMinVer").value = j.min_app_version || "";
+
+    OPS.notes = (j.scan_notes && typeof j.scan_notes === "object") ? j.scan_notes : {};
+    govRender();          /* 조건식 줄 안의 유저 안내 메모 입력칸도 같이 다시 그린다 */
+  }
+
+  /* 스위치 하나 저장 */
+  function opsSaveBasic() {
+    var free = $("#cpFreeSw") && $("#cpFreeSw").checked;
+    var days = Math.round(Number($("#cpTrialDays") && $("#cpTrialDays").value) || 3);
+    if (!isFinite(days) || days < 1) days = 1;
+    if (days > 90) days = 90;
+    OPS.busy = true;
+    opsSave("free_mode_all", !!free)
+      .then(function () { return opsSave("trial_days", days); })
+      .then(function () {
+        OPS.busy = false;
+        opsMsg("#cpOpsBasicMsg", (free ? "🆓 전체 무료 켬" : "🆓 전체 무료 끔") + " · 체험 " + days + "일 저장");
+        cpToast("운영 설정 저장 — 유저 화면 새로고침 때 반영");
+      })
+      .catch(function () { OPS.busy = false; opsMsg("#cpOpsBasicMsg", "저장하지 못했습니다", true); });
+  }
+
+  function opsSaveBanner() {
+    var v = {
+      on: !!($("#cpBanSw") && $("#cpBanSw").checked),
+      text: String(($("#cpBanText") && $("#cpBanText").value) || "").trim().slice(0, 120),
+      tone: ($("#cpBanTone") && $("#cpBanTone").value) || "navy",
+      until: ($("#cpBanUntil") && $("#cpBanUntil").value) || ""
+    };
+    if (v.on && !v.text) { opsMsg("#cpBanMsg", "띠배너 문구를 적어 주세요", true); return; }
+    opsSave("banner", v).then(function (r) {
+      if (!r || r.ok !== true) { opsMsg("#cpBanMsg", (r && r.message) || "저장하지 못했습니다", true); return; }
+      opsMsg("#cpBanMsg", v.on ? "📣 띠배너 켬 — 유저 화면 위 한 줄" : "📣 띠배너 끔");
+      cpToast("띠배너 저장");
+    });
+  }
+
+  function opsSavePopup() {
+    var v = {
+      on: !!($("#cpPopSw") && $("#cpPopSw").checked),
+      id: String(($("#cpPopId") && $("#cpPopId").value) || "").trim().slice(0, 60),
+      version: String(($("#cpPopVer") && $("#cpPopVer").value) || "").trim().slice(0, 12),
+      title: String(($("#cpPopTitle") && $("#cpPopTitle").value) || "").trim().slice(0, 60),
+      body: String(($("#cpPopBody") && $("#cpPopBody").value) || "").trim().slice(0, 600),
+      mode: ($("#cpPopMode") && $("#cpPopMode").value) || "day"
+    };
+    if (v.on && !v.title && !v.body) { opsMsg("#cpPopMsg", "제목이나 본문을 적어 주세요", true); return; }
+    if (v.on && !v.id) v.id = (v.version ? "v" + v.version : "popup") + "-" + new Date().toISOString().slice(0, 10);
+    opsSave("notice_popup", v).then(function (r) {
+      if (!r || r.ok !== true) { opsMsg("#cpPopMsg", (r && r.message) || "저장하지 못했습니다", true); return; }
+      if ($("#cpPopId")) $("#cpPopId").value = v.id;
+      opsMsg("#cpPopMsg", v.on ? "📝 팝업 켬 — ID를 바꾸면 다시 뜹니다" : "📝 팝업 끔");
+      cpToast("공지·패치노트 저장");
+    });
+  }
+
+  function opsSaveMtn() {
+    var v = {
+      on: !!($("#cpMtnSw") && $("#cpMtnSw").checked),
+      msg: String(($("#cpMtnMsg") && $("#cpMtnMsg").value) || "").trim().slice(0, 200),
+      until: ($("#cpMtnUntil") && $("#cpMtnUntil").value) || ""
+    };
+    var min = String(($("#cpMinVer") && $("#cpMinVer").value) || "").trim().slice(0, 10);
+    if (v.on && !v.msg) { opsMsg("#cpMtnMsgOut", "점검 안내 문구를 적어 주세요", true); return; }
+    opsSave("maintenance", v)
+      .then(function () { return opsSave("min_app_version", min); })
+      .then(function () {
+        opsMsg("#cpMtnMsgOut", (v.on ? "🛠️ 점검 모드 켬" : "🛠️ 점검 끔") +
+          " · 최소 앱 버전 " + (min ? "v" + min : "설정 안 함"));
+        cpToast("점검·버전 설정 저장");
+      });
+  }
+
+  /* 조건식별 유저 안내 메모 저장 — 입력칸 7개를 한 번에 모아 한 줄로 쓴다 */
+  function opsSaveNotes() {
+    var out = {};
+    Array.prototype.forEach.call(document.querySelectorAll("[data-gov-memo]"), function (inp) {
+      var id = inp.getAttribute("data-gov-memo");
+      var v = String(inp.value || "").trim();
+      if (id && v) out[id] = v.slice(0, 200);
+    });
+    opsSave("scan_notes", out).then(function (r) {
+      if (!r || r.ok !== true) { cpToast("메모를 저장하지 못했습니다"); return; }
+      OPS.notes = out;
+      govRender();
+      cpToast("조건식 안내 메모 저장 — 유저 화면 조건식 위에 표시");
+    });
+  }
+
+  /* 📊 오늘 접속 요약 — 추이 탭과 같은 RPC(admin_usage_stats)의 요약만 쓴다 */
+  function cpDauLoad() {
+    var box = $("#cpDauBox");
+    if (!box || !CP.secret) return;
+    box.textContent = "불러오는 중…";
+    var ready = (CPU.hash && CPU.hashFor === CP.secret)
+      ? Promise.resolve(CPU.hash)
+      : cpSha256Hex(CP.secret).then(function (h) { CPU.hash = h; CPU.hashFor = CP.secret; return h; });
+    ready.then(function (hash) {
+      return fetch(CP.URPC, {
+        method: "POST", cache: "no-store",
+        headers: { apikey: CP.KEY, Authorization: "Bearer " + CP.KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_admin_pw_hash: hash, p_days: 7 })
+      });
+    }).then(function (r) { return r && r.ok ? r.json() : null; }).then(function (res) {
+      if (!res || !res.summary) { box.textContent = "사용 추이를 불러오지 못했습니다"; return; }
+      var s = res.summary;
+      box.innerHTML = "오늘 접속 <b>" + cpUsageNum(s.today_devices) + "대</b> · 접속 <b>" +
+        cpUsageNum(s.today_visits) + "회</b><br>" +
+        "7일 누적 <b>" + cpUsageNum(s.period_devices) + "대</b> · 무료체험 시작 <b>" +
+        cpUsageNum(s.trial_clicks) + "회</b>";
+    }).catch(function () { box.textContent = "사용 추이를 불러오지 못했습니다"; });
+  }
+
+  /* 🧾 구독·결제 현황 — admin_subscriptions RPC(뼈대) */
+  var SUBS = { loaded: false, busy: false };
+
+  function cpSubsLoad() {
+    var list = $("#cpSubsList"), stat = $("#cpSubsStat");
+    if (!list || !CP.secret || SUBS.busy) return;
+    SUBS.busy = true;
+    if (stat) stat.textContent = "불러오는 중…";
+    govPost("https://ngvvnsmtfjllqqbmuwyl.supabase.co/rest/v1/rpc/admin_subscriptions",
+      { p_secret: CP.secret || "", p_action: "list" })
+      .then(function (j) {
+        SUBS.busy = false;
+        if (!j || j.ok !== true) {
+          if (stat) stat.innerHTML = "표가 아직 없습니다 — <b>supabase/ops_control.sql</b> 을 1회 실행해 주세요.";
+          list.innerHTML = '<p class="cp-subs-empty">구독·결제 표를 만들면 여기에 쌓입니다.<br>지금은 무료 기간이라 비어 있는 것이 정상입니다.</p>';
+          return;
+        }
+        SUBS.loaded = true;
+        var items = j.items || [];
+        var active = 0, paid = 0;
+        items.forEach(function (x) {
+          if (x && x.status === "active") active++;
+          paid += Number(x && x.amount) || 0;
+        });
+        if (stat) stat.innerHTML = "구독 <b>" + items.length + "건</b> · 사용 중 <b>" + active +
+          "건</b> · 누적 결제 <b>" + paid.toLocaleString("ko-KR") + "원</b>";
+        list.innerHTML = items.length
+          ? items.slice(0, 30).map(function (x) {
+              return '<div class="cp-gov-row"><div class="cp-gov-l1"><span class="cp-gov-nm">' +
+                esc(x.plan || x.code || "구독") + "</span><span class=\"cp-gov-bd\">" +
+                esc(x.status || "") + "</span></div><div class=\"cp-gov-l2\">" +
+                esc(String(x.started_at || "").slice(0, 10)) + " ~ " +
+                esc(String(x.expires_at || "").slice(0, 10)) + "</div></div>";
+            }).join("")
+          : '<p class="cp-subs-empty">아직 구독 기록이 없습니다.<br>유료 판매를 열면 여기에 쌓입니다.</p>';
+      })
+      .catch(function () {
+        SUBS.busy = false;
+        if (stat) stat.textContent = "구독 현황을 불러오지 못했습니다";
+      });
+  }
+
+  function opsWire() {
+    var b1 = $("#cpOpsSaveBasic"); if (b1) b1.addEventListener("click", opsSaveBasic);
+    var b2 = $("#cpBanSave"); if (b2) b2.addEventListener("click", opsSaveBanner);
+    var b3 = $("#cpPopSave"); if (b3) b3.addEventListener("click", opsSavePopup);
+    var b4 = $("#cpMtnSave"); if (b4) b4.addEventListener("click", opsSaveMtn);
+    var b5 = $("#cpDauGo"); if (b5) b5.addEventListener("click", cpDauLoad);
+    var b6 = $("#cpSubsGo"); if (b6) b6.addEventListener("click", cpSubsLoad);
+    [["cpFreeSw", "cpFreeLbl", "cpFreeTxt"], ["cpBanSw", "cpBanLbl", "cpBanTxt"],
+     ["cpPopSw", "cpPopLbl", "cpPopTxt"], ["cpMtnSw", "cpMtnLbl", "cpMtnTxt"]].forEach(function (t) {
+      var sw = $(  "#" + t[0]);
+      if (sw) sw.addEventListener("change", function () { opsSwLbl(t[1], t[2], sw.checked); });
+    });
+    /* 조건식 메모 저장 — 목록은 다시 그려지므로 위임으로 받는다 */
+    var gov = $("#cpGov");
+    if (gov) gov.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("[data-gov-memo-save]") : null;
+      if (b) opsSaveNotes();
+    });
+  }
+
+  opsWire();
   wire();
 })();
 </script>

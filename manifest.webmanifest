@@ -1,14 +1,14 @@
 {
-  "name": "국내 증시 대시보드",
-  "short_name": "국내증시",
+  "name": "오늘의 국장",
+  "short_name": "오늘의국장",
   "description": "국내 증시 장전·정규장·애프터장 수급과 주도 테마를 한눈에 보는 대시보드",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f7fb",
-  "theme_color": "#111827",
+  "background_color": "#F3F4F6",
+  "theme_color": "#F3F4F6",
   "icons": [
     {
       "src": "assets/icon-192.png",

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark">
+<html lang="ko" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="color-scheme" content="dark light">
+<meta name="color-scheme" content="light dark">
 <!-- 2026-12-02 — GitHub Pages 는 index.html 을 `cache-control: max-age=600` 으로 내려보낸다.
      새 배포가 있어도 브라우저·앱(WebView)이 옛 문서에 갇히지 않도록 캐시 금지 메타를 함께 둔다.
      실제 차단은 ↻ 새로고침의 ?_v= 캐시 버스터와, 복귀·새 배포 감지 시 자동 갈아끼우기가 맡는다. -->
@@ -342,9 +342,9 @@
   /* 테마: 저장된 선택이 없으면 야간모드가 기본. 라이트를 저장한 경우에만 라이트 */
   try {
     var th = localStorage.getItem("kr_dash_theme");
-    document.documentElement.setAttribute("data-theme", th === "light" ? "light" : "dark");
+    document.documentElement.setAttribute("data-theme", th === "dark" ? "dark" : "light");
   } catch (e) {
-    document.documentElement.setAttribute("data-theme", "dark");
+    document.documentElement.setAttribute("data-theme", "light");
   }
 </script>
 <meta name="description" content="국내 증시 장전·정규장·애프터장 3개 세션의 수급과 주도 테마를 한눈에 보는 야간 모드(라이트 전환 가능) 대시보드">
@@ -353,7 +353,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#111827">
+<meta name="theme-color" content="#F3F4F6">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="국내증시">
@@ -6802,17 +6802,311 @@ html[data-theme="dark"] .dx-callpos{color:#160f28;font-weight:900}
 .pkw-chip b{font-weight:900;color:var(--ink)}
 .pkw-note{margin:0;font-size:9.5px;font-weight:700;line-height:1.5;color:var(--mute);word-break:keep-all}
 
+/* ============================================================
+   🎨 v1.56 (2026-12-11) 카뱅식 UI · 로즈레드 통합 개편 — 겉모습만
+   · 바탕 쿨그레이 #F3F4F6 · 카드 순백 #FFFFFF · 라운드 22px · 포인트 로즈레드 #E11D48 + 딥네이비 #0F172A/#1E293B
+   · 상단 2줄 슬림 헤더 · 플로팅 하단 5탭바(모바일 세이프 에어리어)
+   · 섹션 타이틀·모달 톤 통일 · 종목 카드 배지 최대 2개(과밀 해소)
+   · 앞선 규칙을 덮어쓴다 — 되돌리려면 이 블록만 지우면 된다.
+   ============================================================ */
+
+/* ---------- 1. 토큰 ---------- */
+:root{
+  --bg:#F3F4F6;
+  --bg-soft:#F8FAFC;
+  --card:#FFFFFF;
+  --line:#E5E7EB;
+  --line-2:#EEF1F5;
+  --line-3:#E2E6EC;
+  --ink:#191F28;
+  --ink-2:#4E5968;
+  --mute:#8B95A1;
+  --up:#E11D48;
+  --up-soft:#FFF1F2;
+  --down:#2563EB;
+  --down-soft:#EEF4FF;
+  --violet:#1E293B;
+  --violet-2:#334155;
+  --violet-soft:#F1F5F9;
+  --accent:#E11D48;
+  --rose:#E11D48;
+  --rose-soft:#FFF1F2;
+  --teal:#0F766E;
+  --teal-soft:#ECFDF5;
+  --amber:#B45309;
+  --amber-soft:#FFF8EB;
+  --green:#15803D;
+  --green-soft:#F0FDF4;
+  --slate:#64748B;
+  --slate-soft:#F1F5F9;
+  --radius:22px;
+  --radius-sm:14px;
+  --radius-xs:10px;
+  --shadow:0 1px 2px rgba(25,31,40,.04), 0 10px 26px -20px rgba(25,31,40,.30);
+  --shadow-2:0 2px 6px rgba(25,31,40,.05), 0 18px 40px -30px rgba(25,31,40,.40);
+}
+html[data-theme="dark"]{
+  --bg:#0F172A;
+  --bg-soft:#151F33;
+  --card:#1B2436;
+  --line:#2A3549;
+  --line-2:#222C3F;
+  --line-3:#334054;
+  --ink:#EEF2F8;
+  --ink-2:#B4C0D3;
+  --mute:#8C9AAF;
+  --up:#FB7185;
+  --up-soft:#2B1620;
+  --down:#60A5FA;
+  --down-soft:#122238;
+  --violet:#E2E8F0;
+  --violet-2:#CBD5E1;
+  --violet-soft:#1E293B;
+  --accent:#FB7185;
+  --rose:#FB7185;
+  --rose-soft:#2B1620;
+  --teal:#2DD4BF;
+  --teal-soft:#0D2320;
+  --amber:#FBBF24;
+  --amber-soft:#2A2010;
+  --green:#4ADE80;
+  --green-soft:#0F2418;
+  --slate:#94A3B8;
+  --slate-soft:#1B2436;
+  --shadow:0 1px 2px rgba(0,0,0,.5), 0 10px 26px -20px rgba(0,0,0,.9);
+  --shadow-2:0 2px 6px rgba(0,0,0,.55), 0 18px 40px -30px rgba(0,0,0,.95);
+}
+#viewSimple{
+  --bg:#F3F4F6;--card:#FFFFFF;--line:#E5E7EB;--line-2:#EEF1F5;
+  --ink:#191F28;--ink-2:#4E5968;--mute:#8B95A1;--accent:#E11D48;--r:22px;
+  --shadow:0 1px 2px rgba(25,31,40,.04), 0 10px 26px -20px rgba(25,31,40,.30);
+}
+html[data-theme="dark"] #viewSimple{
+  --bg:#0F172A;--card:#1B2436;--line:#2A3549;--line-2:#222C3F;
+  --ink:#EEF2F8;--ink-2:#B4C0D3;--mute:#8C9AAF;--accent:#FB7185;
+  --shadow:0 1px 2px rgba(0,0,0,.5), 0 10px 26px -20px rgba(0,0,0,.9);
+}
+
+/* ---------- 2. 바탕 · 상단 2줄 슬림 헤더 ---------- */
+body{
+  background:var(--bg);
+  background-attachment:scroll;
+  padding-bottom:calc(92px + env(safe-area-inset-bottom));
+}
+html{color-scheme:light}
+html[data-theme="dark"]{color-scheme:dark}
+.wrap{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.topbar{
+  background:rgba(243,244,246,.94);
+  border-bottom:0;
+  box-shadow:none;
+}
+html[data-theme="dark"] .topbar{background:rgba(15,23,42,.94)}
+.topbar-in{
+  flex-wrap:wrap;
+  gap:8px;
+  padding:9px 0 3px;
+}
+.topbar .brand{gap:9px;order:1}
+.brand-mark{
+  width:30px;height:30px;border-radius:10px;overflow:hidden;
+  background:#fff;box-shadow:0 1px 3px rgba(25,31,40,.12);
+  display:grid;place-items:center;
+}
+.brand-mark img{width:26px;height:26px;object-fit:contain;display:block}
+.brand-name{font-size:16px;font-weight:900;letter-spacing:-.045em;color:var(--ink)}
+.brand-badge{
+  flex:0 0 auto;font-size:9.5px;font-weight:900;letter-spacing:-.02em;
+  padding:3px 8px;border-radius:999px;background:var(--rose-soft);color:var(--rose);
+  border:1px solid #FECDD3;
+}
+html[data-theme="dark"] .brand-badge{border-color:#4C2233}
+.stampchip{order:2;margin-left:auto;font-size:10.5px;padding:4px 8px;border-radius:999px;
+  background:#fff;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+html[data-theme="dark"] .stampchip{background:#1B2436}
+#btn-theme{order:3;border-radius:999px;background:#fff;border:1px solid var(--line);min-height:30px}
+html[data-theme="dark"] #btn-theme{background:#1B2436}
+#btn-refresh{order:4;border-radius:999px;background:#fff;border:1px solid var(--line);min-height:30px}
+html[data-theme="dark"] #btn-refresh{background:#1B2436}
+.datenav{order:5;flex:0 0 100%;margin:2px 0 0;justify-content:flex-start;gap:6px}
+.datechip{background:#fff;border-radius:999px;font-size:12px;font-weight:800;min-height:32px}
+html[data-theme="dark"] .datechip{background:#1B2436}
+.datearrow{background:transparent;border-radius:999px}
+.topsearch{order:6;padding:6px 0 8px}
+.ts-form{height:40px;border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:none}
+html[data-theme="dark"] .ts-form{background:#1B2436}
+.ts-input{font-size:13.5px}
+nav.tabs{border-radius:0;background:transparent;padding:0 0 6px}
+
+/* ---------- 3. 플로팅 하단 5탭바 ---------- */
+.mode-toggle{
+  position:fixed;
+  left:50%;
+  bottom:calc(10px + env(safe-area-inset-bottom));
+  transform:translateX(-50%);
+  width:calc(100% - 24px);
+  max-width:460px;
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns:1fr;
+  align-items:center;
+  gap:2px;
+  margin:0;
+  padding:6px;
+  background:rgba(255,255,255,.97);
+  -webkit-backdrop-filter:blur(14px) saturate(160%);
+  backdrop-filter:blur(14px) saturate(160%);
+  border:1px solid var(--line);
+  border-radius:999px;
+  box-shadow:0 12px 30px -12px rgba(15,23,42,.28), 0 2px 8px rgba(15,23,42,.06);
+  z-index:60;
+}
+html[data-theme="dark"] .mode-toggle{background:rgba(27,36,54,.97);border-color:#2A3549}
+.mode-toggle button{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-height:48px;padding:5px 2px;border-radius:999px;
+  background:transparent;color:#8B95A1;font-size:10px;font-weight:850;letter-spacing:-.03em;
+  box-shadow:none;
+}
+.mode-toggle button::before{font-size:16px;line-height:1;font-weight:400}
+.mode-toggle button[data-mode="report"]::before{content:"📰"}
+.mode-toggle button[data-mode="simple"]::before{content:"📊"}
+.mode-toggle button[data-mode="detail"]::before{content:"🔍"}
+.mode-toggle button[data-mode="diagnosis"]::before{content:"🎯"}
+.mode-toggle button[data-mode="portfolio"]::before{content:"📒"}
+.mode-toggle button[data-mode="scanner"]::before{content:"⚙️"}
+.mode-toggle button[data-mode="threads"]::before{content:"🧵"}
+.mode-toggle button[aria-selected="true"]{
+  background:var(--rose-soft);color:var(--rose);
+  box-shadow:none;
+}
+html[data-theme="dark"] .mode-toggle button[aria-selected="true"]{
+  background:#2B1620;color:#FB7185;box-shadow:none;
+}
+.mode-toggle button:active{transform:scale(.97)}
+
+/* 상단 띠배너 (운영 컨트롤 · app_config.notice_popup/banner) */
+.ribbon{
+  display:flex;align-items:center;gap:7px;
+  margin:8px 0 0;padding:8px 12px;border-radius:14px;
+  background:#0F172A;color:#fff;font-size:11.5px;font-weight:800;letter-spacing:-.02em;
+}
+.ribbon[hidden]{display:none}
+.ribbon[data-tone="rose"]{background:#E11D48}
+.ribbon[data-tone="amber"]{background:#B45309}
+.ribbon a{color:#fff;text-decoration:underline}
+
+/* ---------- 4. 카드 · 섹션 ---------- */
+.card,:is(#viewSimple,#viewDetail) .card{
+  border-radius:22px;
+  border:1px solid var(--line-2);
+  box-shadow:var(--shadow);
+}
+html[data-theme="dark"] .card,:is(#viewSimple,#viewDetail) .card{border-color:#232D40}
+.sechead{margin:0 2px 10px;gap:8px}
+.sechead h2{font-size:16.5px;font-weight:900;letter-spacing:-.04em;color:var(--ink)}
+.sechead h2::before{
+  width:4px;height:15px;border-radius:2px;vertical-align:-2px;
+  background:linear-gradient(180deg,#E11D48,#FB7185);
+}
+.sechead p{font-size:11px;font-weight:650;color:var(--mute)}
+:is(#viewSimple,#viewDetail) .sechead h2{font-size:16.5px}
+.rp-h1{font-size:22px;font-weight:900;letter-spacing:-.045em}
+.notice{
+  border-radius:16px;background:var(--card);border:1px solid var(--line);
+  border-left:3px solid var(--rose);box-shadow:var(--shadow);
+}
+.seg{background:#E9EBEF;border-radius:14px;padding:4px}
+html[data-theme="dark"] .seg{background:#121B2C}
+.seg button{border-radius:11px;font-weight:850}
+.seg button.on,.seg button[aria-selected="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(25,31,40,.12)}
+html[data-theme="dark"] .seg button.on,html[data-theme="dark"] .seg button[aria-selected="true"]{background:#1B2436;color:#fff}
+
+/* ---------- 5. 종목 카드 — 배지 최대 2개 · 이름 잘림 방지 ---------- */
+:is(#viewSimple,#viewDetail) .wr-name{flex:1 1 auto;min-width:76px;font-weight:800;font-size:12.5px}
+:is(#viewSimple,#viewDetail) .wr-meta{
+  display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:3px;min-width:0;
+}
+:is(#viewSimple,#viewDetail) .wr-meta:empty{display:none}
+:is(#viewSimple,#viewDetail) .wr-meta .wf{font-size:9px;padding:1px 5px}
+:is(#viewSimple,#viewDetail) .wr-meta .wr-sec{font-size:9px}
+:is(#viewSimple,#viewDetail) .wr-meta .wr-mc-in{font-size:9px;font-weight:650;color:var(--mute);
+  font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+:is(#viewSimple,#viewDetail) .wr-top{gap:5px}
+:is(#viewSimple,#viewDetail) .wr-pat{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:is(#viewSimple,#viewDetail) .wr-price{font-size:11px}
+
+/* ---------- 6. 모달·팝업 톤 통일 ---------- */
+dialog{border-radius:22px;border:1px solid var(--line)}
+.calpop,.pf-shotdlg,.dx-drop,.ts-drop{border-radius:18px}
+
+/* ---------- 7. 새로 붙은 화면들 ---------- */
+/* 3스텝 온보딩 · 공지/패치노트 팝업 · 점검 안내 */
+.opsveil{
+  position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;
+  padding:18px;background:rgba(15,23,42,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+}
+.opsveil[hidden]{display:none}
+.opscard{
+  width:100%;max-width:420px;max-height:86vh;overflow:auto;
+  background:var(--card);border-radius:26px;padding:22px 20px 18px;
+  box-shadow:0 24px 60px -20px rgba(15,23,42,.5);
+}
+.opscard h3{margin:0 0 6px;font-size:19px;font-weight:900;letter-spacing:-.04em;color:var(--ink)}
+.opscard p{margin:0 0 12px;font-size:13px;line-height:1.6;color:var(--ink-2)}
+.opscard .ops-note{font-size:11.5px;color:var(--mute)}
+.opsbtn{
+  width:100%;border:0;border-radius:16px;padding:14px;background:var(--rose);color:#fff;
+  font-family:inherit;font-size:14.5px;font-weight:900;cursor:pointer;
+}
+.opsbtn.ghost{background:transparent;color:var(--mute);font-size:12px;padding:10px;margin-top:6px}
+.ops-dots{display:flex;justify-content:center;gap:6px;margin:0 0 14px}
+.ops-dots i{width:8px;height:8px;border-radius:999px;background:#E5E7EB;transition:.2s}
+.ops-dots i.on{width:22px;background:var(--rose)}
+.ops-slide{display:none;text-align:center}
+.ops-slide.on{display:block}
+.ops-slide .ico{font-size:42px;margin:4px 0 8px}
+.ops-slide .step{
+  display:inline-block;font-size:10.5px;font-weight:900;color:var(--rose);
+  background:var(--rose-soft);padding:3px 10px;border-radius:999px;margin-bottom:8px;
+}
+.ops-slide h3{font-size:19px}
+.ops-slide p{font-size:13px;color:var(--mute)}
+.ops-box{
+  background:var(--bg-soft);border-radius:16px;padding:12px;text-align:left;
+  font-size:12.5px;line-height:1.6;margin:0 0 16px;color:var(--ink-2);
+}
+.ops-box div{margin-bottom:4px}
+.ops-box div:last-child{margin-bottom:0}
+.ops-mtn{text-align:center}
+.ops-mtn .ico{font-size:46px;margin-bottom:10px}
+/* 조건식별 유저 안내 메모 (admin.html → app_config.scan_notes) */
+.sc-memo{
+  margin:0 0 10px;padding:10px 12px;border-radius:14px;
+  background:var(--rose-soft);border:1px solid #FECDD3;
+  font-size:11.5px;font-weight:750;line-height:1.55;color:#9F1239;word-break:keep-all;
+}
+html[data-theme="dark"] .sc-memo{background:#2B1620;border-color:#4C2233;color:#FECDD3}
+.sc-memo b{font-weight:900}
+
 </style>
 </head>
 <body>
 <div class="wrap">
 
+  <!-- 📣 상단 한 줄 띠배너 — admin.html `운영·노출` 이 app_config 에 저장한 값을
+       get_app_settings 응답으로 받아 켠 동안만 보인다(v1.56) -->
+  <div class="ribbon" id="opsRibbon" role="status" aria-live="polite" hidden>
+    <span class="r-ic" aria-hidden="true">📣</span><span id="opsRibbonText"></span>
+  </div>
+
   <!-- ======================= 상단 바 ======================= -->
   <div class="topbar">
     <div class="topbar-in">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true"><img src="assets/icon-192.png" alt="" width="28" height="28"></span>
-        <span class="brand-name">국내 증시 수급 대시보드</span>
+        <span class="brand-mark" aria-hidden="true"><img src="assets/icon-192.png" alt="" width="26" height="26"></span>
+        <span class="brand-name">오늘의 국장</span>
+        <span class="brand-badge" id="brandBadge" hidden>전체 무료</span>
       </div>
       <div class="mode-toggle" id="modeToggle" role="tablist" aria-label="보기 방식">
         <button type="button" role="tab" data-mode="report" aria-selected="true">리포트</button>
@@ -7754,12 +8048,13 @@ html[data-theme="dark"] .dx-callpos{color:#160f28;font-weight:900}
     <button type="button" class="sh-btn" data-help="faq">❓ 자주 묻는 질문</button>
     <button type="button" class="sh-btn" data-help="feedback">📮 개선·버그 제보</button>
     <button type="button" class="sh-btn" data-help="notice">📢 공지</button>
+    <button type="button" class="sh-btn" id="onbReplay">🙋 처음 안내 다시보기</button>
   </nav>
 
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span><span id="verText">v1.55 · 2026.12.11</span><span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span><span id="verText">v1.56 · 2026.12.11</span><span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -11716,20 +12011,25 @@ const REPORT_DATA = [
     const stb = streakBadgeHTML(report, w.name, w.ticker, 1);
     const inline = !(pat && w.why);
     const mc = watchMc(w, report);
+    /* v1.56 — 윗줄 배지 최대 2개. 수급 배지(flowTagHTML)는 아랫줄로 내려
+       종목명이 배지에 밀려 0px 로 잘리던 문제를 없앤다. 남는 배지(연속·패턴)도 아랫줄로 보낸다. */
+    const flowBadges = flowTagHTML(w);
+    const top = [];
+    if (pat) top.push(patBadge(pat, "wr-pat"));
+    if (inline && stb && top.length < 2) top.push(stb);
+    const sub = [flowBadges, (!inline && stb) || ""].filter(Boolean).join("");
     return "<li" + (w.why ? ' class="has-why"' : "") + ">" +
       '<button type="button" class="wr" data-idx="' + i + '" aria-haspopup="dialog" ' +
         'aria-label="' + esc(w.name) + " 차트 기술적 분석 보기" + (pat ? " · 종가배팅 " + esc(pat.label) : "") + "\">" +
         '<span class="rk">' + (i + 1) + "</span>" +
         '<span class="wr-main">' +
           '<span class="wr-top"><span class="wr-name">' + esc(w.name) + "</span>" +
-            flowTagHTML(w) +
-            (inline ? stb : "") +
-            (pat ? patBadge(pat, "wr-pat") : "") +
+            top.join("") +
             '<span class="wr-price">' + esc(q.price) + "</span>" +
             '<span class="wr-chg ' + sDir(q.chg) + '">' + sPct(q.chg) + "</span></span>" +
-          (mc || w.sector ? '<span class="wr-mc">' +
+          (sub || mc || w.sector ? '<span class="wr-meta">' + sub +
             (w.sector ? '<b class="wr-sec" title="속한 섹터">' + esc(String(w.sector)) + "</b>" : "") +
-            (mc ? esc(mc.text) : "") + "</span>" : "") +
+            (mc ? '<span class="wr-mc-in">' + esc(mc.text) + "</span>" : "") + "</span>" : "") +
           (q.basis ? '<span class="wr-basis">' + esc(q.basis) + "</span>" : "") +
         "</span>" +
         '<span class="wr-go" aria-hidden="true">›</span>' +
@@ -19166,7 +19466,7 @@ const REPORT_DATA = [
     const dark = t === "dark";
     document.documentElement.setAttribute("data-theme", t);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", dark ? "#0b0f18" : "#111827");
+    if (meta) meta.setAttribute("content", dark ? "#0F172A" : "#F3F4F6");
     const b = document.getElementById("btn-theme");
     if (!b) return;
     b.setAttribute("aria-pressed", String(dark));
@@ -20680,6 +20980,9 @@ const REPORT_DATA = [
       applyPerms(s);
       trialUnlocked();
       appPermSync();                /* 나머지 4종은 서버에서 한 번 더 확인 */
+      /* v1.56 — 앱 첫 쿠폰 등록·무료체험 시작도 방문 1회로 남긴다.
+         (웹은 webAfterAuth 가 같은 일을 한다 — 앱만 빠져 `📊 추이`에서 첫 방문이 비었다) */
+      try { usageDeviceReset(); logUsageVisit(); } catch (e) { /* 조용히 */ }
       return;
     }
     /* 인증이 풀렸다 — 지금 핵심 화면을 보고 있으면 잠그고 리포트로 내린다 */
@@ -22997,6 +23300,9 @@ const REPORT_DATA = [
     if (paneVerify) paneVerify.hidden = !verifyMode;
     const list = scannerList(report);
     const cur = scannerCurrent(report);
+    /* v1.56 — admin.html `운영·노출` 에서 조건식마다 적은 유저 안내 메모를 조건식 위에 붙인다.
+       비어 있으면 아무 것도 그리지 않는다(수식·상세 기준은 계속 비노출). */
+    try { if (window.__scanMemoPaint) window.__scanMemoPaint(cur); } catch (eMemo) { /* 무시 */ }
     if (rawBtn) rawBtn.hidden = mode !== "picks" || !cur;
     if (scoreMode || verifyMode) {
       const t = $("#scTitle");
@@ -27323,7 +27629,7 @@ const REPORT_DATA = [
      ====================================================================== */
   const NOTICE_CLOSED_KEY = "kr_notice_closed_v1";
   const NOTICE = { cur: null };
-  const DASH_VER = "v1.54";
+  const DASH_VER = "v1.56";
   /* 하단 버전 표기는 DASH_VER 하나만 따른다(v1.52) — 예전에 v1.49 로 남아 어긋났다 */
   try {
     const _vt = document.getElementById("verText");
@@ -29601,6 +29907,377 @@ const REPORT_DATA = [
   if (wants && !admOn()) gateOpen();
 
   window.__todayAdminGate = gateOpen;
+})();
+</script>
+
+<!-- ======================= 🆕 v1.56 운영 컨트롤 · 첫 방문 3스텝 =======================
+     · admin.html `🎛️ 운영·노출` 이 Supabase app_config(app_settings)에 저장한 값을
+       get_app_settings RPC 로 읽어 유저 화면에 반영한다.
+       free_mode_all(전체 무료) · trial_days(체험 일수) · banner(띠배너) ·
+       notice_popup(공지/패치노트 팝업) · maintenance(점검) · min_app_version(강제 업데이트) ·
+       scan_notes(조건식별 유저 안내 메모)
+     · 서버에 값이 없으면(구버전 응답) 예전과 똑같이 동작한다 — 아무 것도 바꾸지 않는다.
+     ================================================================================ -->
+<script>
+(function () {
+  "use strict";
+  var SB = "https://ngvvnsmtfjllqqbmuwyl.supabase.co";
+  var KEY = "sb_publishable_9VDRtG7mC3uiBX3QrT0ISA_biYbt_J2";
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, String(v)); } catch (e) { /* 무시 */ } }
+  function get(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+
+  var OPS = { free: false, trialDays: 3, notes: {}, loaded: false };
+
+  /* ---------------- 1. 서버 설정 읽기 ---------------- */
+  function rpc(fn, body) {
+    return fetch(SB + "/rest/v1/rpc/" + fn, {
+      method: "POST", cache: "no-store",
+      headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" },
+      body: JSON.stringify(body || {})
+    }).then(function (r) { return r && r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+
+  function truthy(v) { return v === true || v === "true" || v === 1; }
+
+  function loadOps() {
+    rpc("get_app_settings", {}).then(function (j) {
+      if (!j || j.ok === false) return;
+      OPS.loaded = true;
+      /* 전체 무료 */
+      OPS.free = truthy(j.free_mode_all);
+      if (OPS.free) freeModeOn();
+      /* 체험 일수 */
+      var d = Number(j.trial_days);
+      if (isFinite(d) && d > 0 && d <= 90) { OPS.trialDays = Math.round(d); }
+      trialDaysPatch();
+      /* 띠배너 · 공지/패치노트 팝업 · 점검 · 최소 버전 */
+      paintBanner(j.banner);
+      paintPopup(j.notice_popup);
+      paintMaintenance(j.maintenance);
+      paintMinVersion(j.min_app_version);
+      /* 조건식별 유저 메모 */
+      if (j.scan_notes && typeof j.scan_notes === "object") {
+        OPS.notes = j.scan_notes;
+        try { if (window.__scanMemoPaint) window.__scanMemoPaint(null); } catch (e) { /* 무시 */ }
+      }
+      paintBrandBadge();
+    });
+  }
+
+  /* ---------------- 2. 전체 무료 모드 ---------------- */
+  /* 쿠폰·체험 게이트를 통째로 연다 — 잠금 표시(data-trial-lock)를 지우고 6종 권한을 모두 켠다.
+     화면이 다시 잠그는 코드(쿠폰 만료 등)가 있어도 무료 모드 동안은 주기적으로 다시 연다. */
+  function freeModeOn() {
+    var h = document.documentElement;
+    h.setAttribute("data-free-mode", "on");
+    ["overnight", "watchlist", "detail", "portfolio", "scanner", "threads"].forEach(function (f) {
+      h.setAttribute("data-perm-" + f, "on");
+    });
+    h.setAttribute("data-allow-scanner", "on");
+    h.setAttribute("data-scan", "on");
+    h.removeAttribute("data-trial-lock");
+  }
+  function freeWatch() {
+    if (!OPS.free) return;
+    freeModeOn();
+    var tg = $("tgate");
+    if (tg && !tg.hidden) tg.hidden = true;
+  }
+  setInterval(freeWatch, 1500);
+
+  /* ---------------- 3. 체험 일수 문구 ---------------- */
+  function trialDaysPatch() {
+    if (OPS.trialDays === 3) return;
+    var hosts = [$("tgate"), $("siteHelp")];
+    hosts.forEach(function (h) {
+      if (!h) return;
+      var w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT, null);
+      var n;
+      while ((n = w.nextNode())) {
+        if (/3일/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/3일/g, OPS.trialDays + "일");
+      }
+    });
+    document.querySelectorAll(".tlock button[data-tgate]").forEach(function (b) {
+      if (/3일/.test(b.textContent)) b.textContent = b.textContent.replace(/3일/g, OPS.trialDays + "일");
+    });
+  }
+
+  /* ---------------- 4. 상단 띠배너 ---------------- */
+  function paintBanner(b) {
+    var el = $("opsRibbon");
+    if (!el) return;
+    var on = !!(b && truthy(b.on) && String(b.text || "").trim());
+    if (on && b.until) {
+      var t = Date.parse(b.until);
+      if (isFinite(t) && t < Date.now()) on = false;
+    }
+    if (!on) { el.hidden = true; return; }
+    el.setAttribute("data-tone", b.tone === "rose" ? "rose" : (b.tone === "amber" ? "amber" : "navy"));
+    var tx = $("opsRibbonText");
+    if (tx) tx.innerHTML = esc(b.text).slice(0, 200);
+    el.hidden = false;
+  }
+
+  /* ---------------- 5. 공지 / 패치노트 팝업 ---------------- */
+  function paintPopup(p) {
+    var on = !!(p && truthy(p.on) && String(p.title || p.body || "").trim());
+    if (!on) return;
+    var id = String(p.id || p.version || p.title || "").slice(0, 60);
+    var mode = p.mode === "always" ? "always" : (p.mode === "once" ? "once" : "day");
+    var k = "kr_ops_popup_" + id;
+    var today = new Date().toISOString().slice(0, 10);
+    if (mode !== "always") {
+      var seen = get(k);
+      if (mode === "once" && seen === "1") return;
+      if (mode === "day" && seen === today) return;
+    }
+    var veil = document.createElement("div");
+    veil.className = "opsveil";
+    veil.id = "opsPopup";
+    veil.innerHTML =
+      '<div class="opscard" role="dialog" aria-modal="true" aria-label="공지">' +
+        '<h3>' + esc(p.title || "공지") + "</h3>" +
+        '<p>' + esc(p.body || "").replace(/\n/g, "<br>") + "</p>" +
+        '<p class="ops-note">' + (p.version ? "v" + esc(p.version) + " · " : "") +
+          (mode === "always" ? "" : (mode === "once" ? "이 안내는 한 번만 뜹니다" : "오늘은 다시 뜨지 않습니다")) + "</p>" +
+        '<button type="button" class="opsbtn" id="opsPopupOk">확인</button>' +
+      "</div>";
+    document.body.appendChild(veil);
+    veil.addEventListener("click", function (e) {
+      if (e.target !== veil && e.target.id !== "opsPopupOk") return;
+      if (mode !== "always") store(k, mode === "day" ? today : "1");
+      veil.remove();
+    });
+  }
+
+  /* ---------------- 6. 점검 모드 ---------------- */
+  function paintMaintenance(m) {
+    var on = !!(m && truthy(m.on));
+    if (on && m.until) {
+      var t = Date.parse(m.until);
+      if (isFinite(t) && t < Date.now()) on = false;
+    }
+    var old = $("opsMtn");
+    if (!on) { if (old) old.remove(); return; }
+    if (old) return;
+    var veil = document.createElement("div");
+    veil.className = "opsveil";
+    veil.id = "opsMtn";
+    veil.innerHTML =
+      '<div class="opscard ops-mtn" role="dialog" aria-modal="true" aria-label="점검 안내">' +
+        '<div class="ico">🛠️</div>' +
+        "<h3>잠시 점검 중입니다</h3>" +
+        "<p>" + esc(m.msg || "더 정확한 데이터로 돌아오겠습니다. 잠시 뒤 다시 열어 주세요.").replace(/\n/g, "<br>") + "</p>" +
+        '<p class="ops-note">' + (m.until ? esc(String(m.until)) + "까지 예정" : "끝나는 대로 바로 열립니다") + "</p>" +
+        '<button type="button" class="opsbtn" id="opsMtnOk">새로고침</button>' +
+      "</div>";
+    document.body.appendChild(veil);
+    var b = $("opsMtnOk");
+    if (b) b.addEventListener("click", function () { location.reload(); });
+  }
+
+  /* ---------------- 7. 강제 업데이트 ---------------- */
+  function verNum(s) {
+    var m = String(s || "").match(/\d+(?:\.\d+)*/);
+    return m ? m[0].split(".").map(Number) : [];
+  }
+  function verLess(a, b) {
+    var A = verNum(a), B = verNum(b);
+    if (!A.length || !B.length) return false;
+    for (var i = 0; i < Math.max(A.length, B.length); i++) {
+      var x = A[i] || 0, y = B[i] || 0;
+      if (x < y) return true;
+      if (x > y) return false;
+    }
+    return false;
+  }
+  function paintMinVersion(min) {
+    var need = String(min == null ? "" : min).trim();
+    if (!need) return;
+    var appVer = "";
+    try {
+      if (window.TodayApp && typeof TodayApp.getVersion === "function") appVer = String(TodayApp.getVersion() || "");
+    } catch (e) { appVer = ""; }
+    if (!appVer) return;                    /* 웹 브라우저·구버전 APK 는 앱이 스스로 업데이트를 안내한다 */
+    if (!verLess(appVer, need)) return;
+    var veil = document.createElement("div");
+    veil.className = "opsveil";
+    veil.id = "opsUpdate";
+    veil.innerHTML =
+      '<div class="opscard ops-mtn" role="dialog" aria-modal="true" aria-label="업데이트 안내">' +
+        '<div class="ico">⬆️</div>' +
+        "<h3>업데이트가 필요합니다</h3>" +
+        "<p>지금 버전 <b>v" + esc(appVer) + "</b> · 필요한 버전 <b>v" + esc(need) + "</b><br>" +
+        "앱을 다시 열면 새 버전 안내가 뜹니다.</p>" +
+        '<button type="button" class="opsbtn" id="opsUpOk">앱 다시 열기</button>' +
+      "</div>";
+    document.body.appendChild(veil);
+    var b = $("opsUpOk");
+    if (b) b.addEventListener("click", function () { location.reload(); });
+  }
+
+  /* ---------------- 8. 조건식별 유저 안내 메모 ---------------- */
+  window.__scanMemoPaint = function (cur) {
+    var host = $("scPanePicks");
+    if (!host) return;
+    var old = host.querySelector(".sc-memo");
+    var id = cur && (cur.id != null ? String(cur.id) : "");
+    var name = cur && cur.name ? String(cur.name) : "";
+    var txt = (id && OPS.notes[id]) || (name && OPS.notes[name]) || "";
+    txt = String(txt || "").trim();
+    if (!txt) { if (old) old.remove(); return; }
+    if (!old) {
+      old = document.createElement("p");
+      old.className = "sc-memo";
+      var anchor = host.querySelector(".sc-sec");
+      host.insertBefore(old, anchor || host.firstChild);
+    }
+    old.innerHTML = "<b>안내</b> · " + esc(txt).replace(/\n/g, "<br>");
+  };
+
+  /* ---------------- 9. 헤더 상태 배지 ---------------- */
+  function paintBrandBadge() {
+    var b = $("brandBadge");
+    if (!b) return;
+    var txt = "";
+    if (OPS.free) txt = "전체 무료";
+    else {
+      var a = null;
+      try {
+        if (window.TodayApp && typeof TodayApp.getAccessState === "function") {
+          var raw = TodayApp.getAccessState();
+          a = typeof raw === "string" ? JSON.parse(raw) : raw;
+        }
+      } catch (e) { a = null; }
+      if (!a || !a.isApp) { try { a = window.__TODAY_WEB__ && window.__TODAY_WEB__.code ? { authed: true } : null; } catch (e2) { a = null; } }
+      if (a && a.authed) txt = "이용권";
+    }
+    if (!txt) { b.hidden = true; return; }
+    b.textContent = txt;
+    b.hidden = false;
+  }
+
+  /* ---------------- 10. 첫 방문 3스텝 가이드 ---------------- */
+  var ONB_KEY = "kr_onb_v1";
+  var STEPS = [
+    {
+      ico: "🚀", step: "STEP 1 · 바로 시작", title: "가입 없이 1초 만에 시작해요",
+      desc: "회원가입·로그인 없이 지금 바로 오늘의 국장을 열어볼 수 있어요.",
+      box: ["✅ 무료로 열려 있는 화면부터 바로 보입니다", "🎟️ 지인 쿠폰이 있으면 상단에서 입력할 수 있어요"]
+    },
+    {
+      ico: "📊", step: "STEP 2 · 핵심 보는 법", title: "하단 5개 탭만 눌러보세요",
+      desc: "매일 장전·장중·마감 시황이 자동으로 올라옵니다.",
+      box: [
+        "📰 <b>리포트</b> · 간밤 미장 &amp; 오늘 장전 브리핑",
+        "📊 <b>심플</b> · 오늘 주도 섹터 &amp; 관찰 5선",
+        "🔍 <b>상세</b> · 거래대금 300억+ 주도주 순위",
+        "🎯 <b>진단</b> · 내 종목 프리장/손절 진단",
+        "📒 <b>내 종목</b> · 키움 캡처 올리면 자동 매매일지"
+      ]
+    },
+    {
+      ico: "⏰", step: "STEP 3 · 루틴 활용", title: "장전 06:55 · 마감 15:35 · 20:05",
+      desc: "아침 출근길과 장 마감 후, 하루 세 번만 봐도 오늘 돈이 어디로 갔는지 놓치지 않아요.",
+      box: ["💡 이 안내는 처음 한 번만 뜹니다", "🙋 페이지 맨 아래 <b>처음 안내 다시보기</b>로 언제든 다시 볼 수 있어요"]
+    }
+  ];
+
+  function onbShow(idx) {
+    var host = $("opsOnb");
+    if (!host) {
+      host = document.createElement("div");
+      host.className = "opsveil";
+      host.id = "opsOnb";
+      host.innerHTML =
+        '<div class="opscard" role="dialog" aria-modal="true" aria-label="처음 안내">' +
+          '<div class="ops-dots" id="opsDots"></div>' +
+          '<div id="opsSlides"></div>' +
+          '<button type="button" class="opsbtn" id="opsNext">다음 →</button>' +
+          '<button type="button" class="opsbtn ghost" id="opsSkip">건너뛰기</button>' +
+        "</div>";
+      document.body.appendChild(host);
+      var slides = $("opsSlides"), dots = $("opsDots");
+      STEPS.forEach(function (s, i) {
+        var d = document.createElement("i");
+        d.setAttribute("data-i", String(i));
+        dots.appendChild(d);
+        var sl = document.createElement("div");
+        sl.className = "ops-slide";
+        sl.setAttribute("data-i", String(i));
+        sl.innerHTML = '<div class="ico">' + s.ico + "</div>" +
+          '<span class="step">' + s.step + "</span>" +
+          "<h3>" + s.title + "</h3>" +
+          "<p>" + s.desc + "</p>" +
+          '<div class="ops-box">' + s.box.map(function (x) { return "<div>" + x + "</div>"; }).join("") + "</div>";
+        slides.appendChild(sl);
+      });
+      $("opsNext").addEventListener("click", function () {
+        var cur = Number(host.getAttribute("data-i") || "0");
+        if (cur >= STEPS.length - 1) { onbClose(); return; }
+        onbShow(cur + 1);
+      });
+      $("opsSkip").addEventListener("click", onbClose);
+      host.addEventListener("click", function (e) { if (e.target === host) onbClose(); });
+    }
+    host.setAttribute("data-i", String(idx));
+    host.querySelectorAll(".ops-slide").forEach(function (sl) {
+      sl.classList.toggle("on", sl.getAttribute("data-i") === String(idx));
+    });
+    host.querySelectorAll(".ops-dots i").forEach(function (d) {
+      d.classList.toggle("on", d.getAttribute("data-i") === String(idx));
+    });
+    var nb = $("opsNext");
+    if (nb) nb.textContent = idx >= STEPS.length - 1 ? "시작하기" : "다음 (" + (idx + 2) + "/" + STEPS.length + ") →";
+  }
+  function onbClose() {
+    var h = $("opsOnb");
+    if (h) h.remove();
+    store(ONB_KEY, "1");
+  }
+
+  function onbInit() {
+    var replay = $("onbReplay");
+    if (replay) replay.addEventListener("click", function () { onbShow(0); });
+    if (get(ONB_KEY) === "1") return;
+    /* 첫 화면이 그려진 뒤 한 번만 — 공지/점검 팝업·이용권 팝업이 떠 있으면 미룬다 */
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries++;
+      var busy = document.querySelector(".opsveil") || (function () {
+        var t = $("tgate");
+        return t && !t.hidden;
+      })();
+      if (!busy || tries > 20) {
+        clearInterval(timer);
+        if (!busy) onbShow(0);
+      }
+    }, 700);
+  }
+
+  /* ---------------- 11. 하단 탭바를 body 로 (플로팅 고정) ---------------- */
+  function detachNav() {
+    var t = $("modeToggle");
+    if (t && t.parentElement && t.parentElement !== document.body) document.body.appendChild(t);
+  }
+
+  function start() {
+    detachNav();
+    paintBrandBadge();
+    onbInit();
+    loadOps();
+    /* 쿠폰 상태가 바뀌면 배지를 다시 칠한다 */
+    var mo = new MutationObserver(function () { paintBrandBadge(); });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-perm-detail", "data-trial-lock", "data-mode"] });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
 })();
 </script>
 </body>
