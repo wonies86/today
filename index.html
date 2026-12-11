@@ -221,6 +221,18 @@
          (3) 2장(수량 / 평균매입가·평균매도가) 짝짓기 · 이름 교정(`ㄴ씨엔에스` → `LG씨엔에스`) ·
              쉼표가 끊긴 단가(`243 531.25` → 243,531.25) · 음수·소수점 파싱을 실제 캡처로 다시 확인했다.
              가격 칸이 3개로 남아 한 값이 빠진 줄은 매입가만 되살리고 매도가는 비워 `확인 필요`로 둔다.
+       · 2026-12-11 v1.60 — 키보드가 올라오면 하단 플로팅 탭바를 숨긴다(입력칸 가림 수정)
+         (1) 안드로이드 앱(WebView)·모바일 브라우저에서 소프트 키보드가 올라오면 `position:fixed` 하단 5탭바가
+             키보드 위로 따라 올라와 입력칸(`진단` 종목명 · `내 매입가` · 상단 검색창 · `내 종목` 칸)을 가리던 문제.
+         (2) 키보드가 뜨는 칸(`INPUT` text/number/search/tel/email/url/password · `TEXTAREA` · `SELECT`)에
+             포커스가 들어가면 `body.kb-open` → `.mode-toggle` 을 `display:none` 으로 완전히 치운다
+             (투명도·이동만으로는 탭바가 터치를 계속 가로챈다). 포커스가 빠지면 110ms 뒤 다시 보인다
+             (칸 사이를 옮겨 다닐 때 깜빡이지 않게).
+         (3) 보조 신호로 `visualViewport` 높이도 본다 — 처음보다 140px(좁은 화면은 25%) 넘게 줄면 키보드로 보고
+             유지하고 원래 높이로 돌아오면 푼다(핀치 확대는 키보드로 오인하지 않는다).
+             안드로이드 뒤로가기로 키보드만 닫히고 포커스가 남은 경우엔 포커스 기준이 계속 잡아 준다.
+         (4) 키보드가 올라온 250ms 뒤 입력칸이 가려져 있으면 그 칸만 화면 가운데로 스크롤한다
+             (상단 고정 검색창처럼 이미 보이는 칸은 건드리지 않는다).
        · 2026-12-11 v1.58 — 개발 결정함 16건 일괄 (블랙박스 · 찜 · 월간결산 · 물타기 · 차트)
          (1) 조건식 화면 블랙박스 — 종목 줄에서 세부 점수(`7/10점`)·충족 수치·사유 태그·게이지·미니바를
              전부 빼고 `등급 배지 + 종목명 · 현재가 · 등락률 · 섹터`만 남긴다(로직 역추적 차단).
@@ -7141,6 +7153,9 @@ html[data-theme="dark"] .mode-toggle button[aria-selected="true"]{
   background:#2B1620;color:#FB7185;box-shadow:none;
 }
 .mode-toggle button:active{transform:scale(.97)}
+/* 소프트 키보드가 올라온 동안(v1.60) — 하단 5탭바를 화면에서 완전히 치운다.
+   opacity·transform 만 쓰면 탭바가 그 자리에서 터치를 계속 가로채므로 display:none 이 확실하다. */
+body.kb-open .mode-toggle{display:none !important}
 
 /* 상단 띠배너 (운영 컨트롤 · app_config.notice_popup/banner) */
 .ribbon{
@@ -8220,7 +8235,7 @@ html[data-theme="dark"] .sc-memo{background:#2B1620;border-color:#4C2233;color:#
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span><span id="verText">v1.59 · 2026.12.11</span><span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span><span id="verText">v1.60 · 2026.12.11</span><span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -28243,7 +28258,7 @@ const REPORT_DATA = [
      ====================================================================== */
   const NOTICE_CLOSED_KEY = "kr_notice_closed_v1";
   const NOTICE = { cur: null };
-  const DASH_VER = "v1.59";
+  const DASH_VER = "v1.60";
   /* 하단 버전 표기는 DASH_VER 하나만 따른다(v1.52) — 예전에 v1.49 로 남아 어긋났다 */
   try {
     const _vt = document.getElementById("verText");
@@ -31131,6 +31146,89 @@ const REPORT_DATA = [
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
+})();
+</script>
+<script>
+/* ---------------- 12. 소프트 키보드 · 하단 플로팅 탭바 가림 방지 (v1.60) ----------------
+   · 진단 종목명·내 매입가·상단 검색창·내 종목 입력칸에 포커스가 들어가 키보드가 올라오면
+     body 에 `kb-open` 을 붙인다 → CSS 가 .mode-toggle(하단 5탭바)을 display:none 으로 치운다.
+   · focusout 은 110ms 늦게 판단한다 — 입력칸 사이를 옮겨 다닐 때 탭바가 깜빡이지 않게.
+   · 보조 신호: visualViewport(없으면 innerHeight) 높이가 처음보다 140px(좁은 화면은 25%) 넘게
+     줄면 키보드로 보고 유지, 원래 높이로 돌아오면 푼다. 핀치 확대(scale>1.05)는 키보드로 보지 않는다.
+     안드로이드 뒤로가기로 키보드만 닫히고 포커스가 남은 경우엔 포커스 기준이 계속 잡아 준다.
+   · 키보드가 올라온 250ms 뒤 입력칸이 가려져 있으면 그 칸만 화면 가운데로 스크롤한다
+     (상단 고정 검색창처럼 이미 다 보이는 칸은 건드리지 않는다). */
+(function () {
+  "use strict";
+  var KB_TYPES = { text: 1, number: 1, search: 1, tel: 1, email: 1, password: 1, url: 1,
+                   date: 1, "datetime-local": 1, month: 1, time: 1, week: 1 };
+  var baseH = 0, shrunk = false, revealTimer = null;
+
+  function viewH() {
+    var vv = window.visualViewport;
+    if (vv && vv.height) return Math.round(vv.height);
+    return Math.round(window.innerHeight || 0);
+  }
+  function zoomed() {
+    var vv = window.visualViewport;
+    return !!(vv && vv.scale && vv.scale > 1.05);
+  }
+  function kbField(el) {
+    if (!el || !el.tagName) return false;
+    var tag = el.tagName;
+    if (tag === "TEXTAREA" || tag === "SELECT") return true;
+    if (tag !== "INPUT") return false;                          /* checkbox·radio·button·range·file 은 type 으로 걸러진다 */
+    var t = String(el.getAttribute("type") || "text").toLowerCase();
+    return !!KB_TYPES[t];
+  }
+  function apply() {
+    var open = kbField(document.activeElement) || shrunk;
+    document.body.classList.toggle("kb-open", open);
+    return open;
+  }
+  function measure() {
+    var h = viewH();
+    if (!baseH) baseH = h;
+    if (h > baseH) baseH = h;                                   /* 주소창이 접혀 커진 높이는 새 기준 */
+    shrunk = !zoomed() && (baseH - h) >= Math.min(140, baseH * 0.25);
+    return apply();
+  }
+  function reveal(el) {
+    if (!el || !el.getBoundingClientRect) return;
+    var r = el.getBoundingClientRect();
+    if (!r.height) return;                                      /* 접혀 있는 칸은 그대로 둔다 */
+    var vv = window.visualViewport;
+    var top = vv ? (vv.offsetTop || 0) : 0;
+    var bottom = top + viewH();
+    if (r.top >= top + 8 && r.bottom <= bottom - 8) return;     /* 이미 다 보인다 */
+    try { el.scrollIntoView({ block: r.bottom > bottom ? "center" : "nearest", behavior: "smooth" }); }
+    catch (e) { try { el.scrollIntoView(); } catch (e2) { /* 무시 */ } }
+  }
+
+  document.addEventListener("focusin", function (e) {
+    measure();
+    if (!kbField(e.target)) return;
+    clearTimeout(revealTimer);
+    revealTimer = setTimeout(function () { reveal(e.target); }, 250);
+  }, true);
+
+  document.addEventListener("focusout", function () {
+    /* 다른 입력칸으로 바로 옮겨가는 경우가 있어 조금 기다렸다 본다 */
+    setTimeout(measure, 110);
+  }, true);
+
+  window.addEventListener("resize", measure);
+  window.addEventListener("orientationchange", function () {
+    setTimeout(function () { baseH = viewH(); measure(); }, 300);
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", measure);
+    window.visualViewport.addEventListener("scroll", function () { if (shrunk) apply(); });
+  }
+
+  function init() { baseH = viewH(); measure(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
 })();
 </script>
 </body>
