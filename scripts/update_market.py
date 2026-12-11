@@ -4958,8 +4958,10 @@ PUBLIC_OV_ITEM_KEYS = ("kicker", "title", "when", "summary", "us", "usNote", "ca
 # · articles·watchlistAsOf 도 공개본에 없다(PUBLIC_DROP_KEYS·스크립트가 만들지 않는 서사) —
 #   여기 없으면 시세 갱신이 merge_entry 로 되돌릴 원본을 못 찾아 기사 링크와 관찰 5선 교체
 #   시각을 지운다(2026-12-08: 15:44 리포트 직후 15:45 크론이 articles 14건을 0으로 되돌림).
-# · 2026-12-11 v1.57 — `stages` 가 목록에 없어 매 5분 갱신마다 서버 사본에서 사라지고 있었다
-#   (12/11 19:00 payload 37키 중 stages 만 공개본에 없고 PAID_FIELDS 에도 없었다).
+# · 2026-12-11 v1.57 — `stages` 가 목록에 없었다. 공개 data.json 에 stages 가 없어(PUBLIC_DROP_KEYS)
+#   5분 갱신의 old_entry 에도 없고, merge_entry 가 되돌릴 원본을 찾지 못해 새 payload 에서 빠진다
+#   — 다음 업로드 때 Supabase 사본에서도 사라질 수 있다(12/11 19:00 payload 37키 중 공개본에 없고
+#   PAID_FIELDS 에도 없던 유일한 키가 stages 였다).
 #   공개본이 버리는 키(PUBLIC_DROP_KEYS)와 리포트만 만드는 서사 키를 모두 넣고,
 #   아래 assert 로 '버리는데 안 되받는 키'가 생기면 즉시 드러나게 한다.
 PAID_FIELDS = ("watchlist", "context", "sessions", "sectorDominance", "preMarket",
