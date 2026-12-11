@@ -213,6 +213,19 @@
              18~20시 `NXT 시간대` / 20시 뒤 `NXT 마감`. 60초 갱신마다 다시 칠한다.
          (4) `📮 개선·버그 제보` — 회신처 칸 이름을 `답변 받을 이메일 또는 연락처(선택)` 로 고쳤다.
              받은 제보는 관리자 `📬 공지·제보` 탭에서 `📢 공지로 답하기` · `✉️ 메일 답장` · `📋 회신처 복사` 로 바로 답한다.
+       · 2026-12-11 v1.58 — 개발 결정함 16건 일괄 (블랙박스 · 찜 · 월간결산 · 물타기 · 차트)
+         (1) 조건식 화면 블랙박스 — 종목 줄에서 세부 점수(`7/10점`)·충족 수치·사유 태그·게이지·미니바를
+             전부 빼고 `등급 배지 + 종목명 · 현재가 · 등락률 · 섹터`만 남긴다(로직 역추적 차단).
+         (2) `심플`·`상세` 종목 줄에 `☆` 찜 토글 — 찜한 시점 가격 대비 지금 등락률을 배지로 붙이고,
+             심플 맨 위 `⭐ 찜한 종목` 카드에 모아 본다(이 브라우저 localStorage).
+         (3) `진단` 내 매입가 아래 `🧮 물타기·손절 시뮬레이터` — 보유 수량·추가 매수 금액을 넣으면
+             예상 평단과 손절선까지 남은 %를 두 줄로 바로 계산한다.
+         (4) `내 종목` 맨 위 `📅 이번 달 결산` 카드 — 월간 승률·누적 손익·잘 먹은 섹터·가장 큰 손실.
+             보유 종목 카드에는 오늘 외인·기관 순매수 1줄(`hotFlow`)을 붙인다.
+         (5) `🕒 주도테마 타임라인` 머리에 오전→오후 1위 섹터 바통 요약 1줄.
+         (6) `🎯 전문가 분석 차트` — 20일 박스 음영·20/60일 전 가격 대비 라벨·지지저항 근거 라벨 보강.
+         (7) FAQ 현행화 · 플로팅 탭바 아래 여백 · 상단 로고 옆 `이용권` 배지(누르면 쿠폰 입력) ·
+             쿠폰 `👑 관리자 보기`(숨긴 조건식도 🔒 숨김중 배지로 열람).
        · 2026-12-11 v1.55 — 7번째 조건식 `파워 종가베팅`(옛 `돈자리 종배`) · 10점 만점 · 상세 설명 숨김
          (1) 이름 `돈자리 종배` → `파워 종가베팅` (id `donjari-closing-scan` 은 그대로 — 성적표에 옛 이름으로
              남은 기록은 별칭으로 이어 센다).
@@ -2951,6 +2964,42 @@
 :is(#viewSimple,#viewDetail) .wr-go{
   font-size:14px;color:#c3cbdb;line-height:1;padding-left:1px
 }
+/* ---- v1.58 ⭐ 찜한 종목 모아보기 (심플 맨 위) ---- */
+.star{padding:10px 12px 8px;margin:0 0 10px}
+.star[hidden]{display:none}
+.star-h{display:flex;align-items:baseline;gap:6px;margin-bottom:6px}
+.star-h .k{font-size:11.5px;font-weight:900;letter-spacing:-.02em;color:var(--ink)}
+.star-h .n{margin-left:auto;font-size:9px;font-weight:750;color:var(--mute)}
+.star-list{list-style:none;margin:0;padding:0}
+.star-list li{display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px solid var(--line-2)}
+.star-list li:first-child{border-top:0}
+.star-row{flex:1 1 auto;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:baseline;
+  background:transparent;border:0;padding:0;font-family:inherit;text-align:left;cursor:pointer;min-width:0}
+.star-row .nm{font-size:12px;font-weight:800;letter-spacing:-.02em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.star-row .px{font-size:10.5px;font-weight:750;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.star-row .pc{min-width:52px;text-align:right;font-size:11px;font-weight:850;color:var(--mute);font-variant-numeric:tabular-nums}
+.star-row .pc.up{color:var(--up)}.star-row .pc.down{color:var(--down)}
+.star-x{flex:0 0 auto;width:20px;height:20px;padding:0;border:1px solid var(--line-2);border-radius:7px;
+  background:var(--card);color:var(--mute);font-size:9px;line-height:1;cursor:pointer}
+.star-x:active{background:var(--bg-soft)}
+
+/* ---- v1.58 ⭐ 관심종목 찜 — 줄 오른쪽 작은 별 + 찜한 시점 대비 등락률 ---- */
+:is(#viewSimple,#viewDetail) .watch li{position:relative}
+:is(#viewSimple,#viewDetail) .watch li.has-star .wr{padding-right:42px}
+:is(#viewSimple,#viewDetail) .wstar{
+  position:absolute;right:6px;top:5px;z-index:2;width:24px;height:24px;padding:0;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--line-2);border-radius:8px;background:var(--card);
+  color:#b8bfcc;font-size:14px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+:is(#viewSimple,#viewDetail) .wstar.on{color:#f59e0b;border-color:#fde68a;background:#fffbeb}
+:is(#viewSimple,#viewDetail) .wstar:active{transform:scale(.94)}
+:is(#viewSimple,#viewDetail) .wstar-pct{
+  position:absolute;right:6px;top:29px;z-index:2;width:26px;text-align:center;
+  font-size:8px;font-weight:850;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--mute)
+}
+:is(#viewSimple,#viewDetail) .wstar-pct.up{color:var(--up)}
+:is(#viewSimple,#viewDetail) .wstar-pct.down{color:var(--down)}
 #viewSimple .news{
   list-style:none;margin:0;padding:0;overflow:hidden
 }
@@ -3846,6 +3895,28 @@
   font-variant-numeric:tabular-nums;white-space:nowrap;
 }
 #viewScanner .sc-l2{margin-top:3px;font-size:10.5px;font-weight:750;line-height:1.4;color:#5b21b6}
+/* ---- v1.58 블랙박스 — 등급 배지 + 종목명·현재가·등락률·섹터만 ---- */
+#viewScanner .sc-gb{
+  flex:0 0 auto;display:inline-flex;align-items:center;font-size:9px;font-weight:900;letter-spacing:-.03em;
+  line-height:1.5;border-radius:5px;padding:0 5px;border:1px solid transparent;white-space:nowrap;
+}
+#viewScanner .sc-chip .sc-hid{
+  font-style:normal;font-size:8px;font-weight:850;letter-spacing:-.02em;color:#9a3412;
+  background:#fff7ed;border:1px solid #fed7aa;border-radius:4px;padding:0 3px;margin-left:2px;
+}
+#viewScanner .sc-gb.best{color:#b91c1c;background:#fff1f2;border-color:#fecdd3}
+#viewScanner .sc-gb.mid{color:#a16207;background:#fffbeb;border-color:#fde68a}
+#viewScanner .sc-gb.weak{color:#475569;background:#f4f6fa;border-color:#e2e8f2}
+#viewScanner .sc-gb.pick{color:#0f766e;background:#ecfdf5;border-color:#bbf7d0}
+#viewScanner .sc-row.bb .sc-l1{align-items:center}
+#viewScanner .sc-row.bb .bb-nm{max-width:52%;font-size:13px}
+#viewScanner .sc-row.bb .sc-chg{margin-left:auto}
+#viewScanner .sc-row.bb .bb-l2{margin-top:2px;display:flex;align-items:baseline;gap:6px;color:var(--mute);
+  font-size:10px;font-weight:750;font-variant-numeric:tabular-nums}
+#viewScanner .sc-row.bb .bb-l2 .sc-sec{
+  margin:0;display:inline-block;padding:0 5px;border-radius:4px;background:#f4f6fa;border:1px solid var(--line-2);
+  color:#4b5563;font-size:9px;font-weight:800;
+}
 /* 🧲 급등후 눌림목 — 단기 정배열(5>10>20) + 이평선끼리 이격(5·10/10·20/5·20) 칩 (390px에서 두 줄로 접힌다) */
 #viewScanner .sc-ma{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin-top:4px;min-width:0}
 #viewScanner .sc-ma-a{
@@ -5245,6 +5316,30 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   .pf-badge.hit{color:var(--amber);background:var(--amber-soft);border-color:var(--amber-soft)}
   .pf-badge.cut{color:var(--down);background:var(--down-soft);border-color:var(--down-soft)}
   .pf-badge.quiet{color:var(--ink-2);background:var(--slate-soft);border-color:var(--slate-soft)}
+  /* ---- v1.58 📅 이번 달 결산 · 🌊 오늘 수급 1줄 ---- */
+  .pf-month[hidden]{display:none}
+  .pfm-h{display:flex;align-items:baseline;gap:6px;margin-bottom:8px}
+  .pfm-h .k{font-size:12.5px;font-weight:900;letter-spacing:-.03em;color:var(--ink)}
+  .pfm-h .n{margin-left:auto;font-size:9.5px;font-weight:750;color:var(--mute)}
+  .pfm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:7px}
+  .pfm-cell{padding:8px 10px;border:1px solid var(--line-2);border-radius:11px;background:var(--bg-soft)}
+  .pfm-cell .k{display:block;font-size:9px;font-weight:850;color:var(--mute);letter-spacing:-.02em}
+  .pfm-cell .v{display:block;margin-top:2px;font-size:17px;font-weight:900;letter-spacing:-.04em;
+    font-variant-numeric:tabular-nums;color:var(--ink)}
+  .pfm-cell .v.up{color:var(--up)}.pfm-cell .v.down{color:var(--down)}
+  .pfm-cell .s{display:block;margin-top:1px;font-size:9px;font-weight:700;color:var(--mute)}
+  .pfm-line{margin:0 0 3px;font-size:10.5px;font-weight:750;line-height:1.5;color:var(--ink-2);letter-spacing:-.02em;word-break:keep-all}
+  .pfm-line:last-child{margin-bottom:0}
+  .pfm-line b{font-weight:900;color:var(--ink)}
+  .pfm-line i{font-style:normal;font-weight:850;font-variant-numeric:tabular-nums}
+  .pfm-line i.up{color:var(--up)}.pfm-line i.down{color:var(--down)}
+  .pfm-line em{font-style:normal;font-size:9px;font-weight:700;color:var(--mute)}
+  .pfm-line span{font-size:9.5px;color:var(--mute)}
+  .pf-flow{margin:7px 0 0;font-size:10px;font-weight:750;line-height:1.45;color:var(--ink-2);
+    letter-spacing:-.02em;font-variant-numeric:tabular-nums;word-break:keep-all}
+  .pf-flow b{font-weight:900}
+  .pf-flow b.up{color:var(--up)}.pf-flow b.down{color:var(--down)}
+  .pf-flow i{font-style:normal;font-size:9px;font-weight:700;color:var(--mute)}
   .pf-nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 10px;margin-top:8px}
   .pf-nums span{display:flex;justify-content:space-between;gap:6px;min-width:0;
     font-size:10.5px;font-weight:750;color:var(--ink-2);line-height:1.45}
@@ -6292,6 +6387,29 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   .dxs-avgline li:last-child{margin-bottom:0}
   .dxs-avgline li::before{content:"·";position:absolute;left:1px;top:0;color:var(--mute);font-weight:900}
   .dxs-avgline li b{font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+  /* ---- v1.58 물타기 · 손절 시뮬레이터 (내 매입가 아래) ---- */
+  .dxsim{margin:8px 11px 2px;padding:8px 9px 9px;border:1px dashed var(--line-3);border-radius:11px;background:var(--card)}
+  .dxsim-h{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+  .dxsim-h .k{font-size:9px;font-weight:900;color:var(--ink-2);letter-spacing:-.02em}
+  .dxsim-h .hint{margin-left:auto;font-size:8.5px;font-weight:700;color:var(--mute)}
+  .dxsim-in{display:flex;gap:6px;flex-wrap:wrap}
+  .dxsim-in label{flex:1 1 110px;display:flex;align-items:center;gap:4px;min-width:0}
+  .dxsim-in input{flex:1 1 auto;min-width:0;appearance:none;-webkit-appearance:none;font-family:inherit;
+    font-size:12px;font-weight:850;padding:5px 8px;border:1px solid var(--line-3);border-radius:8px;
+    background:var(--card);color:var(--ink);text-align:right;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .dxsim-in input:focus{border-color:var(--violet);outline:none}
+  .dxsim-in i{flex:0 0 auto;font-style:normal;font-size:9.5px;font-weight:800;color:var(--mute)}
+  .dxsim-chips{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+  .dxsim-chips button{appearance:none;font-family:inherit;font-size:9.5px;font-weight:850;letter-spacing:-.02em;
+    padding:4px 8px;border-radius:999px;border:1px solid var(--line-3);background:var(--bg-soft);color:var(--ink-2);cursor:pointer}
+  .dxsim-chips button:active{background:var(--card);color:var(--ink)}
+  .dxsim-out{margin-top:7px}
+  .dxsim-p{margin:0 0 3px;font-size:10.5px;font-weight:750;line-height:1.5;color:var(--ink-2);letter-spacing:-.02em;word-break:keep-all}
+  .dxsim-p:last-child{margin-bottom:0}
+  .dxsim-p b{font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+  .dxsim-p b.down,.dxsim-p i.down{color:var(--down)}
+  .dxsim-p b.up,.dxsim-p i.up{color:var(--up)}
+  .dxsim-p i{font-style:normal;font-weight:850;font-variant-numeric:tabular-nums}
 
   @media (min-width:641px){
     .dx-ch{width:96px}
@@ -6449,6 +6567,11 @@ html[data-theme="dark"] .sh-disc{border-top:1px dashed #2a3242}
   .tl-row .d{width:56px;text-align:right;font-weight:850;font-variant-numeric:tabular-nums}
   .tl-move{margin:7px 0 0;font-size:9.5px;font-weight:700;line-height:1.6;color:var(--ink-2);word-break:keep-all}
   .tl-move b{font-weight:900;color:var(--ink)}
+  .tl-move.mv-top{margin:2px 0 8px;padding:7px 9px;border-radius:10px;background:var(--bg-soft);
+    border:1px solid var(--line-2);font-size:10px;line-height:1.55}
+  .tl-move.mv-top .mv-sum{display:block;font-size:11.5px;font-weight:900;letter-spacing:-.02em;color:var(--ink)}
+  .tl-move.mv-top .mv-sum em{font-style:normal;color:var(--mute);font-weight:800;margin:0 4px}
+  .tl-move.mv-top .mv-seq{display:block;margin-top:2px;font-size:9.5px;font-weight:700;color:var(--ink-2)}
   .tl-heat{margin-top:8px;display:flex;flex-direction:column;gap:3px}
   .tl-heat-h{display:flex;justify-content:space-between;font-size:8px;font-weight:750;color:var(--mute);
     font-variant-numeric:tabular-nums}
@@ -6915,11 +7038,11 @@ html[data-theme="dark"] #viewSimple{
 body{
   background:var(--bg);
   background-attachment:scroll;
-  padding-bottom:calc(92px + env(safe-area-inset-bottom));
+  padding-bottom:calc(126px + env(safe-area-inset-bottom));
 }
 html{color-scheme:light}
 html[data-theme="dark"]{color-scheme:dark}
-.wrap{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.wrap{padding-bottom:calc(46px + env(safe-area-inset-bottom))}
 .topbar{
   background:rgba(243,244,246,.94);
   border-bottom:0;
@@ -6942,8 +7065,10 @@ html[data-theme="dark"] .topbar{background:rgba(15,23,42,.94)}
 .brand-badge{
   flex:0 0 auto;font-size:9.5px;font-weight:900;letter-spacing:-.02em;
   padding:3px 8px;border-radius:999px;background:var(--rose-soft);color:var(--rose);
-  border:1px solid #FECDD3;
+  border:1px solid #FECDD3;font-family:inherit;cursor:pointer;line-height:1.35;
 }
+.brand-badge:active{transform:scale(.96)}
+.brand-badge[hidden]{display:none}
 html[data-theme="dark"] .brand-badge{border-color:#4C2233}
 .stampchip{order:2;margin-left:auto;font-size:10.5px;padding:4px 8px;border-radius:999px;
   background:#fff;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
@@ -7130,7 +7255,7 @@ html[data-theme="dark"] .sc-memo{background:#2B1620;border-color:#4C2233;color:#
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"><img src="assets/icon-192.png" alt="" width="26" height="26"></span>
         <span class="brand-name">오늘의 국장</span>
-        <span class="brand-badge" id="brandBadge" hidden>전체 무료</span>
+        <button type="button" class="brand-badge" id="brandBadge" hidden aria-label="이용권(쿠폰) 입력" title="이용권(쿠폰) 입력">전체 무료</button>
       </div>
       <div class="mode-toggle" id="modeToggle" role="tablist" aria-label="보기 방식">
         <button type="button" role="tab" data-mode="report" aria-selected="true">리포트</button>
@@ -7489,6 +7614,8 @@ html[data-theme="dark"] .sc-memo{background:#2B1620;border-color:#4C2233;color:#
   <!-- ======================= 심플 뷰 (기본) ======================= -->
   <main id="viewSimple" aria-label="오늘 증시 요약">
     <div class="s-wrap">
+      <!-- ⭐ 찜한 종목 (v1.58) — 심플·상세 종목 줄의 ☆ 로 담고, 찜한 시점 가격 대비 지금 등락률을 모아 본다 -->
+      <section class="star card" id="starBox" aria-label="찜한 종목" hidden></section>
       <div class="sess-nav">
         <nav class="seg" id="sSessions" role="tablist" aria-label="세션 선택"></nav>
         <p class="sess-meta" id="sSessMeta"></p>
@@ -7572,6 +7699,8 @@ html[data-theme="dark"] .sc-memo{background:#2B1620;border-color:#4C2233;color:#
           <h2 class="tl-title" id="tlxTitle">🕒 주도테마 타임라인</h2>
           <span class="tl-meta" id="tlxMeta"></span>
         </div>
+        <!-- v1.58 — 오전→오후 1위 섹터 바통 요약. 처음 열 때 1초 만에 읽히도록 머리 바로 아래에 둔다 -->
+        <p class="tl-move mv-top" id="tlxMove" hidden></p>
         <!-- v1.52 — 시간 칩을 누르지 않고 손가락으로 좌우 드래그(슬라이더)만 해도 그 순간으로 바뀐다.
              ▶ 재생을 누르면 첫 시점부터 0.9초 간격으로 넘어가고 마지막 시점에서 멈춘다. -->
         <div class="tl-scrub">
@@ -7582,7 +7711,6 @@ html[data-theme="dark"] .sc-memo{background:#2B1620;border-color:#4C2233;color:#
         </div>
         <div class="tl-steps" id="tlxSteps" role="tablist" aria-label="시간대 선택"></div>
         <div class="tl-now" id="tlxNow"></div>
-        <p class="tl-move" id="tlxMove" hidden></p>
         <p class="tl-foot" id="tlxFoot"></p>
       </section>
 
@@ -7820,6 +7948,9 @@ html[data-theme="dark"] .sc-memo{background:#2B1620;border-color:#4C2233;color:#
       </div>
     </div>
     <p class="pf-sub pf-head-sub">기록은 이 브라우저에만 저장 · 시세 <b id="pfStamp">—</b></p>
+
+    <!-- 📅 이번 달 결산 (v1.58) — 매매 일지의 그 달 기록을 승률·손익·섹터·손실 패턴으로 접는다 -->
+    <section class="pf-card pf-month" id="pfMonth" aria-label="이번 달 결산" hidden></section>
 
     <!-- 요약 (보유 + 매매 일지) -->
     <section class="pf-card" id="pfSummary" aria-label="내 종목 요약"></section>
@@ -8083,7 +8214,7 @@ html[data-theme="dark"] .sc-memo{background:#2B1620;border-color:#4C2233;color:#
   <!-- ======================= 하단 버전 표시 =======================
        모든 탭 공통 — 머리는 건드리지 않고 페이지 맨 아래에 글자만 둔다(누를 수 없음).
        업데이트 내역은 admin.html 의 관리자 화면에서 본다 -->
-  <p class="verbar"><span class="vdot" aria-hidden="true"></span><span id="verText">v1.57 · 2026.12.11</span><span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
+  <p class="verbar"><span class="vdot" aria-hidden="true"></span><span id="verText">v1.58 · 2026.12.11</span><span class="vercoupon" id="myCoupon" role="button" tabindex="0" aria-label="내 쿠폰 번호 복사" hidden></span></p>
 
 </div>
 
@@ -12032,6 +12163,126 @@ const REPORT_DATA = [
      · 상세도 심플과 같은 1카드 리스트(<ul class="watch card"> → li → button.wr)로 통일했다
      · 순번은 목록 자리(i+1) — data.json 의 rank 는 선정 순위라 5건 안에서 7·12 처럼 띄었다
      · 종목을 누르면 두 뷰 모두 같은 #taDialog 차트 분석이 열린다(공통 클릭 위임) */
+  /* ---------------- ⭐ 관심종목 찜 (v1.58) ----------------
+     · 종목 줄의 ☆ 를 누르면 찜한 시점 가격과 함께 이 브라우저(localStorage)에 남는다
+     · 찜한 뒤의 등락률 = 지금 시세 ÷ 찜한 시점 가격 − 1 — 시세가 갱신되면 배지도 따라간다
+     · 심플 맨 위 `⭐ 찜한 종목` 카드가 모아 보기 — 없으면 영역째 숨긴다 */
+  const STAR_KEY = "kr_star_v1";
+  let STAR_MAP = null;
+
+  function starMap() {
+    if (STAR_MAP) return STAR_MAP;
+    try { STAR_MAP = JSON.parse(localStorage.getItem(STAR_KEY) || "{}") || {}; } catch (e) { STAR_MAP = {}; }
+    return STAR_MAP;
+  }
+  function starSave() {
+    try { localStorage.setItem(STAR_KEY, JSON.stringify(STAR_MAP || {})); } catch (e) { /* 무시 */ }
+  }
+  function starOf(code, name) {
+    const m = starMap();
+    return (code && m[String(code)]) || (name && m["n:" + String(name)]) || null;
+  }
+  function starIsOn(code, name) { return !!starOf(code, name); }
+  function starToggle(name, code, price) {
+    const m = starMap();
+    const k = code ? String(code) : "n:" + String(name);
+    if (m[k]) delete m[k];
+    else m[k] = { name: String(name || ""), code: String(code || ""), price: Number(price) || 0, at: Date.now() };
+    STAR_MAP = m;
+    starSave();
+    return !!m[k];
+  }
+  /* 찜한 시점 대비 지금 등락률 — 가격을 모르면 null */
+  function starPct(st, price) {
+    if (!st || !(Number(st.price) > 0) || !(Number(price) > 0)) return null;
+    return (Number(price) / Number(st.price) - 1) * 100;
+  }
+  function starPctHTML(st, price) {
+    const v = starPct(st, price);
+    if (v == null) return "";
+    return '<span class="wstar-pct ' + (v > 0 ? "up" : v < 0 ? "down" : "") + '" title="찜한 시점 ' +
+      num(Math.round(st.price)) + '원 → 지금">' + (v > 0 ? "+" : "") + v.toFixed(1) + "%</span>";
+  }
+
+  /* 종목 줄 오른쪽 ☆ — 줄 전체 버튼과 겹치지 않게 형제로 두고 absolute 로 얹는다 */
+  function starBtnHTML(name, code, price) {
+    const on = starIsOn(code, name);
+    const st = starOf(code, name);
+    return '<button type="button" class="wstar' + (on ? " on" : "") + '" data-star="' + esc(name) +
+      '" data-starcode="' + esc(code || "") + '" data-starprice="' + (Number(price) || 0) +
+      '" aria-pressed="' + String(on) + '" aria-label="' + esc(name) + ' 관심종목 찜" title="관심종목 찜">' +
+      (on ? "★" : "☆") + "</button>" + (on ? starPctHTML(st, price) : "");
+  }
+
+  function renderStars(report) {
+    const box = $("#starBox");
+    if (!box) return;
+    const m = starMap();
+    const keys = Object.keys(m);
+    if (!keys.length) { box.hidden = true; box.innerHTML = ""; return; }
+    const priceOf = (code, name) => {
+      const rows = (report && report.allStocks) || [];
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        if (r && ((code && String(r[0]) === String(code)) || (name && r[1] === name))) return Number(r[3]) || 0;
+      }
+      const s = (typeof STOCKS !== "undefined") ? STOCKS[name] : null;
+      return s && Number(s.price) > 0 ? Number(s.price) : 0;
+    };
+    const items = keys.map((k) => m[k]).filter(Boolean).sort((a, b) => (b.at || 0) - (a.at || 0));
+    box.innerHTML = '<div class="star-h"><span class="k">⭐ 찜한 종목</span>' +
+        '<span class="n">' + items.length + "종목 · 찜한 시점 대비</span></div>" +
+      '<ul class="star-list">' + items.map((it) => {
+        const px = priceOf(it.code, it.name);
+        const v = starPct(it, px);
+        return '<li><button type="button" class="star-row" data-starjump="' + esc(it.name) + '">' +
+            '<span class="nm">' + esc(it.name) + "</span>" +
+            '<span class="px">' + (px > 0 ? num(px) + "원" : "—") + "</span>" +
+            '<span class="pc ' + (v == null ? "" : v > 0 ? "up" : v < 0 ? "down" : "") + '">' +
+              (v == null ? "—" : (v > 0 ? "+" : "") + v.toFixed(2) + "%") + "</span></button>" +
+          '<button type="button" class="star-x" data-staroff="' + esc(it.code || ("n:" + it.name)) +
+            '" aria-label="' + esc(it.name) + ' 찜 해제">✕</button></li>';
+      }).join("") + "</ul>";
+    box.hidden = false;
+  }
+
+  function wireStars() {
+    document.addEventListener("click", (e) => {
+      const st = e.target && e.target.closest ? e.target.closest("[data-star]") : null;
+      if (st) {
+        e.preventDefault();
+        e.stopPropagation();
+        const on = starToggle(st.getAttribute("data-star"), st.getAttribute("data-starcode"), st.getAttribute("data-starprice"));
+        pfToast(on ? st.getAttribute("data-star") + " 찜했습니다" : st.getAttribute("data-star") + " 찜을 풀었습니다");
+        renderStars(findReport(activeDate));
+        renderWatchlist(findReport(activeDate));
+        return;
+      }
+      const off = e.target && e.target.closest ? e.target.closest("[data-staroff]") : null;
+      if (off) {
+        e.preventDefault();
+        const key = off.getAttribute("data-staroff");
+        const m = starMap();
+        if (key.indexOf("n:") === 0) delete m[key];
+        else { Object.keys(m).forEach((k) => { if (m[k] && String(m[k].code) === key) delete m[k]; }); }
+        STAR_MAP = m; starSave();
+        renderStars(findReport(activeDate));
+        renderWatchlist(findReport(activeDate));
+        return;
+      }
+      const jump = e.target && e.target.closest ? e.target.closest("[data-starjump]") : null;
+      if (jump) {
+        e.preventDefault();
+        const nm = jump.getAttribute("data-starjump");
+        if (window.__todayDiagOpen) {
+          setMode("diagnosis");
+          window.__todayDiagOpen(nm, 0);
+        } else diagOpen(nm, 0);
+        return;
+      }
+    }, true);
+  }
+
   function watchRowHTML(report, w, i) {
     const pat = patOf(w);
     const q = watchQuote(report, w);
@@ -12047,7 +12298,8 @@ const REPORT_DATA = [
     if (pat) top.push(patBadge(pat, "wr-pat"));
     if (inline && stb && top.length < 2) top.push(stb);
     const sub = [flowBadges, (!inline && stb) || ""].filter(Boolean).join("");
-    return "<li" + (w.why ? ' class="has-why"' : "") + ">" +
+    return "<li" + ((w.why ? ' class="has-why has-star"' : ' class="has-star"')) + ">" +
+      starBtnHTML(w.name, w.ticker, q.priceNum || w.price) +
       '<button type="button" class="wr" data-idx="' + i + '" aria-haspopup="dialog" ' +
         'aria-label="' + esc(w.name) + " 차트 기술적 분석 보기" + (pat ? " · 종가배팅 " + esc(pat.label) : "") + "\">" +
         '<span class="rk">' + (i + 1) + "</span>" +
@@ -14859,7 +15111,16 @@ const REPORT_DATA = [
       const x2 = mo ? L.plotR : L.boxX0 - 4;
       s += '<line x1="' + L.padL + '" y1="' + txR(y) + '" x2="' + x2 + '" y2="' + txR(y) +
         '" stroke="' + t.line + '" stroke-width="' + (mo ? 0.7 : 1.1) + '" stroke-dasharray="' + (mo ? "2 2.4" : "4 4") + '" opacity=".5"/>';
-      /* 가격 라벨은 오른쪽 색상 박스가 맡는다 — 차트 안에 겹쳐 쓰지 않는다 */
+      /* 가격 라벨은 오른쪽 색상 박스가 맡는다 — 차트 안에 겹쳐 쓰지 않는다.
+         v1.58 — 대신 근거(피벗 몇 회)를 선 왼쪽에 짧게 붙여, 박스를 안 봐도 왜 그어진 선인지 알게 한다 */
+      const cnt = /(\d+)\s*회/.exec(String(l.why || ""));
+      if (cnt) {
+        const tag = "피벗 " + cnt[1] + "회";
+        const tgw = txTw(tag, mo ? 5.6 : 8.4) + 5;
+        s += '<rect x="' + (L.padL + 2) + '" y="' + txR(y - (mo ? 8 : 10)) + '" width="' + txR(tgw) + '" height="' + (mo ? 7 : 9.5) +
+          '" rx="2" fill="#fffdf6" opacity=".85"/>';
+        s += txT(L.padL + 4, y - (mo ? 2.6 : 2.6), tag, { size: mo ? 5.6 : 8.4, weight: 700, fill: t.ink });
+      }
     });
     s += axisLab;
 
@@ -14910,6 +15171,51 @@ const REPORT_DATA = [
       s += txT(lx + 5, ly + (mo ? 7.4 : 11), txClip(lab, lsz, lw - 8), { size: lsz, weight: 700, fill: "#4b5563" });
     }
 
+    /* ---- v1.58 20일 박스 음영 + 20·60일 전 가격 대비 ----
+       · 최근 20봉 고가·저가를 옅게 칠해 박스권을 눈으로 잡고, 그 위에 20/60일 전 종가를
+         점선 + 작은 라벨로 얹어 `얼마나 위/아래인지` 바로 읽게 한다(실측 종가만). */
+    const boxN = Math.min(20, n);
+    if (boxN >= 5) {
+      let bHi = -Infinity, bLo = Infinity;
+      for (let i = n - boxN; i < n; i++) {
+        if (bars[i][1] > bHi) bHi = bars[i][1];
+        if (bars[i][2] < bLo) bLo = bars[i][2];
+      }
+      const bx0 = xOf(n - boxN) - bw / 2, bx1 = xOf(n - 1) + bw / 2;
+      const by0 = yOf(bHi), by1 = yOf(bLo);
+      if (bHi > bLo && bx1 > bx0) {
+        s += '<rect x="' + txR(bx0) + '" y="' + txR(by0) + '" width="' + txR(bx1 - bx0) + '" height="' + txR(Math.max(2, by1 - by0)) +
+          '" fill="#b3263c" opacity=".045"/>';
+        s += '<rect x="' + txR(bx0) + '" y="' + txR(by0) + '" width="' + txR(bx1 - bx0) + '" height="' + txR(Math.max(2, by1 - by0)) +
+          '" fill="none" stroke="#c98d9c" stroke-width="' + (mo ? 0.6 : 0.9) + '" stroke-dasharray="' + (mo ? "2 2" : "3 3") + '"/>';
+        const rangeTxt = "20봉 박스 " + txWon(bLo) + "~" + txWon(bHi) + " (" + ((bHi / bLo - 1) * 100).toFixed(1) + "%)";
+        const lsz2 = mo ? 6 : 9.2;
+        const lw2 = Math.min(plotW - 4, txTw(rangeTxt, lsz2) + 8);
+        s += '<rect x="' + txR(Math.max(L.padL + 1, bx0)) + '" y="' + txR(Math.max(L.T + 1, by0 - (mo ? 9 : 12))) +
+          '" width="' + txR(lw2) + '" height="' + (mo ? 8 : 11) + '" rx="2" fill="#fffdf6" opacity=".9"/>';
+        s += txT(Math.max(L.padL + 4, bx0 + 3), Math.max(L.T + 7, by0 - (mo ? 2.6 : 3.6)), txClip(rangeTxt, lsz2, lw2 - 6),
+          { size: lsz2, weight: 700, fill: "#9b6b78" });
+      }
+    }
+    /* 20일·60일 전 종가 — 점선 + 라벨 (범위 안에 들어올 때만) */
+    [20, 60].forEach((d) => {
+      if (n <= d) return;
+      const v = closes[n - 1 - d];
+      if (!(v > 0)) return;
+      const y = yOf(v);
+      if (!(y > L.T && y < L.B)) return;
+      const diff = (A.lastClose / v - 1) * 100;
+      s += '<line x1="' + L.padL + '" y1="' + txR(y) + '" x2="' + L.plotR + '" y2="' + txR(y) +
+        '" stroke="#7b8478" stroke-width="' + (mo ? 0.5 : 0.8) + '" stroke-dasharray="' + (mo ? "1.5 2.5" : "2 4") + '" opacity=".55"/>';
+      const lab = d + "일전 " + txWon(v) + " (" + txSign(diff, 1) + ")";
+      const lsz3 = mo ? 6 : 9;
+      const lw3 = txTw(lab, lsz3) + 8;
+      const lx3 = L.plotR - lw3 - 3;
+      s += '<rect x="' + txR(lx3) + '" y="' + txR(y - (mo ? 8 : 11)) + '" width="' + txR(lw3) + '" height="' + (mo ? 8 : 10.5) +
+        '" rx="2" fill="#fffdf6" opacity=".88"/>';
+      s += txT(lx3 + 4, y - (mo ? 2 : 3), lab, { size: lsz3, weight: 700, fill: "#6b7469" });
+    });
+
     /* ---- 고점 추세선 (조건 충족 시에만) ---- */
     let tlLab = null;
     if (taTrendOn(A) && A.trendline) {
@@ -14941,6 +15247,12 @@ const REPORT_DATA = [
     const hseq = A.pivots.highs.slice(-3).map((p) => txWon(p.v)).join("→");
     const lseq = A.pivots.lows.slice(-3).map((p) => txWon(p.v)).join("→");
     if (hseq || lseq) sumLines.push([hseq ? "고점 " + hseq : "", lseq ? "저점 " + lseq : ""].filter(Boolean).join(" · "));
+    /* 근거 2-1 — v1.58 20/60일 전 종가 대비 */
+    if (n > 20) {
+      const r20 = (A.lastClose / closes[n - 21] - 1) * 100;
+      const r60 = n > 60 ? (A.lastClose / closes[n - 61] - 1) * 100 : null;
+      sumLines.push("20" + A.unit + " 대비 " + txSign(r20, 1) + (r60 != null ? " · 60" + A.unit + " 대비 " + txSign(r60, 1) : ""));
+    }
     /* 근거 3 — 추세 구조 폴백이 아닌 실제 패턴일 때만 한 줄 더 */
     if (A.pattern && !/추세\(|횡보\(/.test(A.pattern.label)) sumLines.push(A.pattern.why);
     const sumW = mo ? L.W - 16 : 470;
@@ -16759,19 +17071,43 @@ const REPORT_DATA = [
     return '<div class="tl-heat" role="img" aria-label="시간별 상위 섹터 점유율">' + head + body + '</div>';
   }
 
-  /* 1위가 바뀐 자리만 이어 붙인 한 줄 — '오전 로봇 → 오후 반도체' */
+  /* 1위가 바뀐 자리만 이어 붙인 한 줄 — '오전 로봇 → 오후 반도체'
+     v1.58 — 오전(12:00 전)·오후(12:00 이후) 대표 1위 섹터를 앞세워 바통터치를 1초에 읽게 한다. */
   function tlMoveHTML(rows) {
     if (rows.length < 2) return "";
+    const leadOf = (r) => String(((r.top || [])[0] || {}).name || "");
     const seq = [];
     rows.forEach((r) => {
-      const lead = (r.top[0] || {}).name;
+      const lead = leadOf(r);
       if (!lead) return;
-      if (!seq.length || seq[seq.length - 1].name !== lead) seq.push({ name: lead, hm: r.hm, share: (r.top[0] || {}).share });
+      if (!seq.length || seq[seq.length - 1].name !== lead) seq.push({ name: lead, hm: r.hm });
     });
-    if (seq.length < 2) {
-      return '<b>' + esc(seq[0] ? seq[0].name : "") + '</b>가 ' + esc(rows[0].hm) + '~' + esc(rows[rows.length - 1].hm) + ' 계속 1위 — 바통터치 없음';
+    const modeOf = (list) => {
+      const cnt = {};
+      list.forEach((r) => { const n = leadOf(r); if (n) cnt[n] = (cnt[n] || 0) + 1; });
+      let best = "", bn = 0;
+      Object.keys(cnt).forEach((n) => { if (cnt[n] > bn) { best = n; bn = cnt[n]; } });
+      return best;
+    };
+    const am = rows.filter((r) => String(r.hm) < "12:00");
+    const pm = rows.filter((r) => String(r.hm) >= "12:00");
+    const amLead = am.length ? modeOf(am) : "";
+    const pmLead = pm.length ? modeOf(pm) : "";
+    let sum;
+    if (amLead && pmLead && amLead !== pmLead) {
+      sum = '<span class="mv-sum">오전 ' + esc(amLead) + ' <em>→</em> 오후 ' + esc(pmLead) +
+        ' <em>·</em> 바통 ' + (seq.length - 1) + "회</span>";
+    } else if (amLead && pmLead) {
+      sum = '<span class="mv-sum">오전·오후 모두 ' + esc(pmLead) + ' 1위 <em>·</em> 바통 없음</span>';
+    } else {
+      sum = '<span class="mv-sum">' + esc((seq[0] || {}).name || "") + " 1위 <em>·</em> 바통 없음</span>";
     }
-    return seq.map((s) => '<b>' + esc(s.name) + '</b> ' + esc(s.hm)).join(' <span aria-hidden="true">→</span> ');
+    if (seq.length < 2) {
+      return sum + '<span class="mv-seq">' + esc((seq[0] || {}).name || "") + "가 " +
+        esc(rows[0].hm) + "~" + esc(rows[rows.length - 1].hm) + " 계속 1위</span>";
+    }
+    return sum + '<span class="mv-seq">' + seq.map((s) =>
+      '<b>' + esc(s.name) + "</b> " + esc(s.hm)).join(' <span aria-hidden="true">→</span> ') + "</span>";
   }
 
   function renderTimeline(report) {
@@ -19437,6 +19773,8 @@ const REPORT_DATA = [
     } catch (e) { /* 조용히 */ }
   }
 
+  window.__logUsage = logUsage;      /* 다른 스크립트 블록(진단·검색)이 부르는 입구 (v1.58) */
+
   function logUsageVisit() {
     if (USAGE_VISIT) return;
     USAGE_VISIT = true;
@@ -20066,6 +20404,7 @@ const REPORT_DATA = [
   function tsOpenStock(name) {
     const n = String(name || "").trim();
     if (!n) return;
+    if (window.__logUsage) window.__logUsage("search", n);   /* 🔎 유저 검색 종목 — admin.html 📊 추이 TOP 10 (v1.58) */
     const input = $("#tsInput"), clear = $("#tsClear");
     if (input) { input.value = ""; input.blur(); }
     if (clear) clear.hidden = true;
@@ -21315,6 +21654,8 @@ const REPORT_DATA = [
   }
 
   function paintCoupon() {
+    scanAdminSync();          /* 👑 쿠폰이 바뀌면 관리자 보기 여부도 다시 확인 (v1.58) */
+    if (typeof paintBrandBadge === "function") paintBrandBadge();   /* 상단 이용권 배지 (다른 스크립트 블록) */
     const el = $("#myCoupon");
     if (!el) return;
     const c = couponInfo();
@@ -21356,7 +21697,32 @@ const REPORT_DATA = [
     copyPlainText(c.code);
   }
 
+  /* v1.58 — 상단 로고 옆 `이용권` 배지: 무료 기간·사용 중이면 안내, 아니면 쿠폰 입력칸부터 */
+  function brandBadgeTapSafe() {
+    const bb = document.getElementById("brandBadge");
+    const txt = bb ? String(bb.textContent || "") : "";
+    if (txt.indexOf("전체 무료") >= 0) { pfToast("지금은 전체 무료 기간입니다"); return; }
+    const a = trialAccess();
+    if (a && a.authed) {
+      const c = couponInfo();
+      pfToast(c ? "지금 이용권: " + c.code + (c.left ? " · " + c.left : "") : "이용권 사용 중입니다");
+      return;
+    }
+    if (trialOpen(null)) { trialCouponOpen(true); return; }
+    pfToast("이용권 안내를 열 수 없습니다");
+  }
+  window.__brandBadgeTap = brandBadgeTapSafe;
+
   function wireCoupon() {
+    /* v1.58 — 상단 로고 옆 `이용권` 배지도 같은 입구 */
+    const bb = $("#brandBadge");
+    if (bb && !bb.getAttribute("data-wired")) {
+      bb.setAttribute("data-wired", "1");
+      bb.addEventListener("click", function () {
+        if (typeof window.__brandBadgeTap === "function") window.__brandBadgeTap();
+        else if (trialOpen(null)) trialCouponOpen(true);
+      });
+    }
     const el = $("#myCoupon");
     if (!el) return;
     el.addEventListener("click", () => {
@@ -21464,6 +21830,32 @@ const REPORT_DATA = [
      ========================================================================== */
   const SCAN_SET = { hidden: [], loaded: false, busy: false };
 
+  /* 👑 관리자 보기 쿠폰 (v1.58) — `allow_admin` 이 켜진 이용권이면
+     관리자가 숨긴 조건식도 `(🔒 숨김중)` 배지와 함께 열람한다(앱·웹 모두).
+     · 확인은 서버 RPC `coupon_admin_view(p_code, p_device_id)` — 실패하면 예전처럼 숨김 그대로
+     · 결과는 쿠폰 코드가 바뀔 때만 다시 묻는다(같은 코드로 매번 호출하지 않음) */
+  const SCAN_ADMIN = { allow: false, forCode: "" };
+
+  function scanAdminView() { return !!SCAN_ADMIN.allow; }
+
+  function scanAdminSync() {
+    let c = null;
+    try { c = couponInfo(); } catch (e) { c = null; }
+    const code = c && c.code ? String(c.code) : "";
+    if (!code) { SCAN_ADMIN.allow = false; SCAN_ADMIN.forCode = ""; return; }
+    if (SCAN_ADMIN.forCode === code) return;
+    SCAN_ADMIN.forCode = code;
+    let dev = "";
+    try { if (window.TodayApp && typeof TodayApp.getDeviceId === "function") dev = TodayApp.getDeviceId() || ""; } catch (e2) { dev = ""; }
+    if (!dev) { try { dev = webDeviceId(); } catch (e3) { dev = ""; } }
+    sbRpc("coupon_admin_view", { p_code: code, p_device_id: dev }).then((r) => {
+      const on = !!(r && r.ok && r.allow_admin);
+      if (on === SCAN_ADMIN.allow) return;
+      SCAN_ADMIN.allow = on;
+      try { renderScanner(findReport(activeDate)); } catch (e) { /* 무시 */ }
+    }).catch(() => { /* 서버 미준비 — 숨김 그대로 */ });
+  }
+
   function scanSetRpc() {
     return fetch(SB_BASE + "/rest/v1/rpc/get_app_settings", {
       method: "POST",
@@ -21494,6 +21886,7 @@ const REPORT_DATA = [
         if (!j || j.ok === false) return;
         diagSetApply(j.diag_visible);   /* 🩺 진단 탭 노출 — 조건식 숨김과 같은 RPC 응답 */
         noticeApply(j.notice);          /* 📢 공지 배너 — admin.html 이 저장한 한 줄 공지 */
+        scanAdminSync();                /* 👑 관리자 보기 쿠폰이면 숨긴 조건식도 (v1.58) */
         if (!scanSetApply(j.hidden_scanners)) return;
         /* 이미 그려 둔 조건식 탭(포착 종목·성적표·검증 픽)이 있으면 숨김을 반영해 다시 그린다 */
         try { renderScanner(findReport(activeDate)); } catch (e) { /* 무시 */ }
@@ -21597,7 +21990,8 @@ const REPORT_DATA = [
   /* 사용자 화면에 그릴 조건식 목록 — 관리자가 숨긴 조건식은 빠진다.
      칩·포착 종목 목록·raw 팝업이 모두 이 목록 하나에서 나온다. */
   function scannerList(report) {
-    return scannerListRaw(report).filter((s) => !scanHidden(s && s.id) && !RETIRED_SCANS[String((s && s.name) || "")]);
+    return scannerListRaw(report).filter((s) => (!scanHidden(s && s.id) || scanAdminView()) &&
+      !RETIRED_SCANS[String((s && s.name) || "")]);
   }
 
   function scannerCurrent(report) {
@@ -21992,7 +22386,45 @@ const REPORT_DATA = [
         : "") + "</div>";
   }
 
+  /* ---- v1.58 블랙박스 — 유저 화면에는 등급·종목명·현재가·등락률·섹터만 남긴다 ----
+     · 세부 점수(`7/10`), 충족 수치(조건 3/5 · 120봉 위치), 감점·사유 태그, 과거 반응은 그리지 않는다
+       (유료 로직 역추적 차단 + 화면 단순화). 관리자 모드(`?admin=1`)에서만 예전 그대로 보인다. */
+  function scanBlackbox() { return !scanLogicShow(); }
+
+  function scanGradeOf(h, cur) {
+    if (!h) return null;
+    const g = String(h.djGrade || "");
+    if (/최우선|🟢/.test(g)) return { t: "🟢 최우선", c: "best" };
+    if (/후보|🟡/.test(g)) return { t: "🟡 후보", c: "mid" };
+    if (/약함|⚪/.test(g)) return { t: "⚪ 약함", c: "weak" };
+    if (isScoreScanner(cur, h) && h.score != null) {
+      const sc = Number(h.score) || 0;
+      if (sc >= 75) return { t: "🟢 최우선", c: "best" };
+      if (sc >= 60) return { t: "🟡 후보", c: "mid" };
+      return { t: "⚪ 관찰", c: "weak" };
+    }
+    return { t: "● 포착", c: "pick" };
+  }
+
+  function scannerBlackboxHTML(h, i, cur) {
+    const g = scanGradeOf(h, cur);
+    const price = h.price == null || h.price === "" ? "" : num(Number(String(h.price).replace(/[^0-9.\-]/g, ""))) + "원";
+    return '<div class="sc-row bb" data-stock="' + esc(h.name) + '" role="button" tabindex="0" ' +
+      'aria-label="' + esc(h.name) + ' 차트·과거 반응 보기">' +
+      '<div class="sc-l1">' +
+        '<span class="sc-rank">' + (i + 1) + "</span>" +
+        '<span class="sc-gb ' + g.c + '">' + esc(g.t) + "</span>" +
+        '<span class="sc-name bb-nm">' + esc(h.name) + "</span>" +
+        '<span class="sc-chg ' + (h.chg == null ? "" : dir(h.chg)) + '">' + (h.chg == null ? "" : pct(h.chg)) + "</span>" +
+      "</div>" +
+      '<div class="sc-l2 bb-l2">' +
+        (price ? "<span>" + price + "</span>" : "") +
+        (h.sector ? '<span class="sc-sec">' + esc(h.sector) + "</span>" : "") +
+      "</div></div>";
+  }
+
   function scannerRowHTML(h, i, report, scannerId, cur) {
+    if (scanBlackbox()) return scannerBlackboxHTML(h, i, cur);
     const bt = h.backtest || {};
     const gap = h.gap == null ? "—" : Number(h.gap).toFixed(2) + "%";
     /* 조건식마다 보여줄 요약이 다르다 — data.json 이 준 line2(양매수·재돌파 등)를 우선 쓰고,
@@ -23382,7 +23814,9 @@ const REPORT_DATA = [
         '<button type="button" class="sc-chip" role="tab" data-scanner="' + esc(s.id) + '" ' +
         'aria-selected="' + String(cur && s.id === cur.id) + '" title="' +
         esc(scanLogicShow() ? (s.summary || s.name) : s.name) + '">' +
-        '<span class="nm">' + esc(s.name) + "</span><b>" + ((s.hits || []).length) + "종</b></button>").join("");
+        '<span class="nm">' + esc(s.name) + "</span>" +
+        (scanHidden(s.id) ? '<em class="sc-hid">🔒 숨김중</em>' : "") +
+        "<b>" + ((s.hits || []).length) + "종</b></button>").join("");
     }
     const desc = $("#scDesc");
     if (desc) {
@@ -23392,7 +23826,7 @@ const REPORT_DATA = [
     }
     /* 💡 타점 체크 가이드는 `급등후 눌림목`에서만 — 다른 조건식을 고르면 즉시 숨긴다 (v1.26) */
     const pbGuide = $("#scPbGuide");
-    if (pbGuide) pbGuide.hidden = !(cur && cur.id === "pullback");
+    if (pbGuide) pbGuide.hidden = scanBlackbox() || !(cur && cur.id === "pullback");
     const empty = $("#scEmpty");
     if (!cur) {
       $("#scTitle").textContent = "조건식";
@@ -23440,14 +23874,14 @@ const REPORT_DATA = [
       (cur.basis || "최근 종가") + " 기준",
       (cur.scanned || 0) + "종목 일봉 실측",
       (scanLogicShow() ? "당일 거래대금 " + (cur.minValue || 100) + "억↑ 교집합" : ""),
-      (cur.sortBy === "score" ? "100점 만점 채점 · " + SCORE_MIN + "점 초과" : ""),
-      (cur.sortBy === "score" && cur.passedTotal > hits.length
+      (scanLogicShow() && cur.sortBy === "score" ? "100점 만점 채점 · " + SCORE_MIN + "점 초과" : ""),
+      (scanLogicShow() && cur.sortBy === "score" && cur.passedTotal > hits.length
         ? "통과 " + cur.passedTotal + "종목 중 상위 " + hits.length : ""),
       (cur.phase ? "오후장 수급 " + String(cur.phase).replace(/^오후장\s*/, "") : ""),
       (at ? "스캔 갱신 " + at : "")
     ].filter(Boolean).join(" · ");
     $("#scCount").textContent = hits.length + "종목";
-    $("#scBasis").textContent = cur.sortBy === "score" ? "점수순" : "거래대금순";
+    $("#scBasis").textContent = scanBlackbox() ? "" : (cur.sortBy === "score" ? "점수순" : "거래대금순");
     $("#scList").innerHTML = hits.map((h, i) => scannerRowHTML(h, i, report, cur.id, cur)).join("");
     if (empty) {
       empty.hidden = hits.length > 0;
@@ -23463,18 +23897,18 @@ const REPORT_DATA = [
         "종가 기준이고 표본 수를 함께 적었습니다. "
       : "") + "차트 구조·과거 반응은 " + (cur.basis || "최근 120거래일") +
       " 일봉 실측값 계산입니다(추정·보정 없음). 행을 누르면 차트와 함께 상세가 열립니다." +
-      (cur.id === "closing-edge" && cur.phase
+      (!scanBlackbox() && cur.id === "closing-edge" && cur.phase
         ? " " + cur.phase + " — " + (cur.pmBasis || "13:00 이후 거래대금 비중") + "는 13:00부터 반영합니다."
         : "") +
-      (cur.id === "closing-edge" && cur.priorityRule
+      (!scanBlackbox() && cur.id === "closing-edge" && cur.priorityRule
         ? " " + cur.priorityRule + ". " + (cur.exitGuide || "NXT 기준: 시가/중심가 이탈 시 당일 컷") +
           " — 중심가·시가 유지 종목을 목록 위에 먼저 놓습니다."
         : "") +
-      (cur.id === "sector-leader"
+      (!scanBlackbox() && cur.id === "sector-leader"
         ? " 섹터 종목·순서는 그날 점유율·회전율 카드 그대로이고, `검색 N위`는 네이버 증권 " +
           "실시간 검색 상위 30 안에서의 순위입니다(조건 판정에는 쓰지 않습니다)."
         : "") +
-      (cur.id === "donjari-closing-scan"
+      (!scanBlackbox() && cur.id === "donjari-closing-scan"
         ? " 🟢 최우선 7점↑ · 🟡 후보 5~6점 · ⚪ 약함 4점↓ — 10점에서 위험 요인(윗꼬리·거래대금·" +
           "상승 강도·거래량·5·20 이평·과열·주도섹터 순위)만큼 깎습니다. `애프터`는 정규장 종가 대비 NXT 등락률이고, " +
           "NXT 시세가 있는 스캔에서만 표시합니다."
@@ -23599,6 +24033,7 @@ const REPORT_DATA = [
     renderTimeline(report);        /* 🕒 주도테마 타임라인 (v1.50) */
     renderSessionBody(report);      /* 주도 섹터 */
     renderWatchlist(report);        /* 관찰 5선 */
+    renderStars(report);            /* ⭐ 찜한 종목 (v1.58) */
     renderArticles(report);         /* 관련 기사 */
     renderStreak(report);           /* 🔁 외국인·기관 연속 순매수 TOP 5 (상세 전용) */
     renderJumps(report);            /* 🔥 오늘 상한가 · NXT 급등주 (상세 전용) */
@@ -23854,6 +24289,81 @@ const REPORT_DATA = [
     pfToastTimer = setTimeout(() => { t.hidden = true; }, 2600);
   }
 
+  /* ---------------- 📅 이번 달 결산 (v1.58) ----------------
+     · 매매 일지(PF.jr)의 청산 기록을 달 단위로 접어 승률·누적 손익·잘 먹은 섹터·가장 큰 손실을 한 카드로
+     · 이번 달 기록이 없으면 가장 최근 기록이 있는 달을 보여 준다(빈 카드 대신 그 달 이름)
+     · 금액 가림(PF.cfg.mask)을 그대로 따라 수량·금액 대신 %만 남긴다 */
+  function pfSectorOf(name, code) {
+    const rep = findReport(activeDate) || REPORT_DATA[0];
+    if (!rep) return "";
+    const rows = rep.allStocks || [];
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      if (r && ((code && String(r[0]) === String(code)) || (name && r[1] === name))) return String(r[6] || "");
+    }
+    const wl = rep.watchlist || [];
+    for (let j = 0; j < wl.length; j++) {
+      if (wl[j] && ((code && String(wl[j].ticker) === String(code)) || wl[j].name === name)) return String(wl[j].sector || "");
+    }
+    return "";
+  }
+
+  function pfMonthPick() {
+    const now = new Date();
+    const cur = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+    const months = {};
+    (PF.jr || []).forEach((t) => { const k = pfJrMonthOf(t); if (k) months[k] = (months[k] || 0) + 1; });
+    if (months[cur]) return cur;
+    const keys = Object.keys(months).sort();
+    return keys.length ? keys[keys.length - 1] : cur;
+  }
+
+  function pfRenderMonth() {
+    const box = $("#pfMonth");
+    if (!box) return;
+    const jr = PF.jr || [];
+    if (!jr.length) { box.hidden = true; box.innerHTML = ""; return; }
+    const m = pfMonthPick();
+    const list = jr.filter((t) => pfJrMonthOf(t) === m);
+    if (!list.length) { box.hidden = true; box.innerHTML = ""; return; }
+    const mask = PF.cfg.mask;
+    const st = pfJrStats(list);
+    const mm = m.split("-");
+    const sec = {};
+    const losses = [];
+    list.forEach((t) => {
+      const sname = pfSectorOf(t.name, t.code) || "섹터 미확인";
+      sec[sname] = sec[sname] || { n: 0, net: 0 };
+      sec[sname].n += 1;
+      sec[sname].net += Number(t.net) || 0;
+      if ((Number(t.net) || 0) < 0) losses.push(t);
+    });
+    let best = "", bestNet = -Infinity;
+    Object.keys(sec).forEach((k) => { if (sec[k].net > bestNet) { bestNet = sec[k].net; best = k; } });
+    losses.sort((a, b) => (Number(a.netPct) || 0) - (Number(b.netPct) || 0));
+    const worst = losses[0] || null;
+    const winCls = st.winRate >= 60 ? "up" : st.winRate < 40 ? "down" : "";
+    const netCls = st.realized > 0 ? "up" : st.realized < 0 ? "down" : "";
+    box.innerHTML = '<div class="pfm-h"><span class="k">📅 ' + esc(mm[0]) + "년 " + Number(mm[1]) + '월 결산</span>' +
+        '<span class="n">' + st.n + "건 청산</span></div>" +
+      '<div class="pfm-grid">' +
+        '<div class="pfm-cell"><span class="k">승률</span><span class="v ' + winCls + '">' + Math.round(st.winRate) + "%</span>" +
+          '<span class="s">' + st.wins + "승 " + (st.n - st.wins) + "패</span></div>" +
+        '<div class="pfm-cell"><span class="k">' + (mask ? "평균 수익률" : "누적 손익") + '</span>' +
+          '<span class="v ' + netCls + '">' + (mask ? pct(st.avgPct) : pfSigned(st.realized) + "원") + "</span>" +
+          '<span class="s">' + (mask ? "금액 가림" : "세후") + "</span></div>" +
+      "</div>" +
+      '<p class="pfm-line">🍚 잘 먹은 섹터 <b>' + esc(best || "—") + "</b>" +
+        (best && !mask ? ' <i class="' + (bestNet >= 0 ? "up" : "down") + '">' + pfSigned(bestNet) + "원</i>" : "") +
+        "</p>" +
+      '<p class="pfm-line">🩹 손실 패턴 ' + (worst
+        ? "<b>" + esc(worst.name) + "</b> <i class=\"down\">" + pct(worst.netPct) + "</i>" +
+          (worst.reason ? ' <span>' + esc(String(worst.reason).slice(0, 22)) + "</span>" : "") +
+          " <em>· 가장 큰 손실 1건</em>"
+        : "이번 달 손실 없음") + "</p>";
+    box.hidden = false;
+  }
+
   /* ---------------- 요약 ---------------- */
   function pfRenderSummary(idx) {
     const box = $("#pfSummary");
@@ -23933,6 +24443,48 @@ const REPORT_DATA = [
         '<span class="r">' + hiK + " <i>" + pfMoney(hi) + "</i></span></div>";
   }
 
+  /* 🌊 보유종목 오늘 수급 1줄 (v1.58) — data.json `hotFlow`(키움 5분 수집)의 외인·기관 순매수.
+     · 값이 없으면 `investorStreak.recent5`의 마지막 거래일(전일) 수량으로 대신하고 그 사실을 적는다
+     · 단위: hotFlow 는 백만원(÷100 = 억), investorStreak 은 주 */
+  function pfFlowEok(v) {
+    const n = Number(v);
+    if (!isFinite(n)) return "—";
+    const e = n / 100;
+    const abs = Math.abs(e);
+    const txt = abs >= 100 ? Math.round(e).toLocaleString("ko-KR") : e.toFixed(1);
+    return (e > 0 ? "+" : e < 0 ? "−" : "") + String(txt).replace("-", "") + "억";
+  }
+  function pfFlowJoo(v) {
+    const n = Number(v);
+    if (!isFinite(n)) return "—";
+    const abs = Math.abs(n);
+    const txt = abs >= 10000 ? (n / 10000).toFixed(1) + "만" : Math.round(n).toLocaleString("ko-KR");
+    return (n > 0 ? "+" : n < 0 ? "−" : "") + String(txt).replace("-", "") + "주";
+  }
+  function pfFlowHTML(p) {
+    const rep = findReport(activeDate) || REPORT_DATA[0];
+    if (!rep || !p) return "";
+    const code = String(p.code || "");
+    const hf = rep.hotFlow || null;
+    const item = (hf && hf.items && code) ? hf.items[code] : null;
+    if (item && (item.frgn != null || item.orgn != null)) {
+      const tm = String(hf.tm || "");
+      const hm = tm.length >= 4 ? tm.slice(0, 2) + ":" + tm.slice(2, 4) : "";
+      return '<p class="pf-flow">🌊 오늘 외인 <b class="' + (Number(item.frgn) > 0 ? "up" : Number(item.frgn) < 0 ? "down" : "") + '">' +
+        pfFlowEok(item.frgn) + '</b> · 기관 <b class="' + (Number(item.orgn) > 0 ? "up" : Number(item.orgn) < 0 ? "down" : "") + '">' +
+        pfFlowEok(item.orgn) + "</b>" + (hm ? " <i>" + esc(hm) + " 기준</i>" : "") + "</p>";
+    }
+    const stk = rep.investorStreak && rep.investorStreak.stocks ? rep.investorStreak.stocks[code] : null;
+    const last = stk && Array.isArray(stk.recent5) && stk.recent5.length ? stk.recent5[stk.recent5.length - 1] : null;
+    if (!last) return "";
+    const d = String(last.dt || "");
+    const dl = d.length === 8 ? d.slice(2, 4) + "/" + d.slice(4, 6) + "/" + d.slice(6) : "";
+    return '<p class="pf-flow">🌊 전일(' + esc(dl) + ") 외인 <b class=\"" +
+      (Number(last.frgn) > 0 ? "up" : Number(last.frgn) < 0 ? "down" : "") + '">' + pfFlowJoo(last.frgn) +
+      '</b> · 기관 <b class="' + (Number(last.orgn) > 0 ? "up" : Number(last.orgn) < 0 ? "down" : "") + '">' +
+      pfFlowJoo(last.orgn) + "</b> <i>5분 수급 전</i></p>";
+  }
+
   function pfRowHTML(p, idx) {
     const c = pfPosCalc(p, idx);
     const mask = PF.cfg.mask;
@@ -23962,6 +24514,7 @@ const REPORT_DATA = [
             (mask ? "" : "<small>" + pfSigned(c.net) + "원</small>") + "</span>" +
         "</div>" +
         (badges.length ? '<div class="pf-badges">' + badges.join("") + "</div>" : "") +
+        pfFlowHTML(p) +
         nums + pfTrackHTML(p, c) +
         '<div class="pf-row-foot">' +
           '<span class="pf-reason">' + (p.reason ? esc(p.reason) : "매수 근거 없음") + "</span>" +
@@ -24447,6 +25000,7 @@ const REPORT_DATA = [
     const btn = $("#pfMaskBtn");
     if (btn) btn.setAttribute("aria-pressed", String(PF.cfg.mask));
     const idx = pfQuoteIndex();
+    pfRenderMonth();                /* 📅 이번 달 결산 (v1.58) */
     pfRenderSummary(idx);
     pfRenderList(idx, force !== false);
     pfRenderJournal();
@@ -27702,7 +28256,7 @@ const REPORT_DATA = [
      ====================================================================== */
   const NOTICE_CLOSED_KEY = "kr_notice_closed_v1";
   const NOTICE = { cur: null };
-  const DASH_VER = "v1.57";
+  const DASH_VER = "v1.58";
   /* 하단 버전 표기는 DASH_VER 하나만 따른다(v1.52) — 예전에 v1.49 로 남아 어긋났다 */
   try {
     const _vt = document.getElementById("verText");
@@ -27747,31 +28301,33 @@ const REPORT_DATA = [
   /* ---------------- ❓ 자주 묻는 질문 — 실제 동작만 적는다(없는 기능·가격 금지) ---------------- */
   const FAQ_ITEMS = [
     { q: "무엇이 무료이고 무엇이 유료인가요?",
-      a: "<b>무료</b> — 리포트(전일 미장 테마판·구간 이슈 요약), 심플 상단(지수·수급·주도 섹터 점유율 막대·범례, 오늘의 특징주·유동성), 진단 탭, 종목 검색, 그리고 이 FAQ·제보입니다." +
+      a: "<b>무료</b> — 리포트(전일 미장 테마판·구간 이슈 요약), 심플 상단(지수·수급·주도 섹터 점유율 막대·범례, 오늘의 특징주·유동성), " +
+         "<b>[0198] 실시간 종목 조회 순위</b>·<b>주도테마 타임라인</b>, 진단 탭(내 종목 ↔ 진단 연결 포함), 종목 검색, 이 FAQ·제보입니다." +
          "<br><b>유료(이용권)</b> — 간밤 국내 관련주, 관찰 5선·수급 시나리오, 상세 탭, 내 종목(매매일지), 조건식 탭." +
-         "<span class=\"fa-ex\">스레드 탭은 판매 기능이 아니라 운영자 전용입니다.</span>" },
-    { q: "3일 무료체험은 어떻게 시작하나요?",
-      a: "잠긴 화면을 누르면 뜨는 <b>🎁 3일 무료로 보기</b>를 누르면 바로 시작합니다 — 회원가입 없이, 기기(브라우저)당 1회입니다." +
-         "<br>무료체험에는 간밤 관련주·관찰 5선·시나리오·상세·내 종목까지 열리고, 조건식·스레드는 열리지 않습니다." },
+         "<span class=\"fa-ex\">운영자가 <b>전체 무료</b> 기간을 켜 두면 모든 탭이 이용권 없이 열립니다. 스레드 탭은 판매 기능이 아니라 운영자 전용입니다.</span>" },
+    { q: "무료체험은 며칠인가요?",
+      a: "무료체험 일수는 운영 설정에 따라 달라집니다 — <b>기본 3일</b>이고, 화면에 적힌 일수가 그 기간입니다(최대 90일)." +
+         "<br>잠긴 화면을 누르면 뜨는 <b>🎁 N일 무료로 보기</b>를 누르면 바로 시작합니다 — 회원가입 없이, 기기(브라우저)당 1회입니다." +
+         "<br>체험에는 간밤 관련주·관찰 5선·시나리오·상세·내 종목까지 열리고, 조건식·스레드는 열리지 않습니다." },
     { q: "이용권(쿠폰) 코드는 어디에 넣나요?",
-      a: "같은 팝업의 <b>🔑 이용권(쿠폰) 입력</b>에 코드를 넣으면 됩니다." +
-         "<br>웹에서는 잠긴 화면이 없어도 페이지 맨 아래 <b>🔑 이용권 입력</b> 버튼으로 같은 팝업을 열 수 있습니다." },
+      a: "앱은 <b>상단 로고 옆 `이용권` 배지</b>나 잠긴 화면의 <b>🔑 이용권 변경</b>을 누르면 열리는 팝업의 <b>🔑 이용권(쿠폰) 입력</b>에 넣습니다." +
+         "<br>웹 브라우저는 페이지 맨 아래 <b>🔑 이용권 입력</b> 버튼(또는 상단 로고 옆 `이용권` 배지)으로 같은 팝업을 엽니다." },
     { q: "숫자는 언제 바뀌나요?",
       a: "<b>종목 시세</b>는 장중 60초마다, <b>지수·수급·주도 섹터 점유율</b>은 5분마다 갱신됩니다." +
-         "<br>리포트 서사는 정규 4회(<b>06:55 · 09:05 · 15:35 · 20:05</b>)에 새로 쓰고, 장중에 관찰 5선이 바뀌면 그때 다시 씁니다." },
+         "<br><b>주도테마 타임라인</b>은 장중 10분 간격 스냅샷이고, 리포트 서사는 정규 4회(<b>06:55 · 09:05 · 15:35 · 20:05</b>)에 새로 씁니다." +
+         "<br>장중에 관찰 5선이 바뀌면 그때 다시 씁니다." },
     { q: "관찰 5선은 언제 바뀌나요? 캡처 위 시각이 지금과 다른 이유는?",
       a: "관찰 5선은 정규 4회 + 장중 수급이 급변할 때 즉시 교체됩니다. 카드 위 <b>마지막 변경</b> 시각이 그 시점입니다." +
          "<br>📸 한화면 캡처 상단의 날짜·시각도 <b>관찰 5선이 마지막으로 바뀐 시점</b>이고, 종목 가격은 그 뒤 60초마다 갱신됩니다." },
-    { q: "조건식 탭 비밀번호를 잊었어요",
-      a: "조건식 탭은 운영자만 아는 비밀번호로 잠겨 있습니다(화면·파일에 저장하지 않음)." +
-         "<br>잊으면 서버에 있는 설정을 새로 만들어야 하니, 이 화면의 📮 제보로 알려 주세요." },
     { q: "내 종목(매매일지)는 어디에 저장되나요?",
       a: "이 브라우저(localStorage)에만 남습니다 — 서버로 보내지 않고 <b>다른 기기와 동기화되지 않습니다</b>." +
-         "<br>브라우저 기록·사이트 데이터를 지우면 같이 사라지니, 필요한 기록은 📋 복사로 따로 남겨 주세요." },
+         "<br>브라우저 기록·사이트 데이터를 지우면 같이 사라지니, 필요한 기록은 📋 복사로 따로 남겨 주세요." +
+         "<br>내 종목에 보유 종목을 넣어 두면 <b>진단</b> 탭 검색창 위에 칩으로 서고, 카드의 <b>🎯 진단</b>으로 바로 진단합니다." },
     { q: "키움 캡처 사진이 서버로 올라가나요?",
       a: "아니요. 사진은 <b>기기 안에서만</b> 읽어 표를 뽑고 서버로 보내지 않습니다. 광고·분석 SDK 도 쓰지 않습니다." },
     { q: "데이터 출처는 어디인가요?",
-      a: "네이버 금융·한국거래소(KRX)·넥스트레이드(NXT)의 실측 값만 씁니다 — 없는 숫자는 만들지 않습니다." +
+      a: "네이버 금융·한국거래소(KRX)·넥스트레이드(NXT)의 실측 값과 <b>키움증권 REST API</b>의 외국인·기관·투신·연기금 순매수(세부 수급)를 씁니다 — 없는 숫자는 만들지 않습니다." +
+         "<br>진단의 <b>미장 재료·프리장</b>은 Yahoo 프리장 시세(30초 캐시)이고, 실패하면 직전 마감값으로 대신합니다." +
          "<span class=\"fa-ex\">정보 정리용 화면입니다 · 매수 추천이 아니므로 투자 판단과 책임은 본인에게 있습니다.</span>" },
     { q: "기기를 바꿨더니 이용권이 막혀요",
       a: "이용권은 기기 수 제한이 있어 새 기기에서는 막힐 수 있습니다. 쓰던 기기를 정리(기기초기화)하면 새 기기에서 다시 열립니다." +
@@ -27921,6 +28477,7 @@ const REPORT_DATA = [
     wireScannerLock();
     paintCoupon();                      /* 앱이면 하단 `내 쿠폰` — 웹에는 없음 */
     wireCoupon();
+    wireStars();                    /* ⭐ 찜 토글·모아보기 (v1.58) */
     wireHelp();                         /* ❓ FAQ · 📮 제보 · 📢 공지 — 모든 탭 공통 (v1.38) */
     pfInitPortfolio();                  /* 내 종목 — localStorage 매매 기록 */
     scanRestore();                     /* 이 탭 세션에서 이미 풀어 둔 잠금 복원 */
@@ -29099,6 +29656,7 @@ const REPORT_DATA = [
   function diagOpen(name, avg) {
     var n = String(name || "").trim();
     if (!n) return;
+    if (window.__logUsage) window.__logUsage("search", n);   /* 🔎 진단 탭 검색·내 종목 칩 (v1.58) */
     var input = $("dxInput");
     if (input) input.value = n;
     var a = Number(avg) || 0;
@@ -29201,6 +29759,81 @@ const REPORT_DATA = [
         '<p>내 매입가 <b>' + num(avg) + '원</b> · 현재가 <b class="' + sg + '">' + pct(j.gain) +
         '</b> · 본절까지 <b>' + ps1(j.need) + "</b></p>" + li(j.cut) +
       "</div></div>";
+  }
+
+  /* ---------- 🧮 물타기 · 손절 시뮬레이터 (v1.58) ----------
+     · 내 매입가 아래 두 줄 — 보유 수량과 `추가 매수 금액`만 넣으면
+       예상 평단과 손절선까지 남은 %를 즉시 계산한다(입력은 이 브라우저에서만).
+     · 보유 수량은 내 종목(localStorage)에 같은 종목이 있으면 그 수량으로 채운다. */
+  function dxPosQty(s) {
+    var list = [];
+    try { list = minePositions(); } catch (e) { list = []; }
+    var hit = null;
+    for (var i = 0; i < list.length; i++) {
+      if ((s.code && list[i].code === s.code) || list[i].name === s.name) { hit = list[i]; break; }
+    }
+    return hit && hit.qty > 0 ? hit.qty : 0;
+  }
+
+  function dxSimOutHTML(s, ln, avg, qty, amt) {
+    var price = Number(s.price);
+    if (!(price > 0) || !(avg > 0)) return "";
+    var a = Number(amt) || 0;
+    var q = Number(qty) || 0;
+    if (!(q > 0)) return '<p class="dxsim-p">보유 수량을 넣으면 예상 평단을 계산합니다</p>';
+    if (!(a > 0)) return '<p class="dxsim-p">추가 매수 금액을 넣으면 바로 계산합니다 (예: 1,000,000)</p>';
+    var addQty = Math.floor(a / price);
+    if (addQty < 1) return '<p class="dxsim-p">추가 금액이 1주 값(' + num(price) + '원)보다 작습니다</p>';
+    var newQty = q + addQty;
+    var newAvg = (avg * q + price * addQty) / newQty;
+    var diff = (newAvg / avg - 1) * 100;
+    var stop = (ln && ln.stop != null) ? ln.stop : lvOf(ln, "5일 저점");
+    var stopTxt = "";
+    if (stop != null && stop > 0) {
+      var toStop = (stop / newAvg - 1) * 100;
+      stopTxt = "손절선 <b>" + num(stop) + "원</b>까지 <b class=\"" + (toStop < 0 ? "down" : "up") + "\">" + ps1(toStop) + "</b>";
+    } else {
+      stopTxt = "손절선 미입력 — 진단 위 `손절·청산 기준선`을 참고하세요";
+    }
+    return '<p class="dxsim-p">예상 평단 <b>' + num(Math.round(newAvg)) + '원</b>' +
+        ' <i class="' + (diff < 0 ? "down" : "up") + '">(' + ps1(diff) + ')</i> · 현재가 대비 <b>' +
+        ps1((price / newAvg - 1) * 100) + '</b></p>' +
+      '<p class="dxsim-p">' + stopTxt + ' · 추가 <b>' + num(addQty) + '주</b> 매수 · 보유 ' + num(newQty) + '주</p>';
+  }
+
+  function dxSimHTML(s, ln, avg) {
+    var price = Number(s.price);
+    if (!(price > 0) || !(avg > 0)) return "";
+    var q0 = dxPosQty(s);
+    return '<div class="dxsim" id="dxSim">' +
+      '<div class="dxsim-h"><span class="k">🧮 물타기 · 손절 시뮬레이터</span>' +
+        '<span class="hint">금액만 넣으면 평단·손절선까지 남은 %</span></div>' +
+      '<div class="dxsim-in">' +
+        '<label>보유 <input id="dxSimQty" type="text" inputmode="numeric" autocomplete="off" placeholder="수량" value="' +
+          (q0 > 0 ? num(q0) : "") + '"><i>주</i></label>' +
+        '<label>추가 <input id="dxSimAmt" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 1,000,000"><i>원</i></label>' +
+      '</div>' +
+      '<div class="dxsim-chips">' +
+        '<button type="button" data-simamt="500000">+50만</button>' +
+        '<button type="button" data-simamt="1000000">+100만</button>' +
+        '<button type="button" data-simamt="3000000">+300만</button>' +
+        '<button type="button" data-simamt="5000000">+500만</button>' +
+      '</div>' +
+      '<div class="dxsim-out" id="dxSimOut">' + dxSimOutHTML(s, ln, avg, q0, 0) + "</div></div>";
+  }
+
+  function dxSimPaint(box) {
+    if (!box || !CURX || !CURX.s) return;
+    var avg = avgGet(CURX.s.code);
+    if (!(avg > 0)) return;
+    var qEl = box.querySelector("#dxSimQty"), aEl = box.querySelector("#dxSimAmt");
+    var out = box.querySelector("#dxSimOut");
+    var toNum = function (v) {
+      var s2 = String(v == null ? "" : v).replace(/[^0-9.\-]/g, "");
+      var n = Number(s2);
+      return isFinite(n) && n > 0 ? n : 0;
+    };
+    if (out) out.innerHTML = dxSimOutHTML(CURX.s, CURX.ln, avg, toNum(qEl && qEl.value), toNum(aEl && aEl.value));
   }
 
   /* ---------- render ---------- */
@@ -29350,7 +29983,7 @@ const REPORT_DATA = [
         ? "내 매입가 기준 수익률·본절 필요 %와 추매 판정·손절선을 계산했습니다"
         : "입력하면 내 매입가 기준 추매 판정과 손절·청산 기준선이 바로 펼쳐집니다 (이 브라우저에서만 계산)") +
       "</span></div>" +
-      '<div id="dxAvgOut">' + (avgNow > 0 ? dxAvgHTML(s, us, hz, ln, avgNow) : "") + "</div>";
+      '<div id="dxAvgOut">' + (avgNow > 0 ? dxAvgHTML(s, us, hz, ln, avgNow) + dxSimHTML(s, ln, avgNow) : "") + "</div>";
 
     var html = '<div class="dx-res" id="dxRes">' +
       '<div class="dx-rh"><div class="dx-rh-main">' +
@@ -29378,7 +30011,7 @@ const REPORT_DATA = [
         if (!isFinite(v) || v <= 0) v = 0;
         avgSet(s.code, v);
         var box = out.querySelector("#dxAvgOut");
-        if (box) box.innerHTML = v > 0 ? dxAvgHTML(CURX.s, CURX.us, CURX.hz, CURX.ln, v) : "";
+        if (box) box.innerHTML = v > 0 ? dxAvgHTML(CURX.s, CURX.us, CURX.hz, CURX.ln, v) + dxSimHTML(CURX.s, CURX.ln, v) : "";
         var rowEl = out.querySelector("#dxAvgRow");
         if (rowEl) rowEl.classList.toggle("on", v > 0);
         var clr = out.querySelector("#dxAvgClr");
@@ -29388,6 +30021,22 @@ const REPORT_DATA = [
       avgIn.addEventListener("change", avgPaint);
       var avgClr = out.querySelector("#dxAvgClr");
       if (avgClr) avgClr.addEventListener("click", function () { avgIn.value = ""; avgPaint(); avgIn.focus(); });
+    }
+    /* 🧮 물타기 시뮬레이터 — 입력·칩 모두 결과 두 줄만 갈아 끼운다 */
+    var simBox = out.querySelector("#dxSim");
+    if (simBox && !simBox.getAttribute("data-wired")) {
+      simBox.setAttribute("data-wired", "1");
+      simBox.addEventListener("input", function (e) {
+        var t = e.target;
+        if (t && (t.id === "dxSimQty" || t.id === "dxSimAmt")) dxSimPaint(out);
+      });
+      simBox.addEventListener("click", function (e) {
+        var b = e.target && e.target.closest ? e.target.closest("[data-simamt]") : null;
+        if (!b) return;
+        var amt = out.querySelector("#dxSimAmt");
+        if (amt) amt.value = num(Number(b.getAttribute("data-simamt")) || 0);
+        dxSimPaint(out);
+      });
     }
 
     var boxes = out.querySelectorAll("[data-dxck]");
@@ -29856,6 +30505,7 @@ const REPORT_DATA = [
     var q = $("dxInput").value.trim();
     if (!q) { var m = $("dxMsg"); m.hidden = false; m.innerHTML = "종목명 또는 6자리 코드를 입력해 주세요."; return; }
     dcClose();
+    if (window.__logUsage) window.__logUsage("search", (function () { var s0 = find(q); return s0 ? s0.name : q; })());
     run(q);
   });
   Array.prototype.forEach.call(document.querySelectorAll(".dx-posb"), function (b) {
@@ -30358,23 +31008,26 @@ const REPORT_DATA = [
   function paintBrandBadge() {
     var b = $("brandBadge");
     if (!b) return;
-    var txt = "";
-    if (OPS.free) txt = "전체 무료";
-    else {
-      var a = null;
-      try {
-        if (window.TodayApp && typeof TodayApp.getAccessState === "function") {
-          var raw = TodayApp.getAccessState();
-          a = typeof raw === "string" ? JSON.parse(raw) : raw;
-        }
-      } catch (e) { a = null; }
-      if (!a || !a.isApp) { try { a = window.__TODAY_WEB__ && window.__TODAY_WEB__.code ? { authed: true } : null; } catch (e2) { a = null; } }
-      if (a && a.authed) txt = "이용권";
-    }
-    if (!txt) { b.hidden = true; return; }
+    /* v1.58 — 상단 로고 옆 `이용권` 배지는 안내이자 입구다.
+       · 전체 무료 기간 = `전체 무료` · 이용권 사용 중 = `이용권`
+       · 아직 이용권이 없으면 `이용권` (누르면 쿠폰 입력 팝업)
+       눌렀을 때: 무료 기간·사용 중이면 지금 이용권 안내, 아니면 쿠폰 입력칸부터 */
+    var a = null;
+    try {
+      if (window.TodayApp && typeof TodayApp.getAccessState === "function") {
+        var raw = TodayApp.getAccessState();
+        a = typeof raw === "string" ? JSON.parse(raw) : raw;
+      }
+    } catch (e) { a = null; }
+    if (!a || !a.isApp) { try { a = window.__TODAY_WEB__ && window.__TODAY_WEB__.code ? { authed: true } : null; } catch (e2) { a = null; } }
+    var txt = OPS.free ? "전체 무료" : "이용권";
     b.textContent = txt;
+    b.title = (OPS.free ? "지금은 전체 무료 기간 — 누르면 이용권 안내" : (a && a.authed ? "지금 쓰는 이용권 — 누르면 안내" : "누르면 이용권(쿠폰) 입력"));
+    b.setAttribute("aria-label", b.title);
     b.hidden = false;
   }
+
+  /* 상단 `이용권` 배지의 클릭 동작은 쿠폰 블록(wireCoupon)이 맡는다 — 이 블록은 그리기만 한다 */
 
   /* ---------------- 10. 첫 방문 3스텝 가이드 ---------------- */
   var ONB_KEY = "kr_onb_v1";
