@@ -333,7 +333,7 @@ SCAN_FETCH = 130          # 스캔용 일봉 조회 개수(보관 120봉에 여�
 SCAN_KEYS = ("scanners", "conditionHits", "conditionScan", "chartReactions")
 # 조건식 필터 세대 — 조건식별 맞춤 필터 기준을 바꿀 때마다 올린다.
 #   마지막 스캔의 값과 다르면 다음 실행에서 스캔을 한 번 다시 만든다(scan_needs_rebuild).
-SCAN_FILTER_VER = "v1.54"      # 2026-12-11 — 7번째 `돈자리 종배`(감점제 등급) · 전 조건식 장세 가드
+SCAN_FILTER_VER = "v1.55"      # 2026-12-11 — 7번째 `파워 종가베팅`(10점 만점·1,200억 보정) · 이름 변경
 
 # ── 종가베팅 핵심 지표 — 52주 신고가·앞전 매물대 소화·오후장 수급 ────────────────
 #   2026-11-24 사용자 확정: "종가매매 핵심 2가지(4번 오후장 돈 유입/분봉 우상향,
@@ -359,22 +359,29 @@ DUAL_CHG_RANGE = (1.5, 15.0)   # 당일 등락률 +1.5%~+15%(싱겁거나 과열
 DUAL_HIGH_GAP = -3.5           # 당일 고점 대비 -3.5% 이내(윗꼬리 제외)
 DUAL_MAX_AGE_DAYS = 6          # 수급 기준일이 6일 넘게 오래되면 판정하지 않는다(연휴 여유)
 
-# ── 돈자리 종배 (2026-12-11 v1.54) — 7번째 조건식 ─────────────────────────────
+# ── 파워 종가베팅 (2026-12-11 v1.55) — 7번째 조건식(id: donjari-closing-scan) ────────
 #   @detailcpbetting '돈자리' 종가베팅 화면(12/7~10 후보)을 역추적해 옮긴 자리.
-#   "당일 주도섹터 · 강한 거래대금 · 고가 밀착 마감"을 기본으로 보고, 위험 요인마다
-#   8점에서 1점씩 깎는다(같은 요인은 최대 -3점). 5점↑ 🟢 최우선 / 4점 🟡 후보 / 3점↓ ⚪ 약함.
-DONJARI_ID = "donjari-closing-scan"   # 7번째 조건식 id
-DONJARI_MIN_VALUE = 1500       # 교집합 하한 — 하루 거래대금 1,500억 이상
-DONJARI_PREF_VALUE = 1900      # 우대 기준 — 1,900억 미만은 -1점
+#   2026-12-11 사용자 확정:
+#    (1) 이름 `돈자리 종배` → `파워 종가베팅` (id 는 호환을 위해 그대로 둔다)
+#    (2) 거래대금 하한 1,500억 → 1,200억 — 우리 allStocks 는 KRX 단일 거래대금이라
+#        NXT 통합 1,500억(원작 기준)을 KRX 기준으로 낮춰 잡는다(한국피아이엠 1,322억 · 로보티즈 1,209억)
+#    (3) 8점 → 10점 만점 감점제. 7점↑ 🟢 최우선 / 5~6점 🟡 후보 / 4점↓ ⚪ 약함
+DONJARI_ID = "donjari-closing-scan"   # 7번째 조건식 id(이름만 바뀌었다 — 성적표 이력은 이름 별칭으로 잇는다)
+DONJARI_NAME = "파워 종가베팅"
+DONJARI_SCORE_BASE = 10        # 기본 10점에서 위험 요인만큼 깎는다(0~10)
+DONJARI_MIN_VALUE = 1200       # 교집합 하한 — 하루 거래대금 1,200억 이상(NXT 통합 1,500억 급)
+DONJARI_PREF_VALUE = 1600      # 우대 기준 — 1,600억 미만은 -1점
 DONJARI_SECTOR_TOP = 8         # 당일 주도섹터 상위 8개 테마 안(상위 5개 밖은 -1점)
 DONJARI_SECTOR_PREF = 5        # 점수 우대 — 이 밖이면 -1점
 DONJARI_TAIL_GAP = -4.0        # 고가 밀착 — 당일 고점 대비 -4% 이내(윗꼬리 4%↓)
 DONJARI_TAIL_STEP = (-8.0, -12.0)   # 윗꼬리 -8%↓ -2점 · -12%↓ -3점
-DONJARI_OVERHEAT = (25.0, 40.0, 60.0)   # 20일선 이격 과열 — +25% -1 · +40% -2 · +60% -3
+DONJARI_CHG_STEPS = (3.0, 7.0, 10.0)   # 당일 상승 강도 — +3% 미만 -3 · +3~7% -2 · +7~10% -1 · +10%↑ 0
+DONJARI_VOL_DROP = 1.0         # 전일 대비 거래량비 — 1.0 미만이면 -1점(거래 줄어든 종가)
+DONJARI_OVERHEAT = 45.0        # 20일선 이격 과열 — +45%↑ -1점
+DONJARI_OVERHEAT_FREE_CHG = 10.0   # 당일 +10%↑ 상승이면 과열 감점 면제(오늘 벌어진 이격은 돌파 추세로 본다)
 DONJARI_TOP = 12               # 화면 표시 상위 종목 수(점수 → 당일 상승 → 거래대금 순)
-DONJARI_GRADES = ((5, "🟢 최우선", "best"), (4, "🟡 후보", "mid"))
+DONJARI_GRADES = ((7, "🟢 최우선", "best"), (5, "🟡 후보", "mid"))
 DONJARI_GRADE_WEAK = ("⚪ 약함", "weak")
-DONJARI_WEAK_CHG = 2.0         # 당일 상승이 +2% 미만이면 -1점(약한 종가)
 
 # ── 눌림 후 재돌파 (2026-12-10 v1.53 — 추세지속주 자리) ───────────────────────
 #   "강한 거래대금으로 고점을 만든 뒤 1~3일 쉬고, 그 고점을 거래량과 함께 다시 넘는 자리".
@@ -2300,17 +2307,20 @@ def dual_buy_preselect(rows, ctx=None):
 
 
 def donjari_scan(rows, ctx=None):
-    """돈자리 종배 — 당일 주도섹터 · 강한 거래대금 · 고가 밀착 마감 (v1.54, 7번째 조건식).
+    """파워 종가베팅 — 당일 주도섹터 · 강한 거래대금 · 상승 마감 (v1.55, 7번째 조건식).
 
-    포착(하드 조건) — 당일 거래대금 1,500억↑ · 당일 상승 마감 · 당일 주도섹터 상위 8개
-    그 위에서 8점 만점 감점제로 등급을 매긴다(수치가 아니라 위험 요인을 깎는 방식):
+    포착(하드 조건) — 당일 거래대금 1,200억↑(NXT 통합 1,500억 급) · 당일 상승 마감 · 당일 주도섹터 상위 8개
+    그 위에서 10점 만점 감점제로 등급을 매긴다(수치가 아니라 위험 요인을 깎는 방식):
       · 윗꼬리: 당일 고점 대비 -4% 초과 -1점 · -8% 초과 -2점 · -12% 초과 -3점
-      · 거래대금: 1,900억 미만 -1점
-      · 이평: 종가 5일선 아래 -1점 · 5·20일선 역배열 -1점 · 20일선 아래 -1점
-      · 과열: 20일선 이격 +25%↑ -1점 · +40%↑ -2점 · +60%↑ -3점
-      · 주도섹터 5위 밖 -1점 · 당일 상승 +2% 미만 -1점 · 애프터(NXT) 음수 -1점
-    등급: 5점↑ 🟢 최우선 · 4점 🟡 후보 · 3점↓ ⚪ 약함 — 감점 사유를 함께 남겨
+      · 거래대금: 1,600억 미만 -1점
+      · 상승 강도: 당일 +3% 미만 -3점 · +3~+7% -2점 · +7~+10% -1점 · +10%↑ 감점 없음
+      · 거래량: 전일 대비 거래량비 1.0 미만 -1점(거래가 줄어든 종가)
+      · 이평: 종가 5일선 아래 -2점 · 20일선 아래 -1점
+      · 주도섹터 5위 밖 -1점
+      · 과열: 20일선 이격 +45%↑ -1점(단 당일 +10%↑ 상승은 돌파 추세로 보고 면제)
+    등급: 7점↑ 🟢 최우선 · 5~6점 🟡 후보 · 4점↓ ⚪ 약함 — 감점 사유를 함께 남겨
     '왜 이 점수인지' 화면에서 바로 보이게 한다(추정 없이 일봉·거래대금 실측만).
+    애프터(NXT) 등락률은 표시만 하고 점수에는 넣지 않는다(2026-12-11 확정).
     """
     if not rows or len(rows) < 21:
         return None
@@ -2335,8 +2345,22 @@ def donjari_scan(rows, ctx=None):
             after_chg = (float(after_price) / float(closes[-1]) - 1) * 100
         except (TypeError, ValueError, ZeroDivisionError):
             after_chg = None
+    # 전일 대비 거래량비 — 거래가 줄어든 종가를 깎는다
+    vol_ratio = None
+    if len(rows) >= 2 and rows[-1].get("v") and rows[-2].get("v"):
+        try:
+            vol_ratio = float(rows[-1]["v"]) / float(rows[-2]["v"])
+        except (TypeError, ValueError, ZeroDivisionError):
+            vol_ratio = None
 
-    score = 8
+    chg_v = None
+    if chg is not None:
+        try:
+            chg_v = float(chg)
+        except (TypeError, ValueError):
+            chg_v = None
+
+    score = DONJARI_SCORE_BASE
     pen = []                     # 감점 사유 — 화면에 그대로 보여 준다
     if tail is not None:
         if tail < DONJARI_TAIL_STEP[1]:
@@ -2347,29 +2371,28 @@ def donjari_scan(rows, ctx=None):
             score -= 1; pen.append(f"윗꼬리 {tail:.1f}% (-1)")
     if value is not None and value < DONJARI_PREF_VALUE:
         score -= 1; pen.append(f"대금 {value:,.0f}억 (-1)")
+    if chg_v is not None:
+        s1, s2, s3 = DONJARI_CHG_STEPS
+        if chg_v < s1:
+            score -= 3; pen.append(f"당일 상승 {chg_v:+.1f}% 약함 (-3)")
+        elif chg_v < s2:
+            score -= 2; pen.append(f"당일 상승 {chg_v:+.1f}% (-2)")
+        elif chg_v < s3:
+            score -= 1; pen.append(f"당일 상승 {chg_v:+.1f}% (-1)")
+    if vol_ratio is not None and vol_ratio < DONJARI_VOL_DROP:
+        score -= 1; pen.append(f"거래량 {vol_ratio:.2f}배 (-1)")
     if not above5:
-        score -= 1; pen.append("5일선 아래 (-1)")
-    if not aligned:
-        score -= 1; pen.append("5·20 역배열 (-1)")
+        score -= 2; pen.append("5일선 아래 (-2)")
     if not above20:
         score -= 1; pen.append("20일선 아래 (-1)")
-    if gap20 is not None and gap20 >= DONJARI_OVERHEAT[2]:
-        score -= 3; pen.append(f"20일선 +{gap20:.0f}% 과열 (-3)")
-    elif gap20 is not None and gap20 >= DONJARI_OVERHEAT[1]:
-        score -= 2; pen.append(f"20일선 +{gap20:.0f}% 과열 (-2)")
-    elif gap20 is not None and gap20 >= DONJARI_OVERHEAT[0]:
-        score -= 1; pen.append(f"20일선 +{gap20:.0f}% 과열 (-1)")
     if sector_judged and sector_rank and sector_rank > DONJARI_SECTOR_PREF:
         score -= 1; pen.append(f"주도섹터 {sector_rank}위 (-1)")
-    if chg is not None:
-        try:
-            if float(chg) < DONJARI_WEAK_CHG:
-                score -= 1; pen.append(f"당일 상승 {float(chg):+.1f}% 약함 (-1)")
-        except (TypeError, ValueError):
-            pass
-    if after_chg is not None and after_chg < 0:
-        score -= 1; pen.append(f"애프터 {after_chg:+.1f}% (-1)")
-    score = max(0, score)
+    if gap20 is not None and gap20 >= DONJARI_OVERHEAT:
+        if chg_v is not None and chg_v >= DONJARI_OVERHEAT_FREE_CHG:
+            pass                 # 오늘 +10%↑ 강한 상승으로 벌어진 이격 — 돌파 추세로 본다
+        else:
+            score -= 1; pen.append(f"20일선 +{gap20:.0f}% 과열 (-1)")
+    score = max(0, min(DONJARI_SCORE_BASE, score))
 
     grade_text, grade_cls = DONJARI_GRADE_WEAK
     for cut, label, cls in DONJARI_GRADES:
@@ -2386,8 +2409,8 @@ def donjari_scan(rows, ctx=None):
         "A": bool(sector_ok),
         "B": value is not None and value >= DONJARI_MIN_VALUE,
         "C": tail is not None and tail >= DONJARI_TAIL_GAP,
-        "D": bool(above5 and aligned),
-        "E": chg is not None and float(chg) > 0,
+        "D": bool(above5 and above20 and aligned),
+        "E": chg_v is not None and chg_v > 0,
     }
     # 포착은 A·B·E 로만 정한다 — C(고가 밀착)·D(정배열)는 점수로 깎는 위험 요인이다
     passed = bool(cond["A"] and cond["B"] and cond["E"])
@@ -2398,8 +2421,8 @@ def donjari_scan(rows, ctx=None):
         bits.append(f"대금 {value:,.0f}억")
     if tail is not None:
         bits.append(f"고점 {tail:+.1f}%")
-    if chg is not None:
-        bits.append(f"당일 {float(chg):+.2f}%")
+    if chg_v is not None:
+        bits.append(f"당일 {chg_v:+.2f}%")
     if pen:
         penal_text = "감점 " + " · ".join(pen)
     else:
@@ -2413,6 +2436,7 @@ def donjari_scan(rows, ctx=None):
         "djGradeClass": grade_cls,
         "djPenalty": pen,
         "djTail": round(tail, 2) if tail is not None else None,
+        "djVolRatio": round(vol_ratio, 2) if vol_ratio is not None else None,
         "maAlign": aligned,
         "ma5dist": round((closes[-1] / ma5 - 1) * 100, 2) if ma5 else None,
         "ma20dist": round(gap20, 2) if gap20 is not None else None,
@@ -2427,7 +2451,7 @@ def donjari_scan(rows, ctx=None):
 
 
 def donjari_preselect(rows, ctx=None):
-    """돈자리 종배 — 가격·섹터·거래대금 조건만 먼저 보는 후보 선별(수급을 쓰지 않는다)."""
+    """파워 종가베팅 — 가격·섹터·거래대금 조건만 먼저 보는 후보 선별(수급을 쓰지 않는다)."""
     if not rows or len(rows) < 21:
         return False
     ctx = ctx or {}
@@ -3886,37 +3910,38 @@ def build_scanner_defs(floor=None):
         },
         {
             "id": "donjari-closing-scan",
-            "name": "돈자리 종배",
+            "name": DONJARI_NAME,
             "summary": "당일 주도섹터 상위 "
                        f"{DONJARI_SECTOR_TOP}개 테마 안 · 거래대금 {DONJARI_MIN_VALUE:,}억↑"
-                       f"({DONJARI_PREF_VALUE:,}억↑ 우대) · 당일 상승 마감 — 당일 고점 대비 "
-                       f"{DONJARI_TAIL_GAP:.0f}% 이내(윗꼬리 감점) · 5·20일선 정배열 기준으로 "
-                       "8점 만점 감점제 → 🟢 최우선(5점↑) / 🟡 후보(4점) / ⚪ 약함(3점↓)",
+                       f"({DONJARI_PREF_VALUE:,}억↑ 우대) · 상승 마감 — 당일 고점 대비 "
+                       f"{DONJARI_TAIL_GAP:.0f}% 이내(윗꼬리 감점) · 5·20일선 기준으로 "
+                       "10점 만점 감점제 → 🟢 최우선(7점↑) / 🟡 후보(5~6점) / ⚪ 약함(4점↓)",
             "formula": "A and B and E",
             "minValue": DONJARI_MIN_VALUE,
             "ctx": True,
             "noPm": True,            # 오후장 분봉은 판정에 쓰지 않는다(확정 종가·거래대금 기준)
-            "sortBy": "donjari",     # 점수(등급) → 거래대금 순
+            "sortBy": "donjari",     # 점수(등급) → 당일 상승 → 거래대금 순
             "limit": DONJARI_TOP,
             "exitGuide": "NXT 기준: 시가/중심가 이탈 시 당일 컷",
-            "priorityRule": "8점 만점 감점제 — 기본 8점에서 위험 요인(윗꼬리·거래대금·이평·과열)만큼 깎고, "
-                            "5점↑ 🟢 최우선 · 4점 🟡 후보 · 3점↓ ⚪ 약함",
+            "priorityRule": "10점 만점 감점제 — 기본 10점에서 위험 요인(윗꼬리·거래대금·상승 강도·거래량·이평·과열)만큼 깎고, "
+                            "7점↑ 🟢 최우선 · 5~6점 🟡 후보 · 4점↓ ⚪ 약함",
             "rules": [
                 {"key": "A", "label": f"주도섹터 상위 {DONJARI_SECTOR_TOP}개",
                  "detail": f"그 종목 테마가 당일 주도섹터 순위 {DONJARI_SECTOR_TOP}위 이내 "
                            "(점유율 순위 + 회전율 상위 섹터. 그날 집계가 없으면 거르지 않음)"},
                 {"key": "B", "label": f"거래대금 {DONJARI_MIN_VALUE:,}억↑",
-                 "detail": f"당일 거래대금 {DONJARI_MIN_VALUE:,}억 이상(강한 돈이 오간 자리). "
-                           f"{DONJARI_PREF_VALUE:,}억 미만이면 8점에서 -1점"},
+                 "detail": f"당일 거래대금 {DONJARI_MIN_VALUE:,}억 이상(강한 돈이 오간 자리 · NXT 통합 "
+                           f"1,500억 급). {DONJARI_PREF_VALUE:,}억 미만이면 10점에서 -1점"},
                 {"key": "C", "label": f"고가 밀착(윗꼬리 {abs(DONJARI_TAIL_GAP):.0f}%↓)",
                  "detail": f"당일 고점 대비 {DONJARI_TAIL_GAP:.0f}% 이내 종가 — 윗꼬리가 길수록 "
                            "감점(-1 ~ -3). 포착 자체는 막지 않고 점수로만 깎는다"},
-                {"key": "D", "label": "5·20일선 정배열",
-                 "detail": "종가 5일선 위 + 5일선 > 20일선 — 5일선 아래·역배열·20일선 아래는 각각 감점"},
-                {"key": "E", "label": "당일 상승 마감", "detail": "당일 등락률 > 0%"},
+                {"key": "D", "label": "5·20일선",
+                 "detail": "종가 5일선 아래 -2점 · 20일선 아래 -1점(5·20 정배열은 표시값)"},
+                {"key": "E", "label": "당일 상승 마감",
+                 "detail": "당일 등락률 > 0%. 상승 강도는 +3% 미만 -3 · +3~7% -2 · +7~10% -1 · +10%↑ 0점"},
             ],
             "intersection": f"당일 거래대금 {DONJARI_MIN_VALUE:,}억+ · 주도섹터 상위 {DONJARI_SECTOR_TOP}개 · "
-                            f"상승 마감 · 감점제 8점 만점(점수 → 거래대금 순 상위 {DONJARI_TOP}종목)",
+                            f"상승 마감 · 감점제 10점 만점(점수 → 당일 상승 → 거래대금 순 상위 {DONJARI_TOP}종목)",
             "rawSource": "시루 자체 조건식 (@detailcpbetting '돈자리' 12/7~10 후보 역추적)",
             "rawTarget": f"당일 거래대금 {DONJARI_MIN_VALUE:,}억 이상 · 주도섹터 상위 {DONJARI_SECTOR_TOP}개 종목",
             "rawRules": [
@@ -3925,19 +3950,22 @@ def build_scanner_defs(floor=None):
                 {"key": "B", "text": f"[당일] 누적 거래대금 ≥ {DONJARI_MIN_VALUE:,}억"},
                 {"key": "C", "text": f"[감점] 종가 < 당일 고점 × {1 + DONJARI_TAIL_GAP / 100:.2f} "
                                      "→ -1 ~ -3점 (윗꼬리 길이)"},
-                {"key": "D", "text": "[감점] 종가 < 5이평 -1 · 5이평 < 20이평 -1 · 종가 < 20이평 -1"},
-                {"key": "E", "text": "[감점] 20이평 대비 이격 +40%↑ -1 · +60%↑ -2 (과열)"},
-                {"key": "점수", "text": "기본 8점에서 위험 요인만큼 차감 → 5점↑ 🟢 최우선 · 4점 🟡 후보 · "
-                                       "3점↓ ⚪ 약함 (감점 사유를 함께 저장)"},
+                {"key": "D", "text": "[감점] 종가 < 5이평 -2 · 종가 < 20이평 -1"},
+                {"key": "E", "text": "[감점] 당일 상승 +3% 미만 -3 · +3~7% -2 · +7~10% -1 · +10%↑ 0"},
+                {"key": "F", "text": "[감점] 전일 대비 거래량비 1.0 미만 -1 · 주도섹터 5위 밖 -1 · "
+                                     "20일선 이격 +45%↑ -1(당일 +10%↑은 면제)"},
+                {"key": "점수", "text": "기본 10점에서 위험 요인만큼 차감 → 7점↑ 🟢 최우선 · 5~6점 🟡 후보 · "
+                                       "4점↓ ⚪ 약함 (감점 사유를 함께 저장)"},
             ],
             "rawFormula": "A and B and E",
             "rawIntersection": f"당일 거래대금 {DONJARI_MIN_VALUE:,}억+ 교집합 · 주도섹터 상위 "
                                 f"{DONJARI_SECTOR_TOP}개 · 상승 마감 · 감점제 등급",
-            "rawNote": "12/7~10 @detailcpbetting '돈자리' 종가베팅 후보를 일봉으로 역추적해 옮겼습니다 — "
-                       "최우선(5점) 종목은 거래대금 1,900억↑ · 고가 밀착 마감이 많았고, 약함은 5일선 "
-                       "아래에서 나왔습니다. 그래서 점수는 맞고 틀림이 아니라 위험 요인을 깎는 "
-                       "감점제이고, 포착 자체는 A·B·E(주도섹터·거래대금·상승 마감)로 정합니다. "
-                       "후보 옆 `애프터`는 정규장 종가 대비 NXT 등락률입니다(NXT 시세가 있을 때만).",
+            "rawNote": "12/7~11 @detailcpbetting '돈자리' 종가베팅 후보를 일봉으로 역추적해 옮겼습니다 — "
+                       "최우선 종목은 거래대금이 크고 당일 상승이 강했으며, 약함은 5일선 아래에서 나왔습니다. "
+                       "그래서 점수는 맞고 틀림이 아니라 위험 요인을 깎는 감점제(10점 만점)이고, "
+                       "포착 자체는 A·B·E(주도섹터·거래대금·상승 마감)로 정합니다. "
+                       "거래대금은 우리 allStocks 가 KRX 단일 값이라 NXT 통합 1,500억 급인 1,200억을 하한으로 잡았습니다. "
+                       "후보 옆 `애프터`는 정규장 종가 대비 NXT 등락률입니다(NXT 시세가 있을 때만 · 점수에는 넣지 않음).",
             "evaluate": donjari_scan,
             "pick": lambda scan: bool(scan["pass"]),
         },
@@ -4257,7 +4285,7 @@ def build_scanner_scan(definition, series, info, extra_codes, now, *, deep_serie
         # 점수 조건식은 점수 내림차순 — 같으면 거래대금 큰 쪽 먼저
         hits.sort(key=lambda h: (-(h.get("score") or 0), -(h.get("value_eok") or 0)))
     elif definition.get("sortBy") == "donjari":
-        # 돈자리 — 등급 점수(8점 만점) 내림차순, 같으면 당일 상승 → 거래대금 순
+        # 파워 종가베팅 — 등급 점수(10점 만점) 내림차순, 같으면 당일 상승 → 거래대금 순
         #   (초대형주가 대금만으로 후보를 밀어내지 않게 상승폭을 먼저 본다)
         hits.sort(key=lambda h: (-(h.get("djScore") or 0), -(h.get("chg") or 0),
                                  -(h.get("value_eok") or 0)))
@@ -6915,7 +6943,7 @@ def _scan_without_scan(entry):
 
 
 def donjari_backfill_result(entry, series, index_series, now, extra_codes=None, src=None):
-    """과거 날짜 한 건의 `돈자리 종배` 결과 — 그날 봉에서 끝나는 일봉으로 다시 센다.
+    """과거 날짜 한 건의 `파워 종가베팅`(옛 이름 `돈자리 종배`) 결과 — 그날 봉에서 끝나는 일봉으로 다시 센다.
 
     · 가격·등락률·거래대금은 일봉(정규장) 기준 — 그날 allStocks 가 애프터 시세로 남아 있어도
       성적표가 쓰는 '그날 종가'와 스캔 판정이 어긋나지 않게 한다
@@ -7045,7 +7073,7 @@ def _supabase_market_sources(since, until):
 
 
 def backfill_donjari(argv):
-    """과거 날짜(기본 2026-11-18~2026-12-09) 스캔에 7번째 `돈자리 종배`만 더 채운다.
+    """과거 날짜(기본 2026-11-18~2026-12-09) 스캔에 7번째 `파워 종가베팅`만 더 채운다.
 
     · 기존 6종 결과·chartReactions·차트 반응은 그대로 둔다(암호문을 풀어 항목만 추가)
     · 이미 돈자리 항목이 있으면 건드리지 않는다(여러 번 돌려도 안전)
@@ -7088,7 +7116,7 @@ def backfill_donjari(argv):
         if not isinstance(scanners, list) or not scanners:
             continue
         if any(s.get("id") == DONJARI_ID for s in scanners):
-            log(f"  · {date}: 이미 돈자리 항목이 있습니다 — 건너뜁니다")
+            log(f"  · {date}: 이미 파워 종가베팅 항목이 있습니다 — 건너뜁니다")
             continue
         targets.append((entry, payload))
     if not targets:
@@ -7145,7 +7173,7 @@ def backfill_donjari(argv):
         payload.setdefault("scanners", []).append(res)
         entry[SCAN_ENC_KEY] = encrypt_scan_payload(payload, password)
         filled.append((date, res))
-        log(f"  · {date}: 돈자리 {len(res['hits'])}종목 " +
+        log(f"  · {date}: 파워 종가베팅 {len(res['hits'])}종목 " +
             "/".join(f"{h.get('djGrade')} {h.get('djScore')}점" for h in res["hits"][:3]))
     if not filled:
         log("  · 채운 날짜가 없습니다.")
@@ -7156,7 +7184,7 @@ def backfill_donjari(argv):
             return 1
     scrub_scan_plaintext(data)
     data_changed, charts_changed, text = save_data_files(data, charts_base)
-    log(f"  · 돈자리 과거 {len(filled)}일 채움 · data.json "
+    log(f"  · 파워 종가베팅 과거 {len(filled)}일 채움 · data.json "
         f"{'변경' if data_changed else '변경 없음'} ({len(text.encode()) / 1024:.1f}KB)")
     return 0
 

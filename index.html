@@ -204,6 +204,16 @@
              잠금 카드는 푸는 동안·`다시 잠그기` 뒤에만 보인다. 숨은 탭·쿠폰 6종 권한 구조는 그대로다.
          (2) 성적표·검증 픽 집계에 안전 가드 — 내린 조건식 이름(`세력꿈틀이`·`추세지속주`)이 남아 있어도
              카드·픽·전체 승률에 올리지 않는다. 과거 17거래일 기록은 새 2종으로 다시 채웠다(11/18~12/09).
+       · 2026-12-11 v1.55 — 7번째 조건식 `파워 종가베팅`(옛 `돈자리 종배`) · 10점 만점 · 상세 설명 숨김
+         (1) 이름 `돈자리 종배` → `파워 종가베팅` (id `donjari-closing-scan` 은 그대로 — 성적표에 옛 이름으로
+             남은 기록은 별칭으로 이어 센다).
+         (2) 거래대금 하한 1,500억 → 1,200억(NXT 통합 1,500억 급 보정) — KRX 단일 거래대금이 1,500억에
+             못 미치던 NXT 종목(한국피아이엠 1,322억 · 로보티즈 1,209억)이 정상 포착된다.
+         (3) 점수 8점 → 10점 만점 감점제 — 🟢 최우선 7점↑ / 🟡 후보 5~6점 / ⚪ 약함 4점↓.
+             윗꼬리(-1~-3) · 거래대금 1,600억 미만 -1 · 상승 강도(+3% 미만 -3 · +3~7% -2 · +7~10% -1 ·
+             +10%↑ 0) · 거래량비 1.0 미만 -1 · 5일선 아래 -2 · 20일선 아래 -1 · 주도섹터 5위 밖 -1 ·
+             과열(20일선 +45%↑) -1 — 애프터(NXT) 음수 감점은 없애고 표시만 남겼다.
+         (4) 조건식 탭 상단의 상세 필터·수식 설명은 유저 화면에서 숨긴다(관리자 모드에서만 보인다).
        · 2026-12-11 v1.54 — 7번째 `돈자리 종배` + 조건식 전체 장세 가드
          (1) `🟢 돈자리 종배` — 당일 주도섹터 상위 8개 · 거래대금 1,500억↑(1,900억↑ 우대) · 상승 마감을
              포착으로 삼고, 8점 만점 감점제(윗꼬리·대금·5·20 이평·과열·주도섹터 순위·약한 상승·애프터 음수)로
@@ -3746,7 +3756,7 @@
 #viewScanner .sc-xg i{font-style:normal;font-weight:700;color:#b45309}
 #viewScanner .sc-xg.ok b{color:#166534}
 #viewScanner .sc-xg.ok i{color:#15803d}
-/* 🟢🟡⚪ 돈자리 종배 — 등급·점수 배지 · 애프터(NXT) 등락률 · 감점 사유 (v1.54) */
+/* 🟢🟡⚪ 파워 종가베팅(옛 돈자리 종배) — 등급·점수 배지 · 애프터(NXT) 등락률 · 감점 사유 (v1.55) */
 #viewScanner .sc-djline{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:5px;min-width:0}
 #viewScanner .sc-dj{
   display:inline-flex;align-items:baseline;gap:2px;border-radius:8px;padding:2px 7px 3px;
@@ -21184,9 +21194,23 @@ const REPORT_DATA = [
      (data.json 과거 scannersEncrypted 는 새 2종으로 바꿔 두었고, 이건 마지막 안전 가드다) */
   const RETIRED_SCANS = { "세력꿈틀이": 1, "추세지속주": 1 };
 
+  /* 조건식 이름이 바뀐 이력 — 성적표·검증 픽은 조건식을 id 가 아니라 **이름**으로 세므로,
+     암호문에 옛 이름으로 남은 스캔("돈자리 종배")도 새 이름("파워 종가베팅")으로 이어 센다.
+     (id 는 `donjari-closing-scan` 그대로 — 데이터·호환은 건드리지 않는다 · 2026-12-11 v1.55) */
+  const SCAN_NAME_ALIAS = { "돈자리 종배": "파워 종가베팅" };
+  function scanNameOf(name) {
+    const s = String(name || "");
+    return SCAN_NAME_ALIAS[s] || s;
+  }
+  /* 스캔 목록의 표시 이름을 별칭으로 정리한다 — 과거 날짜를 열어도 새 이름으로 보인다 */
+  function scannerNameFix(list) {
+    (list || []).forEach((s) => { if (s && s.name) s.name = scanNameOf(s.name); });
+    return list;
+  }
+
   function scannerListRaw(report) {
     if (!report) return [];
-    if (Array.isArray(report.scanners) && report.scanners.length) return report.scanners;
+    if (Array.isArray(report.scanners) && report.scanners.length) return scannerNameFix(report.scanners);
     if (report.conditionScan || report.conditionHits) {
       const m = report.conditionScan || {};
       const hits = report.conditionHits || [];
@@ -21554,7 +21578,7 @@ const REPORT_DATA = [
     return out;
   }
 
-  /* 🟢🟡⚪ 돈자리 종배 — 등급 점수 배지 + 애프터(NXT) 등락률 + 감점 사유 (v1.54)
+  /* 🟢🟡⚪ 파워 종가베팅(옛 돈자리 종배) — 등급 점수 배지 + 애프터(NXT) 등락률 + 감점 사유 (v1.55)
      · 점수·등급·감점은 스캔이 계산해 실어 보낸 값만 쓴다(화면에서 다시 계산하지 않는다)
      · 애프터는 정규장 종가 대비 NXT 등락률 — NXT 시세가 있는 스캔에서만 실린다 */
   function donjariLine2(h) {
@@ -21569,12 +21593,16 @@ const REPORT_DATA = [
     return bits.join(" · ");
   }
 
-  function donjariBadgesHTML(h) {
+  function donjariBadgesHTML(h, cur) {
     if (!h || h.djScore == null) return "";
+    /* 점수 만점은 그 스캔의 필터 세대를 따른다 — v1.55 전에 잡힌 기록은 8점 만점으로 남긴다
+       (과거 일자의 점수를 지금 기준으로 다시 쓰지 않는다) */
+    const full = cur && cur.filterVer === "v1.55" ? 10 : 8;
+    const gradeHint = full === 10 ? "7점↑ 최우선 · 5~6점 후보 · 4점↓ 약함" : "5점↑ 최우선 · 4점 후보 · 3점↓ 약함";
     const cls = h.djGradeClass === "best" ? "best" : (h.djGradeClass === "mid" ? "mid" : "weak");
     let out = '<div class="sc-djline">' +
-      '<span class="sc-dj ' + cls + '" title="8점 만점 감점제 — 5점↑ 최우선 · 4점 후보 · 3점↓ 약함">' +
-      esc(h.djGrade || "") + "<b>" + h.djScore + '</b><i>/8</i></span>';
+      '<span class="sc-dj ' + cls + '" title="' + full + '점 만점 감점제 — ' + gradeHint + '">' +
+      esc(h.djGrade || "") + "<b>" + h.djScore + '</b><i>/' + full + '</i></span>';
     if (h.afterChg != null) {
       const v = Number(h.afterChg);
       const dirCls = v > 0 ? " up" : (v < 0 ? " down" : "");
@@ -21631,7 +21659,7 @@ const REPORT_DATA = [
         '<span class="sc-val">' + esc(h.valueText || "—") + "</span>" +
       "</div>" +
       (score ? scoreLineHTML(h) : "") +
-      (dj ? donjariBadgesHTML(h) : "") +
+      (dj ? donjariBadgesHTML(h, cur) : "") +
       (line2 ? '<div class="sc-l2">' + esc(line2) + "</div>" : "") +
       (edge && scannerId === "closing-edge" ? edgeCutHTML(h) : "") +
       pullbackMaHTML(h, scannerId, cur) +
@@ -21676,9 +21704,15 @@ const REPORT_DATA = [
     { id: "breakout-100", name: "주도돌파 100점", min: "당일 거래대금 300억↑", body: "정배열(종가>20>60) · 지수 초과 상승 → 100점 채점(주도 40 · 정배열 25 · 과거 승률 25 · 수급 10), 51점 초과만 · 점수 상위 7종목까지 표시" },
     { id: "pullback", name: "급등후 눌림목", min: "당일 거래대금 150억↑ · 5일 주도섹터 이력", body: "오늘을 뺀 2~7거래일 전 +10%↑ 양봉 · 당일 거래량 감소 · 10일 고점 대비 −4~−10% · 20일선 지지(97%) · 5>10>20 정배열 · 최근 5거래일 주도섹터 이력(F)" },
     { id: "sector-leader", name: "주도섹터 대장주", icon: "👑", min: "당일 거래대금 300억↑ · 고점 −4% 이내", body: "주도 섹터(점유율 상위)·시총 대비 회전율 상위 2종목↑ 섹터 안 거래대금 1~3위 · 당일 +3%↑ · 당일 고점 대비 −4% 이내 · 네이버 실시간 검색 상위 표시" },
-    { id: "donjari-closing-scan", name: "돈자리 종배", icon: "🟢", min: "당일 거래대금 1,500억↑ · 주도섹터 8위 · 상승 마감", body: "주도섹터 상위 8개 테마 안(A) · 거래대금 1,500억↑(1,900억↑ 우대)(B) · 당일 상승 마감(E) → 8점 만점 감점제(윗꼬리·대금·5·20 정배열·과열·주도섹터 순위·약한 상승·애프터 음수) → 🟢 최우선(5점↑) / 🟡 후보(4점) / ⚪ 약함(3점↓) · 애프터(NXT) 등락률 표시" }
+    { id: "donjari-closing-scan", name: "파워 종가베팅", icon: "🟢", min: "당일 거래대금 1,200억↑ · 주도섹터 8위 · 상승 마감", body: "주도섹터 상위 8개 테마 안(A) · 거래대금 1,200억↑(1,600억↑ 우대)(B) · 당일 상승 마감(E) → 10점 만점 감점제(윗꼬리·대금·상승 강도·거래량·5·20 이평·과열·주도섹터 순위) → 🟢 최우선(7점↑) / 🟡 후보(5~6점) / ⚪ 약함(4점↓) · 애프터(NXT) 등락률 표시" }
   ];
   const SB_ORDER = SB_DEFS.map((d) => d.name);
+  /* 🔒 조건식의 상세 필터·수식 기준(body·min·summary)은 유저 화면에서 숨긴다 —
+     로직 노출 방지·화면 단순화 목적(2026-12-11 사용자 확정). 관리자 모드에서만 보인다
+     (내일 admin.html 개편 뒤 관리자용 메모로 대체). */
+  function scanLogicShow() {
+    return document.documentElement.getAttribute("data-admin") === "on";
+  }
   /* 숨긴 조건식의 이름 — 성적표는 조건식을 id 가 아니라 이름으로 세므로 둘을 이어 둔다
      (id→이름은 SB_DEFS 와 이 날짜의 복호화된 scanners[] 둘 다에서 모은다) */
   function scanHiddenNames() {
@@ -21686,7 +21720,10 @@ const REPORT_DATA = [
     if (!SCAN_SET.hidden.length) return out;
     const add = (id, name) => { if (name && scanHidden(id)) out[String(name)] = 1; };
     SB_DEFS.forEach((d) => add(d.id, d.name));
-    REPORT_DATA.forEach((r) => ((r && r.scanners) || []).forEach((s) => add(s && s.id, s && s.name)));
+    REPORT_DATA.forEach((r) => ((r && r.scanners) || []).forEach((s) => {
+      add(s && s.id, s && s.name);
+      add(s && s.id, scanNameOf(s && s.name));   /* 옛 이름으로 남은 기록도 같은 조건식 */
+    }));
     return out;
   }
   const SB_PAGE = 20;
@@ -22112,7 +22149,7 @@ const REPORT_DATA = [
     REPORT_DATA.forEach((r) => {
       if (!r || !r.date || !Array.isArray(r.scanners)) return;
       r.scanners.forEach((s) => {
-        const name = s.name || "";
+        const name = scanNameOf(s.name);
         if (RETIRED_SCANS[name]) return;   /* 내린 조건식 — 과거 기록이 남아도 집계에서 뺀다 */
         if (hidName[name]) return;
         const hits = (s.hits || []).filter((h) => h && h.code && h.name);
@@ -22711,17 +22748,23 @@ const REPORT_DATA = [
     const rule = scoreRuleGet();
     const customs = customList();
     const rows = SB_DEFS.map((g) =>
-      '<tr><td class="k">' + (g.icon ? g.icon + " " : "") + esc(g.name) + '</td><td>' + esc(g.body) + '<em>' + esc(g.min) + "</em></td></tr>").join("");
+      '<tr><td class="k">' + (g.icon ? g.icon + " " : "") + esc(g.name) + '</td><td>' +
+      (scanLogicShow() ? esc(g.body) + '<em>' + esc(g.min) + "</em>" : "—") + "</td></tr>").join("");
     const cors = customs.map((c, i) =>
       '<tr><td class="k"><span class="scxg-num">' + (i + 1) + '</span>' + esc(c.name) + '</td><td>' +
         esc(customCondText(c)) + '<em>채점 ' + esc(customRuleText(c)) + ' · ' +
         (c.scope === "all" ? "최근 120거래일" : "스캔일과 동일") + '</em></td></tr>').join("");
+    /* 🔒 유저 화면에서는 조건식별 상세 기준표를 통째로 빼고 이름만 남긴다 (2026-12-11 v1.55) */
+    const basicBlock = scanLogicShow()
+      ? '<h4 class="scxg-h">① 기본 조건식 ' + SB_DEFS.length + '개 — 무엇을 잡나</h4>' +
+        '<table class="scxg-tbl"><thead><tr><th>조건식</th><th>잡는 자리 (영웅문 원본 조건)</th></tr></thead><tbody>' +
+        rows + "</tbody></table>"
+      : '<h4 class="scxg-h">① 기본 조건식 ' + SB_DEFS.length + '개</h4>' +
+        '<p class="scxg-p">' + SB_DEFS.map((g) => esc(g.name)).join(" · ") + '</p>';
     body.innerHTML =
       '<p class="scxg-lead">조건식이 <b>실제로 잡은 종목</b>을 일봉 실측값으로 채점합니다. ' +
         "위 <b>채점 기준</b>을 바꾸면 기본 " + SB_DEFS.length + "개 조건식과 <b>전체 기준을 따르는</b> 내 조건이 같은 규칙으로 다시 채점됩니다.</p>" +
-      '<h4 class="scxg-h">① 기본 조건식 ' + SB_DEFS.length + '개 — 무엇을 잡나</h4>' +
-      '<table class="scxg-tbl"><thead><tr><th>조건식</th><th>잡는 자리 (영웅문 원본 조건)</th></tr></thead><tbody>' +
-        rows + "</tbody></table>" +
+      basicBlock +
       '<h4 class="scxg-h">🔎 관찰 5선 <span class="scxg-cnt">비교</span></h4>' +
       '<p class="scxg-p">리포트가 그날 <b>관찰 5선</b>에 올린 종목(최대 5개)을 기본 ' + SB_DEFS.length + '개 조건식과 <b>같은 기준가(그날 정규장 종가)·같은 채점 규칙</b>으로 채점해 성적표에 <b>비교 카드</b> 하나로 보여 줍니다. ' +
         "카드를 누르면 그 픽만 걸러 보이고, 위 <b>전체 승률</b> 요약은 기본 " + SB_DEFS.length + "개 조건식만 세므로 숫자는 그대로입니다.</p>" +
@@ -22973,13 +23016,15 @@ const REPORT_DATA = [
       chips.hidden = !multi;
       chips.innerHTML = !multi ? "" : list.map((s) =>
         '<button type="button" class="sc-chip" role="tab" data-scanner="' + esc(s.id) + '" ' +
-        'aria-selected="' + String(cur && s.id === cur.id) + '" title="' + esc(s.summary || s.name) + '">' +
+        'aria-selected="' + String(cur && s.id === cur.id) + '" title="' +
+        esc(scanLogicShow() ? (s.summary || s.name) : s.name) + '">' +
         '<span class="nm">' + esc(s.name) + "</span><b>" + ((s.hits || []).length) + "종</b></button>").join("");
     }
     const desc = $("#scDesc");
     if (desc) {
-      desc.hidden = !(cur && cur.summary);
-      desc.textContent = (cur && cur.summary) || "";
+      /* 🔒 상세 필터·수식 설명은 유저 화면에서 숨긴다 — 관리자 모드에서만 보인다 (2026-12-11 v1.55) */
+      desc.hidden = !(scanLogicShow() && cur && cur.summary);
+      desc.textContent = desc.hidden ? "" : (cur.summary || "");
     }
     /* 💡 타점 체크 가이드는 `급등후 눌림목`에서만 — 다른 조건식을 고르면 즉시 숨긴다 (v1.26) */
     const pbGuide = $("#scPbGuide");
@@ -23030,7 +23075,7 @@ const REPORT_DATA = [
     $("#scMeta").textContent = [
       (cur.basis || "최근 종가") + " 기준",
       (cur.scanned || 0) + "종목 일봉 실측",
-      "당일 거래대금 " + (cur.minValue || 100) + "억↑ 교집합",
+      (scanLogicShow() ? "당일 거래대금 " + (cur.minValue || 100) + "억↑ 교집합" : ""),
       (cur.sortBy === "score" ? "100점 만점 채점 · " + SCORE_MIN + "점 초과" : ""),
       (cur.sortBy === "score" && cur.passedTotal > hits.length
         ? "통과 " + cur.passedTotal + "종목 중 상위 " + hits.length : ""),
@@ -23043,11 +23088,11 @@ const REPORT_DATA = [
     if (empty) {
       empty.hidden = hits.length > 0;
       empty.textContent = hits.length ? "" :
-        "이 날은 " + (cur.name || "조건식") + "를 통과하고 당일 거래대금 " +
-        (cur.minValue || 100) + "억 이상" +
-        (cur.sortBy === "score" ? " · " + SCORE_MIN + "점 초과" : "") + "인 종목이 없었습니다.";
+        "이 날은 " + (cur.name || "조건식") + "를 통과한 종목이 없었습니다." +
+        (scanLogicShow() ? " (당일 거래대금 " + (cur.minValue || 100) + "억 이상" +
+          (cur.sortBy === "score" ? " · " + SCORE_MIN + "점 초과" : "") + " 기준)" : "");
     }
-    $("#scNote").textContent = (cur.sortBy === "score"
+    $("#scNote").textContent = (scanLogicShow() && cur.sortBy === "score"
       ? "점수 = 주도 섹터·지수 초과 40 + 정배열·이평 돌파 25 + D+1 실측 승률·기대수익 25 + " +
         "거래대금·회전율 10 (100점) · " + SCORE_MIN + "점 초과만 표시. " +
         "D+1 승률은 그 종목의 최근 120거래일 정배열 강세일 다음날 " +
@@ -23066,8 +23111,8 @@ const REPORT_DATA = [
           "실시간 검색 상위 30 안에서의 순위입니다(조건 판정에는 쓰지 않습니다)."
         : "") +
       (cur.id === "donjari-closing-scan"
-        ? " 🟢 최우선 5점↑ · 🟡 후보 4점 · ⚪ 약함 3점↓ — 8점에서 위험 요인(윗꼬리·거래대금·" +
-          "5·20 이평·과열·주도섹터 순위)만큼 깎습니다. `애프터`는 정규장 종가 대비 NXT 등락률이고, " +
+        ? " 🟢 최우선 7점↑ · 🟡 후보 5~6점 · ⚪ 약함 4점↓ — 10점에서 위험 요인(윗꼬리·거래대금·" +
+          "상승 강도·거래량·5·20 이평·과열·주도섹터 순위)만큼 깎습니다. `애프터`는 정규장 종가 대비 NXT 등락률이고, " +
           "NXT 시세가 있는 스캔에서만 표시합니다."
         : "");
   }
