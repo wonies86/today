@@ -151,6 +151,13 @@ def check_scanner(s: dict) -> None:
         keys = [(-(h.get("edgePriority") or 0), -(h.get("value_eok") or 0)) for h in hits]
         check(keys == sorted(keys), f"[{name}] {len(hits)}종목 우선순위 정렬",
               f"[{name}] 우선순위 정렬 안 됨: {[h.get('edgePriority') for h in hits]}")
+    elif s.get("sortBy") == "donjari":
+        # 파워 종가베팅 — 등급 점수(10점) 내림차순 → 당일 상승 → 거래대금 내림차순
+        keys = [(-(h.get("djScore") or 0), -(h.get("chg") or 0), -(h.get("value_eok") or 0))
+                for h in hits]
+        check(keys == sorted(keys), f"[{name}] {len(hits)}종목 점수·상승·대금 정렬",
+              f"[{name}] 정렬 안 됨: 점수 {[h.get('djScore') for h in hits]} · "
+              f"대금 {[h.get('value_eok') for h in hits]}")
     else:
         check(vals == sorted(vals, reverse=True), f"[{name}] {len(hits)}종목 거래대금 내림차순",
               f"[{name}] 정렬 안 됨: {vals}")
